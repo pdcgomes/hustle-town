@@ -6,10 +6,11 @@
 **Director:** Pedro · **Co-Producer:** main Claude session
 
 ## In progress
-- _(none)_
+- Art r2: VGA-era pixel art direction (club scene, sprites, palette) → `docs/art/` (Opus)
+- Design: economy data + `tools/econ/model.py` + `docs/design/economy.md` (Sonnet)
+- Writing: voice guide, location text, 30 events, Chip barks → `docs/writing/`, `events.json`, `barks.json` (Opus)
 
 ## Awaiting Director review
-- Art direction proposal + 2D/3D explorations: `docs/art/` (recommends 2D flat; 3D for hero screens)
 - Contracts v0.1: `docs/contracts/game-data.md`, `docs/contracts/engine-api.md`
 
 ## Up next (M0)
