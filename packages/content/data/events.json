@@ -1,0 +1,422 @@
+[
+  {
+    "id": "algorithm-changed",
+    "deck": "world",
+    "weight": 3,
+    "headline": { "spicy": "The Algorithm Changed Again" },
+    "body": {
+      "spicy": "Nobody knows what it wants now. Rumour says thirst traps and sad dogs. Your reach depends on a coin flip.",
+      "mild": "Nobody knows what it wants now. Rumour says sad dogs and shouting. Your reach depends on a coin flip."
+    },
+    "target": "all",
+    "effects": [
+      { "roll": [
+        { "weight": 2, "effects": [{ "stat": "clout", "add": -200 }],
+          "text": { "spicy": "Reach tanked. Only your aunt sees your posts now. She's worried." } },
+        { "weight": 1, "effects": [{ "stat": "clout", "add": 200 }],
+          "text": { "spicy": "The algorithm loves you now. It's fickle, like all great lovers.",
+                    "mild": "The algorithm loves you now. It's fickle, like a cat." } }
+      ] }
+    ]
+  },
+  {
+    "id": "rent-up-20",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Rent Up 20%, Landlords Cite 'Vibes'" },
+    "body": { "spicy": "Landlords agree the market 'feels' expensive. No repairs were made. One called your mould 'a feature wall'. Lasts three weeks." },
+    "target": "all",
+    "durationWeeks": 3,
+    "effects": [
+      { "setFlag": "rent-up-20", "weeks": 3 },
+      { "stat": "vibes", "add": -5 }
+    ]
+  },
+  {
+    "id": "ai-replaced-burger-flippers",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "AI Replaced All Burger Flippers" },
+    "body": { "spicy": "The robots flip faster, never sleep and have already unionised. Burger Bunker shuts for two weeks of 'restructuring'. Sergeant Gristle is taking it hard." },
+    "target": "all",
+    "durationWeeks": 2,
+    "effects": [
+      { "setFlag": "burger-bunker-closed", "weeks": 2 }
+    ]
+  },
+  {
+    "id": "celebrity-dog-endorses-coin",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Celebrity Dog Endorses Meme Coin" },
+    "body": { "spicy": "The dog sat on a keyboard. The internet read it as financial advice. Meme coin is up 40%. The dog remains unbothered." },
+    "target": "all",
+    "effects": [
+      { "assetPrice": "meme-coin", "pct": 40 }
+    ]
+  },
+  {
+    "id": "crypto-founder-out-of-office",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Crypto Founder Now 'Out Of Office'" },
+    "body": { "spicy": "Indefinitely. From a beach with no extradition treaty. Meme coin is down 50%. Blaze at the kiosk calls it 'a healthy correction'." },
+    "target": "all",
+    "effects": [
+      { "assetPrice": "meme-coin", "pct": -50 }
+    ]
+  },
+  {
+    "id": "wealth-finally-trickles-down",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Wealth Finally Trickles Down" },
+    "body": { "spicy": "Economists were right all along! It trickled. One single drop, onto the poorest player. $25. Please frame it." },
+    "target": "poorest",
+    "effects": [
+      { "stat": "cash", "add": 25 }
+    ]
+  },
+  {
+    "id": "tax-office-glitch",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Tax Office Glitch Pays Everyone $100" },
+    "body": { "spicy": "A rounding error refunds the whole town. They'll want it back eventually. That's Future You's problem, and Future You never says thanks." },
+    "target": "all",
+    "effects": [
+      { "stat": "cash", "add": 100 }
+    ]
+  },
+  {
+    "id": "cold-plunges-declared-personality",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Cold Plunges Declared A Personality" },
+    "body": { "spicy": "Every influencer in town is sitting in an ice bath, talking about it. Peer pressure has never been colder." },
+    "target": "all",
+    "effects": [
+      { "roll": [
+        { "weight": 1, "effects": [{ "stat": "vibes", "add": 10 }],
+          "text": { "spicy": "You feel alive. Unbearably, smugly alive. You've already told six people." } },
+        { "weight": 1, "effects": [{ "stat": "vibes", "add": -10 }],
+          "text": { "spicy": "Everything shrank. Everything. You have told nobody.",
+                    "mild": "Your toes have filed a formal complaint with HR." } }
+      ] }
+    ]
+  },
+  {
+    "id": "rise-and-grind-fortnight",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Rise And Grind Fortnight Declared" },
+    "body": { "spicy": "Hustle bros post 4am gym selfies. Sleep is now weakness. Everyone feels worse but posts about feeling better. Lasts two weeks." },
+    "target": "all",
+    "durationWeeks": 2,
+    "effects": [
+      { "setFlag": "grind-fortnight", "weeks": 2 },
+      { "stat": "vibes", "add": -5 }
+    ]
+  },
+  {
+    "id": "interest-rate-hike",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Bank Raises Interest By 0.01%" },
+    "body": { "spicy": "The Bank of Mild Regret celebrates with a small beige cake. Everyone's savings grow by $25. Gerald calls it 'basically a yacht'." },
+    "target": "all",
+    "effects": [
+      { "stat": "savings", "add": 25 }
+    ]
+  },
+  {
+    "id": "influencer-apology-video",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Influencer Apology Video Breaks Internet" },
+    "body": { "spicy": "The town's biggest star said something. Then apologised in a beige hoodie, crying near a window. The comments are split." },
+    "target": "most-clout",
+    "effects": [
+      { "roll": [
+        { "weight": 2, "effects": [{ "stat": "clout", "add": -1000 }],
+          "text": { "spicy": "Cancelled! Back by Tuesday with a podcast about being cancelled." } },
+        { "weight": 1, "effects": [{ "stat": "clout", "add": 1000 }],
+          "text": { "spicy": "The apology went more viral than the crime. Brands are calling." } }
+      ] }
+    ]
+  },
+  {
+    "id": "wealth-tax-typo",
+    "deck": "world",
+    "weight": 1,
+    "headline": { "spicy": "Wealth Tax Passes Due To Typo" },
+    "body": { "spicy": "A misplaced decimal taxes exactly one person: the richest player. Lawmakers call it 'regrettable, but honestly quite funny'." },
+    "target": "richest",
+    "effects": [
+      { "stat": "cash", "add": -400 }
+    ]
+  },
+  {
+    "id": "velvet-hangover-foam-party",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Club Velvet Hangover Hosts Foam Party" },
+    "body": {
+      "spicy": "Everyone's wet, everyone's slippery, and Bouncer Brad is weeping with joy. Nights out feel extra good this week.",
+      "mild": "Everyone's soaked, no shoe will ever recover, and Bouncer Brad is weeping with joy. Nights out feel extra good this week."
+    },
+    "target": "all",
+    "durationWeeks": 1,
+    "effects": [
+      { "setFlag": "foam-party", "weeks": 1 },
+      { "stat": "vibes", "add": 5 }
+    ]
+  },
+  {
+    "id": "internet-down-all-week",
+    "deck": "world",
+    "weight": 2,
+    "headline": { "spicy": "Internet Down For Entire Week" },
+    "body": { "spicy": "Nobody can post. Influencers are seen weeping at bus stops. Some people try 'going outside' and report it's 'fine, actually'." },
+    "target": "all",
+    "durationWeeks": 1,
+    "effects": [
+      { "setFlag": "internet-down", "weeks": 1 },
+      { "stat": "vibes", "add": 10 }
+    ]
+  },
+
+  {
+    "id": "found-money-in-old-jeans",
+    "deck": "personal",
+    "weight": 3,
+    "headline": { "spicy": "Found Money In Old Jeans" },
+    "body": { "spicy": "$25 in last winter's jeans, plus a receipt for something you bought at 3am. Best not to ask." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "cash", "add": 25 }
+    ]
+  },
+  {
+    "id": "phone-screen-shatters",
+    "deck": "personal",
+    "weight": 3,
+    "headline": { "spicy": "Phone Screen Shatters. Again." },
+    "body": { "spicy": "Face-down onto the only rock in Hustle Town. The repair costs $100. Your dignity will be invoiced separately." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "cash", "add": -100 }
+    ]
+  },
+  {
+    "id": "recruiter-slides-into-dms",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "A Recruiter Slid Into Your DMs" },
+    "body": {
+      "spicy": "'Love your profile. Open to something hard, fast and full-time?' It's about a job. Probably.",
+      "mild": "'Love your profile! Open to an exciting, fast-paced opportunity?' The word 'exciting' is doing a lot of work."
+    },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 1, "effects": [{ "stat": "cash", "add": 100 }],
+          "text": { "spicy": "A real consulting gig! One email, $100, and a sense of importance that lasts weeks." } },
+        { "weight": 2, "effects": [{ "stat": "vibes", "add": -5 }],
+          "text": { "spicy": "It's a pyramid scheme. They prefer 'triangle of opportunity'. Blocked." } }
+      ] }
+    ]
+  },
+  {
+    "id": "neighbours-cat-goes-viral",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "Neighbour's Cat Goes Viral On Your Account" },
+    "body": { "spicy": "You filmed it falling off a fridge. It has an agent now. You get the clout; the cat gets the brand deals." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "clout", "add": 200 }
+    ]
+  },
+  {
+    "id": "mum-asks-about-real-job",
+    "deck": "personal",
+    "weight": 3,
+    "headline": { "spicy": "Mum Calls About Your 'Real Job'" },
+    "body": { "spicy": "Twenty minutes of gentle disappointment, then she sends $25 'for vegetables'. You will not be buying vegetables." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "vibes", "add": -5 },
+      { "stat": "cash", "add": 25 }
+    ]
+  },
+  {
+    "id": "parking-ticket-no-car",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "Parking Ticket For A Car You Don't Own" },
+    "body": { "spicy": "Contesting it costs $100, so you pay the $25. The system works perfectly. For the system." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "cash", "add": -25 }
+    ]
+  },
+  {
+    "id": "old-classmate-opportunity",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "Old Classmate Has An 'Opportunity'" },
+    "body": { "spicy": "'Hey hun!! Long time!! Ever wanted to be your own boss?' You haven't spoken since school. You say yes anyway." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 3, "effects": [{ "stat": "cash", "add": -100 }],
+          "text": { "spicy": "The starter kit is 400 candles. Your room now smells of 'Ocean Hustle'." } },
+        { "weight": 1, "effects": [{ "stat": "cash", "add": 400 }],
+          "text": { "spicy": "You got in early. You're the top of the triangle now. It feels weird, but not $400 weird." } }
+      ] }
+    ]
+  },
+  {
+    "id": "stranger-scratch-card",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "Stranger Hands You A Scratch Card" },
+    "body": { "spicy": "A man in a trench coat says you look lucky. You're not sure it's a compliment." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 4, "effects": [],
+          "text": { "spicy": "Nothing. The stranger winks and walks off. You feel used, and not in the fun way.",
+                    "mild": "Nothing. The stranger winks and vanishes. You were a side quest in someone else's game." } },
+        { "weight": 1, "effects": [{ "stat": "cash", "add": 400 }],
+          "text": { "spicy": "$400! The stranger reappears wanting 'a finder's fee'. You've never run faster." } }
+      ] }
+    ]
+  },
+  {
+    "id": "silent-retreat-voucher",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "You Won A Silent Wellness Retreat" },
+    "body": { "spicy": "A free weekend of silent meditation. You lasted forty minutes, then found inner peace in the gift shop. $25 well spent." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "vibes", "add": 10 },
+      { "stat": "cash", "add": -25 }
+    ]
+  },
+  {
+    "id": "reply-all-hot-take",
+    "deck": "personal",
+    "weight": 2,
+    "headline": { "spicy": "Accidental Reply-All With A Hot Take" },
+    "body": { "spicy": "Two thousand people now know your opinion on oat milk. HR wants a word. So does a podcast." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 1, "effects": [{ "stat": "clout", "add": 200 }],
+          "text": { "spicy": "It's a meme. You're a thought leader now. Your thoughts remain unchanged." } },
+        { "weight": 1, "effects": [{ "stat": "vibes", "add": -10 }],
+          "text": { "spicy": "HR won. You're booked on a 'Respectful Replying' course. The invite was a reply-all." } }
+      ] }
+    ]
+  },
+
+  {
+    "id": "sticky-note-war",
+    "deck": "roommates",
+    "weight": 3,
+    "headline": { "spicy": "Roommate Declares Sticky-Note War" },
+    "body": { "spicy": "'Some of us actually PAY for oat milk :)' The smiley face is a threat. The fridge is now a battlefield." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 2, "effects": [{ "stat": "vibes", "add": -5 }],
+          "text": { "spicy": "You fold. You buy the oat milk. And a spare. Out of fear." } },
+        { "weight": 1, "effects": [{ "stat": "vibes", "add": 5 }],
+          "text": { "spicy": "Your reply note is so devastating it gets framed. The fridge is yours." } }
+      ] }
+    ]
+  },
+  {
+    "id": "roommates-band-practice",
+    "deck": "roommates",
+    "weight": 2,
+    "headline": { "spicy": "Roommate's Band Rehearses In Living Room" },
+    "body": { "spicy": "They're called Landlord's Tears. Their only song is nine minutes long and about a sandwich." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 2, "effects": [{ "stat": "vibes", "add": -10 }],
+          "text": { "spicy": "You know every word now. You'll know them on your deathbed." } },
+        { "weight": 1, "effects": [{ "stat": "clout", "add": 200 }],
+          "text": { "spicy": "You filmed it ironically. It went viral unironically. You're their manager now." } }
+      ] }
+    ]
+  },
+  {
+    "id": "roommates-friend-moved-in",
+    "deck": "roommates",
+    "weight": 2,
+    "headline": { "spicy": "Roommate's 'Friend' Has Basically Moved In" },
+    "body": {
+      "spicy": "They shower here, eat here and moan here, loudly, at 2am. They pay rent nowhere.",
+      "mild": "They shower here, eat here and sing here, loudly, at 2am. They pay rent nowhere."
+    },
+    "target": "drawer",
+    "effects": [
+      { "stat": "vibes", "add": -5 },
+      { "roll": [
+        { "weight": 1, "effects": [{ "stat": "cash", "add": 25 }],
+          "text": { "spicy": "They leave $25 and a thank-you note. It's weirdly touching. You hate that." } },
+        { "weight": 2, "effects": [{ "stat": "cash", "add": -25 }],
+          "text": { "spicy": "The water bill doubled. You know why. You'd rather not know why.",
+                    "mild": "The water bill doubled. Nobody needs a forty-minute shower. Nobody." } }
+      ] }
+    ]
+  },
+
+  {
+    "id": "bouncer-brad-needs-to-talk",
+    "deck": "nightlife",
+    "weight": 3,
+    "headline": { "spicy": "Bouncer Brad Needs To Talk" },
+    "body": { "spicy": "Brad takes off his sunglasses and talks about his mum for two hours. You both cry. He gives you a friendship bracelet." },
+    "target": "drawer",
+    "effects": [
+      { "stat": "vibes", "add": 10 }
+    ]
+  },
+  {
+    "id": "accidental-vip-booth",
+    "deck": "nightlife",
+    "weight": 2,
+    "headline": { "spicy": "Accidentally Seated In The VIP Booth" },
+    "body": { "spicy": "Nobody asks questions. You start nodding like you own a record label. Do you? Tonight, maybe." },
+    "target": "drawer",
+    "effects": [
+      { "roll": [
+        { "weight": 1, "effects": [{ "stat": "clout", "add": 1000 }],
+          "text": { "spicy": "A minor celebrity asks who you are. You say 'exactly'. Now everyone wants a selfie." } },
+        { "weight": 2, "effects": [{ "stat": "cash", "add": -100 }],
+          "text": { "spicy": "The bill arrives: $100 for a sparkler and a feeling. Brad pats your shoulder." } }
+      ] }
+    ]
+  },
+  {
+    "id": "dance-floor-stranger",
+    "deck": "nightlife",
+    "weight": 2,
+    "headline": { "spicy": "Hot Stranger On The Dance Floor" },
+    "body": {
+      "spicy": "Eye contact. Body contact. Then wallet contact. They were very attracted to your card.",
+      "mild": "Great moves, great chat, great sleight of hand. Your wallet's gone, but your heart is full."
+    },
+    "target": "drawer",
+    "effects": [
+      { "stat": "vibes", "add": 10 },
+      { "stat": "cash", "add": -100 }
+    ]
+  }
+]
