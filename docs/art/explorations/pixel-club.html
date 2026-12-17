@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hustle Town: pixel exploration (Club Velvet Hangover, 384x216 native)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html,body{margin:0;height:100%;background:#0B0716;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+  #nav{position:fixed;left:8px;bottom:6px;font:12px monospace;color:#934A9C}
+  #nav a{color:#FF8FC8;margin-right:10px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="nav"><a href="#club">club</a><a href="#sprites">sprites</a><a href="#palette">palette</a> <span>native pixels, integer-scaled, no smoothing</span></div>
+<script>
+/* Hustle Town pixel-art exploration v0.2. Self-contained: no network requests.
+   Everything is painted into an indexed framebuffer at native resolution with a fixed palette,
+   then blitted with nearest-neighbour integer scaling. ?scale=N forces a scale; ?clean hides the nav. */
+// ===== MASTER PALETTE (Hustle Town pixel direction v0.2) =====
+// Ramps run dark -> light. Hue shifts: darks lean blue/violet, lights lean yellow/pink.
+// Some ramps share their dark end (wood <-> Brad skin <-> Chip tan) on purpose.
+const RAMPS = {
+  ink:   ['#0B0716','#1B0B2A','#2A0F3D','#3E1655','#57206E','#733186','#934A9C','#B874B4'],
+  neon:  ['#4A0A3E','#7E0E56','#B8186E','#E8218C','#FF4FB0','#FF8FC8','#FFD0E6'],
+  gold:  ['#2B1218','#4A1E1E','#74301F','#A04A24','#CB6F2A','#EE9A31','#FFC83D','#FFE27E','#FFF6C8'],
+  tan:   ['#74301F','#B4471E','#E2692A','#F79039','#FFB866','#FFDDB0'],
+  brad:  ['#2B1218','#4A1E1E','#6E3A26','#955A38','#BC8156'],
+  skin:  ['#6E3A26','#B06A4C','#DC9F7A','#F6CBA6'],
+  cyan:  ['#0A2238','#0B3F57','#0E7380','#12B3B4','#19E3D8','#9DFFF2'],
+  green: ['#1F5A44','#3FAE6E','#7BE0A3','#CFF8D8'],
+  coral: ['#5E0F24','#A81E3A','#E03A50','#FF5A6E'],
+  stone: ['#5F4E6B','#9C8798','#D2BCB0','#FFF1D6','#FFFFFF'],
+};
+const PAL = [];           // index -> hex
+const C = {};             // 'ink3' -> index
+const HOME = [];          // index -> {ramp, pos} (first ramp the colour appears in)
+for (const [r, list] of Object.entries(RAMPS)) {
+  list.forEach((hex, i) => {
+    let idx = PAL.indexOf(hex);
+    if (idx < 0) { idx = PAL.length; PAL.push(hex); HOME[idx] = { ramp: r, pos: i }; }
+    C[r + i] = idx;
+  });
+}
+// shift a colour along its home ramp (lighting / shadow passes)
+function shift(idx, n) {
+  const h = HOME[idx]; const ramp = RAMPS[h.ramp];
+  const p = Math.max(0, Math.min(ramp.length - 1, h.pos + n));
+  return C[h.ramp + p];
+}
+
+// ===== INDEXED FRAMEBUFFER + PIXEL PRIMITIVES =====
+let W = 384, H = 216, BUF = new Uint8Array(W * H);
+function surface(w, h, fill) { W = w; H = h; BUF = new Uint8Array(w * h).fill(fill || 0); }
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+function px(x, y, c) { x |= 0; y |= 0; if (x >= 0 && y >= 0 && x < W && y < H && c != null) BUF[y * W + x] = c; }
+function get(x, y) { return (x >= 0 && y >= 0 && x < W && y < H) ? BUF[y * W + x] : 0; }
+function rect(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, c); }
+function hline(x, y, w, c) { rect(x, y, w, 1, c); }
+function vline(x, y, h, c) { rect(x, y, 1, h, c); }
+// t in 0..1 = share of c2, ordered (Bayer 4x4) – used only in narrow, deliberate bands
+function dith(x, y, w, h, c1, c2, t) {
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const X = x + i, Y = y + j; px(X, Y, (BAYER[Y & 3][X & 3] + 0.5) / 16 < t ? c2 : c1);
+  }
+}
+// classic 50% checker
+function checker(x, y, w, h, c1, c2) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) px(x + i, y + j, ((x + i + y + j) & 1) ? c2 : c1); }
+// banded vertical gradient: flat bands joined by a short 25/50/75 transition (2px each)
+function bands(x, y, w, h, cols) {
+  const n = cols.length, seg = h / n;
+  for (let j = 0; j < h; j++) {
+    const f = j / seg, k = Math.min(n - 1, Math.floor(f)), r = f - k;
+    const Y = y + j;
+    for (let i = 0; i < w; i++) {
+      const X = x + i; let c = cols[k];
+      if (k < n - 1) {
+        const pos = (1 - r) * seg; // px until next band
+        if (pos <= 6) { const t = pos <= 2 ? 0.75 : pos <= 4 ? 0.5 : 0.25; if ((BAYER[Y & 3][X & 3] + 0.5) / 16 < t) c = cols[k + 1]; }
+      }
+      px(X, Y, c);
+    }
+  }
+}
+// apply a function over an area mask (lighting passes)
+function remap(x, y, w, h, fn) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const X = x + i, Y = y + j; if (X >= 0 && Y >= 0 && X < W && Y < H) BUF[Y * W + X] = fn(BUF[Y * W + X], X, Y); } }
+function line(x0, y0, x1, y1, c) { // bresenham
+  let dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1, dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1, e = dx + dy;
+  for (;;) { px(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+}
+// sprite: array of strings + legend {char: paletteIndex}; '.' and ' ' transparent
+function spr(map, leg, x, y, flip) {
+  const w = Math.max(...map.map(r => r.length));
+  map.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '.' || ch === ' ') continue; const c = leg[ch]; if (c === undefined) { console.warn('legend miss', ch); continue; } px(flip ? x + w - 1 - i : x + i, y + j, c); } });
+}
+// patch rows of a map (animation frames as overlays)
+function patch(map, at, rows) { const m = map.slice(); rows.forEach((r, k) => { m[at + k] = r; }); return m; }
+function blit(canvas, scale) {
+  canvas.width = W * scale; canvas.height = H * scale;
+  const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  const tc = tmp.getContext('2d'); const img = tc.createImageData(W, H);
+  const rgb = PAL.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+  for (let i = 0; i < W * H; i++) { const c = rgb[BUF[i]]; img.data.set([c[0], c[1], c[2], 255], i * 4); }
+  tc.putImageData(img, 0, 0);
+  const ctx = canvas.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, W * scale, H * scale);
+}
+
+// ===== FONTS (original glyphs, authored for this exploration) =====
+// "Velvet 7": proportional, cap height 7, descender 2. Rows top->bottom, '#' = ink.
+const F7 = {
+ A:'.###.|#...#|#...#|#####|#...#|#...#|#...#', B:'####.|#...#|#...#|####.|#...#|#...#|####.', C:'.###.|#...#|#....|#....|#....|#...#|.###.',
+ D:'####.|#...#|#...#|#...#|#...#|#...#|####.', E:'#####|#....|#....|####.|#....|#....|#####', F:'#####|#....|#....|####.|#....|#....|#....',
+ G:'.###.|#...#|#....|#.###|#...#|#...#|.####', H:'#...#|#...#|#...#|#####|#...#|#...#|#...#', I:'###|.#.|.#.|.#.|.#.|.#.|###',
+ J:'..###|...#.|...#.|...#.|#..#.|#..#.|.##..', K:'#...#|#..#.|#.#..|##...|#.#..|#..#.|#...#', L:'#....|#....|#....|#....|#....|#....|#####',
+ M:'#...#|##.##|#.#.#|#.#.#|#...#|#...#|#...#', N:'#...#|##..#|#.#.#|#..##|#...#|#...#|#...#', O:'.###.|#...#|#...#|#...#|#...#|#...#|.###.',
+ P:'####.|#...#|#...#|####.|#....|#....|#....', Q:'.###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#', R:'####.|#...#|#...#|####.|#.#..|#..#.|#...#',
+ S:'.####|#....|#....|.###.|....#|....#|####.', T:'#####|..#..|..#..|..#..|..#..|..#..|..#..', U:'#...#|#...#|#...#|#...#|#...#|#...#|.###.',
+ V:'#...#|#...#|#...#|#...#|#...#|.#.#.|..#..', W:'#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#', X:'#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#',
+ Y:'#...#|#...#|.#.#.|..#..|..#..|..#..|..#..', Z:'#####|....#|...#.|..#..|.#...|#....|#####',
+ a:'....|....|.##.|...#|.###|#..#|.###', b:'#...|#...|###.|#..#|#..#|#..#|###.', c:'...|...|.##|#..|#..|#..|.##',
+ d:'...#|...#|.###|#..#|#..#|#..#|.###', e:'....|....|.##.|#..#|####|#...|.###', f:'.##|#..|###|#..|#..|#..|#..',
+ g:'....|....|.###|#..#|#..#|#..#|.###|...#|.##.', h:'#...|#...|###.|#..#|#..#|#..#|#..#', i:'#|.|#|#|#|#|#',
+ j:'.#|..|.#|.#|.#|.#|.#|.#|#.', k:'#...|#...|#..#|#.#.|##..|#.#.|#..#', l:'#.|#.|#.|#.|#.|#.|.#',
+ m:'.....|.....|####.|#.#.#|#.#.#|#.#.#|#.#.#', n:'....|....|###.|#..#|#..#|#..#|#..#', o:'....|....|.##.|#..#|#..#|#..#|.##.',
+ p:'....|....|###.|#..#|#..#|#..#|###.|#...|#...', q:'....|....|.###|#..#|#..#|#..#|.###|...#|...#', r:'...|...|#.#|##.|#..|#..|#..',
+ s:'....|....|.###|#...|.##.|...#|###.', t:'.#.|.#.|###|.#.|.#.|.#.|..#', u:'....|....|#..#|#..#|#..#|#..#|.###',
+ v:'.....|.....|#...#|#...#|.#.#.|.#.#.|..#..', w:'.....|.....|#...#|#...#|#.#.#|#.#.#|.#.#.', x:'....|....|#..#|#..#|.##.|#..#|#..#',
+ y:'....|....|#..#|#..#|#..#|#..#|.###|...#|.##.', z:'....|....|####|..#.|.#..|#...|####',
+ 0:'.##.|#..#|#..#|#..#|#..#|#..#|.##.', 1:'.#.|##.|.#.|.#.|.#.|.#.|###', 2:'.##.|#..#|...#|..#.|.#..|#...|####',
+ 3:'###.|...#|...#|.##.|...#|...#|###.', 4:'#..#|#..#|#..#|####|...#|...#|...#', 5:'####|#...|#...|###.|...#|...#|###.',
+ 6:'.##.|#...|#...|###.|#..#|#..#|.##.', 7:'####|...#|...#|..#.|.#..|.#..|.#..', 8:'.##.|#..#|#..#|.##.|#..#|#..#|.##.',
+ 9:'.##.|#..#|#..#|.###|...#|...#|.##.',
+ '.':'.|.|.|.|.|.|#', ',':'..|..|..|..|..|..|.#|#.', '!':'#|#|#|#|#|.|#', '?':'.##.|#..#|...#|..#.|.#..|....|.#..',
+ "'":'#|#', '"':'#.#|#.#', ':':'.|.|#|.|.|.|#', '-':'...|...|...|###', '$':'..#..|.####|#.#..|.###.|..#.#|####.|..#..',
+ '&':'.#...|#.#..|#.#..|.#...|#.#.#|#..#.|.##.#', '(':'.#|#.|#.|#.|#.|#.|.#', ')':'#.|.#|.#|.#|.#|.#|#.', '/':'..#|..#|.#.|.#.|.#.|#..|#..',
+ ' ':'...',
+};
+// "Sign 5": 3x5 caps for props, labels, posters
+const F5 = {
+ A:'.#.|#.#|###|#.#|#.#', B:'##.|#.#|##.|#.#|##.', C:'.##|#..|#..|#..|.##', D:'##.|#.#|#.#|#.#|##.', E:'###|#..|##.|#..|###',
+ F:'###|#..|##.|#..|#..', G:'.##|#..|#.#|#.#|.##', H:'#.#|#.#|###|#.#|#.#', I:'###|.#.|.#.|.#.|###', J:'..#|..#|..#|#.#|.#.',
+ K:'#.#|#.#|##.|#.#|#.#', L:'#..|#..|#..|#..|###', M:'#...#|##.##|#.#.#|#...#|#...#', N:'#..#|##.#|#.##|#..#|#..#', O:'.#.|#.#|#.#|#.#|.#.',
+ P:'##.|#.#|##.|#..|#..', Q:'.#.|#.#|#.#|##.|.##', R:'##.|#.#|##.|#.#|#.#', S:'.##|#..|.#.|..#|##.', T:'###|.#.|.#.|.#.|.#.',
+ U:'#.#|#.#|#.#|#.#|###', V:'#.#|#.#|#.#|.#.|.#.', W:'#...#|#...#|#.#.#|##.##|#...#', X:'#.#|#.#|.#.|#.#|#.#', Y:'#.#|#.#|.#.|.#.|.#.',
+ Z:'###|..#|.#.|#..|###', 0:'###|#.#|#.#|#.#|###', 1:'.#.|##.|.#.|.#.|###', 2:'##.|..#|.#.|#..|###', 3:'##.|..#|.#.|..#|##.',
+ 4:'#.#|#.#|###|..#|..#', 5:'###|#..|##.|..#|##.', 6:'.##|#..|###|#.#|###', 7:'###|..#|.#.|.#.|.#.', 8:'###|#.#|###|#.#|###',
+ 9:'###|#.#|###|..#|##.', ':':'.|#|.|#|.', '.':'.|.|.|.|#', '!':'#|#|#|.|#', '-':'...|...|###|...|...', "'":'#|#|.|.|.',
+ '%':'#.#|..#|.#.|#..|#.#', '/':'..#|..#|.#.|#..|#..', '$':'.##|##.|.#.|.##|##.', '?':'##.|..#|.#.|...|.#.', '+':'...|.#.|###|.#.|...', ' ':'..',
+};
+function glyph(font, ch) { const g = font[ch] || font[ch.toUpperCase()] || font['?']; return g.split('|'); }
+function textW(font, s, sp = 1) { let w = 0; for (const ch of s) w += glyph(font, ch)[0].length + sp; return w - sp; }
+// draws text; shadow = optional colour drawn 1px down-right
+function text(font, s, x, y, c, shadow, sp = 1) {
+  let cx = x;
+  for (const ch of s) {
+    const g = glyph(font, ch);
+    g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') { if (shadow != null) px(cx + i + 1, y + j + 1, shadow); } });
+    g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') px(cx + i, y + j, c); });
+    cx += g[0].length + sp;
+  }
+  return cx;
+}
+
+// ===== HAND-PLACED PIXEL MAPS (one char = one pixel; legend -> palette ramp+index) =====
+const SPR = {
+ chipPortrait: {
+  leg: {"K":"ink0","k":"ink1","i":"ink3","q":"ink4","J":"stone0","j":"stone1","H":"stone2","h":"stone3","A":"tan0","B":"tan1","D":"tan2","E":"tan3","F":"tan4","T":"tan5","W":"stone4","w":"stone3","v":"stone2","x":"stone1","z":"stone0","c":"cyan3","C":"cyan5","m":"neon0","r":"coral2","Q":"neon1","P":"neon2","M":"neon3","N":"neon4","O":"neon5","o":"neon6","g":"gold6","G":"gold7","y":"gold5","u":"gold4","X":"stone4","Y":"ink6"},
+  map: [
+   '.........................KKKKKKKKKKK............',
+   '....................KKKKKhhhhhhXXXXKK...........',
+   '.................KKKhhhhhHHHHHhhhhXXXK..........',
+   '...............KKhhHHHHHHHjjjHHHHhhhXXK.........',
+   '.............KKhHHHHjjjjjjJJjjjHHHHhhXXK........',
+   '............KhHHHjjjjJJJJqqJJjjjHHHHhhXK........',
+   '...........KhHHjjjJJJqqqqJJjjjjjjHHHhhXXK.......',
+   '..........KHHjjjJJqqqJJjjjHHHHHjjjHHhhXXK.......',
+   '.........KHHjjJJqqJJjjjHHHhhhhHHjjjHHhhXK.......',
+   '.........KHjjJJqqJjjHHHhhhhhhhHHjjjjHhhXK.......',
+   '........KHjjJJqJjjHHhhhhXXXhhHHHjjjqjHhXK.......',
+   '........KjjJJqJjHHhhXXXXXhhhHHjjjqqKqjHhK.......',
+   '........KjJJqJjHHhhhhhhhhHHHjjjqqKAKqjHK........',
+   '........KjJqJjjHHHHHHHHHHjjjjJqqKAAAKqjK........',
+   '........KJqJjjjjjjjjjjjjjjJJJqqqBBBAAKqK........',
+   '........KqJJJJJJJJJJJJJJJJqqqqqDDBBBBAK.........',
+   '........KjJJqDDDDDDDDDDDDDDDDDDDDDBBBBBK........',
+   '........KjJJqqDDDDDDDDEEEEEEEEEEEBBBBBBK........',
+   '........KjJJqADDDDDDFFFEEEEAAAAABBEEEEEK........',
+   '........KjJqqADDDDDDDEEEEAAEEEEEAAEEEEEK........',
+   '........KjJqADAADDDDDDEEEEEEEEEEEEEEEEEK........',
+   '........KjqAADAAAAAADDDEEEETTTTTTEEEEEDK........',
+   '........KABBADDTTTTTDDEEEETTTTTTTTEEEEDK........',
+   '.......KBDBAADTTTTTTKDEEETTKKKKKKTTEEEDK........',
+   '.......KBDABATTKKKKKKTDEEETWcKcWWTTEEEDK........',
+   '.......KBDABATTTTTTTTBDEEEETWccWTTTEEEDK........',
+   '.......KBDABADDTTTTTDDDEDEETTTTTTTEEEEDK........',
+   '.......KBDABADDDDDDDDDDEDFEEEEEFFTFEEEDK........',
+   '.......KBDABADDDDDDDDDDDBFFEEEEEEFFEEEDK........',
+   '.......KBDABADDDDDDDDDDBDETFEDEEEEEEEEDK........',
+   '.......KBDABADDDDDDDDBDBDEFFEBBEEEEEEDBK........',
+   '........KKBAADDDDDDDBDDBABDBABDBEEEEEDBK........',
+   '...........KPBDKDDDDDDDDBBBBBDEEEEEKEBK.........',
+   '...........KPBDBKKKKKKKKKKKKKKKKKKKBEBK.........',
+   '...........KPBDBKwWWvWWWvWWWvWWWvwKBDBK.........',
+   '............KPBDBKWWvWWWvWWWvWWWwKBDBK..........',
+   '............KPBDDBKmwwwvwwwvwwwmKBDBK...........',
+   '.............KPBDDBKKKKKKKKKKKKKBDBK............',
+   '..............KPBDDDEEEFFFFFEEEDDBK.............',
+   '...............KPBDDDBBBBBBBBBDDBK..............',
+   '................KPBDDEEEFBFEEDDBK...............',
+   '.................KBDDEEEEBEEDDBK................',
+   '................KAKKBBDDDBDDBKKAK...............',
+   '................KAAAKKKKKKKKKAAAK...............',
+   '......KKKQQQQQQKwwKKAAAAAAAAAKKwwKMMMMMKKK......',
+   '....KKQQQQQQQPKwwwwgKKKKKKKKKgwwwwKMMMNNNNKK....',
+   '...KQQQPQQQQPPKwwwgGgKggggggKgGgwwwKMNNOoNNNK...',
+   '..KQQPPPQQPPPPKKwgGgKgyyyyyygKgGgwKKMMNONNNNNK..',
+   '..KQPPPPPPOPPPPKKgGgKyuuuuuuyKgGgKKMMMMNNNONNK..',
+   '.KQPPPPPOoOPPPPPKgGgKKyuuuuyKKgGgKMMMMMNNOoONNK.',
+   '.KQPPPPPPOPPPPPPKgGgKKKyyyyKKKgGgKMMMMMMNNONNNK.',
+  ]},
+ chipIdle: {
+  leg: {"K":"ink0","k":"ink1","i":"ink3","q":"ink4","J":"stone0","j":"stone1","H":"stone2","h":"stone3","A":"tan0","B":"tan1","D":"tan2","E":"tan3","F":"tan4","T":"tan5","W":"stone4","w":"stone3","v":"stone2","x":"stone1","z":"stone0","c":"cyan3","C":"cyan5","m":"neon0","r":"coral2","Q":"neon1","P":"neon2","M":"neon3","N":"neon4","O":"neon5","o":"neon6","g":"gold6","G":"gold7","y":"gold5","u":"gold4","X":"stone4","Y":"ink6"},
+  map: [
+   '...........KKKKK..........',
+   '.........KKhhhXXK.........',
+   '........KhhHHhhXXK........',
+   '.......KhHHjjjHhhXK.......',
+   '.......KHjjJJjjHHhXK......',
+   '......KHjjJJJjjjHHhhK.....',
+   '......KjjJJqqJJjjjHhXK....',
+   '......KjJJqDDBBqJjjHhK....',
+   '.....KJJqDDDDEEBBqJjJK....',
+   '.....KJDDDEEEEEEEBDK......',
+   '.....KDDAADEEAAEEEDK......',
+   '....KDBDTKKTETWcTEEK......',
+   '....KDBDDTTEEETTTEFEK.KKK.',
+   '....KBDDDDDDEEEEEBFFKKvWWK',
+   '.....KBDKKKKKKKKKEEK.KvvWK',
+   '.....KDDKWWWWWWWKEK..KxvK.',
+   '......KDDKmmmmmKEK...KzxK.',
+   '.......KDDKKKKKDEK...KzK..',
+   '........KDDEEEDEK...KzK...',
+   '.........KKBBBKK...KzK....',
+   '......KKKwwgGgwwKKK.KzK...',
+   '.....KQPPKwgggwKMMNKKEEK..',
+   '....KQPPPKgwwwgKMNNKFEEK..',
+   '...KQPPPPKgwwgKMMNOKEEDK..',
+   '..KQPPPPPKgwwgKMMNNKDDK...',
+   '.KQPPKPPPKgwwgKMMNOMKKK...',
+   '.KQPK.KPPKgwwgKMONNNNMK...',
+   '.KQPK.KPPKgwwgKMMNNOMMK...',
+   '..KQPKKPPKggggKMMMNMMMK...',
+   '...KBBKPPPKyKMMOMMMMMK....',
+   '....KKPPOPPPMMMMMMNMK.....',
+   '....KPPPPPPPMMMNMMMNK.....',
+   '....KQPPPPPOMMMMMMNNK.....',
+   '....KQQPPPPPPMMMMMMNK.....',
+   '....KQQPPPPPPMMMMMMNK.....',
+   '....KKKKKKKKKKKKKKKKK.....',
+   '.....KkkkkkkkkkkkkikK.....',
+   '.....KikkkkkkkkkkkikK.....',
+   '.....KikkkkKKkkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '....KWWWvK...KWWWWvK......',
+   '...KWWWWvvK..KWWWWWvvK....',
+   '...KKKKKKKK..KKKKKKKKK....',
+  ]},
+ chipTalk: {
+  leg: {"K":"ink0","k":"ink1","i":"ink3","q":"ink4","J":"stone0","j":"stone1","H":"stone2","h":"stone3","A":"tan0","B":"tan1","D":"tan2","E":"tan3","F":"tan4","T":"tan5","W":"stone4","w":"stone3","v":"stone2","x":"stone1","z":"stone0","c":"cyan3","C":"cyan5","m":"neon0","r":"coral2","Q":"neon1","P":"neon2","M":"neon3","N":"neon4","O":"neon5","o":"neon6","g":"gold6","G":"gold7","y":"gold5","u":"gold4","X":"stone4","Y":"ink6"},
+  map: [
+   '...........KKKKK..........',
+   '.........KKhhhXXK.........',
+   '........KhhHHhhXXK........',
+   '.......KhHHjjjHhhXK.......',
+   '.......KHjjJJjjHHhXK......',
+   '......KHjjJJJjjjHHhhK.....',
+   '......KjjJJqqJJjjjHhXK....',
+   '......KjJJqDDBBqJjjHhK....',
+   '.....KJJqDDDDEEBBqJjJK....',
+   '.....KJDAADEEAAEEEDK......',
+   '.....KDDDDDEEEEEEEDK......',
+   '....KDBDTWcTETWcTEEK......',
+   '....KDBDDTTEEETTTEFEK.KKK.',
+   '....KBDDDDDDEEEEEBFFKKvWWK',
+   '.....KBDKKKKKKKKKEEK.KvvWK',
+   '.....KDDKWWWWWWWKEK..KxvK.',
+   '......KDDKmrrrmKEK...KzxK.',
+   '.......KDDKmmmKDEK...KzK..',
+   '........KDDKKKDEK...KzK...',
+   '.........KKBBBKK...KzK....',
+   '......KKKwwgGgwwKKK.KzK...',
+   '.....KQPPKwgggwKMMNKKEEK..',
+   '..KK.KQPPPKgwwgKMMNOKEEDK.',
+   '.KEEKKQPPPKgwwgKMMNNKDDK..',
+   '.KFEDKPPPPKgwwgKMMNOMKKK..',
+   '..KDKQPPPPKgwwgKMONNNNMK..',
+   '...KQPPKPPKgwwgKMMNNOMMK..',
+   '...KQPPKPPKggggKMMMNMMMK..',
+   '....KQPKPPPKyKMMOMMMMMK...',
+   '...KBBKPPPKyKMMOMMMMMK....',
+   '....KKPPOPPPMMMMMMNMK.....',
+   '....KPPPPPPPMMMNMMMNK.....',
+   '....KQPPPPPOMMMMMMNNK.....',
+   '....KQQPPPPPPMMMMMMNK.....',
+   '....KQQPPPPPPMMMMMMNK.....',
+   '....KKKKKKKKKKKKKKKKK.....',
+   '.....KkkkkkkkkkkkkikK.....',
+   '.....KikkkkkkkkkkkikK.....',
+   '.....KikkkkKKkkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '.....KikkkK..KkkkkikK.....',
+   '....KWWWvK...KWWWWvK......',
+   '...KWWWWvvK..KWWWWWvvK....',
+   '...KKKKKKKK..KKKKKKKKK....',
+  ]},
+ bradIdle: {
+  leg: {"K":"ink0","a":"brad0","b":"brad1","c":"brad2","d":"brad3","e":"brad4","S":"ink0","s":"ink1","t":"ink2","u":"ink3","v":"ink4","r":"neon3","R":"neon4","o":"neon5","x":"cyan3","X":"cyan4","C":"cyan5","g":"gold5","G":"gold6","Y":"gold7","y":"gold8","f":"gold4","L":"ink0","W":"stone4","w":"stone3","T":"ink2","m":"coral1","n":"coral3","h":"stone1","H":"stone2"},
+  map: [
+   '.................KKKKKKKK.................',
+   '...............KKdeeedddcKK...............',
+   '..............KcdeeedddccbxK..............',
+   '.............KcddeedddcccbbxK.............',
+   '.............KcdddddccccbbbxK.............',
+   '............KbccdddcccccbbbaxK............',
+   '............KbcccdccccccbbbaxK............',
+   '............KbbccccbccbccbbaxK............',
+   '...........KcbaaacccbbcccaaabxK...........',
+   '...........KbbcccaaaccaaacccbxK...........',
+   '...........KabccWLLLKKLLLCccbxK...........',
+   '...........KbbcdLLuddccLLuccbxK...........',
+   '............KbcdddccecbcccbbxK............',
+   '...........KbcdddcbdedbccccbbxK...........',
+   '......KrttKbcdddccabcbacccccbbxKssxK......',
+   '.....KrttsKbcdddccccbcccccccbbxKSssxK.....',
+   '....KruttsKbcddcccaaaaaaccccbbxKSsssxK....',
+   '...KruttsSKbcddccacdddccacccbbxKSsssxxK...',
+   '..KruuttttSKbcddccccccccccbbbxKSsssssxxK..',
+   '.KruuuuuuuuuKbccccccccccccbbxKsssssssssxK.',
+   'KruuuuuuuuuuuKKKKKKKKKKKKKKKKsssssssssssxK',
+   'KruuutttttttGfssssssssssssssfGssssssssSSxK',
+   'KrRuttttttttgfYssssssssssssYgfsssssssSSSxK',
+   'KrutttSstttuuugGutttSSttttGgtttsssSssssSxK',
+   'KrutttSsttuuuufgfuttSSttuffguuttssSssssSxK',
+   'KrutttSstuuuuuuuYgttSSttgYuuuuttssSssssSSK',
+   'KrutttSsttuuuuuugfGttSSGgftuuuttssSssssSSK',
+   'KrSSSSSSsttuuuuuuugKKKKfttuuutttssSSSSSSSK',
+   'KdeeddcKSsstttttttKGYyGKtttttttssSKccbbaxK',
+   'KdeedccKSsstttttttKgGYgKtttttttssSKcbbbaxK',
+   'KddeKKKKKKKKKSSSSSSKKKKSSSSSSSSSSSKcbbbaxK',
+   'KdeeeeeddddddKKKKKKKKKKKKKKKKKKKKKKcbbbaxK',
+   'KdddeeeeeeddddddddddddKKKKKKKKededeKbbbaxK',
+   'KdddmdmddadddadadadadddadddddbdbdbdKcbbaxK',
+   'KdcmnmmmdaadaadadadaadaadddddbcbcbcKcbbaxK',
+   'KccdmmmddadadadadadadadadddddbbcccbKcbbaxK',
+   'KcbccmcccacccacacacacccacccccbbbbbbKcbbaxK',
+   'KcbbcccccacccacaaacacccacccccKKKKKKKcbbaxK',
+   'KbbbbbbbbbbbbbbbbbbbbbKKKKKKKaaaaaabcbbaxK',
+   'KbaKKKKKKKKKKKKKKKKKKKKKKKKKKaabbbccdcbaxK',
+   '.KdcdcaaaabbbbbbbbbbbbbbbbbbbbbbbbbcccdxK.',
+   '.KcbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcxK.',
+   '..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..',
+   '.....KrSSSSSSSSSSSSSSSSSSSSSSSSSSSSsK.....',
+   '.....KrtsssssSSSSSSSSSSSSSSSSSSSssssK.....',
+   '......KrRtsssssssSSSSSSSSSSSSSsssSxK......',
+   '......KrtttssssssSSSSSSSSSSSSSssssxK......',
+   '......KrttsssssssSSSSSSSSSSSSSsssSxK......',
+   '......KrtttssssssSSSSSSSSSSSSSssssxK......',
+   '......KrttsssssssSSSSSSSSSSSSSsssSsK......',
+   '......KrtttssssssSSSSSSSSSSSSSsssssK......',
+   '.......KrtsssssssSSSSSSSSSSSSSSsssK.......',
+   '.......KruuuuuuuuuuYYGgttttttttttsK.......',
+   '.......KSSSSSSSSSSSGKKfSSSSSSSSSSsK.......',
+   '.......KrsssSSSSSSSSSSSSSSSSSSSSssK.......',
+   '.......KrsssSSSSSSSSSSSSSSSSSSSSssK.......',
+   '.......KrsssSSSSSSSSSKSSSSSSSSSSssK.......',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '.......KSSSSSSSSSSSSKKSSSSSSSSSSSSK.......',
+   '......KttuuWutttssssKKssssttuWuttsxK......',
+   '.....KtttuuuutttsssSKKSssstttuuuttsxK.....',
+   '.....KssssssssssssSSKKSSssssssssssssK.....',
+   '.....KSSSSSSSSSSSSSSKKSSSSSSSSSSSSSSK.....',
+   '.....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.....',
+  ]},
+ bradPeer: {
+  leg: {"K":"ink0","a":"brad0","b":"brad1","c":"brad2","d":"brad3","e":"brad4","S":"ink0","s":"ink1","t":"ink2","u":"ink3","v":"ink4","r":"neon3","R":"neon4","o":"neon5","x":"cyan3","X":"cyan4","C":"cyan5","g":"gold5","G":"gold6","Y":"gold7","y":"gold8","f":"gold4","L":"ink0","W":"stone4","w":"stone3","T":"ink2","m":"coral1","n":"coral3","h":"stone1","H":"stone2"},
+  map: [
+   '.................KKKKKKKK.................',
+   '...............KKdeeedddcKK...............',
+   '..............KcdeeedddccbxK..............',
+   '.............KcddeedddcccbbxK.............',
+   '.............KcdddddccccbbbxK.............',
+   '............KbccdddcccccbbbaxK............',
+   '............KbcccdcccaaaabbaxK............',
+   '............KbbccccbaccccabaxK............',
+   '...........KcbaaaacccccccccbbxK...........',
+   '...........KbbccaWKcccWWKWcbbxK...........',
+   '...........KabcccbbcddcbbbcbbxK...........',
+   '...........KbbccWLLLKKLLLCccbxK...........',
+   '............KbcdLLucecbLLucbxK............',
+   '...........KbcdddcbdedbccccbbxK...........',
+   '......KrttKbcdddccabcbacccccbbxKssxK......',
+   '.....KrttsKbcdddccccbcccccccbbxKSssxK.....',
+   '....KruttsKbcddcccaaaaaaccccbbxKSsssxK....',
+   '...KruttsSKbcddccacdddccacccbbxKSsssxxK...',
+   '..KruuttttSKbcddccccccccccbbbxKSsssssxxK..',
+   '.KruuuuuuuuuKbccccccccccccbbxKsssssssssxK.',
+   'KruuuuuuuuuuuKKKKKKKKKKKKKKKKsssssssssssxK',
+   'KruuutttttttGfssssssssssssssfGssssssssSSxK',
+   'KrRuttttttttgfYssssssssssssYgfsssssssSSSxK',
+   'KrutttSstttuuugGutttSSttttGgtttsssSssssSxK',
+   'KrutttSsttuuuufgfuttSSttuffguuttssSssssSxK',
+   'KrutttSstuuuuuuuYgttSSttgYuuuuttssSssssSSK',
+   'KrutttSsttuuuuuugfGttSSGgftuuuttssSssssSSK',
+   'KrSSSSSSsttuuuuuuugKKKKfttuuutttssSSSSSSSK',
+   'KdeeddcKSsstttttttKGYyGKtttttttssSKccbbaxK',
+   'KdeedccKSsstttttttKgGYgKtttttttssSKcbbbaxK',
+   'KddeKKKKKKKKKSSSSSSKKKKSSSSSSSSSSSKcbbbaxK',
+   'KdeeeeeddddddKKKKKKKKKKKKKKKKKKKKKKcbbbaxK',
+   'KdddeeeeeeddddddddddddKKKKKKKKededeKbbbaxK',
+   'KdddmdmddadddadadadadddadddddbdbdbdKcbbaxK',
+   'KdcmnmmmdaadaadadadaadaadddddbcbcbcKcbbaxK',
+   'KccdmmmddadadadadadadadadddddbbcccbKcbbaxK',
+   'KcbccmcccacccacacacacccacccccbbbbbbKcbbaxK',
+   'KcbbcccccacccacaaacacccacccccKKKKKKKcbbaxK',
+   'KbbbbbbbbbbbbbbbbbbbbbKKKKKKKaaaaaabcbbaxK',
+   'KbaKKKKKKKKKKKKKKKKKKKKKKKKKKaabbbccdcbaxK',
+   '.KdcdcaaaabbbbbbbbbbbbbbbbbbbbbbbbbcccdxK.',
+   '.KcbcbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcxK.',
+   '..KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..',
+   '.....KrSSSSSSSSSSSSSSSSSSSSSSSSSSSSsK.....',
+   '.....KrtsssssSSSSSSSSSSSSSSSSSSSssssK.....',
+   '......KrRtsssssssSSSSSSSSSSSSSsssSxK......',
+   '......KrtttssssssSSSSSSSSSSSSSssssxK......',
+   '......KrttsssssssSSSSSSSSSSSSSsssSxK......',
+   '......KrtttssssssSSSSSSSSSSSSSssssxK......',
+   '......KrttsssssssSSSSSSSSSSSSSsssSsK......',
+   '......KrtttssssssSSSSSSSSSSSSSsssssK......',
+   '.......KrtsssssssSSSSSSSSSSSSSSsssK.......',
+   '.......KruuuuuuuuuuYYGgttttttttttsK.......',
+   '.......KSSSSSSSSSSSGKKfSSSSSSSSSSsK.......',
+   '.......KrsssSSSSSSSSSSSSSSSSSSSSssK.......',
+   '.......KrsssSSSSSSSSSSSSSSSSSSSSssK.......',
+   '.......KrsssSSSSSSSSSKSSSSSSSSSSssK.......',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KrssssStSSSSKKSSSSsSSSSsxK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '........KtssssStSSSSKKSSSSsSSSSssK........',
+   '.......KSSSSSSSSSSSSKKSSSSSSSSSSSSK.......',
+   '......KttuuWutttssssKKssssttuWuttsxK......',
+   '.....KtttuuuutttsssSKKSssstttuuuttsxK.....',
+   '.....KssssssssssssSSKKSSssssssssssssK.....',
+   '.....KSSSSSSSSSSSSSSKKSSSSSSSSSSSSSSK.....',
+   '.....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.....',
+  ]},
+ gig: {
+  leg: {"K":"ink0","a":"skin0","b":"skin1","c":"skin2","d":"skin3","Y":"gold6","y":"gold5","G":"gold7","n":"green0","N":"green1","m":"green2","M":"green3","r":"coral1","R":"coral2","o":"coral3","j":"ink2","k":"ink3","i":"ink4","W":"stone4","w":"stone3","v":"stone2","x":"cyan4","X":"cyan5","h":"gold1","H":"gold2","f":"brad2","g":"brad3","e":"brad4","P":"neon3","p":"neon2","q":"neon4","z":"cyan1","Z":"cyan2","t":"ink3","u":"ink4","U":"ink5","L":"coral3","l":"neon6"},
+  map: [
+   '...........KKKKKK.........',
+   '.........KKYGGGGGKK.......',
+   '........KYYYGGGGGGYK......',
+   '.......KYYYYYGGGYYYYK.....',
+   '.......KyYYYYYYYYYYYK.....',
+   '.......KyyyyyyyyyyyyK.....',
+   '.......KKKKKKKKKKKKKKKKK..',
+   '.KKKKKKKKbbcccccddK.......',
+   '.KMMMMMMKbcWWKcWWKK.......',
+   '.KmMMMMMKbcWKKcWKdK.......',
+   '.KmmmmmmKbbcccccdddK......',
+   '.KmWWWmmKbbccKKKKcK.......',
+   '.KmWmWmmKKbcKooKcK........',
+   '.KmWWWmmKKKbbbbbK.........',
+   '.KmmmmmmKrRRKKRRK.........',
+   '.KNmmmmmKrRRRRRRoK........',
+   '.KNmmmmmKrRRRRRoRoK.......',
+   '.KNmmmmmKrRRRRRRcdK.......',
+   '.KNmmmmmKrrRRRRKcddK......',
+   '.KNNmmmmKrrRRRRKxXK.......',
+   '.KnNNNNNKrrrRRRKXxK.......',
+   '.KnnnnnnKrrrRRRKKK........',
+   '.KKKKKKKKKrrRRRK..........',
+   '.........KrrrRRK..........',
+   '.........KjkkkikK.........',
+   '........KjkkkkkikK........',
+   '........KjkkKKkkikK.......',
+   '.......KjkkK.KkkkK........',
+   '.......KjkkK..KkkkK.......',
+   '......KjkkK....KkkiK......',
+   '......KjkK......KkkK......',
+   '.....KjkkK......KkkiK.....',
+   '....KWWWvK.....KWWWWvK....',
+   '....KKKKKK.....KKKKKKK....',
+  ]},
+ influencer: {
+  leg: {"K":"ink0","a":"skin0","b":"skin1","c":"skin2","d":"skin3","Y":"gold6","y":"gold5","G":"gold7","n":"green0","N":"green1","m":"green2","M":"green3","r":"coral1","R":"coral2","o":"coral3","j":"ink2","k":"ink3","i":"ink4","W":"stone4","w":"stone3","v":"stone2","x":"cyan4","X":"cyan5","h":"gold1","H":"gold2","f":"brad2","g":"brad3","e":"brad4","P":"neon3","p":"neon2","q":"neon4","z":"cyan1","Z":"cyan2","t":"ink3","u":"ink4","U":"ink5","L":"coral3","l":"neon6"},
+  map: [
+   '.........KKKKKKK..........',
+   '.......KKWWWWWWWKK........',
+   '......KWwKKKKKKKwWK.......',
+   '.....KWwK.KKKK.KwWK.......',
+   '.....KWK.KhhhhK.KWK.......',
+   '....KWwK.KhHHhK.KwWK......',
+   '....KWK.KhhhhhhK.KWK......',
+   '....KWK.KhKKKKhhK.KWK.....',
+   '....KWK.KhrRRrhhK.KWK.....',
+   '....KWwKKhfggggfhK.KwWK...',
+   '.....KWKhfgWKggWKhKKWK....',
+   '.....KWwKhffgggfgfhKwWK...',
+   '......KWKhfffKKfffhKWK....',
+   '.......KKhffKPPKfhhK......',
+   '........KhhfffffhhK.......',
+   '.........KhhKffKhK.KKK....',
+   '........KqqqKKKqqqKKxXK...',
+   '.......KqPPPqqqPPPqKXxK...',
+   '......KqPPPPPPPPPPPKfK....',
+   '......KqPPPPPPPPPPKfK.....',
+   '......KfqPPPPPPPPPfK......',
+   '.......KfKPPPPPPPPK.......',
+   '........KKggggggggK.......',
+   '.........KPPpPPPPK........',
+   '.........KPPpPPPPK........',
+   '.........KPPPpPPPK........',
+   '..........KPPpPPK.........',
+   '..........KpPPPPK.........',
+   '..........KpPPKpK.........',
+   '..........KpPK.KpK........',
+   '..........KpPK.KpK........',
+   '..........KpPK.KpK........',
+   '..........KpPK.KpK........',
+   '.........KKqqK.KqqK.......',
+   '.........KqqqK.KqqqK......',
+   '.........KKKKK.KKKKK......',
+  ]},
+ crypto: {
+  leg: {"K":"ink0","a":"skin0","b":"skin1","c":"skin2","d":"skin3","Y":"gold6","y":"gold5","G":"gold7","n":"green0","N":"green1","m":"green2","M":"green3","r":"coral1","R":"coral2","o":"coral3","j":"ink2","k":"ink3","i":"ink4","W":"stone4","w":"stone3","v":"stone2","x":"cyan4","X":"cyan5","h":"gold1","H":"gold2","f":"brad2","g":"brad3","e":"brad4","P":"neon3","p":"neon2","q":"neon4","z":"cyan1","Z":"cyan2","t":"ink3","u":"ink4","U":"ink5","L":"coral3","l":"neon6"},
+  map: [
+   '..........KKKKKKK.........',
+   '........KKzzzzzzzKK.......',
+   '.......KzZZZZZZZZzK.......',
+   '.......KzzzzzzzzzzKKKK....',
+   '.......KKKKKKKKKKKKKKKK...',
+   '.......KhhhhcccccddK......',
+   '.......KhcccccccccdK......',
+   '.......KcLLlKccLLlKLLLLlll',
+   '.......KccKKKccKKKdK......',
+   '.......KbccccccccddK......',
+   '.......KbbcccKKKKcK.......',
+   '........KbbccKWWKcK.......',
+   '.........KbbcccccK........',
+   '.........KKbbbbKK.........',
+   '......KKKtzZKKKZztKKK.....',
+   '.....KtttuuzZWWZzuutttK...',
+   '....KtUUuuuKzZWZzKuuuttK..',
+   '....KtUUuuuKzZZZzKuuuttK..',
+   '....KtUuuuuKzZXZzKuuuttK..',
+   '....KtUuuuuKzZZZzKuuuttK..',
+   '....KtuuuuuKzZZZzKuuutttK.',
+   '....KcdKuuuKzzzzzKuuuKcdK.',
+   '....KddKKKKKKKKKKKKKKKddK.',
+   '.....KK.KgggggYgggggK.KK..',
+   '........KjjjjjjjjjjjK.....',
+   '........KjjjjjKjjjjjK.....',
+   '........KjjjiK.KjjjiK.....',
+   '........KjjjiK.KjjjiK.....',
+   '........KjjjiK.KjjjiK.....',
+   '........KjjjiK.KjjjiK.....',
+   '........KjjjiK.KjjjiK.....',
+   '.......KWWWWvK.KWWWWvK....',
+   '.......KKKKKKK.KKKKKKK....',
+  ]},
+ dancerA: {
+  leg: {"K":"ink0","S":"ink1","r":"neon4","c":"cyan4"},
+  map: [
+   '.........K......',
+   '........KrK.....',
+   '........KrK.....',
+   '.......KrSK.....',
+   '.......KrSK.....',
+   '...KKK.KrSK.....',
+   '..KrSSKKSK......',
+   '..KrSSSKSK......',
+   '..KrSSSSK.......',
+   '...KrSSK........',
+   '..KrSSSSK.......',
+   '.KrSSSSSSK......',
+   '.KrSSSSSSSK.....',
+   'KrSSKSSSSScK....',
+   'KrSK.KSSSScK....',
+   'KrK..KSSSScK....',
+   '.K...KSSSScK....',
+   '.....KSSSScK....',
+   '.....KSSSSSK....',
+   '....KSSSSSScK...',
+   '....KSSKKSScK...',
+   '....KSSK.KSScK..',
+   '...KSSK...KSScK.',
+   '...KSSK....KSScK',
+   '...KSK.....KSScK',
+   '..KSSK......KSK.',
+   '..KSK.......KSK.',
+   '.KSSK.......KSSK',
+   '.KKKK.......KKKK',
+  ]},
+ dancerB: {
+  leg: {"K":"ink0","S":"ink1","r":"neon4","c":"cyan4"},
+  map: [
+   '....KKKKK.......',
+   '...KrSSSSK......',
+   '..KrSSSSSSK.....',
+   '..KrSSSSSSK.....',
+   '..KrSSSSSSK.....',
+   '...KrSSSSK......',
+   '....KrSSK.......',
+   '..KKrSSSSKK.....',
+   '.KrSSSSSSSScK...',
+   'KrSK.SSSSKKScK..',
+   'KrK..SSSSK.KScK.',
+   '.K...SSSSK..KcK.',
+   '.....SSSSK......',
+   '....KSSSSK......',
+   '....KSSSSSK.....',
+   '...KSSSSSSK.....',
+   '...KSSKKSScK....',
+   '...KSSK.KSScK...',
+   '..KSSK...KScK...',
+   '..KSK.....KScK..',
+   '.KSSK.....KSScK.',
+   '.KKKK......KKKK.',
+  ]},
+};
+for (const s of Object.values(SPR)) { for (const k in s.leg) s.leg[k] = C[s.leg[k]]; s.w = Math.max(...s.map.map(r => r.length)); s.h = s.map.length; }
+function sprite(name, x, y, flip) { const s = SPR[name]; spr(s.map, s.leg, x, y, flip); }
+
+// ===== CLUB VELVET HANGOVER : native 384x216 =====
+// Everything below is painted index-by-index into BUF; only palette colours can exist.
+const LUM = PAL.map(h => { const r = parseInt(h.slice(1, 3), 16), g = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16); return 0.3 * r + 0.55 * g + 0.15 * b; });
+// tint: re-express a colour in another ramp, `boost` steps brighter (coloured light)
+function tint(idx, ramp, boost) {
+  const R = RAMPS[ramp]; let best = 0, bd = 1e9;
+  R.forEach((h, i) => { const d = Math.abs(LUM[C[ramp + i]] - LUM[idx]); if (d < bd) { bd = d; best = i; } });
+  return C[ramp + Math.max(0, Math.min(R.length - 1, best + boost))];
+}
+const chk = (x, y) => ((x + y) & 1) === 0;
+function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+function ellipse(cx, cy, rx, ry, c) { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) { const dx = (x + .5 - cx) / rx, dy = (y + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) px(x, y, c); } }
+function star(x, y, big) { px(x, y, C.stone4); px(x - 1, y, C.stone3); px(x + 1, y, C.stone3); px(x, y - 1, C.stone3); px(x, y + 1, C.stone3); if (big) { px(x - 2, y, C.stone2); px(x + 2, y, C.stone2); px(x, y - 2, C.stone2); px(x, y + 2, C.stone2); } }
+
+// ---------- ceiling + truss ----------
+function ceiling() {
+  rect(0, 0, 384, 26, C.ink0);
+  dith(0, 20, 384, 6, C.ink0, C.ink1, 0.5);
+  hline(0, 25, 384, C.ink1);
+  // truss
+  const x0 = 120, x1 = 304;
+  hline(x0, 14, x1 - x0, C.stone0); hline(x0, 13, x1 - x0, C.ink4);
+  hline(x0, 19, x1 - x0, C.stone0); hline(x0, 20, x1 - x0, C.ink2);
+  for (let x = x0; x < x1; x += 8) { line(x, 15, x + 4, 18, C.ink4); line(x + 4, 15, x + 8, 18, C.ink3); }
+  [[168, 'neon4'], [196, 'cyan4'], [228, 'gold6'], [256, 'neon4']].forEach(([x, lens]) => {
+    rect(x - 1, 20, 3, 2, C.ink0); // bracket
+    rect(x - 3, 22, 7, 5, C.ink0); hline(x - 2, 22, 5, C.ink3); px(x - 2, 23, C.ink4);
+    hline(x - 2, 27, 5, C[lens]); px(x - 1, 27, C.stone4);
+  });
+}
+
+// ---------- tufted velvet (procedural lattice, crisp creases) ----------
+function velvet(x0, y0, w, h, ramp, ox, oy, slots) {
+  const R = RAMPS[ramp].map((_, i) => C[ramp + i]);
+  // ramp slots: [crease, base, lit, hi]
+  const [cr, ba, li, hi] = slots || (ramp === 'ink' ? [R[1], R[2], R[3], R[4]] : [R[0], R[1], R[2], R[3]]);
+  for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) {
+    const X = x - ox, Y = y - oy;
+    const a = X / 7 + Y / 5, b = X / 7 - Y / 5;
+    const fa = a - Math.floor(a), fb = b - Math.floor(b);
+    const edge = Math.min(fa, 1 - fa, fb, 1 - fb);
+    const s = fb - fa; // >0 top of puff
+    let c = ba;
+    if (edge < 0.07) c = cr;
+    else if (s > 0.55 && edge > 0.26) c = hi;
+    else if (s > 0.18) c = li;
+    else if (s < -0.5) c = cr;
+    px(x, y, c);
+  }
+  for (let k = -2; k < w / 7 + 4; k++) for (let m = -2; m < h / 5 + 4; m++) {
+    if ((k + m) & 1) continue; const bx = ox + 7 * k, by = oy + 5 * m;
+    if (bx >= x0 && bx < x0 + w - 1 && by >= y0 && by < y0 + h) { px(bx, by, C.ink0); px(bx + 1, by, C.ink0); px(bx, by - 1, hi === R[4] ? C.ink6 : C.neon5); }
+  }
+}
+
+// ---------- back bar (left) ----------
+function bottle(x, yb, h, w, ramp, label) {
+  const R = RAMPS[ramp].map((_, i) => C[ramp + i]); const n = R.length;
+  const bodyH = Math.round(h * 0.62), neckH = h - bodyH;
+  for (let j = 0; j < bodyH; j++) {
+    const y = yb - 1 - j;
+    px(x - 1, y, C.ink0); px(x + w, y, C.ink0);
+    for (let i = 0; i < w; i++) px(x + i, y, i === 0 ? R[1] : i === w - 1 ? R[1] : R[2]);
+    px(x + w - 2, y, R[Math.min(n - 1, 3)]); // glass sheen streak
+  }
+  hline(x - 1, yb - 1 - bodyH, w + 2, C.ink0); // shoulder
+  hline(x, yb - bodyH, w, R[1]);
+  const nx = x + (w >> 1) - (w > 3 ? 1 : 0), nw = w > 3 ? 2 : 1;
+  for (let j = 0; j < neckH; j++) { px(nx - 1, yb - 2 - bodyH - j, C.ink0); px(nx + nw, yb - 2 - bodyH - j, C.ink0); for (let i = 0; i < nw; i++) px(nx + i, yb - 2 - bodyH - j, R[2]); }
+  hline(nx - 1, yb - 2 - h, nw + 2, C.ink0); for (let i = 0; i < nw; i++) px(nx + i, yb - 1 - h, C.gold6); // cap
+  if (label) { const ly = yb - 2 - (bodyH >> 1); hline(x, ly, w, C[label]); hline(x, ly + 1, w, C[label]); px(x, ly + 1, C.stone2); }
+}
+function backBar() {
+  // dark wood panelling
+  rect(0, 26, 148, 80, C.gold0);
+  for (let x = 6; x < 148; x += 24) { vline(x, 26, 80, C.ink0); vline(x + 1, 26, 80, C.gold1); }
+  hline(0, 26, 148, C.gold1);
+  // mirror
+  const mx = 6, my = 46, mw = 136, mh = 56;
+  rect(mx - 2, my - 2, mw + 4, mh + 4, C.gold3); hline(mx - 2, my - 2, mw + 4, C.gold5); vline(mx - 2, my - 2, mh + 4, C.gold4);
+  rect(mx, my, mw, mh, C.cyan0);
+  for (let y = my; y < my + mh; y++) for (let x = mx; x < mx + mw; x++) {
+    const d = (x - mx) + (y - my) * 0.8;
+    if (d % 46 < 12) px(x, y, C.cyan1);
+    if (d % 46 > 12 && d % 46 < 14) px(x, y, C.cyan2);
+  }
+  // shelves + bottles
+  const shelves = [60, 76, 93];
+  const kinds = [['green', 'stone3'], ['gold', null], ['cyan', 'neon4'], ['neon', 'stone3'], ['stone', 'gold6'], ['coral', null], ['ink', 'cyan4'], ['gold', 'stone3']];
+  shelves.forEach((sy, si) => {
+    let x = mx + 4 + si * 3, k = si * 3;
+    while (x < mx + mw - 8) {
+      const [ramp, lab] = kinds[k % kinds.length];
+      const w = (k % 3 === 0) ? 5 : (k % 3 === 1 ? 4 : 3);
+      const h = [14, 11, 16, 12, 9, 15][k % 6];
+      bottle(x, sy, Math.min(h, si === 2 ? 12 : 14), w, ramp, lab);
+      x += w + 3 + ((k * 7) % 4); k++;
+    }
+    hline(mx - 2, sy, mw + 4, C.gold5); hline(mx - 2, sy + 1, mw + 4, C.gold2); hline(mx - 2, sy + 2, mw + 4, C.ink0);
+  });
+}
+
+// ---------- neon ----------
+function neonGlyphs(font, s, x, y, core, ring, dead) {
+  const pts = []; let cx = x;
+  for (const ch of s) { const g = glyph(font, ch); g.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') pts.push([cx + i, y + j]); }); cx += g[0].length + 2; }
+  return pts;
+}
+function neon(pts, core, ring, glowRamp, dead) {
+  const set = new Set(pts.map(p => p[0] + ',' + p[1]));
+  if (!dead) {
+    // soft glow: ramp-shift the wall in a 3px halo, checker on the outer band
+    const halo = new Map();
+    pts.forEach(([x, y]) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const d = Math.abs(dx) + Math.abs(dy); const k = (x + dx) + ',' + (y + dy); if (!halo.has(k) || halo.get(k) > d) halo.set(k, d); } });
+    halo.forEach((d, k) => { const [x, y] = k.split(',').map(Number); if (set.has(k)) return; if (d <= 1) px(x, y, ring); else if (d <= 2 || (d <= 3 && chk(x, y))) px(x, y, tint(get(x, y), glowRamp, 2)); });
+  }
+  pts.forEach(([x, y]) => px(x, y, core));
+}
+const VIP = [
+  'X.....X..XXX..XXXXX.',
+  'X.....X...X...X....X',
+  'X.....X...X...X....X',
+  '.X...X....X...X....X',
+  '.X...X....X...XXXXX.',
+  '..X.X.....X...X.....',
+  '..X.X.....X...X.....',
+  '...X.....XXX..X.....',
+];
+
+// ---------- poster gag ----------
+function poster(x, y) {
+  const w = 36, h = 40;
+  rect(x + 1, y + 1, w, h, C.ink1); // drop shadow
+  rect(x, y, w, h, C.stone3); vline(x + w - 1, y, h, C.stone2); hline(x, y + h - 1, w, C.stone2);
+  // torn corner
+  px(x + w - 1, y + h - 1, C.ink1); px(x + w - 2, y + h - 1, C.ink1); px(x + w - 1, y + h - 2, C.ink1); px(x + w - 2, y + h - 2, C.stone1);
+  // tape
+  rect(x + 13, y - 2, 9, 4, C.stone4); hline(x + 13, y + 1, 9, C.stone2);
+  rect(x + 1, y + 2, w - 2, 1, C.neon4);
+  text(F5, 'SPEED', x + (w - textW(F5, 'SPEED')) / 2 | 0, y + 5, C.neon2);
+  const dx = x + (w - textW(F5, 'DATING')) / 2 | 0;
+  text(F5, 'DATING', dx, y + 12, C.neon2);
+  hline(dx - 2, y + 14, textW(F5, 'DATING') + 4, C.coral2); px(dx - 3, y + 15, C.coral2); px(dx + textW(F5, 'DATING') + 2, y + 13, C.coral2);
+  // hand-scrawled replacement, wobbling baseline
+  let cx = x + 2; 'PITCHING'.split('').forEach((ch, i) => { cx = text(F5, ch, cx, y + 21 + (i % 3 === 1 ? -1 : 0), C.cyan2) ; });
+  px(x + 33, y + 22, C.cyan2); px(x + 33, y + 24, C.cyan2);
+  // tiny heart + time
+  const hx = x + 29, hy = y + 5; ['.#.#.', '#####', '.###.', '..#..'].forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') px(hx + i, hy + j, C.neon3); });
+  text(F5, 'THU', x + 3, y + 31, C.ink3);
+  text(F5, '9PM', x + 20, y + 31, C.ink3);
+}
+
+// ---------- gag: 'MVP' wall, every month is Brad ----------
+function mvpWall(x, y) {
+  const head = ['.ccc.', 'cdddc', 'KKcKK', 'ccccc', '.cac.'];
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) {
+    const fx = x + k * 10, fy = y + r * 11;
+    rect(fx + 1, fy + 1, 9, 10, C.ink0);
+    rect(fx, fy, 9, 10, C.gold4); hline(fx, fy, 9, C.gold6); vline(fx, fy, 10, C.gold5);
+    rect(fx + 1, fy + 1, 7, 8, [C.neon1, C.cyan1, C.ink4][(r + k) % 3]);
+    head.forEach((row, j) => { for (let i = 0; i < 5; i++) { const ch = row[i]; if (ch !== '.') px(fx + 2 + i, fy + 3 + j, ch === 'c' ? C.brad2 : ch === 'd' ? C.brad3 : ch === 'a' ? C.brad1 : C.ink0); } });
+    px(fx + 2, fy + 5, C.stone4); // the glint, every single time
+    hline(fx + 3, fy + 8, 3, C.ink0);
+  }
+  rect(x + 6, y + 23, 18, 7, C.gold3); hline(x + 6, y + 23, 18, C.gold6); rect(x + 7, y + 24, 16, 5, C.gold5);
+  text(F5, 'MVP', x + 9, y + 24, C.gold1);
+}
+
+// ---------- VIP door ----------
+function vipDoor(x, y, w, h) {
+  rect(x - 3, y - 3, w + 6, h + 3, C.gold3); hline(x - 3, y - 3, w + 6, C.gold6); vline(x - 3, y - 3, h + 3, C.gold5); vline(x + w + 2, y - 3, h + 3, C.gold2);
+  rect(x - 1, y - 1, w + 2, h + 1, C.ink0);
+  velvet(x, y, w, h, 'neon', x + 3, y + 2, [C.ink1, C.neon0, C.neon1, C.neon2]);
+  vline(x + (w >> 1), y, h, C.ink0);
+  // handles
+  [x + (w >> 1) - 4, x + (w >> 1) + 3].forEach(hx => { rect(hx, y + 26, 2, 14, C.gold4); vline(hx, y + 26, 14, C.gold7); px(hx + 1, y + 26, C.gold8); px(hx, y + 39, C.gold2); });
+  // little plaque: MEMBERS ONLY
+  rect(x + 6, y + 6, w - 12, 9, C.gold4); rect(x + 7, y + 7, w - 14, 7, C.gold6); hline(x + 7, y + 7, w - 14, C.gold7);
+  text(F5, 'NOPE', x + (w - textW(F5, 'NOPE')) / 2 | 0, y + 8, C.gold1);
+}
+
+// ---------- floor ----------
+function carpet() {
+  rect(0, 106, 384, 110, C.ink1);
+  for (let y = 108; y < 216; y++) for (let x = 0; x < 384; x++) {
+    const u = (x + (y >> 1) * 3) % 16, v = y % 8;
+    if (v === 0 && u < 2) px(x, y, C.ink2);
+    if ((x + y * 2) % 32 === 0 && y % 4 === 2) px(x, y, C.neon0);
+  }
+  dith(0, 106, 384, 3, C.ink1, C.ink0, 0.5);
+}
+function danceFloor() {
+  const vx = 212, vy = 36, ys = [112, 118, 125, 133, 145, 160];
+  const Z = y => 1000 / (y - vy);
+  const zs = ys.map(Z), cols = 8, half = 0.68, NR = ys.length - 1;
+  const lit = (i, j) => ((i * 5 + j * 3) % 7) < 2 || (i === 4 && j === 3) || (i === 2 && j === 4);
+  const hues = ['neon', 'cyan', 'gold', 'neon'];
+  for (let y = 112; y < 160; y++) {
+    const z = Z(y); let j = 0; while (j < NR - 1 && z < zs[j + 1]) j++;
+    const rowTop = Math.ceil(vy + 1000 / zs[j]), rowBot = Math.floor(vy + 1000 / zs[j + 1]);
+    for (let x = 0; x < 384; x++) {
+      const X = (x + .5 - vx) / (y - vy);
+      if (X < -half || X > half) continue;
+      const fi = (X + half) / (2 * half) * cols, i = Math.floor(fi), fx = fi - i;
+      const gx = fx * (2 * half / cols) * (y - vy); // px into tile
+      const tw = (2 * half / cols) * (y - vy);
+      let c;
+      if (gx < 1 || y === rowTop) c = C.ink0;
+      else if (lit(i, j)) {
+        const hue = hues[(i + j * 2) % 4], R = RAMPS[hue].map((_, k) => C[hue + k]);
+        const top = y - rowTop, rh = rowBot - rowTop;
+        const g = hue === 'gold' ? 2 : 0; // gold ramp is longer
+        const inset = Math.min(top, rh - 1 - top, gx - 1, tw - gx);
+        const cx = Math.abs(gx - tw / 2) / tw, cy = Math.abs(top - rh / 2) / rh;
+        c = R[2 + g];
+        if (inset >= 1.5) c = R[3 + g];
+        if (cx < 0.18 && cy < 0.22) c = R[4 + g];
+        if (cx < 0.07 && cy < 0.12 && rh > 8) c = R[5 + g];
+        if (top >= rh - 1) c = R[1 + g];
+      } else {
+        const top = y - rowTop;
+        c = C.ink2; if (top <= 0 || gx < 2) c = C.ink3; if (gx > tw - 1.5) c = C.ink1;
+      }
+      px(x, y, c);
+    }
+  }
+  // riser on the front edge
+  for (let x = 0; x < 384; x++) { const X = (x + .5 - vx) / (160 - vy); if (X >= -half && X <= half) { px(x, 160, C.gold5); px(x, 161, C.gold2); px(x, 162, C.ink0); } }
+  // coloured spill onto the carpet around lit tiles (checker = soft)
+  for (let y = 112; y < 166; y++) for (let x = 120; x < 310; x++) {
+    const X = (x + .5 - vx) / (y - vy); const out = (Math.abs(X) - half) * (y - vy);
+    if (y >= 163 || (out > 0 && out < 9)) { const d = y >= 163 ? y - 162 : out; if (get(x, y) === C.ink1 && (d < 4 || (d < 9 && chk(x, y)))) px(x, y, d < 4 ? C.ink3 : C.ink2); }
+  }
+}
+
+// ---------- bar counter + stools ----------
+function counter() {
+  const x0 = 0, x1 = 146;
+  // top
+  hline(x0, 100, x1, C.gold7); hline(x0, 101, x1, C.gold5); rect(x0, 102, x1, 2, C.gold4); hline(x0, 104, x1, C.gold2); hline(x0, 105, x1, C.ink0);
+  for (let x = 10; x < x1; x += 31) { hline(x, 101, 6, C.gold6); px(x + 2, 100, C.gold8); }
+  vline(x1, 100, 50, C.ink0);
+  // velvet front
+  velvet(x0, 106, x1, 40, 'neon', 4, 108, [C.ink1, C.neon0, C.neon1, C.neon2]);
+  hline(x0, 106, x1, C.gold6); hline(x0, 107, x1, C.gold3);
+  // foot rail
+  hline(x0, 139, x1, C.gold7); hline(x0, 140, x1, C.gold5); hline(x0, 141, x1, C.gold3); hline(x0, 142, x1, C.ink0);
+  for (let x = 12; x < x1; x += 34) { rect(x, 142, 2, 4, C.gold3); px(x, 142, C.gold6); }
+  rect(x0, 146, x1 + 1, 4, C.ink0); dith(x0, 150, x1 + 8, 3, C.ink1, C.ink0, 0.5);
+  // warm under-glow strip
+  hline(x0, 145, x1, C.neon1);
+}
+function stool(cx) {
+  // stem
+  rect(cx - 1, 136, 3, 24, C.stone0); vline(cx, 136, 24, C.stone2); px(cx, 140, C.stone4);
+  ellipse(cx + .5, 151, 6, 1.6, C.stone0); hline(cx - 4, 150, 9, C.stone1);
+  ellipse(cx + .5, 160.5, 7, 1.8, C.ink0); hline(cx - 5, 160, 11, C.stone0); hline(cx - 3, 159, 7, C.stone1);
+  // seat
+  ellipse(cx + .5, 133, 10, 3.6, C.ink0);
+  ellipse(cx + .5, 132.5, 9, 2.6, C.neon2); hline(cx - 6, 131, 10, C.neon3); hline(cx - 4, 130, 6, C.neon4); px(cx - 3, 130, C.neon6);
+  hline(cx - 8, 134, 17, C.neon0); hline(cx - 7, 135, 15, C.ink0);
+}
+function counterProps() {
+  // tip jar "RENT"
+  const jx = 100, jy = 84, jw = 19, jh = 16;
+  rect(jx - 1, jy, jw + 2, jh, C.ink0);
+  rect(jx, jy + 1, jw, jh - 1, C.cyan1);
+  rect(jx + 1, jy + 9, jw - 2, 5, C.cyan0); // coins/notes inside
+  for (let i = 0; i < jw - 2; i += 3) { px(jx + 1 + i, jy + 12, C.gold6); px(jx + 2 + i, jy + 12, C.gold4); }
+  rect(jx + 3, jy + 10, 5, 2, C.green1); px(jx + 4, jy + 10, C.green2);
+  vline(jx + jw - 3, jy + 2, jh - 4, C.cyan4); vline(jx + jw - 2, jy + 3, 3, C.cyan5);
+  hline(jx - 1, jy - 1, jw + 2, C.ink0); hline(jx, jy, jw, C.cyan3); // rim
+  rect(jx + 1, jy + 3, jw - 3, 7, C.stone3); hline(jx + 1, jy + 9, jw - 3, C.stone1);
+  text(F5, 'RENT', jx + 2, jy + 4, C.ink1);
+  // martini
+  const mx = 60; line(mx - 4, 89, mx, 93, C.cyan3); line(mx + 4, 89, mx, 93, C.cyan2); hline(mx - 4, 89, 9, C.cyan4); hline(mx - 3, 90, 7, C.cyan2);
+  vline(mx, 94, 5, C.stone2); hline(mx - 3, 99, 7, C.stone1); px(mx + 1, 90, C.green2); px(mx + 1, 89, C.green3);
+  line(mx + 1, 90, mx + 6, 85, C.gold5); // pick
+  // shaker
+  rect(30, 87, 6, 13, C.stone1); vline(30, 87, 13, C.stone0); vline(34, 88, 11, C.stone3); rect(31, 84, 4, 3, C.stone2); px(32, 83, C.stone3);
+  hline(30, 92, 6, C.stone0); px(34, 89, C.stone4);
+}
+
+// ---------- disco ball ----------
+function disco(cx, cy, r) {
+  vline(cx, 20, cy - r - 20, C.stone0);
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+    const d = (x * x + y * y) / (r * r); if (d > 1) continue;
+    const X = cx + x, Y = cy + y;
+    const facet = ((x + 20) >> 1) + ((y + 20) >> 1);
+    const lit = -x * 0.6 - y * 0.8 + Math.sqrt(1 - d) * r * 0.4;
+    let c = lit > r * 0.6 ? C.stone4 : lit > r * 0.2 ? C.stone2 : lit > -r * 0.3 ? C.stone1 : C.stone0;
+    if (facet % 2) c = shift(c, -1);
+    if (((x + 20) & 1) === 0 && ((y + 20) & 1) === 0) c = C.ink1; // grout grid
+    if (facet % 7 === 0 && lit > -2) c = C.neon5; if (facet % 9 === 4 && lit > -2) c = C.cyan5;
+    px(X, Y, c);
+  }
+  for (let a = 0; a < 64; a++) { const t = a / 64 * Math.PI * 2; px(Math.round(cx + Math.cos(t) * (r + 0.6)), Math.round(cy + Math.sin(t) * (r + 0.6)), C.ink0); }
+  star(cx - 3, cy - 4, true);
+}
+
+// ---------- light beams (coloured, dithered edges) ----------
+function beam(sx, sy, ex, ey, wTop, wBot, ramp) {
+  const inner = [[sx - wTop, sy], [sx + wTop, sy], [ex + wBot - 4, ey], [ex - wBot + 4, ey]];
+  const outer = [[sx - wTop - 1, sy], [sx + wTop + 1, sy], [ex + wBot, ey], [ex - wBot, ey]];
+  const y0 = Math.min(sy, ey), y1 = Math.max(sy, ey);
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < 384; x++) {
+    if (inPoly(x + .5, y + .5, inner)) { if (chk(x, y) && (y & 1)) px(x, y, tint(get(x, y), ramp, 1)); }
+    
+  }
+  // pool on floor
+  for (let y = ey - 5; y <= ey + 5; y++) for (let x = ex - wBot - 2; x <= ex + wBot + 2; x++) {
+    const dx = (x - ex) / (wBot + 2), dy = (y - ey) / 5.5; const d = dx * dx + dy * dy;
+    if (d < 0.35) px(x, y, tint(get(x, y), ramp, 1)); else if (d < 0.8 && chk(x, y)) px(x, y, tint(get(x, y), ramp, 1));
+  }
+}
+
+// ---------- vignette (ramp shift, checker band) ----------
+function vignette() {
+  for (let y = 11; y < 216; y++) for (let x = 0; x < 384; x++) {
+    const dx = (x - 200) / 230, dy = (y - 110) / 150; const d = dx * dx + dy * dy;
+    if (d > 0.78 || (d > 0.66 && chk(x, y))) BUF[y * W + x] = shift(BUF[y * W + x], -1);
+  }
+}
+
+// ---------- rope + stanchions ----------
+function stanchion(x, yb) {
+  ellipse(x + 1, yb, 6, 1.8, C.ink0); hline(x - 3, yb - 1, 9, C.gold4); hline(x - 2, yb - 2, 7, C.gold6);
+  rect(x, yb - 30, 3, 28, C.gold4); vline(x, yb - 30, 28, C.gold6); vline(x + 2, yb - 30, 28, C.gold2); px(x, yb - 24, C.gold8);
+  rect(x - 1, yb - 35, 5, 5, C.gold5); hline(x, yb - 36, 3, C.gold6); px(x, yb - 34, C.gold8); px(x + 3, yb - 32, C.gold3); px(x - 1, yb - 35, C.ink0); px(x + 3, yb - 35, C.ink0);
+}
+function rope(x0, x1, y, sag) {
+  for (let x = x0; x <= x1; x++) {
+    const t = (x - x0) / (x1 - x0); const yy = Math.round(y + sag * 4 * t * (1 - t));
+    px(x, yy - 1, C.coral3); px(x, yy, C.coral2); px(x, yy + 1, C.coral1); px(x, yy + 2, C.coral0);
+  }
+}
+
+// ---------- UI ----------
+function hud() {
+  rect(0, 0, 384, 11, C.ink0); hline(0, 10, 384, C.ink3); hline(0, 11, 384, C.ink0);
+  text(F7, 'Club Velvet Hangover', 5, 1, C.neon5, C.neon0);
+  // cash
+  let x = 262;
+  ellipse(x + 3, 5, 3.5, 3.5, C.gold4); ellipse(x + 3, 4.6, 3, 3, C.gold6); px(x + 2, 3, C.gold8); px(x + 3, 4, C.gold3); px(x + 3, 6, C.gold3);
+  x = text(F7, '$420', x + 9, 1, C.green2, C.green0);
+  // hours (hourglass)
+  x += 10; const hg = ['#####', '.#c#.', '..#..', '.#c#.', '#####'];
+  hg.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] !== '.') px(x + i, 3 + j, r[i] === 'c' ? C.gold6 : C.cyan4); });
+  x = text(F7, '14 hrs', x + 8, 1, C.cyan4, C.cyan1);
+  text(F5, 'WK 3', x + 9, 3, C.stone1);
+}
+function sunburst(x, y, w, h) {
+  const cx = x + w / 2, cy = y + h - 6;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const a = Math.atan2(y + j - cy, x + i - cx) * 180 / Math.PI;
+    const ray = Math.floor((a + 360) / 15) % 2;
+    let c = ray ? C.neon1 : C.ink3;
+    const dist = Math.hypot(x + i - cx, y + j - cy);
+    if (dist < 18) c = ray ? C.neon2 : C.neon1;
+    px(x + i, y + j, c);
+  }
+}
+function frame(x, y, w, h) {
+  rect(x - 3, y - 3, w + 6, h + 6, C.ink0);
+  rect(x - 2, y - 2, w + 4, h + 4, C.gold4); hline(x - 2, y - 2, w + 4, C.gold7); vline(x - 2, y - 2, h + 4, C.gold6);
+  hline(x - 2, y + h + 1, w + 4, C.gold2); vline(x + w + 1, y - 2, h + 4, C.gold3);
+  rect(x - 1, y - 1, w + 2, h + 2, C.ink0);
+  [[x - 3, y - 3], [x + w + 1, y - 3], [x - 3, y + h + 1], [x + w + 1, y + h + 1]].forEach(([a, b]) => { rect(a, b, 2, 2, C.gold6); px(a, b, C.gold8); });
+}
+function richText(s, x, y) {
+  // {word} = hot pink, [word] = cyan
+  let col = C.stone3;
+  for (const part of s.split(/([{}\[\]])/)) {
+    if (part === '{') { col = C.neon4; continue; } if (part === '[') { col = C.cyan4; continue; }
+    if (part === '}' || part === ']') { col = C.stone3; continue; }
+    x = text(F7, part, x, y, col, C.ink0) + 1;
+  }
+}
+const LINES = [
+  ['Welcome to {Club Velvet Hangover}, hustler!', 'stone3'],
+  ["Cover is [two hours] plus whatever's left of", 'stone3'],
+  ['your {dignity}. Brad takes cash, cards and', 'stone3'],
+  ['compliments about his mum.', 'stone3'],
+];
+function dialogue(talk) {
+  // portrait
+  const px0 = 7, py0 = 160;
+  frame(px0, py0, 48, 51);
+  sunburst(px0, py0, 48, 51);
+  sprite('chipPortrait', px0, py0);
+  // box
+  const bx = 62, by = 165, bw = 316, bh = 47;
+  rect(bx - 2, by - 2, bw + 4, bh + 4, C.ink0);
+  rect(bx - 1, by - 1, bw + 2, bh + 2, C.gold5); hline(bx - 1, by - 1, bw + 2, C.gold7); hline(bx - 1, by + bh, bw + 2, C.gold3);
+  rect(bx, by, bw, bh, C.ink1); hline(bx, by, bw, C.ink3); vline(bx, by, bh, C.ink2);
+  dith(bx + 1, by + bh - 4, bw - 1, 4, C.ink1, C.ink0, 0.5);
+  // name tab
+  const nt = 'CHIP SHIMMER', tw = textW(F5, nt) + 8;
+  rect(bx + 6, by - 8, tw + 2, 9, C.ink0); rect(bx + 7, by - 7, tw, 8, C.neon2); hline(bx + 7, by - 7, tw, C.neon4); px(bx + 7, by - 7, C.neon6);
+  text(F5, nt, bx + 11, by - 5, C.stone4, C.neon0);
+  LINES.forEach(([s, c], i) => richText(s, bx + 8, by + 6 + i * 10));
+  // highlight words (game-show emphasis)
+  // continue arrow
+  const ax = bx + bw - 12, ay = by + bh - 9;
+  ['#####', '.###.', '..#..'].forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') px(ax + i, ay + j, C.gold6); });
+  hline(ax, ay + 4, 5, C.gold3);
+}
+
+// ---------- compose ----------
+function drawClub() {
+  surface(384, 216, C.ink0);
+  ceiling();
+  // walls
+  velvet(148, 26, 236, 80, 'ink', 151, 28);
+  backBar();
+  rect(146, 26, 3, 80, C.gold2); vline(147, 26, 80, C.gold4); // pilaster between bar and velvet
+  // wainscot
+  rect(148, 98, 236, 8, C.ink1); hline(148, 98, 236, C.gold4); hline(148, 99, 236, C.gold2);
+  // neon NO REGRETS (NO is dead)
+  const no = neonGlyphs(F7, 'NO', 22, 31), re = neonGlyphs(F7, 'REGRETS', 46, 31);
+  neon(no, C.neon1, null, 'neon', true); no.forEach(([x, y]) => { if (chk(x, y)) px(x, y, C.ink5); });
+  neon(re, C.neon6, C.neon4, 'neon', false);
+  // flickering S: half-lit
+  // VIP sign + door
+  const vipPts = []; VIP.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === 'X') vipPts.push([336 + i, 30 + j]); });
+  vipDoor(326, 46, 40, 52);
+  neon(vipPts, C.cyan5, C.cyan4, 'cyan', false);
+  poster(270, 40);
+  mvpWall(222, 42);
+  // floor
+  carpet();
+  danceFloor();
+  // dancers (backlit silhouettes)
+  sprite('dancerA', 172, 96); sprite('dancerB', 204, 101, true); sprite('dancerA', 250, 98, true);
+  disco(212, 40, 8);
+  beam(168, 28, 190, 136, 2, 16, 'neon');
+  beam(256, 28, 238, 132, 2, 16, 'cyan');
+  // reflected specks from the ball, placed by hand
+  [[160, 52, 'neon5'], [178, 70, 'cyan5'], [246, 58, 'neon5'], [262, 84, 'stone3'], [190, 88, 'cyan5'], [300, 64, 'neon5'], [232, 32, 'stone3'], [150, 36, 'cyan5']].forEach(([x, y, c]) => { px(x, y, C[c]); px(x + 1, y, C[c]); });
+  star(286, 30, false); star(150, 80, false);
+  counter(); counterProps();
+  stool(26); stool(72); stool(118);
+  // rope line
+  stanchion(270, 161); stanchion(302, 161);
+  rope(273, 302, 130, 9);
+  // cyan spill from the VIP sign grounds Brad
+  for (let y = 150; y < 166; y++) for (let x = 292; x < 372; x++) { const dx = (x - 330) / 38, dy = (y - 159) / 6; const d = dx * dx + dy * dy; if (d < 0.45 || (d < 1 && chk(x, y))) px(x, y, tint(get(x, y), 'cyan', 1)); }
+  // characters
+  sprite('bradIdle', 306, 88);
+  sprite('gig', 232, 127);
+  vignette();
+  // FX after vignette so they stay bright
+  star(321, 98, false); // Brad's lens glint
+  dialogue();
+  hud();
+}
+
+// ===== SPRITE SHEET + PALETTE CARDS =====
+const CELLS = [['chipIdle', 'CHIP IDLE'], ['chipTalk', 'CHIP TALK'], ['bradIdle', 'BRAD IDLE'], ['bradPeer', 'BRAD PEER'], ['gig', 'GIG GOBLIN'], ['influencer', 'INFLUENCER'], ['crypto', 'CRYPTO BRO'], ['chipPortrait', 'PORTRAIT']];
+function drawSheet() {
+  surface(CELLS.reduce((x, [n, l]) => x + Math.max(SPR[n].w, textW(F5, l)) + 9, 8) - 1, 112, C.ink1);
+  text(F5, 'HUSTLE TOWN  SPRITES V0.2  NATIVE PIXELS', 8, 5, C.stone2);
+  const cells = CELLS;
+  let x = 8; const base = 92;
+  cells.forEach(([n, label]) => {
+    const s = SPR[n]; const w = Math.max(s.w, textW(F5, label));
+    const sx = x + ((w - s.w) >> 1);
+    if (n !== 'chipPortrait') { ellipse(sx + s.w / 2, base, s.w / 2 + 1, 2, C.ink0); sprite(n, sx, base - s.h + 1); }
+    else { sunburst(sx, base - s.h + 1, s.w, s.h); sprite(n, sx, base - s.h + 1); }
+    text(F5, label, x + ((w - textW(F5, label)) >> 1), base + 6, C.stone3);
+    text(F5, s.w + 'X' + s.h, x + ((w - textW(F5, s.w + 'X' + s.h)) >> 1), base + 12, C.ink5);
+    x += w + 9;
+  });
+}
+function drawPalette() {
+  const names = Object.keys(RAMPS); const sw = 30, sh = 16, lw = 34;
+  surface(lw + 9 * (sw + 2) + 10, 22 + names.length * (sh + 9), C.ink1);
+  text(F5, 'HUSTLE TOWN MASTER PALETTE V0.2  ' + PAL.length + ' COLOURS  RAMPS DARK TO LIGHT', 6, 5, C.stone2);
+  names.forEach((r, j) => {
+    const y = 16 + j * (sh + 9);
+    text(F5, r.toUpperCase(), 6, y + 5, C.stone3);
+    RAMPS[r].forEach((hex, i) => {
+      const x = lw + i * (sw + 2);
+      rect(x - 1, y - 1, sw + 2, sh + 2, C.ink0); rect(x, y, sw, sh, C[r + i]);
+      text(F5, hex.slice(1), x + 1, y + sh + 2, C.stone1);
+      if (HOME[C[r + i]].ramp !== r) { px(x + sw - 3, y + 2, C.ink0); px(x + sw - 2, y + 2, C.ink0); px(x + sw - 3, y + 3, C.ink0); } // shared colour
+    });
+  });
+}
+
+function render() {
+  const mode = (location.hash || '#club').slice(1);
+  if (mode === 'sprites') drawSheet(); else if (mode === 'palette') drawPalette(); else drawClub();
+  const q = new URLSearchParams(location.search);
+  const fit = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
+  blit(document.getElementById('c'), +q.get('scale') || fit);
+  if (q.has('clean')) document.getElementById('nav').style.display = 'none';
+}
+addEventListener('hashchange', render); addEventListener('resize', render); render();
+</script>
+</body>
+</html>

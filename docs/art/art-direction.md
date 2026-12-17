@@ -1,96 +1,140 @@
-# Hustle Town: Art Direction Proposal v0.1
+# Hustle Town: Art Direction v0.2 (VGA pixel)
 
-Look at `explorations/2d-flat.png` and `explorations/3d-toon.png` first. Both show the same scene: Club Velvet Hangover, Chip Shimmer, bouncer "Brad" and a strip of the board.
+See `explorations/pixel-club.png`, `pixel-sprites.png` and `palette.png`; `pixel-club.html` renders all three offline. Round 1 is in `explorations/archive/`.
 
-## Visual pillars
-1. **Ludicrous but legible.** Every screen reads in one second: a big silhouette, one hero gag, then small background gags.
-2. **Sleazy-glam, never explicit.** Innuendo lives in props, signs and posture (martini olives, tan lines).
-3. **Neon after dark, candy by day.** Saturated colour on deep plum. Every location gets one dominant hue.
-4. **Everything reacts.** Idle wobble, squash on click, Chip pops in with every outcome.
+## Pillars
+1. **Placed, not generated.** Every pixel is deliberate. A screen reads in one second at 1×.
+2. **Caricature with a face.** Big silhouettes; faces act in 3–5 px.
+3. **Warm dark, neon light.** Plum shadows and a gold key light. Magenta and cyan are light sources, not fills.
+4. **Gag density.** At least three jokes per room. The club has:
+   - a "NO REGRETS" neon with a dead "NO"
+   - a SPEED ~~DATING~~ PITCHING poster
+   - a RENT tip jar, an MVP wall where every frame is Brad, and a VIP plaque reading "NOPE"
+5. **Cheeky, never explicit.**
 
-## Palette
-| Role | Name | Hex |
+## Resolution
+- **Native 384×216 (16:9)**, square pixels, integer scaling only (3×, 5× = 1080p, 10× = 4K). Letterbox the remainder.
+- Not 320×200: it is 16:10 and letterboxes everywhere. 384×216 adds 20% more width for HUD and gags.
+- Layout: 11 px HUD, full-frame scene, dialogue panel over y 158–214.
+- Render to an indexed buffer, nearest-neighbour blit. No rotation, no non-integer scaling, no sub-pixel positions.
+
+## Palette (54 colours, 10 ramps, dark → light)
+| Ramp | Use | Hex |
 |---|---|---|
-| Ground / shadow | Midnight Plum | `#2A0F3D` |
-| Outline / ink | Hangover Ink | `#1B0B2A` |
-| Hero | Hangover Magenta | `#E8218C` |
-| Neon pink | Velvet Glow | `#FF4FB0` |
-| Accent | Chip Gold | `#FFC83D` |
-| Accent | Neon Cyan | `#19E3D8` |
-| Warm | Tangerine | `#FF7A2F` |
-| Skin, Chip | Spray-Tan | `#F59A3C` |
-| Money / good | | `#7BE0A3` |
-| Bad / alert | Hot Coral | `#FF5A6E` |
-| Paper / bubbles | Cream | `#FFF1D6` |
+| ink | shadows, velvet | 0B0716 1B0B2A 2A0F3D 3E1655 57206E 733186 934A9C B874B4 |
+| neon | hero magenta | 4A0A3E 7E0E56 B8186E E8218C FF4FB0 FF8FC8 FFD0E6 |
+| gold | wood → brass → gold | 2B1218 4A1E1E 74301F A04A24 CB6F2A EE9A31 FFC83D FFE27E FFF6C8 |
+| tan | Chip's tan | 74301F B4471E E2692A F79039 FFB866 FFDDB0 |
+| brad | deep skin | 2B1218 4A1E1E 6E3A26 955A38 BC8156 |
+| skin | light/medium skin | 6E3A26 B06A4C DC9F7A F6CBA6 |
+| cyan | neon, glass | 0A2238 0B3F57 0E7380 12B3B4 19E3D8 9DFFF2 |
+| green | money | 1F5A44 3FAE6E 7BE0A3 CFF8D8 |
+| coral | alerts, rope | 5E0F24 A81E3A E03A50 FF5A6E |
+| stone | chrome, silver, paper | 5F4E6B 9C8798 D2BCB0 FFF1D6 FFFFFF |
 
-Rule: ≤5 hues per screen, plus Ink and Cream.
+**From round 1:** every hero colour survives as a ramp step. Tangerine and Spray-Tan merge into tan and gold.
 
-## Shape language and outlines
-- Rounded rectangles and blobs; no sharp corners except gags (a pointy tie).
-- A thick, uniform Ink outline (about 4–5 px at 1280 wide, 3 px for details). In 3D this is an inverted-hull outline.
-- Flat fills plus **one** shade shape and **one** highlight. No gradients on characters. Dots and halftone are allowed on fabric and furniture.
-- Bubbles and signs are cream with a thick outline and a tail.
+**Rules**
+- Hue-shift every ramp: darks lean violet, lights lean yellow or pink. Never mix in black or white.
+- Use 3–4 steps per material. Skip steps for contrast.
+- **Light = ramp shift.** Coloured light re-expresses the surface in the light's ramp, +1 or +2 steps.
+- One dominant ramp per room, plus at most two neon light hues and the gold key.
+- The shared dark ends (wood, Brad, tan) glue characters to sets.
 
-## Character proportions
-- **Chibi-chunky: 2.5 heads tall.** Head is 40% of the body.
-- Huge grin or sunglasses, tiny hands and feet, oversized props (mic, chain, hat).
-- Shopkeepers are silhouette archetypes: wide, tall-thin, round.
-- **Chip Shimmer:** pompadour, a pale tan-line band, a too-white grin, a raised eyebrow, a sparkle jacket and a mic.
+## Dithering and anti-aliasing
+- Dither **only light**: halos, beams, pools, vignette and UI fades. Use 50% checker, or ordered 25/50/75 bands no wider than 6 px. No noise or error diffusion.
+- No dithering on skin; texture is placed as 2–3 px clusters.
+- Anti-aliasing: manual, one tone, large curves only. Never AA against transparency.
+- **Banned:**
+  - pillow shading
+  - orphan pixels (except glints)
+  - uneven line steps
+  - banding
+  - smooth gradients
+  - downscaled high-resolution art
 
-### Six avatar archetypes
-1. **Gig Goblin**: delivery backpack, helmet, always rushing.
-2. **Influencer**: ring light as halo, phone fused to hand.
-3. **Crypto Bro**: gilet, laser eyes, rocket cufflinks.
-4. **Landlord Larry**: monocle, key ring, tiny moustache.
-5. **Wellness Guru**: linen, kombucha, smug aura.
-6. **Basement Dweller**: dressing gown, controller, cat.
+## Outlines
+- **Characters:** ink0 silhouette; interior lines use the darkest local step. On lit edges the inner pixel becomes the room's rim light (Brad: magenta and cyan). Black clothing may merge with its outline.
+- **Props:** hero props outlined; architecture separated by value.
+- **UI:** ink0 plus a gold bevel, with corner studs.
 
-## Typography (free, open licence)
-- **Display: Lilita One**, SIL OFL 1.1 (titles, signs, Chip's name).
-- **UI / body: Fredoka**, SIL OFL 1.1 (buttons, numbers, bubbles).
-- **Accent, gag text: Bangers**, SIL OFL 1.1 (sparingly: "VIRAL!", stamps).
-- Fonts are bundled locally (woff2) in production. The explorations fall back to a heavy system sans because they must run offline.
+## Characters
+- **Proportions:** caricature at 3–4 heads, with oversized heads, hands and props. One signature read each:
+  - **Chip:** silver quiff, tanning-goggle lines, too-white grin, squint and raised brow, sequins, mic.
+  - **Brad:** slab jaw, no neck, tiny shades with a glint, MUM forearm, chunky gold chain.
+- **Sizes:**
 
-## UI style and animation principles
-- **UI is a game show.** Pill buttons, a "marquee" frame for the HUD (cash, hours) and chunky sticker panels.
-- A button press squashes (scale 0.92 → 1.05 → 1) in about 180 ms.
-- **Squash and stretch** on every character: idle breathe (2–3 s loop), anticipation before a reaction, overshoot on arrival.
-- Chip pops from the corner bubble with a bounce; his text types in.
-- Money numbers tick up and burst coins. Burnout adds a screen desaturation.
-- Keep ambient motion (neon flicker) low-amplitude.
-- Respect `prefers-reduced-motion`: keep only press feedback.
+| Asset | Size (px) |
+|---|---|
+| Portrait | 48×51 |
+| Chip | 26×49 |
+| Brad | 42×73 (scale is the joke) |
+| Avatars | 26×33–40 |
+| Shopkeepers | ≤ 32×56 |
+| Background extras | ≤ 16×32 rim-lit silhouettes |
 
-## 2D flat vs 3D toon
-| | **2D flat** | **3D toon (clay diorama)** |
-|---|---|---|
-| Look | Bold, graphic, sticker-like. Closest to the comedic "cartoon" feel and best for gag legibility. | Tactile, claymation, charming. Strong "toy diorama" appeal. The orbiting camera gives "wow". |
-| AI pipeline | Strong fit. Generate backgrounds and characters as separate layers. Cut out, tidy, animate with rig or tweens. | Harder. AI image to 3D (image-to-mesh) is inconsistent, and the output needs retopo and cleanup. Or hand-build from primitives, as in the exploration. |
-| Consistency risk | **Medium.** Controlled by a style sheet, a locked prompt and a LoRA. | **High.** Mesh quality, topology and materials vary. Eyes and hands often fail. |
-| Browser perf | Excellent. Static images and CSS/Canvas, low memory. | Fine on desktop. Mobile needs budgets (≤150k tris/scene, texture atlases). Three.js adds about 600 KB. |
-| Cost (rough) | Low: about 12 locations + 12 shopkeepers + 6 avatars + Chip ≈ 40–60 hero images, plus expressions. | Medium to high: about 25 modelled characters/sets, rigging, QA, plus technical-art time. |
+- Eyes are 1–3 px; the mouth carries the expression.
 
-## Keeping AI art consistent
-1. **Style reference sheet** (the "bible"): approved Chip, bouncer, avatar and location images. Locked palette, outline weight, eye style and proportions. Every generation uses 2–3 of these as image references.
-2. **Fixed prompt template** (below). Only the `{subject}` slots change. Same negative prompt always.
-3. **Style LoRA** (about 30 approved images) if allowed. Pin and record seed and model version per asset.
-4. **Post-processing:** palette-snap to the 11 hex values, add or redraw the Ink outline in vector or shader, cut backgrounds, and normalise size and baseline. A human checks hands, eyes and text. AI-rendered text is always replaced with real fonts.
-5. **Review gate:** every asset is compared against the sheet side by side before it enters the repo.
+## Fonts (open licence only)
+- The mockup uses in-house glyphs: **Velvet 7** (proportional, cap 7, 10 px leading) and **Sign 5** (3×5 caps).
+- **Option A:** extend our own glyphs.
+- **Option B:** Pixel Operator, CC0 1.0 (https://notabug.org/HarvettFox96/ttf-pixeloperator). Confirm the readme, because some mirrors mislabel it.
+- **Option C:** Silkscreen or Pixelify Sans (SIL OFL) for HUD caps.
+- Text is always native, with a 1 px ink0 shadow. Pink marks stakes; cyan marks costs.
+
+## Animation budgets
+Animate on 2s (8–12 fps). No sub-pixel tweening.
+
+| Asset | Frames |
+|---|---|
+| Idle | 2–4 (1 px breath, mic bob) |
+| Talk | 2–3 mouth shapes + 1 gesture (see Chip talk, Brad peer) |
+| Portrait | 3 mouths, blink, 4 expressions |
+| Avatar walk | 6 |
+| React | 4–6 |
+| Room loops | ≤ 3 per room, 2–4 frames each (neon flicker, sparkle, dancer bounce) |
+
+Budget: about 16 frames per avatar, about 60 per room.
+
+## AI pipeline for pixel art
+General diffusion fakes pixel art (drifting grid, hundreds of colours). Use pixel-native tools for drafts. **Nothing ships raw.**
+
+1. **Generate drafts.**
+   - **Retro Diffusion:** pixel-native models trained at ≤256 px, colour-limited, Aseprite extension, per-image API. https://astropulse.itch.io/retrodiffusionai, https://replicate.com/retro-diffusion/rd-plus
+   - **PixelLab:** characters, 4/8-direction rotation, skeleton animation, Aseprite plugin. https://www.pixellab.ai
+   - Use them for block-ins, props and walk drafts. Never for hero faces, text or UI.
+2. **Downscale to native.** Detect the true pixel size and downscale nearest-neighbour. Reject anything off-grid.
+3. **Quantise to the master palette.** Nearest colour in OKLab, no dithering; a script flags off-ramp pixels.
+4. **Clean up in Aseprite.**
+   - By hand: silhouette, outlines and orphans; redraw faces and hands; replace any text with our fonts.
+   - By script:
+     - zero off-palette pixels
+     - ≤ 12 colours per avatar
+     - orphan finder
+     - size and baseline check
+5. **Consistency gate.** Compare against the bible sheet at 1× and 3× with these tests:
+   - silhouette (filled black)
+   - greyscale value
+   - room-ramp check
+   - "does the face act?"
+6. **Record** the prompt, seed and model, and commit the cleaned `.aseprite` file.
+
+Expect 30–50% savings on sets and props. Characters stay hand-finished.
 
 ## Prompt templates
-**Shared style block (S):** `flat vector illustration, thick uniform dark plum outline, bold saturated neon palette of magenta #E8218C, cyan #19E3D8, gold #FFC83D, tangerine #FF7A2F on deep plum #2A0F3D, chunky rounded shapes, cheeky satirical cartoon, suggestive but family-safe, no text, no nudity`
+**S:** `pixel art, late-80s VGA adventure game, 256-colour hand-painted look, chunky pixels, hue-shifted ramps, dithering only in lighting, warm plum shadows, magenta and cyan neon accents, satirical caricature, no text`
 
-1. **Location interior:** `{S}. Full-screen interior of "{location}", a satirical {one-line gag}, wide 16:10 composition, empty foreground space for UI, shopkeeper counter on the right, three small background gags: {gag1}, {gag2}, {gag3}.`
-2. **Shopkeeper:** `{S}. Full-body character, 2.5 heads tall, chunky proportions, {archetype} shopkeeper, {outfit}, {signature prop}, expression: {expression}, plain flat background, front 3/4 view, same style as reference image.`
-3. **Avatar archetype:** `{S}. Small chibi pawn character, 2.5 heads tall, {archetype}, {2 signature props}, neutral pose, turnaround-friendly, transparent-style plain background, readable at 96 px.`
-4. **Chip Shimmer expression:** `{S}. Chip Shimmer, over-tanned game-show host, sparkle jacket, white pompadour, huge grin, microphone, same character as reference, expression: {smug / shocked / delighted / fake-sympathetic}, circular portrait crop, sunburst background.`
+**Negative:** `anti-aliased, blurry, smooth gradient, 3D render, photo, noise, text, watermark, nudity`
 
-For 3D, replace S with: `chunky claymation toy figure, toon-shaded, soft rounded forms, googly eyes, studio lit diorama, same palette`.
+1. **Location:** `{S}. Interior of {location}, 384x216, side view, clear floor band, hero prop {prop}, gags {g1}, {g2}, {g3}, {neon} rim light.`
+2. **Character:** `{S}. Full-body caricature, {h}px tall, 3.5 heads, {archetype}, {props}, expression {expr}, 3/4 facing right, selective dark outline, transparent background.`
+3. **Prop:** `{S}. Single prop {w}x{h}px, {object}, dark outline, light from upper left.`
+4. **Animation (PixelLab):** `{action}, {n} frames, same palette and proportions.`
 
-## Recommendation
-**Commit to 2D flat for the shipped game, with a light 3D touch.** It is the best fit for AI production, consistency, browser performance and gag legibility. Keep the **3D toon style for marketing and one hero moment** (for example the title screen or victory screen) built from primitives, where it is cheap and delightful. Run a one-week **prototype gate**: generate 5 shopkeepers with the template and judge consistency before locking.
-
-## Open questions for the Director
-1. Is the 2D-first plus 3D-hero hybrid acceptable, or do you want a pure 3D commitment?
-2. How spicy should the visual innuendo go for the "spicy" text mode? Does the mild mode also swap props and signs?
-3. Which AI tools are approved, and is training a style LoRA allowed?
-4. Mobile browser as a first-class target? That affects the 3D decision.
+## Open questions
+1. Lock 384×216, or go chunkier with 320×180 (6× = 1080p)?
+2. Fonts: our own glyphs or Pixel Operator?
+3. Approve a paid generator (Retro Diffusion about $0.03–0.06 per image; PixelLab is a subscription)?
+4. Mild mode: swap gag signage?
+5. Talking portraits for every shopkeeper, or Chip only?
+6. Is mobile portrait a target?

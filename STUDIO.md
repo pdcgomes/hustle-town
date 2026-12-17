@@ -6,9 +6,9 @@
 **Director:** Pedro · **Co-Producer:** main Claude session
 
 ## In progress
-- Art r2: VGA-era pixel art direction (club scene, sprites, palette) → `docs/art/` (Opus)
 
 ## Awaiting Director review
+- Art r2 pixel direction: 384×216 native (5× = 1080p), 54-colour master palette; `docs/art/explorations/pixel-club.png`, `pixel-sprites.png`, `palette.png`, `docs/art/art-direction.md`
 - Economy v1: content data + `tools/econ/model.py` + `docs/design/economy.md` (wins in weeks 12–16 by strategy; autopilot never wins)
 - Contract amendments v0.2 (bottom of `game-data.md`)
 - Writing v1: `docs/writing/voice-guide.md`, `docs/writing/locations.md`, `events.json`, `barks.json`. 
