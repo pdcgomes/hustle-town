@@ -6,9 +6,10 @@
 **Director:** Pedro · **Co-Producer:** main Claude session
 
 ## In progress
-- Art: art direction proposal + 2D/3D style explorations → `docs/art/` (Sonnet agent)
+- _(none)_
 
 ## Awaiting Director review
+- Art direction proposal + 2D/3D explorations: `docs/art/` (recommends 2D flat; 3D for hero screens)
 - Contracts v0.1: `docs/contracts/game-data.md`, `docs/contracts/engine-api.md`
 
 ## Up next (M0)
