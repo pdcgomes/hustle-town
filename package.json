@@ -1,0 +1,6 @@
+{
+  "name": "hustle-town",
+  "private": true,
+  "packageManager": "pnpm@9",
+  "scripts": {}
+}

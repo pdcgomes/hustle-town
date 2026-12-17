@@ -1,0 +1,11 @@
+# Decision log
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-17 | Original IP in the life-sim genre; working title **Hustle Town** | Avoid remake IP; freedom to expand |
+| 2026-12-17 | Browser first (TypeScript); wrap later (Tauri/Capacitor) | Easy to share |
+| 2026-12-17 | Tone: Larry-level innuendo; every string has spicy/mild variants for a later setting | Cheap now, expensive to retrofit |
+| 2026-12-17 | 2–6 players; online uses simultaneous week planning | Avoid 6-player downtime |
+| 2026-12-17 | AI-generated art; explore 2D flat vs 3D toon before locking | Director open to 3D |
+| 2026-12-17 | Online: Cloudflare Durable Object room is source of truth (log, ordering, hidden plans); player Host runs the table only; no P2P in v1 | Host migration becomes trivial; $0 to run; see network-architecture.md |
+| 2026-12-17 | Studio state lives in repo files (STUDIO.md, decisions, contracts) | Cheapest shared memory across agents/sessions |
