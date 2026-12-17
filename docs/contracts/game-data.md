@@ -1,4 +1,4 @@
-# Contract: Game data (v0.1, draft)
+# Contract: Game data (v0.2, draft)
 
 **Owners:** Design (structure), Writing (text). **Consumers:** engine, client, bots, simulator.
 Status: **DRAFT, awaiting Director review.** Changes after lock need a line in `docs/decisions.md`.
@@ -190,3 +190,21 @@ packages/content/data/
       "tags": ["social"] } ],
   "jobs": ["bartender", "bouncer"] }
 ```
+
+## Amendments v0.2 (from the Economy and Writing passes; to be merged inline when the contract is locked)
+1. **Text placeholders:** a `Txt` may contain `{player}`, `{target}`, `{amount}`, `{place}`, `{item}`. The engine supplies the values in event payloads.
+2. **`LocationDef.tagline: Txt`:** 3–5 words for the board tile.
+3. **Bark sub-triggers:** `BarkDef.trigger` is an event `e`, optionally followed by `:qualifier`. Lookup tries `e:qualifier` first, then `e`. Qualifiers: `asset-moved:moon|crash`, `interacted:landed|blocked`, `deal-answered:accepted|declined`, `step-failed:<why>`. Non-engine triggers: `game-start`, `player-last`.
+4. **`step-failed.why` enum:** `broke | unqualified | closed | no-time | job-full | blocked | invalid`.
+5. **World modifiers instead of free-form flags:** `EventDef.modifiers?` applies while the event is active (`durationWeeks`):
+   `{ rentPct?: number; wagePct?: number; wageJobs?: Id[]; gigPayPct?: number; closed?: Id[]; hoursDelta?: number; vibesPerWeek?: number }`.
+   Writing's flags map like this: `rent-up-20` → `rentPct: 20`; `burger-bunker-closed` → `closed: ["burger-bunker"]`; `internet-down` → gigs and `post` actions unavailable (`closed: ["gig-o-matic-hq", "content-house"]`); `grind-fortnight` / `foam-party` → `wagePct` / `vibesPerWeek`. Flags remain for per-player state only.
+6. **Rolls on `target: 'all'` events** are rolled **per player**, each from that player's own RNG stream.
+7. **Experience magnitudes:** small = 6, medium = 15, large = 40.
+8. **Housing:** built-in action `move-in` at `rent-a-hovel` (arg = housing id) pays `deposit` plus the first week's rent. `HousingDef.equity?: number` is the owner's resale value, and it counts in `netWorth`.
+9. **Gigs** gain `vibes?: number`, `xp?: number`, `limitPerWeek?: number`.
+10. **Courses** gain `limitPerWeek?: number` (default 1 class per week).
+11. **Config** gains `startVibes` (60), `savingsInterestBp` (weekly interest in basis points), `assetFeePct` (fee per trade), `burnoutHoursPct` (25).
+12. **`ItemDef.passive.travelDiscount`** is a percentage off travel hours, rounded up.
+13. **Deals:** `counteredBy` is optional; declining is the counter.
+14. **Deck ids:** `van-life` added; Writing will supply its events.

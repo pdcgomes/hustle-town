@@ -1,0 +1,1124 @@
+[
+ {
+  "id": "moms-basement",
+  "name": {
+   "spicy": "TODO-writing: Mom's Basement"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Mom's Basement blurb"
+  },
+  "ring": 0,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Mom's Basement keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Mom's Basement greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "nap-on-beanbag",
+    "label": {
+     "spicy": "Nap on the beanbag"
+    },
+    "hours": 6,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 9
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "rest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "burger-bunker",
+  "name": {
+   "spicy": "TODO-writing: Burger Bunker"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Burger Bunker blurb"
+  },
+  "ring": 1,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Burger Bunker keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Burger Bunker greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "scarf-staff-meal",
+    "label": {
+     "spicy": "Scarf a Triple Regret"
+    },
+    "hours": 1,
+    "cost": 15,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 3
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "shop"
+    ]
+   }
+  ],
+  "jobs": [
+   "fry-cook",
+   "shift-supervisor",
+   "franchise-manager"
+  ],
+  "shop": [
+   "burger-combo"
+  ],
+  "courses": [
+   "food-safety"
+  ]
+ },
+ {
+  "id": "megamart",
+  "name": {
+   "spicy": "TODO-writing: MegaMart"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: MegaMart blurb"
+  },
+  "ring": 2,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: MegaMart keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: MegaMart greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "sleep-in-van",
+    "label": {
+     "spicy": "Sleep in the van (aisle 9 lot)"
+    },
+    "hours": 6,
+    "requires": [
+     {
+      "housingTierGte": 4
+     }
+    ],
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 10
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "rest"
+    ]
+   },
+   {
+    "id": "sample-crawl",
+    "label": {
+     "spicy": "Free-sample crawl"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 1
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "rest"
+    ]
+   }
+  ],
+  "jobs": [
+   "stock-shelver",
+   "department-lead",
+   "store-director"
+  ],
+  "shop": [
+   "burner-phone",
+   "interview-outfit",
+   "power-suit",
+   "streetwear-drip",
+   "laptop",
+   "noise-cancelling-headphones",
+   "padlock-wallet",
+   "cloud-backup",
+   "mini-fridge",
+   "rusty-bike"
+  ],
+  "courses": [
+   "retail-resilience"
+  ]
+ },
+ {
+  "id": "pawn-and-prosper",
+  "name": {
+   "spicy": "TODO-writing: Pawn & Prosper"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Pawn & Prosper blurb"
+  },
+  "ring": 3,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Pawn & Prosper keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Pawn & Prosper greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "haggle-mystery-box",
+    "label": {
+     "spicy": "Haggle for a mystery box"
+    },
+    "hours": 1,
+    "cost": 40,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 5,
+        "effects": [
+         {
+          "stat": "cash",
+          "add": 20
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: junk"
+        }
+       },
+       {
+        "weight": 3,
+        "effects": [
+         {
+          "stat": "cash",
+          "add": 40
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: ok"
+        }
+       },
+       {
+        "weight": 2,
+        "effects": [
+         {
+          "stat": "cash",
+          "add": 80
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: jackpot"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "shop"
+    ]
+   }
+  ],
+  "jobs": [
+   "counter-clerk",
+   "appraiser"
+  ],
+  "shop": [
+   "scooter",
+   "used-hatchback",
+   "gold-chain",
+   "designer-sunglasses",
+   "espresso-machine"
+  ],
+  "courses": [
+   "appraisal-cert"
+  ]
+ },
+ {
+  "id": "crypto-kiosk",
+  "name": {
+   "spicy": "TODO-writing: Crypto Kiosk"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Crypto Kiosk blurb"
+  },
+  "ring": 4,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Crypto Kiosk keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Crypto Kiosk greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "shill-your-bags",
+    "label": {
+     "spicy": "Shill your bags in the group chat"
+    },
+    "hours": 2,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 3,
+        "effects": [],
+        "text": {
+         "spicy": "TODO-writing: nobody replies"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 90
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: a stranger quote-tweets"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "post"
+    ]
+   }
+  ],
+  "jobs": [
+   "kiosk-attendant",
+   "chart-whisperer"
+  ],
+  "courses": [
+   "trading-101"
+  ]
+ },
+ {
+  "id": "bank-of-mild-regret",
+  "name": {
+   "spicy": "TODO-writing: Bank of Mild Regret"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Bank of Mild Regret blurb"
+  },
+  "ring": 5,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Bank of Mild Regret keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Bank of Mild Regret greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "beg-for-fee-waiver",
+    "label": {
+     "spicy": "Beg for a fee waiver"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "cash",
+          "add": 25
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: waived"
+        }
+       },
+       {
+        "weight": 2,
+        "effects": [
+         {
+          "stat": "vibes",
+          "add": -3
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: denied"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 1,
+    "tags": [
+     "deal"
+    ]
+   }
+  ],
+  "jobs": [
+   "bank-teller",
+   "loan-officer",
+   "vp-of-regret"
+  ]
+ },
+ {
+  "id": "polytechnic",
+  "name": {
+   "spicy": "TODO-writing: Polytechnic of Questionable Accreditation"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Polytechnic of Questionable Accreditation blurb"
+  },
+  "ring": 6,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Polytechnic of Questionable Accreditation keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Polytechnic of Questionable Accreditation greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "study-group-selfie",
+    "label": {
+     "spicy": "Study-group selfie"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 4,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 5
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: nothing"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 60
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: study selfie pops"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "post"
+    ]
+   }
+  ],
+  "jobs": [
+   "lab-assistant",
+   "adjunct-lecturer",
+   "dean-of-vibes"
+  ],
+  "courses": [
+   "intro-adulting",
+   "business-admin",
+   "accounting",
+   "finance-degree",
+   "coding-bootcamp",
+   "data-science",
+   "mba"
+  ]
+ },
+ {
+  "id": "gig-o-matic-hq",
+  "name": {
+   "spicy": "TODO-writing: Gig-O-Matic HQ"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Gig-O-Matic HQ blurb"
+  },
+  "ring": 7,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Gig-O-Matic HQ keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Gig-O-Matic HQ greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "complain-at-support-kiosk",
+    "label": {
+     "spicy": "Complain at the support kiosk"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 2
+     }
+    ],
+    "limitPerWeek": 1,
+    "tags": [
+     "social"
+    ]
+   }
+  ],
+  "jobs": [
+   "dispatcher",
+   "algorithm-babysitter",
+   "chief-hustle-officer"
+  ]
+ },
+ {
+  "id": "the-blocks",
+  "name": {
+   "spicy": "TODO-writing: The Blocks (Shared Housing)"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: The Blocks (Shared Housing) blurb"
+  },
+  "ring": 8,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: The Blocks (Shared Housing) keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: The Blocks (Shared Housing) greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "couch-decompress",
+    "label": {
+     "spicy": "Decompress on the couch"
+    },
+    "hours": 6,
+    "requires": [
+     {
+      "housingTierGte": 2
+     }
+    ],
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 9
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "rest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rent-a-hovel",
+  "name": {
+   "spicy": "TODO-writing: Rent-a-Hovel Realty"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Rent-a-Hovel Realty blurb"
+  },
+  "ring": 9,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Rent-a-Hovel Realty keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Rent-a-Hovel Realty greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "soak-in-own-tub",
+    "label": {
+     "spicy": "Soak in your own tub"
+    },
+    "hours": 5,
+    "requires": [
+     {
+      "housingTierGte": 5
+     }
+    ],
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 13
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "rest"
+    ]
+   }
+  ],
+  "jobs": [
+   "leasing-intern",
+   "licensed-agent"
+  ],
+  "shop": [
+   "hot-tub"
+  ],
+  "courses": [
+   "real-estate-license"
+  ]
+ },
+ {
+  "id": "kombucha-loft",
+  "name": {
+   "spicy": "TODO-writing: Kombucha Co-Working Loft"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Kombucha Co-Working Loft blurb"
+  },
+  "ring": 10,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Kombucha Co-Working Loft keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Kombucha Co-Working Loft greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "guided-breathing",
+    "label": {
+     "spicy": "Guided breathing (pay-what-you-feel)"
+    },
+    "hours": 3,
+    "cost": 20,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 8
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "rest"
+    ]
+   },
+   {
+    "id": "silent-retreat",
+    "label": {
+     "spicy": "Silent retreat (WiFi optional)"
+    },
+    "hours": 8,
+    "cost": 120,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 30
+     }
+    ],
+    "limitPerWeek": 1,
+    "tags": [
+     "rest"
+    ]
+   }
+  ],
+  "jobs": [
+   "barista-brewer",
+   "wellness-coach"
+  ],
+  "shop": [
+   "kombucha-shot"
+  ],
+  "courses": [
+   "mindfulness-cert"
+  ]
+ },
+ {
+  "id": "swole-gym",
+  "name": {
+   "spicy": "TODO-writing: SWOLE Gym"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: SWOLE Gym blurb"
+  },
+  "ring": 11,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: SWOLE Gym keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: SWOLE Gym greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "lift-heavy",
+    "label": {
+     "spicy": "Lift heavy things"
+    },
+    "hours": 3,
+    "cost": 12,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 7
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "rest"
+    ]
+   },
+   {
+    "id": "gym-selfie",
+    "label": {
+     "spicy": "Mirror selfie"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 3,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 5
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: meh"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 50
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: gains go viral"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "post"
+    ]
+   }
+  ],
+  "jobs": [
+   "gym-front-desk",
+   "personal-trainer"
+  ],
+  "shop": [
+   "gym-pass"
+  ],
+  "courses": [
+   "trainer-cert"
+  ]
+ },
+ {
+  "id": "club-velvet-hangover",
+  "name": {
+   "spicy": "TODO-writing: Club Velvet Hangover"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Club Velvet Hangover blurb"
+  },
+  "ring": 12,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Club Velvet Hangover keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Club Velvet Hangover greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "dance-it-off",
+    "label": {
+     "spicy": "Dance it off"
+    },
+    "hours": 4,
+    "cost": 40,
+    "effects": [
+     {
+      "stat": "vibes",
+      "add": 15
+     },
+     {
+      "roll": [
+       {
+        "weight": 3,
+        "effects": [],
+        "text": {
+         "spicy": "TODO-writing: danced"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 50
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: viral worm"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "social",
+     "rest"
+    ]
+   },
+   {
+    "id": "club-selfie",
+    "label": {
+     "spicy": "Post a club selfie"
+    },
+    "hours": 1,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 3,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 5
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: meh"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 60
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: thirst trap lands"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "post"
+    ]
+   }
+  ],
+  "jobs": [
+   "coat-check",
+   "bartender"
+  ],
+  "courses": [
+   "mixology"
+  ]
+ },
+ {
+  "id": "content-house",
+  "name": {
+   "spicy": "TODO-writing: Content House"
+  },
+  "blurb": {
+   "spicy": "TODO-writing: Content House blurb"
+  },
+  "ring": 13,
+  "keeper": {
+   "name": {
+    "spicy": "TODO-writing: Content House keeper"
+   },
+   "greeting": [
+    {
+     "spicy": "TODO-writing: Content House greeting"
+    }
+   ]
+  },
+  "actions": [
+   {
+    "id": "film-a-video",
+    "label": {
+     "spicy": "Film a video"
+    },
+    "hours": 4,
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 10,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 5
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: flop"
+        }
+       },
+       {
+        "weight": 6,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 50
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: decent"
+        }
+       },
+       {
+        "weight": 3,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 250
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: big"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 900
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: viral"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "post"
+    ]
+   },
+   {
+    "id": "film-polished-video",
+    "label": {
+     "spicy": "Film a polished video"
+    },
+    "hours": 4,
+    "requires": [
+     {
+      "hasItem": "ring-light"
+     }
+    ],
+    "effects": [
+     {
+      "roll": [
+       {
+        "weight": 7,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 8
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: flop"
+        }
+       },
+       {
+        "weight": 8,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 60
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: decent"
+        }
+       },
+       {
+        "weight": 4,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 280
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: big"
+        }
+       },
+       {
+        "weight": 1,
+        "effects": [
+         {
+          "stat": "clout",
+          "add": 1000
+         }
+        ],
+        "text": {
+         "spicy": "TODO-writing: viral"
+        }
+       }
+      ]
+     }
+    ],
+    "limitPerWeek": 3,
+    "tags": [
+     "post"
+    ]
+   },
+   {
+    "id": "sponsored-post-small",
+    "label": {
+     "spicy": "Sponsored post (small brand)"
+    },
+    "hours": 3,
+    "requires": [
+     {
+      "stat": "clout",
+      "gte": 500
+     }
+    ],
+    "effects": [
+     {
+      "stat": "cash",
+      "add": 70
+     }
+    ],
+    "limitPerWeek": 2,
+    "tags": [
+     "post"
+    ]
+   },
+   {
+    "id": "sponsored-post-big",
+    "label": {
+     "spicy": "Sponsored post (big brand)"
+    },
+    "hours": 3,
+    "requires": [
+     {
+      "stat": "clout",
+      "gte": 2000
+     }
+    ],
+    "effects": [
+     {
+      "stat": "cash",
+      "add": 200
+     }
+    ],
+    "limitPerWeek": 1,
+    "tags": [
+     "post"
+    ]
+   },
+   {
+    "id": "sponsored-post-mega",
+    "label": {
+     "spicy": "Sponsored post (mega brand)"
+    },
+    "hours": 4,
+    "requires": [
+     {
+      "stat": "clout",
+      "gte": 6000
+     }
+    ],
+    "effects": [
+     {
+      "stat": "cash",
+      "add": 500
+     }
+    ],
+    "limitPerWeek": 1,
+    "tags": [
+     "post"
+    ]
+   }
+  ],
+  "jobs": [
+   "clip-intern",
+   "content-producer",
+   "head-of-content"
+  ],
+  "shop": [
+   "ring-light",
+   "verified-badge"
+  ],
+  "courses": [
+   "marketing-cert"
+  ]
+ }
+]

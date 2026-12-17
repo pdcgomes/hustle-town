@@ -1,0 +1,10 @@
+{
+ "hoursPerWeek": 60,
+ "hoursPerStep": 2,
+ "startCash": 200,
+ "maxWeeks": 20,
+ "burnoutThreshold": 25,
+ "goalDeal": 5,
+ "goalKeep": 3,
+ "weekTimerSec": 120
+}

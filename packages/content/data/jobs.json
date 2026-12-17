@@ -1,0 +1,717 @@
+[
+ {
+  "id": "fry-cook",
+  "title": {
+   "spicy": "Fry Cook"
+  },
+  "location": "burger-bunker",
+  "tier": 1,
+  "wage": 10,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -3,
+  "requires": [],
+  "openings": 6
+ },
+ {
+  "id": "shift-supervisor",
+  "title": {
+   "spicy": "Shift Supervisor"
+  },
+  "location": "burger-bunker",
+  "tier": 2,
+  "wage": 15,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -3,
+  "requires": [
+   {
+    "completedCourse": "food-safety"
+   },
+   {
+    "stat": "experience",
+    "gte": 20
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "franchise-manager",
+  "title": {
+   "spicy": "Franchise Manager"
+  },
+  "location": "burger-bunker",
+  "tier": 4,
+  "wage": 37,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -5,
+  "requires": [
+   {
+    "completedCourse": "business-admin"
+   },
+   {
+    "stat": "experience",
+    "gte": 140
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "stock-shelver",
+  "title": {
+   "spicy": "Stock Shelver"
+  },
+  "location": "megamart",
+  "tier": 1,
+  "wage": 11,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -4,
+  "requires": [],
+  "openings": 6
+ },
+ {
+  "id": "department-lead",
+  "title": {
+   "spicy": "Department Lead"
+  },
+  "location": "megamart",
+  "tier": 3,
+  "wage": 25,
+  "shiftHours": 8,
+  "xpPerShift": 12,
+  "vibesPerShift": -4,
+  "requires": [
+   {
+    "completedCourse": "retail-resilience"
+   },
+   {
+    "stat": "experience",
+    "gte": 60
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "store-director",
+  "title": {
+   "spicy": "Store Director"
+  },
+  "location": "megamart",
+  "tier": 5,
+  "wage": 57,
+  "shiftHours": 8,
+  "xpPerShift": 18,
+  "vibesPerShift": -5,
+  "requires": [
+   {
+    "completedCourse": "business-admin"
+   },
+   {
+    "completedCourse": "accounting"
+   },
+   {
+    "stat": "experience",
+    "gte": 260
+   },
+   {
+    "hasItem": "power-suit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "lab-assistant",
+  "title": {
+   "spicy": "Lab Assistant"
+  },
+  "location": "polytechnic",
+  "tier": 2,
+  "wage": 14,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   },
+   {
+    "stat": "experience",
+    "gte": 15
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "adjunct-lecturer",
+  "title": {
+   "spicy": "Adjunct Lecturer"
+  },
+  "location": "polytechnic",
+  "tier": 4,
+  "wage": 35,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -3,
+  "requires": [
+   {
+    "completedCourse": "business-admin"
+   },
+   {
+    "completedCourse": "accounting"
+   },
+   {
+    "stat": "experience",
+    "gte": 120
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "dean-of-vibes",
+  "title": {
+   "spicy": "Dean of Vibes"
+  },
+  "location": "polytechnic",
+  "tier": 6,
+  "wage": 85,
+  "shiftHours": 8,
+  "xpPerShift": 22,
+  "vibesPerShift": -5,
+  "requires": [
+   {
+    "completedCourse": "mba"
+   },
+   {
+    "stat": "experience",
+    "gte": 520
+   },
+   {
+    "hasItem": "power-suit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "bank-teller",
+  "title": {
+   "spicy": "Bank Teller"
+  },
+  "location": "bank-of-mild-regret",
+  "tier": 2,
+  "wage": 16,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   },
+   {
+    "stat": "experience",
+    "gte": 20
+   }
+  ],
+  "openings": 3
+ },
+ {
+  "id": "loan-officer",
+  "title": {
+   "spicy": "Loan Officer"
+  },
+  "location": "bank-of-mild-regret",
+  "tier": 4,
+  "wage": 39,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -4,
+  "requires": [
+   {
+    "completedCourse": "accounting"
+   },
+   {
+    "stat": "experience",
+    "gte": 140
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "vp-of-regret",
+  "title": {
+   "spicy": "VP of Regret"
+  },
+  "location": "bank-of-mild-regret",
+  "tier": 6,
+  "wage": 88,
+  "shiftHours": 8,
+  "xpPerShift": 22,
+  "vibesPerShift": -6,
+  "requires": [
+   {
+    "completedCourse": "finance-degree"
+   },
+   {
+    "stat": "experience",
+    "gte": 500
+   },
+   {
+    "hasItem": "power-suit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "kiosk-attendant",
+  "title": {
+   "spicy": "Kiosk Attendant"
+  },
+  "location": "crypto-kiosk",
+  "tier": 1,
+  "wage": 11,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -3,
+  "requires": [],
+  "openings": 2
+ },
+ {
+  "id": "chart-whisperer",
+  "title": {
+   "spicy": "Chart Whisperer"
+  },
+  "location": "crypto-kiosk",
+  "tier": 3,
+  "wage": 27,
+  "shiftHours": 8,
+  "xpPerShift": 12,
+  "vibesPerShift": -5,
+  "requires": [
+   {
+    "completedCourse": "trading-101"
+   },
+   {
+    "stat": "experience",
+    "gte": 50
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "counter-clerk",
+  "title": {
+   "spicy": "Counter Clerk"
+  },
+  "location": "pawn-and-prosper",
+  "tier": 1,
+  "wage": 10,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -2,
+  "requires": [],
+  "openings": 3
+ },
+ {
+  "id": "appraiser",
+  "title": {
+   "spicy": "Appraiser"
+  },
+  "location": "pawn-and-prosper",
+  "tier": 3,
+  "wage": 24,
+  "shiftHours": 8,
+  "xpPerShift": 12,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "completedCourse": "appraisal-cert"
+   },
+   {
+    "stat": "experience",
+    "gte": 50
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "leasing-intern",
+  "title": {
+   "spicy": "Leasing Intern"
+  },
+  "location": "rent-a-hovel",
+  "tier": 2,
+  "wage": 14,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   },
+   {
+    "stat": "experience",
+    "gte": 15
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "licensed-agent",
+  "title": {
+   "spicy": "Licensed Agent"
+  },
+  "location": "rent-a-hovel",
+  "tier": 4,
+  "wage": 36,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -3,
+  "requires": [
+   {
+    "completedCourse": "real-estate-license"
+   },
+   {
+    "stat": "experience",
+    "gte": 130
+   },
+   {
+    "hasItem": "interview-outfit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "barista-brewer",
+  "title": {
+   "spicy": "Barista Brewer"
+  },
+  "location": "kombucha-loft",
+  "tier": 1,
+  "wage": 11,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -2,
+  "requires": [],
+  "openings": 3
+ },
+ {
+  "id": "wellness-coach",
+  "title": {
+   "spicy": "Wellness Coach"
+  },
+  "location": "kombucha-loft",
+  "tier": 3,
+  "wage": 23,
+  "shiftHours": 8,
+  "xpPerShift": 12,
+  "vibesPerShift": -1,
+  "requires": [
+   {
+    "completedCourse": "mindfulness-cert"
+   },
+   {
+    "stat": "experience",
+    "gte": 50
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "coat-check",
+  "title": {
+   "spicy": "Coat Check"
+  },
+  "location": "club-velvet-hangover",
+  "tier": 1,
+  "wage": 10,
+  "shiftHours": 6,
+  "xpPerShift": 6,
+  "vibesPerShift": -1,
+  "requires": [],
+  "openings": 3
+ },
+ {
+  "id": "bartender",
+  "title": {
+   "spicy": "Bartender"
+  },
+  "location": "club-velvet-hangover",
+  "tier": 2,
+  "wage": 16,
+  "shiftHours": 6,
+  "xpPerShift": 10,
+  "vibesPerShift": -3,
+  "requires": [
+   {
+    "completedCourse": "mixology"
+   },
+   {
+    "stat": "experience",
+    "gte": 20
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "gym-front-desk",
+  "title": {
+   "spicy": "Gym Front Desk"
+  },
+  "location": "swole-gym",
+  "tier": 1,
+  "wage": 10,
+  "shiftHours": 8,
+  "xpPerShift": 8,
+  "vibesPerShift": -1,
+  "requires": [],
+  "openings": 2
+ },
+ {
+  "id": "personal-trainer",
+  "title": {
+   "spicy": "Personal Trainer"
+  },
+  "location": "swole-gym",
+  "tier": 3,
+  "wage": 24,
+  "shiftHours": 8,
+  "xpPerShift": 12,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "completedCourse": "trainer-cert"
+   },
+   {
+    "stat": "experience",
+    "gte": 50
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "clip-intern",
+  "title": {
+   "spicy": "Clip Intern"
+  },
+  "location": "content-house",
+  "tier": 2,
+  "wage": 13,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -2,
+  "requires": [
+   {
+    "stat": "clout",
+    "gte": 100
+   }
+  ],
+  "openings": 3
+ },
+ {
+  "id": "content-producer",
+  "title": {
+   "spicy": "Content Producer"
+  },
+  "location": "content-house",
+  "tier": 4,
+  "wage": 38,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -4,
+  "requires": [
+   {
+    "completedCourse": "marketing-cert"
+   },
+   {
+    "stat": "experience",
+    "gte": 120
+   },
+   {
+    "stat": "clout",
+    "gte": 1200
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "head-of-content",
+  "title": {
+   "spicy": "Head of Content"
+  },
+  "location": "content-house",
+  "tier": 5,
+  "wage": 55,
+  "shiftHours": 8,
+  "xpPerShift": 18,
+  "vibesPerShift": -5,
+  "requires": [
+   {
+    "completedCourse": "marketing-cert"
+   },
+   {
+    "stat": "experience",
+    "gte": 240
+   },
+   {
+    "stat": "clout",
+    "gte": 3000
+   },
+   {
+    "hasItem": "streetwear-drip"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ },
+ {
+  "id": "dispatcher",
+  "title": {
+   "spicy": "Dispatcher"
+  },
+  "location": "gig-o-matic-hq",
+  "tier": 2,
+  "wage": 15,
+  "shiftHours": 8,
+  "xpPerShift": 10,
+  "vibesPerShift": -3,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   },
+   {
+    "stat": "experience",
+    "gte": 20
+   }
+  ],
+  "openings": 3
+ },
+ {
+  "id": "algorithm-babysitter",
+  "title": {
+   "spicy": "Algorithm Babysitter"
+  },
+  "location": "gig-o-matic-hq",
+  "tier": 4,
+  "wage": 37,
+  "shiftHours": 8,
+  "xpPerShift": 15,
+  "vibesPerShift": -4,
+  "requires": [
+   {
+    "completedCourse": "coding-bootcamp"
+   },
+   {
+    "stat": "experience",
+    "gte": 130
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 2
+ },
+ {
+  "id": "chief-hustle-officer",
+  "title": {
+   "spicy": "Chief Hustle Officer"
+  },
+  "location": "gig-o-matic-hq",
+  "tier": 6,
+  "wage": 85,
+  "shiftHours": 8,
+  "xpPerShift": 22,
+  "vibesPerShift": -6,
+  "requires": [
+   {
+    "completedCourse": "data-science"
+   },
+   {
+    "completedCourse": "mba"
+   },
+   {
+    "stat": "experience",
+    "gte": 540
+   },
+   {
+    "hasItem": "power-suit"
+   },
+   {
+    "stat": "vibes",
+    "gte": 30
+   }
+  ],
+  "openings": 1
+ }
+]

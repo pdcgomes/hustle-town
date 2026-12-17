@@ -1,0 +1,60 @@
+[
+ {
+  "id": "moms-basement",
+  "name": {
+   "spicy": "Mom's Basement"
+  },
+  "tier": 1,
+  "rent": 0,
+  "deposit": 0,
+  "vibesPerWeek": -4,
+  "homeLocation": "moms-basement"
+ },
+ {
+  "id": "roommate-room",
+  "name": {
+   "spicy": "Room in a Shared Flat"
+  },
+  "tier": 2,
+  "rent": 90,
+  "deposit": 150,
+  "vibesPerWeek": -1,
+  "homeLocation": "the-blocks",
+  "eventDeck": "roommates",
+  "shareable": true
+ },
+ {
+  "id": "studio-flat",
+  "name": {
+   "spicy": "Studio Flat (Bed Is Also Couch)"
+  },
+  "tier": 3,
+  "rent": 220,
+  "deposit": 440,
+  "vibesPerWeek": 3,
+  "homeLocation": "the-blocks"
+ },
+ {
+  "id": "van-life",
+  "name": {
+   "spicy": "Converted Van"
+  },
+  "tier": 4,
+  "rent": 25,
+  "deposit": 1500,
+  "vibesPerWeek": 3,
+  "homeLocation": "megamart",
+  "eventDeck": "van-life"
+ },
+ {
+  "id": "owner-condo",
+  "name": {
+   "spicy": "Own Your Own Condo"
+  },
+  "tier": 5,
+  "rent": 160,
+  "deposit": 6000,
+  "vibesPerWeek": 7,
+  "homeLocation": "rent-a-hovel"
+ }
+]

@@ -1,0 +1,153 @@
+[
+ {
+  "id": "noise-complaint",
+  "kind": "sabotage",
+  "label": {
+   "spicy": "File a noise complaint on their flat"
+  },
+  "location": "rent-a-hovel",
+  "hours": 2,
+  "cost": 30,
+  "targetEffects": [
+   {
+    "stat": "vibes",
+    "add": -10
+   }
+  ],
+  "selfEffects": [],
+  "counteredBy": "noise-cancelling-headphones"
+ },
+ {
+  "id": "slander-post",
+  "kind": "sabotage",
+  "label": {
+   "spicy": "Post a \"just asking questions\" thread about them"
+  },
+  "location": "content-house",
+  "hours": 3,
+  "cost": 40,
+  "targetEffects": [
+   {
+    "stat": "clout",
+    "add": -250
+   }
+  ],
+  "selfEffects": [
+   {
+    "stat": "clout",
+    "add": 25
+   }
+  ],
+  "counteredBy": "verified-badge"
+ },
+ {
+  "id": "wallet-lift",
+  "kind": "sabotage",
+  "label": {
+   "spicy": "Lift their wallet in the crowd"
+  },
+  "location": "club-velvet-hangover",
+  "hours": 3,
+  "targetEffects": [
+   {
+    "stat": "cash",
+    "add": -90
+   }
+  ],
+  "selfEffects": [
+   {
+    "stat": "cash",
+    "add": 60
+   },
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ],
+  "counteredBy": "padlock-wallet"
+ },
+ {
+  "id": "cv-typo-prank",
+  "kind": "sabotage",
+  "label": {
+   "spicy": "Swap a typo into their résumé file"
+  },
+  "location": "gig-o-matic-hq",
+  "hours": 2,
+  "cost": 50,
+  "targetEffects": [
+   {
+    "stat": "experience",
+    "add": -25
+   }
+  ],
+  "selfEffects": [],
+  "counteredBy": "cloud-backup"
+ },
+ {
+  "id": "collab-video",
+  "kind": "deal",
+  "label": {
+   "spicy": "Propose a collab video"
+  },
+  "location": "content-house",
+  "hours": 3,
+  "cost": 20,
+  "targetEffects": [
+   {
+    "stat": "clout",
+    "add": 130
+   },
+   {
+    "stat": "vibes",
+    "add": -2
+   }
+  ],
+  "selfEffects": [
+   {
+    "stat": "clout",
+    "add": 130
+   },
+   {
+    "stat": "vibes",
+    "add": -2
+   }
+  ],
+  "needsAccept": true
+ },
+ {
+  "id": "rent-split",
+  "kind": "deal",
+  "label": {
+   "spicy": "Offer to split rent on a flat"
+  },
+  "location": "the-blocks",
+  "hours": 2,
+  "requires": [
+   {
+    "housingTierGte": 2
+   }
+  ],
+  "targetEffects": [
+   {
+    "stat": "cash",
+    "add": 45
+   },
+   {
+    "stat": "vibes",
+    "add": -3
+   }
+  ],
+  "selfEffects": [
+   {
+    "stat": "cash",
+    "add": 45
+   },
+   {
+    "stat": "vibes",
+    "add": -3
+   }
+  ],
+  "needsAccept": true
+ }
+]

@@ -1,0 +1,241 @@
+[
+ {
+  "id": "burner-phone",
+  "name": {
+   "spicy": "Burner Phone with Gig-O-Matic Pre-installed"
+  },
+  "price": 60,
+  "category": "gadget",
+  "resale": 15
+ },
+ {
+  "id": "interview-outfit",
+  "name": {
+   "spicy": "Interview Outfit (Mostly Iron-On)"
+  },
+  "price": 120,
+  "category": "outfit",
+  "resale": 40
+ },
+ {
+  "id": "power-suit",
+  "name": {
+   "spicy": "Power Suit (Shoulders Included)"
+  },
+  "price": 450,
+  "category": "outfit",
+  "resale": 150
+ },
+ {
+  "id": "streetwear-drip",
+  "name": {
+   "spicy": "Limited-Drop Streetwear"
+  },
+  "price": 300,
+  "category": "outfit",
+  "resale": 100,
+  "passive": {
+   "clout": 20
+  }
+ },
+ {
+  "id": "ring-light",
+  "name": {
+   "spicy": "Ring Light of Destiny"
+  },
+  "price": 150,
+  "category": "gadget",
+  "resale": 50
+ },
+ {
+  "id": "laptop",
+  "name": {
+   "spicy": "Laptop With One Working Key Fewer"
+  },
+  "price": 450,
+  "category": "gadget",
+  "resale": 150
+ },
+ {
+  "id": "noise-cancelling-headphones",
+  "name": {
+   "spicy": "Noise-Cancelling Headphones"
+  },
+  "price": 220,
+  "category": "gadget",
+  "resale": 70,
+  "passive": {
+   "vibesPerWeek": 2
+  }
+ },
+ {
+  "id": "cloud-backup",
+  "name": {
+   "spicy": "Cloud Backup Stick"
+  },
+  "price": 40,
+  "category": "gadget",
+  "resale": 10
+ },
+ {
+  "id": "padlock-wallet",
+  "name": {
+   "spicy": "Padlocked Wallet"
+  },
+  "price": 70,
+  "category": "gadget",
+  "resale": 20
+ },
+ {
+  "id": "verified-badge",
+  "name": {
+   "spicy": "Verified Badge (Bought, Not Earned)"
+  },
+  "price": 300,
+  "category": "luxury",
+  "resale": 60
+ },
+ {
+  "id": "mini-fridge",
+  "name": {
+   "spicy": "Mini Fridge"
+  },
+  "price": 90,
+  "category": "appliance",
+  "resale": 30,
+  "passive": {
+   "vibesPerWeek": 1
+  }
+ },
+ {
+  "id": "espresso-machine",
+  "name": {
+   "spicy": "Espresso Machine"
+  },
+  "price": 200,
+  "category": "appliance",
+  "resale": 70,
+  "passive": {
+   "vibesPerWeek": 2
+  }
+ },
+ {
+  "id": "hot-tub",
+  "name": {
+   "spicy": "Inflatable Hot Tub"
+  },
+  "price": 2200,
+  "category": "appliance",
+  "resale": 700,
+  "passive": {
+   "vibesPerWeek": 5
+  }
+ },
+ {
+  "id": "rusty-bike",
+  "name": {
+   "spicy": "Rusty Bike"
+  },
+  "price": 140,
+  "category": "vehicle",
+  "resale": 50,
+  "passive": {
+   "travelDiscount": 25
+  }
+ },
+ {
+  "id": "scooter",
+  "name": {
+   "spicy": "Electric Scooter (Mostly Electric)"
+  },
+  "price": 700,
+  "category": "vehicle",
+  "resale": 300,
+  "passive": {
+   "travelDiscount": 40
+  }
+ },
+ {
+  "id": "used-hatchback",
+  "name": {
+   "spicy": "Used Hatchback"
+  },
+  "price": 2800,
+  "category": "vehicle",
+  "resale": 1400,
+  "passive": {
+   "travelDiscount": 50
+  }
+ },
+ {
+  "id": "gold-chain",
+  "name": {
+   "spicy": "Gold-ish Chain"
+  },
+  "price": 900,
+  "category": "luxury",
+  "resale": 450,
+  "passive": {
+   "clout": 15
+  }
+ },
+ {
+  "id": "designer-sunglasses",
+  "name": {
+   "spicy": "Designer Sunglasses"
+  },
+  "price": 600,
+  "category": "luxury",
+  "resale": 200,
+  "passive": {
+   "clout": 25
+  }
+ },
+ {
+  "id": "gym-pass",
+  "name": {
+   "spicy": "4-Week Gym Pass"
+  },
+  "price": 50,
+  "category": "luxury",
+  "resale": 0,
+  "passive": {
+   "vibesPerWeek": 2
+  },
+  "lastsWeeks": 4
+ },
+ {
+  "id": "burger-combo",
+  "name": {
+   "spicy": "Triple Regret Combo"
+  },
+  "price": 15,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "stat": "vibes",
+     "add": 3
+    }
+   ]
+  }
+ },
+ {
+  "id": "kombucha-shot",
+  "name": {
+   "spicy": "Kombucha Shot (Murky)"
+  },
+  "price": 20,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "stat": "vibes",
+     "add": 5
+    }
+   ]
+  }
+ }
+]

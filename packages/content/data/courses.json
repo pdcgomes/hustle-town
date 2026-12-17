@@ -1,0 +1,201 @@
+[
+ {
+  "id": "intro-adulting",
+  "name": {
+   "spicy": "Intro to Adulting 101"
+  },
+  "location": "polytechnic",
+  "cost": 80,
+  "classHours": 4,
+  "classesNeeded": 2
+ },
+ {
+  "id": "business-admin",
+  "name": {
+   "spicy": "Diploma in Business Administration-ish"
+  },
+  "location": "polytechnic",
+  "cost": 240,
+  "classHours": 4,
+  "classesNeeded": 3,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   }
+  ]
+ },
+ {
+  "id": "accounting",
+  "name": {
+   "spicy": "Creative Accounting"
+  },
+  "location": "polytechnic",
+  "cost": 400,
+  "classHours": 4,
+  "classesNeeded": 3,
+  "requires": [
+   {
+    "completedCourse": "business-admin"
+   }
+  ]
+ },
+ {
+  "id": "finance-degree",
+  "name": {
+   "spicy": "Bachelor of Financial Regret"
+  },
+  "location": "polytechnic",
+  "cost": 700,
+  "classHours": 4,
+  "classesNeeded": 4,
+  "requires": [
+   {
+    "completedCourse": "accounting"
+   }
+  ]
+ },
+ {
+  "id": "coding-bootcamp",
+  "name": {
+   "spicy": "Coding Bootcamp (Six Weeks, Allegedly)"
+  },
+  "location": "polytechnic",
+  "cost": 480,
+  "classHours": 4,
+  "classesNeeded": 3,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   }
+  ]
+ },
+ {
+  "id": "data-science",
+  "name": {
+   "spicy": "Data Science for the Terminally Online"
+  },
+  "location": "polytechnic",
+  "cost": 900,
+  "classHours": 4,
+  "classesNeeded": 4,
+  "requires": [
+   {
+    "completedCourse": "coding-bootcamp"
+   }
+  ]
+ },
+ {
+  "id": "mba",
+  "name": {
+   "spicy": "MBA (Mostly Bragging Allowed)"
+  },
+  "location": "polytechnic",
+  "cost": 1400,
+  "classHours": 4,
+  "classesNeeded": 5,
+  "requires": [
+   {
+    "completedCourse": "business-admin"
+   },
+   {
+    "stat": "experience",
+    "gte": 100
+   }
+  ]
+ },
+ {
+  "id": "food-safety",
+  "name": {
+   "spicy": "Food Safety Certificate"
+  },
+  "location": "burger-bunker",
+  "cost": 40,
+  "classHours": 4,
+  "classesNeeded": 1
+ },
+ {
+  "id": "retail-resilience",
+  "name": {
+   "spicy": "Retail Resilience Workshop"
+  },
+  "location": "megamart",
+  "cost": 80,
+  "classHours": 4,
+  "classesNeeded": 2
+ },
+ {
+  "id": "trading-101",
+  "name": {
+   "spicy": "Trading 101: Buy High, Cry Later"
+  },
+  "location": "crypto-kiosk",
+  "cost": 400,
+  "classHours": 4,
+  "classesNeeded": 3
+ },
+ {
+  "id": "appraisal-cert",
+  "name": {
+   "spicy": "Appraisal Certificate"
+  },
+  "location": "pawn-and-prosper",
+  "cost": 250,
+  "classHours": 4,
+  "classesNeeded": 2
+ },
+ {
+  "id": "real-estate-license",
+  "name": {
+   "spicy": "Real Estate License"
+  },
+  "location": "rent-a-hovel",
+  "cost": 500,
+  "classHours": 4,
+  "classesNeeded": 3,
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   }
+  ]
+ },
+ {
+  "id": "mindfulness-cert",
+  "name": {
+   "spicy": "Mindfulness Teacher Training"
+  },
+  "location": "kombucha-loft",
+  "cost": 300,
+  "classHours": 4,
+  "classesNeeded": 3
+ },
+ {
+  "id": "mixology",
+  "name": {
+   "spicy": "Mixology (Pour Responsibly)"
+  },
+  "location": "club-velvet-hangover",
+  "cost": 150,
+  "classHours": 4,
+  "classesNeeded": 2
+ },
+ {
+  "id": "trainer-cert",
+  "name": {
+   "spicy": "Personal Trainer Certificate"
+  },
+  "location": "swole-gym",
+  "cost": 250,
+  "classHours": 4,
+  "classesNeeded": 2
+ },
+ {
+  "id": "marketing-cert",
+  "name": {
+   "spicy": "Marketing Certificate"
+  },
+  "location": "content-house",
+  "cost": 400,
+  "classHours": 4,
+  "classesNeeded": 3
+ }
+]

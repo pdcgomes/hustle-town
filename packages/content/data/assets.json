@@ -1,0 +1,118 @@
+[
+ {
+  "id": "gourd-coin",
+  "name": {
+   "spicy": "GourdCoin"
+  },
+  "startPrice": 20,
+  "crashFloor": 2,
+  "weeklyMove": [
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "gourd-coin",
+      "pct": 90
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: gourd-coin moons"
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "gourd-coin",
+      "pct": 30
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: gourd-coin ticks up"
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "gourd-coin",
+      "pct": -25
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: gourd-coin dips"
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "gourd-coin",
+      "pct": -62
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: gourd-coin craters"
+    }
+   }
+  ]
+ },
+ {
+  "id": "stonkr-index",
+  "name": {
+   "spicy": "Stonkr Index Fund"
+  },
+  "startPrice": 100,
+  "crashFloor": 40,
+  "weeklyMove": [
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "stonkr-index",
+      "pct": 6
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: stonkr rallies"
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "stonkr-index",
+      "pct": 2
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: stonkr nudges up"
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "stonkr-index",
+      "pct": -1
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: stonkr sags"
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "stonkr-index",
+      "pct": -4
+     }
+    ],
+    "text": {
+     "spicy": "TODO-writing: stonkr slumps"
+    }
+   }
+  ]
+ }
+]

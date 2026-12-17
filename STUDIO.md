@@ -7,13 +7,15 @@
 
 ## In progress
 - Art r2: VGA-era pixel art direction (club scene, sprites, palette) → `docs/art/` (Opus)
-- Design: economy data + `tools/econ/model.py` + `docs/design/economy.md` (Sonnet)
 
 ## Awaiting Director review
-- Writing v1: `docs/writing/voice-guide.md`, `docs/writing/locations.md`, `events.json`, `barks.json`. Contract gaps to reconcile after Economy lands: bark sub-triggers (`e:qualifier`), `step-failed.why` enum, `{player}` placeholders, `tagline` field, event flags with no reader yet, once-vs-per-player rolls on `target:'all'` events, `meme-coin` id
+- Economy v1: content data + `tools/econ/model.py` + `docs/design/economy.md` (wins in weeks 12–16 by strategy; autopilot never wins)
+- Contract amendments v0.2 (bottom of `game-data.md`)
+- Writing v1: `docs/writing/voice-guide.md`, `docs/writing/locations.md`, `events.json`, `barks.json`. 
 - Contracts v0.1: `docs/contracts/game-data.md`, `docs/contracts/engine-api.md`
 
 ## Up next (M0)
+- Follow-up (Haiku): convert event flags → `modifiers`; add `tagline`s + location text from `docs/writing/locations.md` into `locations.json`; `van-life` events
 | # | Workstream | Task | Depends on | Model |
 |---|---|---|---|---|
 | ~~1~~ | Design | ✅ draft: Game data contract (locations, jobs, items, events, goal cards) → `docs/contracts/game-data.md` | none | Opus |

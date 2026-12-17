@@ -1,0 +1,245 @@
+[
+ {
+  "id": "cold-fry-courier",
+  "label": {
+   "spicy": "Deliver Cold Fries"
+  },
+  "hours": 2,
+  "basePay": 14,
+  "surge": [
+   {
+    "weight": 6,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 150
+   },
+   {
+    "weight": 1,
+    "pct": 250
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   }
+  ]
+ },
+ {
+  "id": "dog-walk",
+  "label": {
+   "spicy": "Walk Seven Dogs (One Is a Raccoon)"
+  },
+  "hours": 3,
+  "basePay": 22,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   }
+  ]
+ },
+ {
+  "id": "queue-stander",
+  "label": {
+   "spicy": "Stand In Line For a Stranger"
+  },
+  "hours": 5,
+  "basePay": 37,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   }
+  ]
+ },
+ {
+  "id": "flatpack-assembly",
+  "label": {
+   "spicy": "Assemble Flat-Pack Furniture"
+  },
+  "hours": 4,
+  "basePay": 33,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   }
+  ]
+ },
+ {
+  "id": "captcha-farm",
+  "label": {
+   "spicy": "Click All the Traffic Lights"
+  },
+  "hours": 2,
+  "basePay": 17,
+  "surge": [
+   {
+    "weight": 6,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 150
+   },
+   {
+    "weight": 1,
+    "pct": 250
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   },
+   {
+    "hasItem": "laptop"
+   }
+  ]
+ },
+ {
+  "id": "mystery-ride",
+  "label": {
+   "spicy": "Drive a Mystery Passenger"
+  },
+  "hours": 4,
+  "basePay": 46,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   },
+   {
+    "any": [
+     {
+      "hasItem": "rusty-bike"
+     },
+     {
+      "hasItem": "scooter"
+     },
+     {
+      "hasItem": "used-hatchback"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rent-a-friend",
+  "label": {
+   "spicy": "Be Someone's Plus-One"
+  },
+  "hours": 3,
+  "basePay": 42,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   },
+   {
+    "stat": "clout",
+    "gte": 300
+   }
+  ]
+ },
+ {
+  "id": "wedding-dj",
+  "label": {
+   "spicy": "DJ a Wedding (Cousin Vouched)"
+  },
+  "hours": 6,
+  "basePay": 89,
+  "surge": [
+   {
+    "weight": 5,
+    "pct": 100
+   },
+   {
+    "weight": 3,
+    "pct": 140
+   },
+   {
+    "weight": 2,
+    "pct": 200
+   }
+  ],
+  "requires": [
+   {
+    "hasItem": "burner-phone"
+   },
+   {
+    "stat": "clout",
+    "gte": 800
+   },
+   {
+    "hasItem": "laptop"
+   }
+  ]
+ }
+]

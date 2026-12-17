@@ -52,7 +52,7 @@
     "body": { "spicy": "The dog sat on a keyboard. The internet read it as financial advice. Meme coin is up 40%. The dog remains unbothered." },
     "target": "all",
     "effects": [
-      { "assetPrice": "meme-coin", "pct": 40 }
+      { "assetPrice": "gourd-coin", "pct": 40 }
     ]
   },
   {
@@ -63,7 +63,7 @@
     "body": { "spicy": "Indefinitely. From a beach with no extradition treaty. Meme coin is down 50%. Blaze at the kiosk calls it 'a healthy correction'." },
     "target": "all",
     "effects": [
-      { "assetPrice": "meme-coin", "pct": -50 }
+      { "assetPrice": "gourd-coin", "pct": -50 }
     ]
   },
   {
