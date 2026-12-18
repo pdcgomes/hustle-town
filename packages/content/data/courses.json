@@ -15,7 +15,7 @@
    "spicy": "Diploma in Business Administration-ish"
   },
   "location": "polytechnic",
-  "cost": 240,
+  "cost": 500,
   "classHours": 4,
   "classesNeeded": 3,
   "requires": [
@@ -75,7 +75,7 @@
    "spicy": "Data Science for the Terminally Online"
   },
   "location": "polytechnic",
-  "cost": 900,
+  "cost": 1200,
   "classHours": 4,
   "classesNeeded": 4,
   "requires": [
@@ -174,7 +174,7 @@
    "spicy": "Mixology (Pour Responsibly)"
   },
   "location": "club-velvet-hangover",
-  "cost": 150,
+  "cost": 300,
   "classHours": 4,
   "classesNeeded": 2
  },
@@ -184,7 +184,7 @@
    "spicy": "Personal Trainer Certificate"
   },
   "location": "swole-gym",
-  "cost": 250,
+  "cost": 600,
   "classHours": 4,
   "classesNeeded": 2
  },

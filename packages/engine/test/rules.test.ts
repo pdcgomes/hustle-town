@@ -256,9 +256,9 @@ describe('effects: items, flags, say', () => {
 describe('burnout', () => {
   it('vibes below threshold at week start → burnout for the week; events on crossing', () => {
     const q = variant(world(wev({ id: 'quiet' })));
-    let s = edit(started(2), (x) => { player(x, A).stats.vibes = 30; });
+    let s = edit(started(2), (x) => { player(x, A).stats.vibes = 40; });
     let r = weekC(q, s, idle(A, B));
-    expect(player(r.state, A).stats.vibes).toBe(26);
+    expect(player(r.state, A).stats.vibes).toBe(36);
     expect(evs(r.events, 'burnout')).toHaveLength(0);
     r = runC(q, r.state, { t: 'next-week' });
     expect(player(r.state, A).burnout).toBe(false);
@@ -266,7 +266,7 @@ describe('burnout', () => {
     expect(evs(r.events, 'burnout')).toMatchObject([{ p: A, on: true }]);
     r = runC(q, r.state, { t: 'next-week' });
     expect(player(r.state, A).burnout).toBe(true);
-    expect(player(r.state, A).stats.vibes).toBe(22);
+    expect(player(r.state, A).stats.vibes).toBe(32);
     s = edit(r.state, (x) => { player(x, A).stats.vibes = 100; });
     r = weekC(q, s, idle(A, B), 3);
     expect(evs(r.events, 'burnout')).toMatchObject([{ p: A, on: false }]);
@@ -289,15 +289,15 @@ describe('goals, progress, winning, underdog', () => {
     const sc = scores(s, C).find((r) => r.p === A)!;
     // first-stack 5000/10000 → 5000; out-of-the-basement: tier met (10000) + nw 2500+equity?/1500 → capped 10000 → met; barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
     expect(sc.met).toBe(1);
-    expect(sc.points).toBe(Math.trunc(2500 * 10000 / 5000) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
+    expect(sc.points).toBe(Math.trunc(2500 * 10000 / 4800) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
     expect(sc.netWorth).toBe(2500);
     const t = edit(s, (x) => { player(x, A).housing = 'moms-basement'; });
-    expect(scores(t, C)[0]!.points).toBe(5000 + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
+    expect(scores(t, C)[0]!.points).toBe(Math.trunc(2500 * 10000 / 4800) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
     const z = edit(s, (x) => { goals(x, A, ['steady-paycheck', 'big-brain', 'homeowner']); });
     expect(scores(z, C)[0]).toMatchObject({ met: 0, points: 6000 });
   });
   it('goal-met fires once, when the goal holds at a week end; all kept goals met wins', () => {
-    const s = edit(started(2), (x) => { goals(x, A, ['rainy-day-fund']); goals(x, B, ['rainy-day-fund']); player(x, A).stats.savings = 2500; });
+    const s = edit(started(2), (x) => { goals(x, A, ['rainy-day-fund']); goals(x, B, ['rainy-day-fund']); player(x, A).stats.savings = 7000; });
     const r = weekC(quiet, s, idle(A, B));
     expect(evs(r.events, 'goal-met')).toMatchObject([{ p: A, goal: 'rainy-day-fund' }]);
     expect(r.state.winners).toEqual([A]);
@@ -308,7 +308,7 @@ describe('goals, progress, winning, underdog', () => {
     expect(run(r.state, { t: 'next-week' }).events[0]).toMatchObject({ e: 'cmd-rejected', why: 'phase' });
   });
   it('several winners → highest netWorth; still tied → shared', () => {
-    const s0 = edit(started(3), (x) => { for (const p of x.players) { goals(x, p.id, ['rainy-day-fund']); p.stats.savings = 2600; } player(x, A).stats.cash = 1000; });
+    const s0 = edit(started(3), (x) => { for (const p of x.players) { goals(x, p.id, ['rainy-day-fund']); p.stats.savings = 7100; } player(x, A).stats.cash = 1000; });
     let r = weekC(quiet, s0, idle(A, B, D));
     expect(r.state.winners).toEqual([A]);
     const s1 = edit(s0, (x) => { player(x, A).stats.cash = 200; });
@@ -329,7 +329,7 @@ describe('goals, progress, winning, underdog', () => {
   });
   it('met beats points at the end', () => {
     const base = edit(started(2, { config: { maxWeeks: 1 } }), (x) => { goals(x, A, ['rainy-day-fund', 'first-stack']); goals(x, B, ['first-stack', 'comfortable']); });
-    const s = edit(base, (x) => { player(x, A).stats.savings = 2500; player(x, B).stats.cash = 4999; });
+    const s = edit(base, (x) => { player(x, A).stats.savings = 7000; player(x, B).stats.cash = 4799; });
     const r = weekC(quiet, s, idle(A, B));
     expect(r.state.winners).toEqual([A]);
   });
@@ -352,7 +352,7 @@ describe('goals, progress, winning, underdog', () => {
     const s = edit(started(2), (x) => { const a = player(x, A); a.stats.cash = 100; a.stats.savings = 100; a.holdings['stonkr-index'] = 2; a.items.push({ id: 'laptop' }); a.housing = 'owner-condo'; });
     const r = weekC(quiet, s, idle(A, B));
     const nw = (evs(r.events, 'week-summary')[0] as any).netWorth;
-    expect(nw[A]).toBe(player(r.state, A).stats.cash + player(r.state, A).stats.savings + 2 * r.state.assets['stonkr-index']!.price + 150 + 4500);
+    expect(nw[A]).toBe(player(r.state, A).stats.cash + player(r.state, A).stats.savings + 2 * r.state.assets['stonkr-index']!.price + 150 + 3000);
     expect(scores(r.state, C).find((x) => x.p === A)!.netWorth).toBe(nw[A]);
   });
 });

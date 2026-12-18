@@ -13,7 +13,7 @@
   "name": {
    "spicy": "Interview Outfit (Mostly Iron-On)"
   },
-  "price": 120,
+  "price": 200,
   "category": "outfit",
   "resale": 40
  },
@@ -22,7 +22,7 @@
   "name": {
    "spicy": "Power Suit (Shoulders Included)"
   },
-  "price": 450,
+  "price": 650,
   "category": "outfit",
   "resale": 150
  },
@@ -112,7 +112,7 @@
   "name": {
    "spicy": "Espresso Machine (Loud, Optimistic)"
   },
-  "price": 200,
+  "price": 400,
   "category": "appliance",
   "resale": 70,
   "passive": {
@@ -124,7 +124,7 @@
   "name": {
    "spicy": "Inflatable Hot Tub (Seats One Sad Person)"
   },
-  "price": 2200,
+  "price": 1800,
   "category": "appliance",
   "resale": 700,
   "passive": {
@@ -172,7 +172,7 @@
   "name": {
    "spicy": "Gold-ish Chain"
   },
-  "price": 900,
+  "price": 1750,
   "category": "luxury",
   "resale": 450,
   "passive": {
@@ -184,7 +184,7 @@
   "name": {
    "spicy": "Designer Sunglasses (Designer Unknown)"
   },
-  "price": 600,
+  "price": 800,
   "category": "luxury",
   "resale": 200,
   "passive": {

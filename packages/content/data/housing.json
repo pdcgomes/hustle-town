@@ -54,9 +54,9 @@
   },
   "tier": 5,
   "rent": 160,
-  "deposit": 6000,
+  "deposit": 2200,
   "vibesPerWeek": 7,
   "homeLocation": "rent-a-hovel",
-  "equity": 4500
+  "equity": 3000
  }
 ]

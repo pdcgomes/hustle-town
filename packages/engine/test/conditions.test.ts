@@ -57,6 +57,6 @@ describe('conditions', () => {
   });
   it('netWorth: cash + savings + holdings × price + resale + equity; negative cash counts', () => {
     const x = edit(s, (y) => { const a = player(y, A); a.stats.cash = -100; a.stats.savings = 50; a.holdings['gourd-coin'] = 3; a.housing = 'owner-condo'; });
-    expect(netWorth(ix, x, player(x, A))).toBe(-100 + 50 + 60 + 150 + 4500);
+    expect(netWorth(ix, x, player(x, A))).toBe(-100 + 50 + 60 + 150 + 3000);
   });
 });

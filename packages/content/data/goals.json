@@ -10,7 +10,7 @@
     "target": [
       {
         "stat": "savings",
-        "gte": 2500
+        "gte": 7000
       }
     ],
     "difficulty": 1,
@@ -27,7 +27,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 5000
+        "gte": 4800
       }
     ],
     "difficulty": 1,
@@ -45,7 +45,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 8000
+        "gte": 6000
       }
     ],
     "difficulty": 2,
@@ -62,7 +62,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 14000
+        "gte": 10000
       }
     ],
     "difficulty": 3,
@@ -80,7 +80,7 @@
     "target": [
       {
         "stat": "education",
-        "gte": 8
+        "gte": 11
       }
     ],
     "difficulty": 2,
@@ -97,7 +97,7 @@
     "target": [
       {
         "stat": "education",
-        "gte": 12
+        "gte": 11
       }
     ],
     "difficulty": 3,
@@ -115,11 +115,11 @@
     "target": [
       {
         "stat": "career",
-        "gte": 3
+        "gte": 4
       },
       {
         "stat": "savings",
-        "gte": 400
+        "gte": 5500
       }
     ],
     "difficulty": 1,
@@ -187,7 +187,7 @@
     "target": [
       {
         "stat": "clout",
-        "gte": 4500
+        "gte": 4000
       }
     ],
     "difficulty": 2,
@@ -205,7 +205,7 @@
     "target": [
       {
         "stat": "clout",
-        "gte": 7000
+        "gte": 4600
       }
     ],
     "difficulty": 3,
@@ -248,7 +248,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 1500
+        "gte": 1800
       }
     ],
     "difficulty": 1
@@ -335,7 +335,7 @@
       },
       {
         "stat": "vibes",
-        "gte": 75
+        "gte": 90
       }
     ],
     "difficulty": 1
@@ -357,7 +357,7 @@
       },
       {
         "stat": "savings",
-        "gte": 300
+        "gte": 5000
       }
     ],
     "difficulty": 1
@@ -376,7 +376,7 @@
       },
       {
         "stat": "savings",
-        "gte": 1000
+        "gte": 1500
       },
       {
         "stat": "vibes",
@@ -402,7 +402,7 @@
       },
       {
         "stat": "career",
-        "gte": 3
+        "gte": 5
       }
     ],
     "difficulty": 1
@@ -444,7 +444,7 @@
       },
       {
         "stat": "career",
-        "gte": 4
+        "gte": 5
       },
       {
         "completedCourse": "business-admin"
@@ -466,7 +466,7 @@
       },
       {
         "stat": "clout",
-        "gte": 1000
+        "gte": 1800
       },
       {
         "hasItem": "streetwear-drip"
@@ -495,7 +495,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 4000
+        "gte": 7500
       }
     ],
     "difficulty": 2
@@ -517,7 +517,7 @@
       },
       {
         "stat": "clout",
-        "gte": 3000
+        "gte": 4000
       }
     ],
     "difficulty": 2
@@ -543,7 +543,7 @@
       },
       {
         "stat": "savings",
-        "gte": 2000
+        "gte": 6000
       }
     ],
     "difficulty": 3
@@ -588,7 +588,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 9000
+        "gte": 7500
       }
     ],
     "difficulty": 3

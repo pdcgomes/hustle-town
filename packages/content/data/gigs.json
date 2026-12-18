@@ -5,7 +5,7 @@
    "spicy": "Deliver Cold Fries"
   },
   "hours": 2,
-  "basePay": 14,
+  "basePay": 18,
   "surge": [
    {
     "weight": 6,
@@ -33,7 +33,7 @@
    "spicy": "Walk Seven Dogs (One Is a Raccoon)"
   },
   "hours": 3,
-  "basePay": 22,
+  "basePay": 28,
   "surge": [
    {
     "weight": 5,
@@ -61,7 +61,7 @@
    "spicy": "Stand In Line For a Stranger"
   },
   "hours": 5,
-  "basePay": 37,
+  "basePay": 46,
   "surge": [
    {
     "weight": 5,
@@ -89,7 +89,7 @@
    "spicy": "Assemble Flat-Pack Wardrobe (Three Spare Screws)"
   },
   "hours": 4,
-  "basePay": 33,
+  "basePay": 41,
   "surge": [
    {
     "weight": 5,
@@ -117,7 +117,7 @@
    "spicy": "Click All the Traffic Lights"
   },
   "hours": 2,
-  "basePay": 17,
+  "basePay": 21,
   "surge": [
    {
     "weight": 6,
@@ -148,7 +148,7 @@
    "spicy": "Drive a Mystery Passenger"
   },
   "hours": 4,
-  "basePay": 46,
+  "basePay": 58,
   "surge": [
    {
     "weight": 5,
@@ -189,7 +189,7 @@
    "spicy": "Be Someone's Plus-One"
   },
   "hours": 3,
-  "basePay": 42,
+  "basePay": 53,
   "surge": [
    {
     "weight": 5,
@@ -221,7 +221,7 @@
    "spicy": "DJ a Wedding (Cousin Vouched)"
   },
   "hours": 6,
-  "basePay": 89,
+  "basePay": 112,
   "surge": [
    {
     "weight": 5,
