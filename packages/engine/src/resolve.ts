@@ -1,0 +1,220 @@
+import type { EventDef } from '@hustle/content';
+import {
+  closedSet, cmpProgress, holdsAll, netWorth, pct, priority, progress, sumMod, tr,
+} from './core';
+import { applyAssetPrice, applyEffects, applyPoolEvent, changeStat, drawFromPool, emit, type Ctx } from './effects';
+import { chance, pickIndex, rng } from './rng';
+import { runStep } from './steps';
+import type { PlanStep, PlayerState } from './types';
+
+/** Week start: hours, burnout, used, deals. `s.week` must already be the new week. */
+export function startWeek(ctx: Ctx): void {
+  const { s, ix } = ctx;
+  const delta = sumMod(ix, s, 'hoursDelta');
+  for (const p of s.players) {
+    p.hours = Math.max(0, s.config.hoursPerWeek + delta - p.owedHours);
+    p.owedHours = 0;
+    p.burnout = p.stats.vibes < s.config.burnoutThreshold;
+    p.used = {};
+  }
+  s.pending = { plans: {}, deals: [] };
+  s.phase = 'planning';
+}
+
+/** The loop: lowest clock first, ties by priority. `plans` lists every player taking part, any order. */
+export function runPlans(ctx: Ctx, plans: Map<string, PlanStep[]>): void {
+  const order = priority(ctx.s).filter((p) => plans.has(p.id));
+  const st = order.map((p) => ({ p, steps: plans.get(p.id) as PlanStep[], i: 0, clock: 0 }));
+  for (;;) {
+    let next: (typeof st)[number] | undefined;
+    for (const x of st) if (x.i < x.steps.length && (!next || x.clock < next.clock)) next = x;
+    if (!next) return;
+    const idx = next.i++;
+    const out = runStep(ctx, next.p, next.steps[idx] as PlanStep, idx, next.clock);
+    if (out.ok) next.clock += out.hours;
+  }
+}
+
+function settleDeals(ctx: Ctx): void {
+  const { s, ix, c } = ctx;
+  for (const d of s.pending.deals) if (d.status === 'open') d.status = 'lapsed';
+  for (const d of s.pending.deals) {
+    if (d.status !== 'accepted') continue;
+    const it = ix.inter.get(d.interaction);
+    const from = s.players.find((p) => p.id === d.from);
+    const to = s.players.find((p) => p.id === d.to);
+    if (!it || !from || !to) { d.status = 'failed'; continue; }
+    const ok = holdsAll(ix, s, from, it.requires) && holdsAll(ix, s, to, it.requires) && from.stats.cash >= (it.cost ?? 0);
+    if (ok) {
+      const r = rng(s.seed, ctx.salt, s.week, 'weekend', from.id, `deal:${d.id}`);
+      if (it.cost) changeStat(ctx, from, 'cash', -it.cost, it.id);
+      applyEffects(ctx, from, it.selfEffects, it.id, r);
+      applyEffects(ctx, to, it.targetEffects, it.id, r);
+      from.owedHours += it.hours; to.owedHours += it.hours;
+    }
+    d.status = ok ? 'settled' : 'failed';
+    emit(ctx, { e: 'deal-settled', deal: d.id, ok }, from.id);
+  }
+  void c;
+}
+
+function pickTargets(ctx: Ctx, ev: EventDef): PlayerState[] {
+  const { s, ix } = ctx;
+  const pr = priority(s).filter((p) => holdsAll(ix, s, p, ev.requires));
+  if (ev.target === 'all') return pr;
+  if (pr.length === 0) return [];
+  const score = (p: PlayerState) => (ev.target === 'most-clout' ? p.stats.clout : netWorth(ix, s, p));
+  let best = pr[0] as PlayerState;
+  for (const p of pr) {
+    const better = ev.target === 'poorest' ? score(p) < score(best) : score(p) > score(best);
+    if (better) best = p;
+  }
+  return [best];
+}
+
+function worldEvent(ctx: Ctx): void {
+  const { s } = ctx;
+  const ev = drawFromPool(ctx, 'world', rng(s.seed, ctx.salt, s.week, 'world'));
+  if (!ev) return;
+  emit(ctx, { e: 'world-event', event: ev.id });
+  if (ev.modifiers) s.world.active.push({ event: ev.id, until: s.week + (ev.durationWeeks ?? 1) });
+  const once = new Set<object>();
+  for (const p of pickTargets(ctx, ev)) {
+    applyEffects(ctx, p, ev.effects, ev.id, rng(s.seed, ctx.salt, s.week, 'event', p.id, ev.id), undefined, once);
+  }
+}
+
+/** Engine-api §Week end, steps 1–13. */
+export function weekEnd(ctx: Ctx): void {
+  const { s, ix, c } = ctx;
+  const w = s.week;
+  const order = priority(s);
+
+  settleDeals(ctx); // 1
+
+  const rentPct = sumMod(ix, s, 'rentPct'); // 2
+  const modVibes = sumMod(ix, s, 'vibesPerWeek');
+  for (const p of order) {
+    const h = ix.housing.get(p.housing);
+    if (h && h.rent > 0) {
+      const amount = h.rent + pct(h.rent, rentPct);
+      p.stats.cash -= amount;
+      emit(ctx, { e: 'rent-paid', amount }, p.id);
+    }
+    if (h?.vibesPerWeek) changeStat(ctx, p, 'vibes', h.vibesPerWeek, h.id);
+    if (modVibes) changeStat(ctx, p, 'vibes', modVibes, 'world');
+  }
+
+  for (const p of order) { // 3
+    for (const it of [...p.items]) {
+      const d = ix.item.get(it.id);
+      if (d?.passive?.vibesPerWeek) changeStat(ctx, p, 'vibes', d.passive.vibesPerWeek, d.id);
+      if (d?.passive?.cloutPerWeek) changeStat(ctx, p, 'clout', d.passive.cloutPerWeek, d.id);
+      if (it.weeksLeft !== undefined) {
+        it.weeksLeft -= 1;
+        if (it.weeksLeft <= 0) {
+          p.items = p.items.filter((x) => x !== it);
+          emit(ctx, { e: 'item', item: it.id, gained: false }, p.id);
+        }
+      }
+    }
+  }
+
+  const closed = closedSet(ix, s); // 4
+  for (const p of order) {
+    if (!p.job) { p.idleWeeks = 0; continue; }
+    const job = ix.job.get(p.job);
+    const idle = (p.used['work-shift'] ?? 0) === 0 && !(job && closed.has(job.location));
+    p.idleWeeks = idle ? p.idleWeeks + 1 : 0;
+    if (p.idleWeeks >= 2) {
+      const slot = s.jobs[p.job];
+      if (slot) slot.filled = slot.filled.filter((x) => x !== p.id);
+      emit(ctx, { e: 'fired', job: p.job }, p.id);
+      delete p.job; p.idleWeeks = 0;
+    }
+  }
+
+  for (const p of order) { // 5
+    const interest = Math.floor((p.stats.savings * s.config.savingsInterestBp) / 10000);
+    if (interest) changeStat(ctx, p, 'savings', interest, 'interest');
+  }
+
+  for (const a of c.assets) { // 6
+    const r = rng(s.seed, ctx.salt, w, 'asset', a.id);
+    const o = a.weeklyMove[pickIndex(r, a.weeklyMove.map((x) => x.weight))]!;
+    for (const e of o.effects) if ('assetPrice' in e) applyAssetPrice(ctx, e.assetPrice, e.pct);
+  }
+
+  for (const a of [...s.world.active]) { // 7
+    if (a.until === w) emit(ctx, { e: 'modifier-ended', event: a.event });
+  }
+  s.world.active = s.world.active.filter((a) => a.until !== w);
+
+  worldEvent(ctx); // 8
+
+  for (const p of order) { // 9
+    if (s.config.personalEventPct > 0 && ix.pool.has('personal')) {
+      const r = rng(s.seed, ctx.salt, w, 'weekend', p.id, 'personal');
+      if (chance(r, s.config.personalEventPct)) {
+        const ev = drawFromPool(ctx, 'personal', r);
+        if (ev) applyPoolEvent(ctx, ev, p, r);
+      }
+    }
+    const h = ix.housing.get(p.housing);
+    if (h?.eventPool && h.eventChancePct !== undefined) {
+      const r = rng(s.seed, ctx.salt, w, 'weekend', p.id, h.eventPool);
+      if (chance(r, h.eventChancePct)) {
+        const ev = drawFromPool(ctx, h.eventPool, r);
+        if (ev) applyPoolEvent(ctx, ev, p, r);
+      }
+    }
+  }
+
+  for (const p of order) { // 10
+    for (const [f, until] of Object.entries(p.flags)) if (until === w) delete p.flags[f];
+    const low = p.stats.vibes < s.config.burnoutThreshold;
+    if (low !== p.burnout) emit(ctx, { e: 'burnout', on: low }, p.id);
+  }
+
+  for (const p of order) { // 11
+    for (const g of p.goals) {
+      if (!p.met.includes(g) && holdsAll(ix, s, p, ix.goal.get(g)?.target)) {
+        p.met.push(g);
+        emit(ctx, { e: 'goal-met', goal: g }, p.id);
+      }
+    }
+  }
+  const rows = s.players.map((p) => ({ p, ...progress(ix, s, p), nw: netWorth(ix, s, p) }));
+  let winners: string[] = [];
+  const done = rows.filter((r) => r.p.goals.length > 0 && r.met === r.p.goals.length);
+  const best = (xs: typeof rows, key: (r: (typeof rows)[number]) => number[]) => {
+    const cmp = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return (a[i] as number) - (b[i] as number); return 0; };
+    let top = xs[0] as (typeof rows)[number];
+    for (const x of xs) if (cmp(key(x), key(top)) > 0) top = x;
+    return xs.filter((x) => cmp(key(x), key(top)) === 0);
+  };
+  if (done.length) winners = best(done, (r) => [r.nw]).map((r) => r.p.id);
+  else if (w >= s.config.maxWeeks) winners = best(rows, (r) => [r.met, r.points, r.nw]).map((r) => r.p.id);
+  if (winners.length) {
+    s.winners = s.players.filter((p) => winners.includes(p.id)).map((p) => p.id);
+    emit(ctx, { e: 'game-won', winners: s.winners });
+  } else if (rows.length > 1) { // 12
+    let low = rows[0] as (typeof rows)[number];
+    for (const r of rows) if (cmpProgress(r, low) < 0) low = r;
+    const lows = rows.filter((r) => cmpProgress(r, low) === 0);
+    if (lows.length < rows.length) {
+      for (const r of order.map((p) => lows.find((l) => l.p === p)).filter((x) => !!x)) {
+        const p = (r as (typeof rows)[number]).p;
+        changeStat(ctx, p, 'cash', s.config.underdogCash, 'underdog');
+        changeStat(ctx, p, 'vibes', s.config.underdogVibes, 'underdog');
+        emit(ctx, { e: 'underdog', cash: s.config.underdogCash, vibes: s.config.underdogVibes }, p.id);
+      }
+    }
+  }
+
+  const nw: Record<string, number> = {}; // 13
+  for (const p of s.players) nw[p.id] = netWorth(ix, s, p);
+  emit(ctx, { e: 'week-summary', netWorth: nw });
+  s.phase = winners.length ? 'game-over' : 'week-end';
+  void tr;
+}

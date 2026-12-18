@@ -1,0 +1,97 @@
+import type { Config, Id, PlayerId, PoolId, StatId, Txt } from '@hustle/content';
+export type { Id, PlayerId, PoolId, StatId, Txt, Config };
+
+export type BotLevel = 'autopilot' | 'easy' | 'sharp';
+export type Mode = 'simultaneous' | 'sequential';
+export type Phase = 'goal-draft' | 'planning' | 'week-end' | 'game-over';
+export type Why = 'invalid' | 'closed' | 'limit' | 'unqualified' | 'job-full' | 'broke' | 'no-time';
+
+export interface PlayerState {
+  id: PlayerId; name: string; avatar: Id; bot?: BotLevel;
+  location: Id;
+  stats: { cash: number; savings: number; vibes: number; clout: number; experience: number };
+  job?: Id; idleWeeks: number;
+  housing: Id; items: { id: Id; weeksLeft?: number }[];
+  courses: Record<Id, number>;
+  holdings: Record<Id, number>;
+  offered: Id[]; goals: Id[]; met: Id[];
+  flags: Record<Id, number>;
+  hours: number; burnout: boolean;
+  owedHours: number;
+  used: Record<Id, number>;
+}
+export interface Deal {
+  id: string; interaction: Id; from: PlayerId; to: PlayerId;
+  status: 'open' | 'accepted' | 'declined' | 'lapsed' | 'settled' | 'failed';
+}
+export type PlanStep =
+  | { do: 'go'; to: Id }
+  | { do: 'action'; action: Id; at?: Id; arg?: Id; qty?: number }
+  | { do: 'interact'; interaction: Id; target: PlayerId };
+
+export interface GameState {
+  v: 3; seed: string; mode: Mode;
+  week: number;
+  phase: Phase;
+  config: Config;
+  players: PlayerState[];
+  jobs: Record<Id, { filled: PlayerId[] }>;
+  assets: Record<Id, { price: number }>;
+  world: { active: { event: Id; until: number }[] };
+  pending: { plans: Record<PlayerId, PlanStep[]>; deals: Deal[] };
+  pools: Record<PoolId, { drawn: Id[] }>;
+  winners?: PlayerId[];
+}
+
+export type Command =
+  | { t: 'pick-goals'; p: PlayerId; goals: Id[] }
+  | { t: 'close-draft' }
+  | { t: 'propose-deal'; p: PlayerId; deal: string; interaction: Id; target: PlayerId }
+  | { t: 'answer-deal'; p: PlayerId; deal: string; accept: boolean }
+  | { t: 'submit-plan'; p: PlayerId; plan: PlanStep[] }
+  | { t: 'close-week'; salt?: string }
+  | { t: 'next-week' }
+  | { t: 'set-bot'; p: PlayerId; bot: BotLevel | null };
+
+export interface EngineError { why: 'phase' | 'player' | 'shape' | 'rule'; detail: string }
+
+export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
+  | { e: 'cmd-rejected'; cmd: string; why: 'phase' | 'player' | 'shape' | 'rule' }
+  | { e: 'moved'; from: Id; to: Id }
+  | { e: 'action'; action: Id; at: Id; arg?: Id }
+  | { e: 'rolled'; outcome: number; text: Txt } | { e: 'say'; text: Txt }
+  | { e: 'stat'; stat: StatId; delta: number; reason: string }
+  | { e: 'item'; item: Id; gained: boolean }
+  | { e: 'hired' | 'fired'; job: Id } | { e: 'course-done'; course: Id }
+  | { e: 'step-failed'; step: number; why: Why }
+  | { e: 'burnout'; on: boolean }
+  | { e: 'interacted'; interaction: Id; target: PlayerId; blocked: boolean }
+  | { e: 'deal-offered'; deal: string } | { e: 'deal-answered'; deal: string; accept: boolean }
+  | { e: 'deal-settled'; deal: string; ok: boolean }
+  | { e: 'world-event'; event: Id } | { e: 'pool-event'; event: Id; pool: PoolId }
+  | { e: 'modifier-ended'; event: Id }
+  | { e: 'asset-moved'; asset: Id; pct: number } | { e: 'rent-paid'; amount: number }
+  | { e: 'goal-met'; goal?: Id } | { e: 'underdog'; cash: number; vibes: number }
+  | { e: 'week-summary'; netWorth: Record<PlayerId, number> }
+  | { e: 'game-won'; winners: PlayerId[] });
+
+export type EventBody = GameEvent extends infer E ? (E extends unknown ? Omit<E, 'week' | 'hour' | 'p'> : never) : never;
+
+export interface Odds { weight: number; of: number; text?: Txt }
+export interface StepPreview {
+  i: number; startHour: number; hours: number; travel: number; cashAfter: number;
+  at: Id; // where the player stands after this step
+  fail?: Why; rolls?: Odds[][];
+}
+export interface PlanPreview { valid: boolean; steps: StepPreview[]; hoursUsed: number; hoursLeft: number; cashAfter: number }
+
+export type PlayerView = Omit<GameState, 'players' | 'pending'> & {
+  players: (Omit<PlayerState, 'offered' | 'goals' | 'met'> & Partial<Pick<PlayerState, 'offered' | 'goals' | 'met'>>)[];
+  pending: { plans: Record<PlayerId, PlanStep[]>; deals: Deal[] };
+};
+
+export interface CreateOpts {
+  seed: string; mode: Mode;
+  players: { id: PlayerId; name: string; avatar: Id; bot?: BotLevel }[];
+  config?: Partial<Config>;
+}

@@ -1,0 +1,99 @@
+// Types mirror docs/contracts/game-data.md v0.3. The zod schemas in schema.ts validate against them.
+export type Id = string;
+export type PoolId = string;
+export type PlayerId = string;
+export type Txt = { spicy: string; mild?: string };
+export type Tag = 'work' | 'study' | 'social' | 'post' | 'sabotage' | 'deal' | 'rest' | 'shop';
+export type StoredStat = 'cash' | 'savings' | 'vibes' | 'clout' | 'experience';
+export type StatId = StoredStat | 'education' | 'career' | 'netWorth';
+export type Family = 'wealth' | 'education' | 'career' | 'clout';
+export type Service = 'bank' | 'pawn' | 'exchange' | 'lettings';
+
+export type Condition =
+  | { stat: StatId; gte?: number; lte?: number }
+  | { hasItem: Id }
+  | { lacksItem: Id }
+  | { completedCourse: Id }
+  | { housingTierGte: number }
+  | { housingIs: Id }
+  | { flag: Id; is?: boolean }
+  | { any: Condition[] }
+  | { all: Condition[] };
+
+export type Outcome = { weight: number; effects: Effect[]; text: Txt };
+
+export type Effect =
+  | { stat: StoredStat; add: number }
+  | { giveItem: Id }
+  | { takeItem: Id }
+  | { setFlag: Id; value?: boolean; weeks?: number }
+  | { roll: Outcome[] }
+  | { drawEvent: PoolId; chancePct?: number }
+  | { assetPrice: Id; pct: number }
+  | { say: Txt };
+
+export interface ActionDef {
+  id: Id; label: Txt; hours: number; cost?: number; requires?: Condition[];
+  effects: Effect[]; limitPerWeek?: number; tags?: Tag[];
+}
+export interface LocationDef {
+  id: Id; name: Txt; blurb: Txt; tagline?: Txt; ring: number;
+  keeper: { name: Txt; greeting: Txt[] };
+  actions: ActionDef[]; jobs?: Id[]; shop?: Id[]; courses?: Id[]; services?: Service[];
+}
+export interface JobDef {
+  id: Id; title: Txt; location: Id; tier: number; wage: number; shiftHours: number;
+  xpPerShift: number; vibesPerShift: number; requires: Condition[]; openings: number;
+}
+export interface GigDef {
+  id: Id; label: Txt; hours: number; basePay: number;
+  surge: { weight: number; pct: number; text?: Txt }[];
+  requires?: Condition[]; vibes?: number; xp?: number; limitPerWeek?: number;
+}
+export interface CourseDef {
+  id: Id; name: Txt; location: Id; cost: number; classHours: number; classesNeeded: number;
+  requires?: Condition[]; limitPerWeek?: number;
+}
+export interface ItemDef {
+  id: Id; name: Txt; price: number; resale: number;
+  category: 'food' | 'outfit' | 'gadget' | 'vehicle' | 'appliance' | 'luxury';
+  passive?: { travelDiscount?: number; vibesPerWeek?: number; cloutPerWeek?: number };
+  consumable?: { effects: Effect[] };
+  lastsWeeks?: number;
+}
+export interface HousingDef {
+  id: Id; name: Txt; tier: number; rent: number; deposit: number; vibesPerWeek: number;
+  homeLocation: Id; equity?: number; eventPool?: PoolId; eventChancePct?: number;
+}
+export interface AssetDef { id: Id; name: Txt; startPrice: number; crashFloor: number; weeklyMove: Outcome[] }
+export interface Modifiers {
+  rentPct?: number; wagePct?: number; wageJobs?: Id[]; gigPayPct?: number; gigsOff?: true;
+  closed?: Id[]; blockedTags?: Tag[]; hoursDelta?: number; vibesPerWeek?: number;
+}
+export interface EventDef {
+  id: Id; pool: PoolId; weight: number; headline: Txt; body: Txt; requires?: Condition[];
+  target: 'all' | 'richest' | 'poorest' | 'most-clout' | 'drawer';
+  effects: Effect[]; durationWeeks?: number; modifiers?: Modifiers;
+}
+export interface LifeGoalDef {
+  id: Id; name: Txt; flavor: Txt; target: Condition[]; difficulty: 1 | 2 | 3; family?: Family;
+}
+export interface InteractionDef {
+  id: Id; kind: 'sabotage' | 'deal'; label: Txt; location: Id; hours: number; cost?: number;
+  requires?: Condition[]; targetEffects: Effect[]; selfEffects: Effect[]; counteredBy?: Id;
+}
+export interface BarkDef { trigger: string; lines: Txt[]; weight?: number }
+export interface Config {
+  hoursPerWeek: number; hoursPerStep: number; startCash: number; startVibes: number; maxWeeks: number;
+  burnoutThreshold: number; burnoutHoursPct: number; goalOffer: number; goalKeep: number;
+  savingsInterestBp: number; assetFeePct: number; personalEventPct: number;
+  underdogCash: number; underdogVibes: number;
+  weekTimerSec: number; weekTimerLateSec: number; weekTimerLateFromWeek: number;
+}
+export interface Content {
+  config: Config; locations: LocationDef[]; jobs: JobDef[]; gigs: GigDef[]; courses: CourseDef[];
+  items: ItemDef[]; housing: HousingDef[]; assets: AssetDef[]; events: EventDef[];
+  goals: LifeGoalDef[]; interactions: InteractionDef[]; barks: BarkDef[];
+}
+export const BUILTIN_ACTIONS = ['work-shift', 'apply-job', 'take-class', 'buy-item', 'sell-item', 'deposit',
+  'withdraw', 'trade-asset', 'move-in', 'gig'] as const;
