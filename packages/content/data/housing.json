@@ -21,7 +21,7 @@
   "vibesPerWeek": -1,
   "homeLocation": "the-blocks",
   "eventPool": "roommates",
-  "shareable": true
+  "eventChancePct": 30
  },
  {
   "id": "studio-flat",
@@ -44,7 +44,8 @@
   "deposit": 1500,
   "vibesPerWeek": 3,
   "homeLocation": "megamart",
-  "eventPool": "van-life"
+  "eventPool": "van-life",
+  "eventChancePct": 30
  },
  {
   "id": "owner-condo",
@@ -55,6 +56,7 @@
   "rent": 160,
   "deposit": 6000,
   "vibesPerWeek": 7,
-  "homeLocation": "rent-a-hovel"
+  "homeLocation": "rent-a-hovel",
+  "equity": 4500
  }
 ]

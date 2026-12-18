@@ -1,55 +1,58 @@
-# Contract: Game data (v0.2, draft)
+# Contract: Game data — v0.3 — locked candidate
 
-**Owners:** Design (structure), Writing (text). **Consumers:** engine, client, bots, simulator.
-Status: **DRAFT, awaiting Director review.** Changes after lock need a line in `docs/decisions.md`.
+**Owners:** Design (structure), Writing (text). **Consumers:** engine, client, bots, simulator, `tools/content/validate.py`.
+Once locked, any change needs a line in `docs/decisions.md`. Rules (how data is used) live in `engine-api.md`; this doc defines shapes and their meaning.
 
 ## Principles
-- All content is **data**: JSON files in `packages/content/data/`, validated at load by zod schemas in `packages/content/src/schema.ts`. No game rules hidden in the client.
-- **Integers only** (cash in whole dollars, hours, points), so every machine computes the same results.
-- IDs are `kebab-case`, stable and never reused. Display names can change freely.
-- Text that players see is a `Txt` object. `mild` is optional; if left out, the `spicy` text is used for both settings, so only write it when the joke needs toning down.
+- All content is **data**: JSON in `packages/content/data/`, validated at load by zod (`packages/content/src/schema.ts`) and in CI by `python3 tools/content/validate.py`. **Unknown fields are errors.** No game rules hidden in the client.
+- **Integers only.** No fractional numbers anywhere in data. Engine arithmetic: `engine-api.md` §Integer arithmetic.
+- IDs are `kebab-case`, stable, never reused, unique per type. Content action ids are also unique across all locations and never equal a built-in action id.
+- Player-facing text is a `Txt`. `spicy` is required. `mild` is written only when the joke needs a different turn; readers fall back to `spicy`, so every string has both variants at runtime (the CLAUDE.md rule).
+- `Txt` may contain the placeholders `{player}`, `{target}`, `{amount}`, `{place}`, `{item}`; the engine supplies values in event payloads. No other `{…}`.
+- Vocabulary: **life goals** and **event pools**.
 
 ```ts
 type Id = string;                      // kebab-case
 type Txt = { spicy: string; mild?: string };
+type Tag = 'work'|'study'|'social'|'post'|'sabotage'|'deal'|'rest'|'shop';
 ```
 
 ## Stats (per player)
 | Stat | Range | Meaning |
 |---|---|---|
-| `cash` | any int, can go negative (debt) | Money on hand |
-| `savings` | ≥0 | Money in the bank; interest is an Effect of world rules |
-| `vibes` | 0–100 | Happiness/energy. <25 = **Burnout**: actions take +25% hours (rounded up) |
-| `clout` | ≥0 | Social following |
-| `experience` | ≥0 | Career experience points, earned by working shifts |
-| `education` | derived | Count of completed courses (from `courses`) |
-| `career` | derived | Tier of the player's current job (0 = unemployed) |
-| `netWorth` | derived | cash + savings + asset value + resale value of items − debts |
+| `cash` | any int | Money on hand. Negative = debt. Debt only comes from costs nobody chose (rent, events, sabotage). Anything a player chooses to pay for needs `cash ≥ cost`. Debt has no interest. |
+| `savings` | ≥ 0 | Bank balance; earns `savingsInterestBp` a week. |
+| `vibes` | 0–100, clamped after every effect | Below `burnoutThreshold` at week start = **burnout** for that week: action and interaction hours × `burnoutHoursPct`/100, rounded up (travel unaffected). |
+| `clout` | ≥ 0 | Social following. |
+| `experience` | ≥ 0 | Earned by shifts (and some gigs). Content magnitudes: small 6, medium 15, large 40. |
+| `education` | derived | Number of completed courses. |
+| `career` | derived | Tier of the current job; 0 = unemployed. |
+| `netWorth` | derived | cash + savings + Σ(holdings × asset price) + Σ(resale of held items) + current housing `equity`. |
 
-Derived stats are computed by the engine, never stored.
+Stored stats: `cash savings vibes clout experience`. Derived stats are computed, never stored, and never targets of effects. Effects that would take `savings`, `clout` or `experience` below 0 stop at 0.
 
-## Conditions and effects (shared building blocks)
+## Conditions and effects
 ```ts
-type Condition =
-  | { stat: StatId; gte?: number; lte?: number }
+type StatId = 'cash'|'savings'|'vibes'|'clout'|'experience'|'education'|'career'|'netWorth';
+type Condition =                                   // a Condition[] means "all of these"
+  | { stat: StatId; gte?: number; lte?: number }   // at least one bound
   | { hasItem: Id } | { lacksItem: Id }
   | { completedCourse: Id }
-  | { housingTierGte: number }
-  | { flag: Id; is?: boolean }
+  | { housingTierGte: number } | { housingIs: Id }
+  | { flag: Id; is?: boolean }                     // per-player flag; is defaults to true
   | { any: Condition[] } | { all: Condition[] };
 
-type Effect =
-  | { stat: StatId; add: number }                 // vibes is clamped to 0–100
+type Effect =                                      // applied in array order
+  | { stat: 'cash'|'savings'|'vibes'|'clout'|'experience'; add: number }
   | { giveItem: Id } | { takeItem: Id }
-  | { setFlag: Id; value?: boolean; weeks?: number }  // weeks = expires
-  | { roll: Outcome[] }                           // weighted random, see below
-  | { drawEvent: PoolId }
-  | { assetPrice: Id; pct: number }              // world-level: move an asset's price
-  | { say: Txt };                                 // narrator/shopkeeper line
-
-type Outcome = { weight: number; effects: Effect[]; text: Txt };
+  | { setFlag: Id; value?: boolean; weeks?: number }  // per player; expires after `weeks` week ends
+  | { roll: Outcome[] }                            // weighted pick, see engine-api §Randomness
+  | { drawEvent: PoolId; chancePct?: number }      // draw one event for this player; chance default 100
+  | { assetPrice: Id; pct: number }                // world-level: applied once per event, never per target
+  | { say: Txt };                                  // narrator/shopkeeper line
+type Outcome = { weight: number; effects: Effect[]; text: Txt };   // weight ≥ 1
 ```
-Random results always come from `roll` outcomes. That is the only kind of randomness content can define.
+Content randomness is only: `roll`, `drawEvent.chancePct`, gig `surge`, asset `weeklyMove`, and pool draws. Flags are per-player state only; world state uses event `modifiers`. A flag that is read must be set somewhere, and vice versa.
 
 ## Content types
 
@@ -57,154 +60,180 @@ Random results always come from `roll` outcomes. That is the only kind of random
 ```ts
 interface LocationDef {
   id: Id; name: Txt; blurb: Txt;
-  ring: number;              // position on the ring board, 0..N-1
-  keeper: { name: Txt; greeting: Txt[] };
+  tagline?: Txt;             // 3–5 words for the board tile; client shows `name` until Writing supplies it
+  ring: number;              // 0..N-1, each used once
+  keeper: { name: Txt; greeting: Txt[] };   // ≥ 1 greeting
   actions: ActionDef[];
-  jobs?: Id[];               // JobDef ids hired here
-  shop?: Id[];               // ItemDef ids sold here
-  courses?: Id[];            // CourseDef ids taught here
-  closedIf?: Condition[];    // e.g. a world event shuts it
+  jobs?: Id[];               // jobs hired here; must match JobDef.location
+  shop?: Id[];               // items sold here; every item is sold at exactly one location
+  courses?: Id[];            // courses taught here; must match CourseDef.location
+  services?: ('bank'|'pawn'|'exchange'|'lettings')[];   // each service at exactly one location
 }
 ```
-Travel costs `config.hoursPerStep` × the number of ring steps, going whichever way round is shorter. Vehicles can reduce this.
+Services host built-ins: `bank` → `deposit`/`withdraw`, `pawn` → `sell-item`, `exchange` → `trade-asset`, `lettings` → `move-in`.
+**Travel** from A to B costs `ceil(steps × hoursPerStep × (100 − d) / 100)` hours, where `steps` is the shorter way round the ring and `d` is the best single `travelDiscount` among held items (0 if none).
 
-### Action
+### Action (content-defined)
 ```ts
 interface ActionDef {
   id: Id; label: Txt;
-  hours: number; cost?: number;       // cash cost
+  hours: number; cost?: number;        // cash, needs cash ≥ cost
   requires?: Condition[];
   effects: Effect[];
-  limitPerWeek?: number;
-  tags?: ('work'|'study'|'social'|'post'|'sabotage'|'deal'|'rest'|'shop')[];
+  limitPerWeek?: number;               // omitted = unlimited
+  tags?: Tag[];                        // world modifiers can block tags
 }
 ```
-Built-in actions that the engine provides at the right locations (content can't define these): `work-shift`, `apply-job`, `take-class`, `buy-item`, `sell-item`, `deposit`, `withdraw`, `trade-asset`, `go-home`.
+Built-in actions (`work-shift`, `apply-job`, `take-class`, `buy-item`, `sell-item`, `deposit`, `withdraw`, `trade-asset`, `move-in`, `gig`) are defined in `engine-api.md` §Built-in actions; content can't define or override them.
 
 ### Job
 ```ts
 interface JobDef {
   id: Id; title: Txt; location: Id;
-  tier: number;                       // 1..6, career goal measures this
-  wage: number;                       // per hour
+  tier: number;                        // 1..6; `career` = tier
+  wage: number;                        // per hour; a shift pays wage × shiftHours
   shiftHours: number;
-  xpPerShift: number; vibesPerShift: number;   // vibes usually negative
-  requires: Condition[];              // courses, experience, clout, outfit
-  openings: number;                   // shared across ALL players: scarcity drives interaction
+  xpPerShift: number; vibesPerShift: number;
+  requires: Condition[];               // checked at hire only
+  openings: number;                    // shared by all players
 }
 ```
-### Gig (Gig-O-Matic app, usable at any location)
+One job per player. Hiring elsewhere frees the old slot. Positions are kept between weeks.
+
+### Gig (any location, via the built-in `gig`)
 ```ts
 interface GigDef { id: Id; label: Txt; hours: number; basePay: number;
-  surge: { weight: number; pct: number; text?: Txt }[];  // pay = basePay * pct / 100
-  requires?: Condition[]; }
+  surge: { weight: number; pct: number; text?: Txt }[];   // pay = pct(basePay, surge.pct)
+  requires?: Condition[]; vibes?: number; xp?: number; limitPerWeek?: number; }   // limit omitted = unlimited
 ```
+
 ### Course
 ```ts
 interface CourseDef { id: Id; name: Txt; location: Id;
-  cost: number; classHours: number; classesNeeded: number;
-  requires?: Condition[]; }
+  cost: number;                        // paid with the first class
+  classHours: number; classesNeeded: number;
+  requires?: Condition[]; limitPerWeek?: number; }      // classes of this course per week; default 2
 ```
+
 ### Item
 ```ts
-interface ItemDef { id: Id; name: Txt; price: number;
+interface ItemDef { id: Id; name: Txt; price: number; resale: number;   // resale = pawn value
   category: 'food'|'outfit'|'gadget'|'vehicle'|'appliance'|'luxury';
-  resale: number;                     // pawn value
-  passive?: { travelDiscount?: number; vibesPerWeek?: number; clout?: number };
-  consumable?: { effects: Effect[] };
-  lastsWeeks?: number; }
+  passive?: { travelDiscount?: number;   // percent off travel hours, 1..100; best single item counts
+              vibesPerWeek?: number; cloutPerWeek?: number };   // applied at each week end while held
+  consumable?: { effects: Effect[] };    // applied on purchase; never enters inventory
+  lastsWeeks?: number; }                 // removed after this many week ends
 ```
+A player holds at most one of each non-consumable item. A consumable has no `passive` or `lastsWeeks`.
+
 ### Housing
 ```ts
-interface HousingDef { id: Id; name: Txt; tier: number;
-  rent: number; deposit: number;      // per week / one-off
+interface HousingDef { id: Id; name: Txt;
+  tier: number;                        // unique; tier 1 is every player's starting home
+  rent: number;                        // per week, paid at week end
+  deposit: number;                     // paid on move-in, never refunded
   vibesPerWeek: number; homeLocation: Id;
-  eventPool?: PoolId;                 // e.g. the roommates pool
-  shareable?: boolean; }              // roommate deals between players
+  equity?: number;                     // owned homes: counts in netWorth; paid out in cash on moving out
+  eventPool?: PoolId; eventChancePct?: number; }   // both or neither: each resident draws from the pool with this chance at week end
 ```
-### Asset (meme coin, stonks)
+
+### Asset
 ```ts
-interface AssetDef { id: Id; name: Txt; startPrice: number;
-  weeklyMove: Outcome[];              // rolled once per week; outcomes use { assetPrice, pct }
-  crashFloor: number; }
+interface AssetDef { id: Id; name: Txt; startPrice: number; crashFloor: number;
+  weeklyMove: Outcome[]; }             // rolled once a week; outcomes may only use { assetPrice: <this id>, pct }
 ```
+
 ### Event
 ```ts
-type PoolId = 'world' | 'personal' | 'roommates' | 'nightlife' | string;
+type PoolId = string;                  // kebab-case; today: world, personal, roommates, nightlife, van-life
 interface EventDef { id: Id; pool: PoolId; weight: number;
   headline: Txt; body: Txt;
-  requires?: Condition[];
-  target: 'all' | 'drawer' | 'richest' | 'poorest' | 'most-clout';
+  requires?: Condition[];              // checked per target; failing targets are skipped
+  target: 'all'|'richest'|'poorest'|'most-clout'   // world pool
+        | 'drawer';                                // every other pool
   effects: Effect[];
-  durationWeeks?: number;             // ongoing world effects via flags
+  durationWeeks?: number; modifiers?: Modifiers;   // world pool only; both or neither
+}
+interface Modifiers {                  // active for the durationWeeks weeks after the draw; stack additively
+  rentPct?: number;                    // rent + pct(rent, Σ)
+  wagePct?: number; wageJobs?: Id[];   // shift pay + pct(pay, Σ); only wageJobs if given
+  gigPayPct?: number;                  // gig pay + pct(pay, Σ)
+  gigsOff?: true;                      // the built-in gig is unavailable
+  closed?: Id[];                       // locations: every step there fails `closed` (so no shifts there)
+  blockedTags?: Tag[];                 // content actions with any of these tags fail `closed`
+  hoursDelta?: number;                 // added to every player's weekly hours
+  vibesPerWeek?: number;               // every player, at week end
 }
 ```
-One `world` event is drawn every week. `personal` events are drawn when an effect such as `drawEvent` triggers them.
+**Who draws each pool** (the validator requires every pool with events to be drawn, and every drawn pool to have events):
+| Pool | Drawn by |
+|---|---|
+| `world` | engine, one event every week end |
+| `personal` | engine, each player every week end with `config.personalEventPct` |
+| `roommates`, `van-life` | the housing that names it (`eventPool`, `eventChancePct`) |
+| `nightlife` | `dance-it-off` (`drawEvent`, `chancePct: 50`) |
 
 ### Life goal
 ```ts
 interface LifeGoalDef { id: Id; name: Txt; flavor: Txt;
-  target: Condition[];                // all must be true at week end
-  difficulty: 1|2|3; }
+  target: Condition[];                 // all true at a week end = met; stat conditions use gte
+  difficulty: 1|2|3;
+  family?: 'wealth'|'education'|'career'|'clout'; }   // ladder goals only; mixed goals have none
 ```
-Each player is offered 5 life goals and keeps 3. A player wins when all 3 are met at the end of a week.
+Each player is offered `goalOffer` life goals, drawn independently per player (the same goal can be in several hands, never twice in one), and keeps `goalKeep`, **at most one per family**. Draft, progress and winning: `engine-api.md`.
 
 ### Interaction (player vs player)
 ```ts
 interface InteractionDef { id: Id; kind: 'sabotage'|'deal'; label: Txt;
-  location: Id; hours: number; cost?: number;
-  requires?: Condition[];
+  location: Id; hours: number; cost?: number;    // cost paid by the actor/proposer
+  requires?: Condition[];                        // sabotage: the actor; deal: both parties
   targetEffects: Effect[]; selfEffects: Effect[];
-  needsAccept?: boolean;              // deals: target accepts/declines at week end
-  counteredBy?: Id; }                 // item or flag that blocks it
+  counteredBy?: Id; }                            // sabotage only: an item the target holds blocks it
 ```
+**Sabotage** is a plan step: the actor travels to `location`; the target can be anywhere. **Deals** are proposed and answered live during planning and settled at week end; nobody travels (`location` is where the Feed says it happened), and declining is the counter. Rules: `engine-api.md` §Deals.
+
 ### Narrator lines
 ```ts
-interface BarkDef { trigger: string;  // engine event type, e.g. 'burnout', 'job-hired'
-  lines: Txt[]; weight?: number; }
+interface BarkDef { trigger: string; lines: Txt[]; weight?: number; }   // one entry per trigger
 ```
-### Config
-`config.json`: `hoursPerWeek` (60), `hoursPerStep` (2), `startCash`, `maxWeeks` (20), `burnoutThreshold` (25), `goalOffer` (5), `goalKeep` (3), `weekTimerSec` (120). These are balance knobs that the simulator can sweep.
+`trigger` is an engine event `e`, optionally `e:qualifier`; lookup tries `e:qualifier`, then `e`. Qualifiers: `asset-moved:moon` (pct ≥ 25) / `:crash` (pct ≤ −25); `interacted:landed|blocked`; `deal-answered:accepted|declined`; `step-failed:<why>`. Client-only triggers: `game-start`, `player-last` (after `week-summary` from week 2: the single lowest netWorth; skipped on ties).
+
+### Config (`config.json`; every key required, all integers)
+| Key | Value | Meaning |
+|---|---|---|
+| `hoursPerWeek` | 60 | Weekly hour budget |
+| `hoursPerStep` | 2 | Travel hours per ring step |
+| `startCash` / `startVibes` | 200 / 60 | Starting stats |
+| `maxWeeks` | 16 | Last week; then rank by goal progress |
+| `burnoutThreshold` | 25 | Burnout when vibes below this at week start |
+| `burnoutHoursPct` | 200 | Burnout: action hours × 2 (half pay per hour) |
+| `goalOffer` / `goalKeep` | 5 / 3 | Life goals offered / kept |
+| `savingsInterestBp` | 100 | Weekly interest in basis points (1%) |
+| `assetFeePct` | 3 | Fee per asset trade |
+| `personalEventPct` | 25 | Weekly chance of a `personal` event, per player |
+| `underdogCash` / `underdogVibes` | 150 / 10 | Weekly catch-up for the player lowest on goal progress |
+| `weekTimerSec` | 120 | Planning timer, weeks before `weekTimerLateFromWeek` (room only; 0 = untimed) |
+| `weekTimerLateSec` | 90 | Planning timer from that week on (room only; 0 = untimed) |
+| `weekTimerLateFromWeek` | 4 | First week on the late timer |
+
+The Host's lobby setting "untimed" sets both timers to 0. The simulator may sweep any key.
 
 ## Files
 ```
 packages/content/data/
-  config.json  locations.json  jobs.json  gigs.json  courses.json
-  items.json   housing.json    assets.json events.json goals.json
-  interactions.json  barks.json
+  config.json  locations.json  jobs.json  gigs.json  courses.json  items.json
+  housing.json assets.json     events.json goals.json interactions.json  barks.json
+tools/content/validate.py      # must pass before merge
 ```
 
-## Example
+## Example (event with modifiers)
 ```json
-{ "id": "club-velvet-hangover", "ring": 8,
-  "name": { "spicy": "Club Velvet Hangover" },
-  "blurb": { "spicy": "Bottle service, bad decisions, and a bouncer who's seen things.",
-             "mild": "Bottle service, bad decisions, and a very tired bouncer." },
-  "keeper": { "name": { "spicy": "Big Lenny" }, "greeting": [{ "spicy": "Name's not on the list, but your wallet is." }] },
-  "actions": [
-    { "id": "dance-it-off", "label": { "spicy": "Dance it off" }, "hours": 4, "cost": 40,
-      "effects": [{ "stat": "vibes", "add": 15 },
-        { "roll": [
-          { "weight": 3, "effects": [], "text": { "spicy": "You danced. Nobody filmed it. A win." } },
-          { "weight": 1, "effects": [{ "stat": "clout", "add": 50 }], "text": { "spicy": "Your worm went viral. Your mother has questions." } } ] }],
-      "tags": ["social"] } ],
-  "jobs": ["bartender", "bouncer"] }
+{ "id": "internet-down-all-week", "pool": "world", "weight": 2, "target": "all",
+  "headline": { "spicy": "Internet Down For Entire Week" },
+  "body": { "spicy": "Nobody can post. Influencers are seen weeping at bus stops. …" },
+  "durationWeeks": 1, "modifiers": { "gigsOff": true, "blockedTags": ["post"] },
+  "effects": [{ "stat": "vibes", "add": 10 }] }
 ```
 
-## Amendments v0.2 (from the Economy and Writing passes; to be merged inline when the contract is locked)
-1. **Text placeholders:** a `Txt` may contain `{player}`, `{target}`, `{amount}`, `{place}`, `{item}`. The engine supplies the values in event payloads.
-2. **`LocationDef.tagline: Txt`:** 3–5 words for the board tile.
-3. **Bark sub-triggers:** `BarkDef.trigger` is an event `e`, optionally followed by `:qualifier`. Lookup tries `e:qualifier` first, then `e`. Qualifiers: `asset-moved:moon|crash`, `interacted:landed|blocked`, `deal-answered:accepted|declined`, `step-failed:<why>`. Non-engine triggers: `game-start`, `player-last`.
-4. **`step-failed.why` enum:** `broke | unqualified | closed | no-time | job-full | blocked | invalid`.
-5. **World modifiers instead of free-form flags:** `EventDef.modifiers?` applies while the event is active (`durationWeeks`):
-   `{ rentPct?: number; wagePct?: number; wageJobs?: Id[]; gigPayPct?: number; closed?: Id[]; hoursDelta?: number; vibesPerWeek?: number }`.
-   Writing's flags map like this: `rent-up-20` → `rentPct: 20`; `burger-bunker-closed` → `closed: ["burger-bunker"]`; `internet-down` → gigs and `post` actions unavailable (`closed: ["gig-o-matic-hq", "content-house"]`); `grind-fortnight` / `foam-party` → `wagePct` / `vibesPerWeek`. Flags remain for per-player state only.
-6. **Rolls on `target: 'all'` events** are rolled **per player**, each from that player's own RNG stream.
-7. **Experience magnitudes:** small = 6, medium = 15, large = 40.
-8. **Housing:** built-in action `move-in` at `rent-a-hovel` (arg = housing id) pays `deposit` plus the first week's rent. `HousingDef.equity?: number` is the owner's resale value, and it counts in `netWorth`.
-9. **Gigs** gain `vibes?: number`, `xp?: number`, `limitPerWeek?: number`.
-10. **Courses** gain `limitPerWeek?: number` (default 1 class per week).
-11. **Config** gains `startVibes` (60), `savingsInterestBp` (weekly interest in basis points), `assetFeePct` (fee per trade), `burnoutHoursPct` (25).
-12. **`ItemDef.passive.travelDiscount`** is a percentage off travel hours, rounded up.
-13. **Deals:** `counteredBy` is optional; declining is the counter.
-14. **Event pool ids:** `van-life` added; Writing will supply its events.
+## Changes from v0.2
+The v0.2 amendments are now in the body. Flags → `modifiers` (+`gigsOff`, `blockedTags`). `closedIf`, `needsAccept`, `HousingDef.shareable` removed. Added `housingIs`, `services`, `drawEvent.chancePct`, `eventChancePct`, `family`, `cloutPerWeek` (was `passive.clout`). Course limit default 2. Config: `maxWeeks` 16, burnout ×2, underdog, personal events, timer keys. Bark triggers `asset-moon`/`asset-crash`/`job-full` → `asset-moved:moon`/`asset-moved:crash`/`step-failed:job-full`.

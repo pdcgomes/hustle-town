@@ -35,7 +35,7 @@
   "category": "outfit",
   "resale": 100,
   "passive": {
-   "clout": 20
+   "cloutPerWeek": 20
   }
  },
  {
@@ -176,7 +176,7 @@
   "category": "luxury",
   "resale": 450,
   "passive": {
-   "clout": 15
+   "cloutPerWeek": 15
   }
  },
  {
@@ -188,7 +188,7 @@
   "category": "luxury",
   "resale": 200,
   "passive": {
-   "clout": 25
+   "cloutPerWeek": 25
   }
  },
  {

@@ -12,20 +12,17 @@ Usage:
   python3 tools/econ/model.py --mc 0         # skip Monte Carlo
   python3 tools/econ/model.py --hands        # also test every 3-goal hand with the goal-seeker bot
   python3 tools/econ/model.py --verbose NAME # week-by-week trace of one strategy
+  python3 tools/econ/model.py --weeks 20     # simulate past maxWeeks (diagnostic)
 """
 import argparse, itertools, json, math, os, random, statistics
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'packages', 'content', 'data')
 
-# ---- assumptions the contract does not pin down (see docs/design/economy.md "Contract gaps")
-START_VIBES = 60
-SAVINGS_INTEREST_PCT = 1       # per week on savings
-TRADE_FEE_PCT = 3              # per asset trade
-GIG_LIMIT_PER_WEEK = 3         # per gig id
-CLASS_LIMIT_PER_COURSE_WEEK = 2
-APPLY_HOURS = 1
-MOVE_HOURS = 2
-BURNOUT_MULT = 1.25
+# ---- rules from docs/contracts (v0.3); balance numbers come from config.json, set in World()
+CLASS_LIMIT_DEFAULT = 2        # CourseDef.limitPerWeek default: classes per course per week
+APPLY_HOURS = 1                # built-in apply-job
+MOVE_HOURS = 2                 # built-in move-in
+START_VIBES = SAVINGS_INTEREST_BP = TRADE_FEE_PCT = BURNOUT_PCT = None
 W = None
 
 
@@ -36,7 +33,11 @@ def load(name):
 
 class World:
     def __init__(self):
+        global START_VIBES, SAVINGS_INTEREST_BP, TRADE_FEE_PCT, BURNOUT_PCT
         self.cfg = load('config.json')
+        START_VIBES = self.cfg['startVibes']; SAVINGS_INTEREST_BP = self.cfg['savingsInterestBp']
+        TRADE_FEE_PCT = self.cfg['assetFeePct']; BURNOUT_PCT = self.cfg['burnoutHoursPct']
+        self.weeks = int(os.environ.get('ECON_WEEKS') or self.cfg['maxWeeks'])   # --weeks: look past maxWeeks
         self.locs = {l['id']: l for l in load('locations.json')}
         self.jobs = {j['id']: j for j in load('jobs.json')}
         self.gigs = {g['id']: g for g in load('gigs.json')}
@@ -97,7 +98,7 @@ class S:
     def career(self): return W.jobs[self.job]['tier'] if self.job else 0
     def net_worth(self):
         return self.cash + self.savings + sum(self.units[a] * self.price(a) for a in W.assets) \
-            + sum(W.items[i]['resale'] for i in self.items)
+            + sum(W.items[i]['resale'] for i in self.items) + W.housing[self.housing].get('equity', 0)
     def travel_disc(self):
         return max([W.items[i].get('passive', {}).get('travelDiscount', 0) for i in self.items] or [0])
     def tier(self): return W.housing[self.housing]['tier']
@@ -115,6 +116,7 @@ class S:
         if 'lacksItem' in c: return c['lacksItem'] not in self.items
         if 'completedCourse' in c: return c['completedCourse'] in self.courses
         if 'housingTierGte' in c: return self.tier() >= c['housingTierGte']
+        if 'housingIs' in c: return self.housing == c['housingIs']
         if 'flag' in c: return not c.get('is', True)      # no flags are set in the model
         if 'any' in c: return any(self.ok(x) for x in c['any'])
         if 'all' in c: return all(self.ok(x) for x in c['all'])
@@ -143,7 +145,7 @@ def tdist(s, a, b):
 
 
 def ahours(s, h):
-    return math.ceil(h * BURNOUT_MULT - 1e-9) if s.vibes < W.cfg['burnoutThreshold'] else h
+    return -(-h * BURNOUT_PCT // 100) if s.vibes < W.cfg['burnoutThreshold'] else h
 
 
 # --------------------------------------------------------------------------- executor
@@ -191,7 +193,7 @@ class Ex:
     def klass(self, cid, n):
         s, c = self.s, W.courses[cid]
         if cid in s.courses or not s.all_ok(c.get('requires')) or not self.go(c['location']): return
-        for _ in range(min(n, CLASS_LIMIT_PER_COURSE_WEEK)):
+        for _ in range(min(n, c.get('limitPerWeek', CLASS_LIMIT_DEFAULT))):
             if cid in s.courses: break
             first = s.prog.get(cid, 0) == 0
             if first and s.cash < c['cost']: break
@@ -223,7 +225,7 @@ class Ex:
         c.sort(key=lambda x: -x[0])
         budget = min(budget, self.left)
         for _, g, ev in c:
-            for _ in range(GIG_LIMIT_PER_WEEK):
+            for _ in range(g.get('limitPerWeek', 99)):
                 h = ahours(s, g['hours'])
                 if h > budget or h > self.left: break
                 self.left -= h; budget -= h; self.hours['gig'] = self.hours.get('gig', 0) + h
@@ -232,7 +234,7 @@ class Ex:
     def move(self, hid):
         s, h = self.s, W.housing[hid]
         if s.housing == hid or s.cash < h['deposit'] or not self.go('rent-a-hovel') or not self.spend(MOVE_HOURS, 'move'): return
-        s.cash -= h['deposit']; s.housing = hid
+        s.cash += W.housing[s.housing].get('equity', 0) - h['deposit']; s.housing = hid
 
     def trade(self, aid, target):
         s = self.s
@@ -256,12 +258,12 @@ def end_week(s):
     s.cash -= h['rent']; s.vibes += h['vibesPerWeek']
     for i in list(s.items):
         p = W.items[i].get('passive', {})
-        s.vibes += p.get('vibesPerWeek', 0); s.clout += p.get('clout', 0)
+        s.vibes += p.get('vibesPerWeek', 0); s.clout += p.get('cloutPerWeek', 0)
         if s.items[i] is not None:
             s.items[i] -= 1
             if s.items[i] <= 0: del s.items[i]
     s.vibes = min(100, max(0, s.vibes))
-    s.savings *= 1 + SAVINGS_INTEREST_PCT / 100
+    s.savings += s.savings * SAVINGS_INTEREST_BP / 10000
     s.week += 1
 
 
@@ -374,7 +376,7 @@ def build(strat, s, shifts, study_hrs, posts, rests, final):
     """Run a candidate week on s. returns Ex."""
     p = strat.p; ex = Ex(s)
     reserve = p['reserve'] + 2 * W.housing[s.housing]['rent']
-    weeks_left = W.cfg['maxWeeks'] - s.week
+    weeks_left = W.weeks - s.week
     errands = []                       # (loc, fn)
     # housing
     hid = want_housing(s, p)
@@ -429,7 +431,7 @@ def build(strat, s, shifts, study_hrs, posts, rests, final):
             c = W.courses[cid]
             if not sp.all_ok(c.get('requires')): continue
             if s.prog.get(cid, 0) == 0 and s.cash < c['cost'] + reserve: continue
-            n = min(remain, left_classes(s, cid), CLASS_LIMIT_PER_COURSE_WEEK)
+            n = min(remain, left_classes(s, cid), c.get('limitPerWeek', CLASS_LIMIT_DEFAULT))
             tasks.append((c['location'], 3, lambda e, cid=cid, n=n: e.klass(cid, n)))
             remain -= n
             if n == left_classes(s, cid): sp.courses.add(cid)
@@ -498,7 +500,7 @@ def plan_week(strat, s):
 
 def run(strat, prices):
     s = S(); s.prices = prices; snaps = []
-    for _ in range(W.cfg['maxWeeks']):
+    for _ in range(W.weeks):
         ex = plan_week(strat, s)
         s.income = 0.5 * s.income + 0.5 * ex.earned
         end_week(s)
@@ -524,20 +526,20 @@ def win_week(snaps, hand):
 # --------------------------------------------------------------------------- strategies
 def strategies():
     return [
-     Strat('career-grinder', ['corner-office', 'steady-paycheck', 'comfortable'], 'tier-first jobs, study toward the next promotion, climb housing',
+     Strat('career-grinder', ['corner-office', 'comfortable', 'out-of-the-basement'], 'tier-first jobs, study toward the next promotion, climb housing',
            job_pref='tier', max_shifts=5, min_shifts=2, study='career', study_hrs=12, house=3, vmin=40, bank=400, bank_from=10),
-     Strat('gig-hustler', ['first-stack', 'rainy-day-fund', 'out-of-the-basement'], 'phone + laptop + bike, gig-board all week, no job',
+     Strat('gig-hustler', ['first-stack', 'cheap-thrills', 'out-of-the-basement'], 'phone + laptop + bike, gig-board all week, no job',
            job_pref='none', gig=True, shop=['burner-phone', 'laptop', 'rusty-bike'], house=3, vmin=40, bank=600),
      Strat('influencer', ['influencer', 'first-stack', 'bling-thing'], 'ring light, filming and sponsorships, part-time job',
            job_pref='wage', max_shifts=2, post=3, selfies=True, shop=['burner-phone', 'ring-light', 'streetwear-drip', 'designer-sunglasses', 'gold-chain', 'espresso-machine'],
            study='list', courses=['marketing-cert'], study_hrs=4, house=3, gig=True, vmin=40),
-     Strat('crypto-degenerate', ['comfortable', 'first-stack', 'tycoon'], 'job + trading course, 80% of spare cash in GourdCoin',
+     Strat('crypto-degenerate', ['tycoon', 'quant-bro', 'bling-thing'], 'job + trading course, 95% of spare cash in GourdCoin',
            job_pref='wage', max_shifts=4, min_shifts=2, study='list', courses=['trading-101'], study_hrs=4, invest='gourd-coin', invest_frac=0.95,
-           shop=['interview-outfit', 'gold-chain', 'designer-sunglasses', 'espresso-machine'], house=1, vmin=40),
+           shop=['interview-outfit', 'laptop', 'gold-chain', 'designer-sunglasses', 'espresso-machine'], house=1, vmin=40),
      Strat('balanced', ['renaissance', 'micro-famous', 'first-stack'], 'job + steady study + a little posting + savings',
            job_pref='wage', max_shifts=4, min_shifts=2, study='career', study_hrs=8, post=1, selfies=True,
            shop=['burner-phone', 'ring-light'], house=3, bank=400, bank_from=8, vmin=55),
-     Strat('autopilot', ['first-stack', 'rainy-day-fund', 'steady-paycheck'], 'bot default: best job it qualifies for, never studies or rests',
+     Strat('autopilot', ['first-stack', 'steady-paycheck', 'out-of-the-basement'], 'bot default: best job it qualifies for, never studies or rests',
            job_pref='wage', max_shifts=5, reckless=True, vmin=0, house=1),
     ]
 
@@ -663,7 +665,9 @@ def main():
     ap.add_argument('--mc', type=int, default=100)
     ap.add_argument('--hands', action='store_true')
     ap.add_argument('--verbose')
+    ap.add_argument('--weeks', type=int, help='simulate this many weeks instead of maxWeeks (diagnostic)')
     a = ap.parse_args()
+    if a.weeks: os.environ['ECON_WEEKS'] = str(a.weeks)
     W = World()
     errs = validate()
     print('data checks:', 'OK' if not errs else errs)
@@ -671,12 +675,14 @@ def main():
     strats = strategies()
     results = {}
     print('== Strategies on expected-value prices (hand = 3 life goals the bot plays for) ==')
-    print(f"{'strategy':18s} {'hand':50s} win  nw@4   @8   @12   @16   @20")
+    H = W.weeks; cols = sorted({4, 8, 12, min(16, H), H})
+    print(f'maxWeeks {W.cfg["maxWeeks"]}, horizon {H} weeks; "-" = not won within the horizon')
+    print(f"{'strategy':18s} {'hand':50s} win  " + ' '.join(f'nw@{c:<3d}' for c in cols))
     for st in strats:
         sn = run(st, ev); results[st.name] = sn
         ww = win_week(sn, st.hand)
-        nws = [sn[i - 1].net_worth() for i in (4, 8, 12, 16, 20)]
-        print(f"{st.name:18s} {','.join(st.hand):50s} {fmt(ww)}  " + ' '.join(f'{int(v):5d}' for v in nws))
+        nws = [sn[i - 1].net_worth() for i in cols]
+        print(f"{st.name:18s} {','.join(st.hand):50s} {fmt(ww)}  " + ' '.join(f'{int(v):6d}' for v in nws))
     print('\n== Fastest 3-goal hand each strategy happens to satisfy (any hand, not just its own) ==')
     for st in strategies():
         sn = results[st.name]
@@ -697,7 +703,7 @@ def main():
     print('\n   difficulty         ' + ' '.join(f"{W.goals[g]['difficulty']!s:>7s}" for g in gids))
     if a.mc:
         print(f'\n== Monte Carlo over {a.mc} sampled asset-price paths (win week of own hand) ==')
-        print(f"{'strategy':18s} p10  p50  p90  win<=20   nw@12 p10/p50/p90")
+        print(f"{'strategy':18s} p10  p50  p90  win<={H:<3d}  nw@12 p10/p50/p90")
         for st in strats:
             wins, nw12 = [], []
             for k in range(a.mc):
@@ -720,29 +726,29 @@ def main():
         with cf.ProcessPoolExecutor() as pool:
             res = list(pool.map(_hand_worker, [h for h in itertools.combinations(W.goals, 3) if fam_ok(h)], chunksize=8))
         wk = [w for w, _ in res if w]
-        print(f"{len(res)} hands; reachable by week 20: {len(wk)}; median win week {statistics.median(wk) if wk else '-'}; "
+        print(f"{len(res)} hands; reachable by week {H}: {len(wk)}; median win week {statistics.median(wk) if wk else '-'}; "
               f"mean {statistics.mean(wk):.1f}; fastest {min(wk)}; slowest {max(wk)}")
         bad = sorted([h for w, h in res if not w], key=lambda h: sum(W.goals[g]['difficulty'] for g in h))
         print('unreachable:', len(bad), '(easiest 15 shown)'); [print('  ', ' + '.join(h)) for h in bad[:15]]
-        print('per goal: share of the hands containing it that the bot wins by week 20 (median win week)')
+        print(f'per goal: share of the hands containing it that the bot wins by week {H} (median win week)')
         for g in W.goals:
             hs = [(w, h) for w, h in res if g in h]
             ok = [w for w, _ in hs if w]
             print(f"  {g:20s} d{W.goals[g]['difficulty']}  {100*len(ok)//len(hs):3d}%  median {statistics.median(ok) if ok else '-'}")
         table = {h: (w or 99) for w, h in res}
         best = []
-        for deal in itertools.combinations(W.goals, 5):
-            ts = [tuple(t) for t in itertools.combinations(deal, 3) if fam_ok(t)]
+        for offer in itertools.combinations(W.goals, 5):      # offers with no family-legal triple are redrawn
+            ts = [tuple(t) for t in itertools.combinations(offer, 3) if fam_ok(t)]
             if ts: best.append(min(table[t] for t in ts))
         best.sort(); n = len(best)
         print(f'best-hand win week over all {n} possible 5-goal offers (player keeps the best triple): '
               f'p10 {best[n//10]}  p50 {best[n//2]}  p90 {best[9*n//10]}  worst {best[-1]}; '
-              f'deals with a hand winning by wk16: {100*sum(b<=16 for b in best)//n}%, by wk20: {100*sum(b<=20 for b in best)//n}%')
+              f'offers with a hand winning by wk12: {100*sum(b<=12 for b in best)//n}%, by wk{H}: {100*sum(b<=H for b in best)//n}%')
         by = {}
         for w, h in res:
             d = sum(W.goals[g]['difficulty'] for g in h)
-            by.setdefault(d, []).append(w or 21)
-        print('difficulty-sum -> hands, median win week (21 = not by wk20)')
+            by.setdefault(d, []).append(w or H + 1)
+        print(f'difficulty-sum -> hands, median win week ({H + 1} = not by wk{H})')
         for d in sorted(by): print(f'  {d}: {len(by[d]):3d} hands, median {statistics.median(by[d])}, worst {max(by[d])}')
 
 

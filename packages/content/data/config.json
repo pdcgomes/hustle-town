@@ -2,9 +2,18 @@
  "hoursPerWeek": 60,
  "hoursPerStep": 2,
  "startCash": 200,
- "maxWeeks": 20,
+ "startVibes": 60,
+ "maxWeeks": 16,
  "burnoutThreshold": 25,
+ "burnoutHoursPct": 200,
  "goalOffer": 5,
  "goalKeep": 3,
- "weekTimerSec": 120
+ "savingsInterestBp": 100,
+ "assetFeePct": 3,
+ "personalEventPct": 25,
+ "underdogCash": 150,
+ "underdogVibes": 10,
+ "weekTimerSec": 120,
+ "weekTimerLateSec": 90,
+ "weekTimerLateFromWeek": 4
 }

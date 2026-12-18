@@ -98,15 +98,16 @@ sequenceDiagram
 - `HostChanged{epoch}`
 - `WeekOpened{week, deadline}`
 - `PlanSubmitted{week, player, plan}`. The room holds it privately and only appends it to the public log when the week closes.
+- `GoalsPicked{player, goals}`. Held privately like plans; appended once every human has picked. `DraftClosed` ends the draft early (timer or Host).
 - `DealProposed / DealAnswered{dealId}`
-- `WeekClosed{week, submitted[], botted[]}`
+- `WeekClosed{week, salt, submitted[], botted[]}`. `salt` is a fresh random secret for that week's RNG (engine-api §Randomness).
 - `StateHash{week, player, hash}`
 
 **Ephemeral messages** are not logged: presence, typing, chat (optionally logged), and the "plan draft saved" indicator.
 
 **Determinism rules:**
 - The engine version and ruleset hash are pinned in `GameStarted`. A client on a different build is told to refresh.
-- Seeded RNG streams are derived as `rng(seed, week, purpose, player)`.
+- Seeded RNG streams are derived as `rng(seed, salt, week, purpose, player, index)`; the per-week `salt` arrives only in `WeekClosed`, so the public seed can't predict a week while it is being planned.
 - No `Date.now()`, no float-order hazards (prefer integer cents), and no reliance on iteration order of unordered collections.
 
 **Desync detection:** after resolving week *w*, each client sends `StateHash{w, H(canonicalSerialize(state))}`. The room compares the hashes. If they disagree, the majority wins. A minority client reloads from a snapshot uploaded by a majority peer and reports telemetry. Because the engine is plain TypeScript, a later phase could run it **inside the DO** as a referee that settles ties. This is cheap, and it is the place to start if desyncs show up in practice.
@@ -126,8 +127,8 @@ WeekClosed(w, submitted[], botted[]) + all plans revealed in seq order
 ```
 
 - **Timer:** the deadline is a room timestamp, stored in a DO alarm. Clients correct for clock skew using the `ts` of the welcome message. The Host can pause or extend the timer, and the room logs the change.
-- **No submission:** the player's seat appears in `botted[]`. Every client then computes the same **bot plan** from `(state, rng(seed, w, "bot", player))`, so the network carries nothing extra. The bot plays carefully and modestly ("Autopilot Jones"), so an AFK player is not wrecked.
-- **Deals:** proposals and answers are sequenced as they happen, and an accepted deal becomes an input to resolution. If a deal is unanswered at close, it lapses. Sabotage is part of the hidden plan and resolves inside the week.
+- **No submission:** the player's seat appears in `botted[]`. Every client then computes the same **bot plan** from `(state, rng(seed, salt_w, w, "bot", player))`, so the network carries nothing extra. The bot plays carefully and modestly ("Autopilot Jones"), so an AFK player is not wrecked.
+- **Deals:** proposals and answers are sequenced as they happen, and an accepted deal settles at week end. If a deal is unanswered at close, it lapses. Sabotage is part of the hidden plan and resolves inside the week.
 - **Mid-week drops:** submissions are already in the room, so a dropped player simply resolves with whatever they submitted, or with a bot plan.
 
 **Cheating threat model (friends, low stakes):**

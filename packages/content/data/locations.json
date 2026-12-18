@@ -138,7 +138,7 @@
     "hours": 6,
     "requires": [
      {
-      "housingTierGte": 4
+      "housingIs": "van-life"
      }
     ],
     "effects": [
@@ -273,6 +273,9 @@
     ]
    }
   ],
+  "services": [
+   "pawn"
+  ],
   "jobs": [
    "counter-clerk",
    "appraiser"
@@ -352,6 +355,9 @@
     ]
    }
   ],
+  "services": [
+   "exchange"
+  ],
   "jobs": [
    "kiosk-attendant",
    "chart-whisperer"
@@ -428,6 +434,9 @@
      "deal"
     ]
    }
+  ],
+  "services": [
+   "bank"
   ],
   "jobs": [
    "bank-teller",
@@ -667,6 +676,9 @@
      "rest"
     ]
    }
+  ],
+  "services": [
+   "lettings"
   ],
   "jobs": [
    "leasing-intern",
@@ -913,6 +925,10 @@
         }
        }
       ]
+     },
+     {
+      "drawEvent": "nightlife",
+      "chancePct": 50
      }
     ],
     "limitPerWeek": 2,

@@ -112,8 +112,7 @@
     "stat": "vibes",
     "add": -2
    }
-  ],
-  "needsAccept": true
+  ]
  },
  {
   "id": "rent-split",
@@ -147,7 +146,6 @@
     "stat": "vibes",
     "add": -3
    }
-  ],
-  "needsAccept": true
+  ]
  }
 ]

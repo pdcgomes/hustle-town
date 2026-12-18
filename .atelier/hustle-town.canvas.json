@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T14:36:16+00:00",
+  "updated": "2026-12-18T14:50:59+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -62,10 +62,10 @@
     }
   ],
   "now": {
-    "doing": "Contracts v0.3 revision pass",
-    "detail": "Applies the 9 must-fixes, all 11 decisions, the data migration and the economy numbers; then re-run the model and lock.",
-    "waiting": "The innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "Contracts v0.3 locked, then the M1 engine."
+    "doing": "Contracts v0.3 ready; M1 engine next",
+    "detail": "Validator passes on all 12 data files. Model: influencer 13, balanced 14, gig 15, career 16; crypto wins by week 16 in 8% of runs; autopilot never. 10 open points go to playtest.",
+    "waiting": "Your go for M1; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "M1: monorepo, engine, text-only playable, bots and simulator."
   },
   "needsYou": [
     {
@@ -216,19 +216,19 @@
           "name": "Contracts",
           "items": [
             {
-              "title": "Game data contract v0.2",
-              "state": "you",
-              "note": "review done: 4 decisions, 9 must-fixes"
+              "title": "Game data contract v0.3",
+              "state": "done",
+              "note": "locked candidate; validator passes"
             },
             {
-              "title": "Engine API contract v0.1",
-              "state": "you",
-              "note": "review done: 4 decisions, 9 must-fixes"
+              "title": "Engine API contract v0.3",
+              "state": "done",
+              "note": "locked candidate; 10 open points for playtest"
             },
             {
               "title": "Network architecture",
-              "state": "you",
-              "note": "Q1 answered; Q2–6 open"
+              "state": "done",
+              "note": "all questions answered except the Cloudflare account"
             }
           ]
         },
@@ -237,13 +237,17 @@
           "items": [
             {
               "title": "Economy data and model",
-              "state": "you",
-              "note": "review done: 3 decisions + 5 number changes"
+              "state": "done",
+              "note": "decisions in; wins weeks 13–16"
             },
             {
               "title": "Merge location text and event modifiers into the data",
-              "state": "todo",
-              "note": "Haiku"
+              "state": "done",
+              "note": "done in the v0.3 pass"
+            },
+            {
+              "title": "Life goals: 30, with families",
+              "state": "done"
             }
           ]
         },
@@ -253,11 +257,12 @@
             {
               "title": "Voice guide, locations, 30 events, Chip's lines",
               "state": "you",
-              "note": "review"
+              "note": "reviewed; your call on the innuendo dial"
             },
             {
               "title": "Van-life event pool",
-              "state": "todo"
+              "state": "done",
+              "note": "4 events"
             }
           ]
         },
@@ -700,6 +705,11 @@
       "at": "2026-12-18T14:36:16+00:00",
       "text": "Writing review done: weakest lines fixed, all placeholders filled; taste sheet waiting for the Director",
       "who": "Story editor"
+    },
+    {
+      "at": "2026-12-18T14:50:59+00:00",
+      "text": "Contracts v0.3 locked candidate: 9 must-fixes, all decisions, data migration, 4 van-life events, content validator passes; model wins weeks 13–16 with maxWeeks 16",
+      "who": "Lead Engineer"
     }
   ]
 }

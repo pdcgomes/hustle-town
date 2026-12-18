@@ -1,138 +1,232 @@
-# Contract: Engine API (v0.1, draft)
+# Contract: Engine API — v0.3 — locked candidate
 
 **Owner:** Engineering. **Consumers:** client, room server (Durable Object), bots, simulator, tests.
-Status: **DRAFT, awaiting Director review.** Data shapes come from `game-data.md`. Networking context is in `docs/network-architecture.md`.
+Data shapes: `game-data.md`. Networking: `docs/network-architecture.md`. Once locked, any change needs a line in `docs/decisions.md`.
 
 ## Principles
-- `packages/engine` is **pure and deterministic**: the same input always gives the same output. No DOM, I/O, clock or `Math.random`. All state is plain JSON-serialisable data, and all numbers are integers.
-- Every change to the game goes through **one function**: `apply(state, command) → { state, events }`. Hot-seat play, online play, bots, replays and tests all drive the game this way.
-- **The online room orders commands; it never interprets them** (for v1). Every client runs `apply` on the same ordered log, and `hashState` after each week detects when a client has drifted out of sync.
-- **Events** describe what happened, for the UI animations, the week replay, sound cues, narrator lines and the Feed.
+- `packages/engine` is **pure and deterministic**: no DOM, I/O, clock or `Math.random`. State is plain JSON; every number is an integer.
+- Every change goes through **one function**, `apply(state, cmd) → { state, events }`. Hot-seat, online, bots, replays and tests all drive it.
+- **`apply` never throws on a logged command.** An invalid command leaves the state unchanged and returns one `cmd-rejected` event. It throws only on corrupt state or content (a bug).
+- **The room orders commands and never interprets them** (v1). Every client runs `apply` on the same log; `hashState` after each `close-week` detects drift.
 
 ## Public API
 ```ts
-// setup
 createGame(content: Content, opts: { seed: string; mode: 'simultaneous'|'sequential';
-           players: { id: PlayerId; name: string; avatar: Id; bot?: BotLevel }[];
-           config?: Partial<Config> }): GameState
+           players: { id: PlayerId; name: string; avatar: Id; bot?: BotLevel }[];   // seat order
+           config?: Partial<Config> }): GameState      // phase 'goal-draft', offers dealt
 
-// the one state transition
-apply(state: GameState, cmd: Command): { state: GameState; events: GameEvent[] }   // throws EngineError on illegal cmd
-validate(state: GameState, cmd: Command): EngineError | null
+apply(state: GameState, cmd: Command): { state: GameState; events: GameEvent[] }
+validate(state: GameState, cmd: Command): EngineError | null       // same check apply uses
 
-// planning helpers (pure, no state change)
-previewPlan(state, player: PlayerId, plan: PlanStep[]): PlanPreview
-legalSteps(state, player: PlayerId, at: Id /*location*/, hourUsed: number): PlanStep[]
+previewPlan(state, p: PlayerId, plan: PlanStep[]): PlanPreview     // no RNG, no state change
+legalSteps(state, p: PlayerId, at: Id, hourUsed: number): PlanStep[]
 
-// views
-viewFor(state, player: PlayerId | 'spectator'): PlayerView   // removes hidden info (other players' goals, plans)
-scores(state): ScoreLine[]                                   // goal progress per player
+viewFor(state, viewer: PlayerId | 'spectator'): PlayerView         // hidden info removed
+eventsFor(events: GameEvent[], viewer: PlayerId | 'spectator'): GameEvent[]
+scores(state): { p: PlayerId; met: number; points: number; netWorth: number }[]
 
-// integrity
-hashState(state): string            // canonical JSON → FNV-1a 64 (hex)
+hashState(state): string            // canonical JSON (sorted keys, no spaces) → FNV-1a 64, hex
+rulesetHash(content): string        // same hash over content; pinned in GameStarted
 serialize(state): string; deserialize(s: string): GameState
 
-// bots (used for empty seats, missing plans, the simulator)
-botPlan(state, player: PlayerId, level: BotLevel): PlanStep[]
+botPlan(state, p: PlayerId, level: BotLevel): PlanStep[]           // BotLevel = 'autopilot'|'easy'|'sharp'
+botGoals(state, p: PlayerId): Id[]
 ```
+`PlanPreview` lists each step's start hour, hours, travel, cash after, and predicted failure (assuming nobody else acts), plus roll outcomes as odds, never results.
 
-## State shape
+## State
 ```ts
 interface GameState {
-  v: 1; seed: string; mode: 'simultaneous'|'sequential';
-  week: number; phase: Phase;
+  v: 3; seed: string; mode: 'simultaneous'|'sequential';
+  week: number;                        // 0 during goal-draft, then 1..maxWeeks
+  phase: 'goal-draft' | 'planning' | 'week-end' | 'game-over';
   config: Config;
-  players: PlayerState[];            // seat order = array order
-  jobs: Record<Id, { filled: PlayerId[] }>;   // shared openings
+  players: PlayerState[];              // seat order
+  jobs: Record<Id, { filled: PlayerId[] }>;
   assets: Record<Id, { price: number }>;
-  world: { event?: Id; flags: Record<Id, number /*expires week*/> };
-  pending: { plans: Record<PlayerId, PlanStep[]>; deals: DealOffer[]; goalPicks: Record<PlayerId, Id[]> };
+  world: { active: { event: Id; until: number }[] };   // modifiers apply in weeks ≤ until
+  pending: { plans: Record<PlayerId, PlanStep[]>; deals: Deal[] };   // this week only
   pools: Record<PoolId, { drawn: Id[] }>;
-  winner?: PlayerId[];
+  winners?: PlayerId[];
 }
 interface PlayerState {
-  id: PlayerId; name: string; avatar: Id; bot?: BotLevel; connected: boolean;
+  id: PlayerId; name: string; avatar: Id; bot?: BotLevel;
   location: Id; stats: { cash: number; savings: number; vibes: number; clout: number; experience: number };
-  job?: Id; housing: Id; items: { id: Id; weeksLeft?: number }[];
-  courses: Record<Id, number /*classes done*/>; holdings: Record<Id /*asset*/, number /*units*/>;
-  goals: Id[]; flags: Record<Id, number>;
-  offered?: Id[];                     // life goals offered at the start (pick 3)
+  job?: Id; idleWeeks: number;         // consecutive weeks with a job and no shift
+  housing: Id; items: { id: Id; weeksLeft?: number }[];
+  courses: Record<Id, number>;         // classes done; complete when ≥ classesNeeded
+  holdings: Record<Id, number>;        // asset units
+  offered: Id[]; goals: Id[]; met: Id[];   // met = kept goals that have held at a week end
+  flags: Record<Id, number>;           // value = last week it holds; 0 = permanent
+  hours: number; burnout: boolean;     // this week's budget and burnout, fixed at week start
+  owedHours: number;                   // deal hours charged to next week
+  used: Record<Id, number>;            // this week's uses per action/gig/course/interaction id
 }
-type Phase = 'goal-draft' | 'planning' | 'resolving' | 'week-end' | 'game-over';
+interface Deal { id: string; interaction: Id; from: PlayerId; to: PlayerId;
+  status: 'open'|'accepted'|'declined'|'lapsed'|'settled'|'failed' }
 ```
-The `resolving` phase exists only while `apply` runs. A saved state is never in it.
+Presence (`connected`) is not game state; the room tracks it. A saved state is never mid-resolution.
 
 ## Commands
+| Command | Phase | Network log entry | Effect |
+|---|---|---|---|
+| `{ t:'pick-goals'; p; goals: Id[] }` | goal-draft | `GoalsPicked` (room holds them until every human has picked, then appends all) | Keep `goalKeep` of `offered`. When all seats have goals → week 1 planning |
+| `{ t:'close-draft' }` | goal-draft | `DraftClosed` (timer or Host) | Seats without goals get `botGoals`; → week 1 planning |
+| `{ t:'propose-deal'; p; deal: string; interaction: Id; target: PlayerId }` | planning | `DealProposed` | See §Deals |
+| `{ t:'answer-deal'; p; deal: string; accept: boolean }` | planning | `DealAnswered` | See §Deals |
+| `{ t:'submit-plan'; p; plan: PlanStep[] }` | planning | `PlanSubmitted` (hidden until `WeekClosed`) | Last one wins. Sequential mode: resolves at once |
+| `{ t:'close-week'; salt?: string }` | planning | `WeekClosed{week, salt, submitted[], botted[]}` | Resolve the week (§Week resolution) → week-end or game-over |
+| `{ t:'next-week' }` | week-end | `WeekOpened{week, deadline}` | → planning, week + 1 (§Week start) |
+| `{ t:'set-bot'; p; bot: BotLevel \| null }` | any | `SeatChanged` | Seat played by a bot, or back to its human |
+
+`p` must be a seated player. `cmd-rejected.why`: `phase | player | shape | rule`. `salt` is required in simultaneous mode (16 hex chars, room-generated at close); sequential mode derives it.
+
+**Plans.** A plan is at most 64 steps. A plan of the wrong shape counts as missing. At `close-week`, every seat without a valid plan (bots, AFK players) gets `botPlan(state, p, player.bot ?? 'autopilot')`, using that week's salt; the room lists them in `botted[]`.
 ```ts
-type Command =
-  | { t: 'pick-goals'; p: PlayerId; goals: Id[] }               // goal-draft
-  | { t: 'submit-plan'; p: PlayerId; plan: PlanStep[] }          // planning (hidden until close)
-  | { t: 'close-week' }                                          // room timer or last submit → resolution
-  | { t: 'answer-deal'; p: PlayerId; deal: string; accept: boolean }   // week-end
-  | { t: 'next-week' }                                           // week-end → planning
-  | { t: 'set-bot'; p: PlayerId; bot: BotLevel | null }          // player left/rejoined
-  | { t: 'set-connected'; p: PlayerId; connected: boolean };
-
 type PlanStep =
-  | { do: 'go'; to: Id }                         // explicit travel; also implied before an action elsewhere
-  | { do: 'action'; at: Id; action: Id; arg?: Id | number }   // arg: item/job/course/asset id or amount
-  | { do: 'interact'; at: Id; interaction: Id; target: PlayerId };
+  | { do: 'go'; to: Id }
+  | { do: 'action'; action: Id; at?: Id; arg?: Id; qty?: number }   // `at` derived if omitted
+  | { do: 'interact'; interaction: Id; target: PlayerId };          // sabotage only
 ```
-**Missing plans:** when `close-week` arrives, any player without a submitted plan gets `botPlan(level: 'autopilot')`. The room only sends `close-week` once every player has submitted or the timer has run out.
 
-## Week resolution (simultaneous mode)
-1. **Validate** every plan against the start-of-week state. Steps that aren't allowed or can't be afforded are skipped and produce a `step-failed` event.
-2. **Interleave** all plans on one shared clock in hours. Each step gets a start hour from the travel and action hours before it in that player's plan, with Burnout adding to action time.
-3. **Execute in start-hour order.** Ties go by **rotating seat priority**: whoever went first last week goes last this week. This decides who gets scarce things such as job openings, apartments and sabotage targets. Cash and requirements are re-checked when the step runs, so earlier steps (yours or a sabotage) can make it fail.
-4. **End of week:** rent is paid and housing vibes applied, item weeks tick down, assets move, savings interest is paid, one world event is drawn, flags expire, and deals wait for answers.
-5. **Check goals.** If anyone has met all 3 life goals, they win; ties go to the highest net worth. Otherwise, at `maxWeeks` the player with the most goal progress wins.
+## Built-in actions
+`at` may be omitted: the engine derives it from the table (or the content action's location). If given, it must match.
+| Action | Where | Hours | arg / qty | Limit / week | Rule |
+|---|---|---|---|---|---|
+| `work-shift` | your job's location | `shiftHours` | – | – | Needs a job. Pay `wage × shiftHours`, + `pct(pay, Σ wagePct)`; + `xpPerShift`, `vibesPerShift` |
+| `apply-job` | the job's location | 1 | job | – | `requires` met, a free opening, not already in it. Frees your old slot |
+| `take-class` | the course's location | `classHours` | course | `limitPerWeek` ?? 2 | `requires` met, not complete. First class pays `cost` |
+| `buy-item` | where it's sold | 0 | item | – | `cash ≥ price`; not already held. Consumables apply now |
+| `sell-item` | `pawn` | 0 | item | – | Held; + `resale` |
+| `deposit` / `withdraw` | `bank` | 0 | qty > 0 | – | Moves qty between cash and savings; needs the balance |
+| `trade-asset` | `exchange` | 0 | asset, qty ≠ 0 | – | qty units, + buys, − sells. Fee `pct(price × |qty|, assetFeePct)`. Buy needs `cash ≥ price × qty + fee` |
+| `move-in` | `lettings` | 2 | housing | – | Not current; `cash ≥ deposit`. Old home's `equity` is paid out |
+| `gig` | where you are | `hours` | gig | gig `limitPerWeek` | `requires`; not `gigsOff`. Pay `pct(basePay, surge)`, + `pct(pay, Σ gigPayPct)`; + `vibes`, `xp` |
 
-**Sequential mode (hot-seat):** players take turns submitting in seat order, and each plan resolves immediately (steps 1–3 for that player only). The end-of-week step (4–5) runs after the last player. The engine and commands are the same; only the room or hot-seat controller's ordering differs.
+Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked by `blockedTags`. **Sabotage** (`interact`): at the interaction's location; once per interaction per week per actor; target is any other player, wherever they are; if the target then holds `counteredBy`, it is blocked (actor still pays hours and cost; no effects).
+
+## Week resolution
+**Week start** (`createGame` → week 1, and `next-week`): for each player, `hours = hoursPerWeek + Σ hoursDelta − owedHours` (min 0), `owedHours = 0`, `burnout = vibes < burnoutThreshold`, `used = {}`; deals cleared.
+**Priority** for week w: `priority[k] = seats[(w + k) mod N]`, so whoever went first goes last next week. It breaks every tie below.
+
+**The loop** (simultaneous mode; sequential mode runs it for one player at their `submit-plan`, in priority order):
+1. Each player has `clock = 0` and a step pointer. Repeat: take the player with the lowest clock who has steps left (ties: priority); run their next step.
+2. A step's location is `to`, `at`, or the interaction's location. Hours = travel to it + work hours (action hours × `burnoutHoursPct`/100 rounded up if burnout; `go` has no work hours).
+3. Checks run now, against current state, in order: `invalid` (unknown id, wrong place, own item, self-target, deal interaction) → `closed` → `limit` → `unqualified` → `job-full` → `broke` → `no-time` (clock + hours > `hours`).
+4. **Fail:** `step-failed{step, why}`; costs 0 hours; the player doesn't move. The plan continues.
+5. **Succeed:** move, then apply costs and effects at the step's start hour (events carry `hour = clock`); `clock += hours`. Later steps of anyone see the result.
+
+**Week end** (on `close-week`, after the loop), in this order:
+1. Open deals lapse. Accepted deals settle in acceptance order (§Deals).
+2. Rent (`+ pct(rent, Σ rentPct)`) → `rent-paid`; housing `vibesPerWeek`; modifier `vibesPerWeek`.
+3. Items: passive `vibesPerWeek`, `cloutPerWeek`; `weeksLeft` ticks, expired items go.
+4. Jobs: `idleWeeks` + 1 if you had a job, worked no shift and its location wasn't closed, else 0. At 2 → `fired`, slot freed.
+5. Savings interest. 6. Assets move (content order) → `asset-moved`.
+7. Modifiers with `until = w` end → `modifier-ended`.
+8. One `world` event is drawn and applied → `world-event`; with modifiers it joins `active` with `until = w + durationWeeks`.
+9. Per player in priority order: `personal` with `personalEventPct`, then their housing pool with `eventChancePct` → `pool-event`.
+10. Flags with value `w` expire. `burnout` event when crossing the threshold.
+11. **Goals:** `goal-met` for kept goals holding now and not yet in `met`. Win check (§Winning).
+12. **Underdog** (no winner, w < maxWeeks): §Underdog. 13. `week-summary`; phase `week-end` (or `game-over`).
+
+## Deals
+- `propose-deal`: the interaction is a deal; the target is another player; both meet `requires`; no open or accepted deal with the same proposer, target and interaction this week. `deal` is a proposer-made id, unique in the game. → `deal-offered`.
+- `answer-deal`: only the target, only an open deal. Accept is rejected if either party already has 2 accepted deals this week. → `deal-answered`.
+- **Settlement** (week end): re-check `requires` for both and proposer `cash ≥ cost`. OK → proposer pays `cost`, gets `selfEffects`; target gets `targetEffects`; both get `owedHours += hours`; `deal-settled{ok:true}`. Else `deal-settled{ok:false}`.
+- Because deal hours land on next week, the rules are the same in both modes and answering after submitting is fine.
+
+## Life-goal draft
+At `createGame`, for each player: for `attempt = 0, 1, …`: take stream `rng(seed, '', 0, 'goals', p, attempt)`; copy all goal ids in content order; `goalOffer` times, remove and append index `next() % remaining`. If the offer is **family-legal**, i.e. (goals without a family) + (distinct families) ≥ `goalKeep`, it is the offer; otherwise next attempt. (Validated content always admits a legal offer; about 1% of draws redraw.)
+`pick-goals` is valid iff `goalKeep` distinct ids, all in `offered`, no two sharing a `family`. `botGoals` picks the legal set with the lowest Σ difficulty, ties by content order.
+
+## Goal progress, winning, underdog
+Each condition scores 0..10000 (integer):
+- Met → 10000. `stat gte T` (T > 0) → `min(10000, trunc(max(0, value) × 10000 / T))`.
+- `completedCourse` → `trunc(classesDone × 10000 / classesNeeded)`. `housingTierGte T` → `trunc(tier × 10000 / T)`.
+- `all` → `trunc(Σ children / n)`; `any` → max child. Anything else unmet → 0.
+
+A goal scores 10000 if met, else `trunc(Σ its conditions / count)`. **Progress** = `(met, points)`: kept goals met now, and Σ goal scores. Compare `met` first, then `points`.
+
+**Winning.** At a week end, players with all kept goals met win; several → highest netWorth; still tied → shared. If nobody has won at the end of `maxWeeks`, rank by `(met, points, netWorth)`; everyone tied at the top shares the win. → `game-won`, phase `game-over`.
+
+**Underdog.** At each week end without a winner before `maxWeeks`: every player with the lowest progress gets `+underdogCash` cash and `+underdogVibes` vibes → `underdog`. Ties at the bottom all get it; if every player is tied, nobody does.
 
 ## Randomness
-- RNG: `sfc32`, with its state derived per **stream**, not shared globally:
-  `rng(seed, week, purpose, playerId?, stepIndex?)` = a hash of those values used as the seed. Purposes include `roll`, `pool`, `asset`, `goals` and `bot`.
-- Because no global RNG is shared, the order in which code runs can't change the results. A preview never consumes randomness, and adding a new kind of roll doesn't shift existing ones.
-- `previewPlan` shows `roll` outcomes as ranges with odds, never the result. Re-planning therefore can't be used to fish for good rolls.
+- **Streams.** `rng(seed, salt, week, purpose, player?, index?)`: key = those parts joined with `|` (absent → `-`); sfc32 seeded with FNV-1a 32 of `key#a`, `key#b`, `key#c` and 1; first 12 outputs discarded. Draws within a stream are sequential `next()` → u32.
+- **Salt.** Week w uses `salt_w` from `close-week`: room-generated in simultaneous mode, so nothing about week w's randomness is knowable while planning. Sequential mode: `salt_w = FNV-1a 64 hex of seed|salt|w`. Goal offers use salt `''` and week 0.
+- **Purposes:** `step` (p, step index: every random thing inside that step, including a drawn event's rolls), `asset` (asset id), `world`, `event` (p, event id: a world event's rolls for that target), `weekend` (p, pool id: chance, pick and rolls), `bot` (p), `goals` (p, attempt).
+- **Roll / weighted pick:** `i = next() % Σweight`, walk entries in array order. **Chance:** `next() % 100 < pct`.
+- **Pool draw:** candidates = the pool's events not yet in `drawn`, content order (none left → clear `drawn`, use all). Weighted pick, add to `drawn`. `target` is resolved after the pick; `requires` filters targets. `richest`/`poorest` use netWorth, `most-clout` clout; ties → first in priority.
+- **Target `all`:** rolls are made per player from that player's `event` stream. `assetPrice` applies once.
+- `previewPlan` never draws; re-planning can't fish for rolls.
 
-## Events (for UI, replay, audio, narrator)
+## Integer arithmetic
+- `pct(x, p) = trunc(x × p / 100)` (toward zero). Only travel and burnout hours round **up**.
+- Interest `floor(savings × savingsInterestBp / 10000)`. Asset price `max(crashFloor, price + pct(price, pct))`.
+- Multiply before dividing. All values stay within ±2^53. Vibes clamp after every effect.
+
+## Events
 ```ts
+type Why = 'invalid'|'closed'|'limit'|'unqualified'|'job-full'|'broke'|'no-time';
 type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
-  | { e: 'moved'; from: Id; to: Id }
-  | { e: 'action'; action: Id; at: Id }
-  | { e: 'rolled'; outcome: number; text: Txt }
+  | { e: 'cmd-rejected'; cmd: string; why: 'phase'|'player'|'shape'|'rule' }
+  | { e: 'moved'; from: Id; to: Id } | { e: 'action'; action: Id; at: Id }
+  | { e: 'rolled'; outcome: number; text: Txt } | { e: 'say'; text: Txt }
   | { e: 'stat'; stat: StatId; delta: number; reason: string }
   | { e: 'item'; item: Id; gained: boolean }
-  | { e: 'hired' | 'fired' | 'job-full'; job: Id }
-  | { e: 'course-done'; course: Id }
-  | { e: 'step-failed'; step: number; why: string }
+  | { e: 'hired' | 'fired'; job: Id } | { e: 'course-done'; course: Id }
+  | { e: 'step-failed'; step: number; why: Why }
   | { e: 'burnout'; on: boolean }
-  | { e: 'interacted'; interaction: Id; target: PlayerId; blocked?: boolean }
-  | { e: 'deal-offered' | 'deal-answered'; deal: string; accept?: boolean }
-  | { e: 'world-event'; event: Id }
-  | { e: 'asset-moved'; asset: Id; pct: number }
-  | { e: 'rent-paid'; amount: number }
-  | { e: 'goal-met'; goal: Id }
+  | { e: 'interacted'; interaction: Id; target: PlayerId; blocked: boolean }
+  | { e: 'deal-offered'; deal: string } | { e: 'deal-answered'; deal: string; accept: boolean }
+  | { e: 'deal-settled'; deal: string; ok: boolean }
+  | { e: 'world-event'; event: Id } | { e: 'pool-event'; event: Id; pool: PoolId }
+  | { e: 'modifier-ended'; event: Id }
+  | { e: 'asset-moved'; asset: Id; pct: number } | { e: 'rent-paid'; amount: number }
+  | { e: 'goal-met'; goal: Id } | { e: 'underdog'; cash: number; vibes: number }
   | { e: 'week-summary'; netWorth: Record<PlayerId, number> }
   | { e: 'game-won'; winners: PlayerId[] });
 ```
-The audio cue list and narrator lines (`BarkDef.trigger`) refer to the `e` values above.
+Bark triggers and audio cues use these `e` values (qualifiers in `game-data.md`).
 
-## Hidden information
-- Before `close-week`, the room holds submitted plans and doesn't relay them. Clients only ever see their own plan.
-- Each player's life goals are hidden from the others until the game ends. Note that the v1 room doesn't run the engine, so a player's own client technically holds everyone's state. Hiding stats beyond goals and plans would mean running the engine on the room server, which is phase P5 in the network doc.
+## Visibility
+- **Hidden:** plans until `WeekClosed`; life goals and offers until game over. **Public:** stats, items, jobs, housing, deals, events.
+- `viewFor` removes other players' `offered`, `goals`, `met` and pending plans (spectators see none of them). `eventsFor` strips `goal` from other players' `goal-met`.
+- The v1 room doesn't run the engine, so a client holds full state and devtools can read others' goals (accepted). The per-week salt is what stops the public seed predicting rolls, asset moves and draws.
+
+## Rooms and identity (where the engine touches them)
+- `PlayerId` is the device-local random `playerId` (localStorage; `[A-Za-z0-9_-]{6,32}`); tokens never reach the engine. No accounts in v1.
+- `GameStarted{seed, engineVersion, rulesetHash, config}` → `createGame`. The room generates `seed` (≥ 64 random bits, hex); hot-seat generates it locally.
+- A game is fully rebuilt from `GameStarted` plus the log (or a snapshot plus the tail), so 30-day room persistence and rejoin-by-link need nothing from the engine.
+- Clients send `StateHash{week}` of the state right after `close-week`.
+- **Week timer** (room only): `weekTimerSec` for weeks before `weekTimerLateFromWeek`, then `weekTimerLateSec`; 0 = untimed (closes when every human has submitted, or the Host closes it). The goal draft uses `weekTimerSec`.
 
 ## Packages
 ```
 packages/engine    pure logic, this contract (depends on content types only)
 packages/content   data JSON + zod schemas + loader
 packages/bots      botPlan levels: 'autopilot' | 'easy' | 'sharp'
-tools/sim          headless N-game runner, outputs balance CSV
-apps/client        renderer + UI; talks to engine directly (hot-seat) or via Transport (online)
+tools/sim          headless N-game runner, balance CSV
+tools/content      validate.py (stdlib)
+apps/client        renderer + UI; engine directly (hot-seat) or via Transport (online)
 apps/server        Cloudflare Worker + Durable Object room
 ```
 
 ## Tests (acceptance for M1)
-- **Golden replay:** a fixed seed plus a fixed command log always produces the same `hashState` after every week.
-- **Property tests:** random legal plans never cause a throw, never leave vibes outside 0–100, and never produce non-integer stats.
-- **Fairness:** shuffling the order of players' `submit-plan` commands gives the same result.
+- **Golden replay:** fixed seed + log → same `hashState` after every week.
+- **Property:** random legal plans never throw, keep vibes in 0–100, keep every number an integer; random garbage commands only produce `cmd-rejected`.
+- **Fairness:** reordering `submit-plan` commands within a week changes nothing.
+- **Draft:** every offer is family-legal, has no duplicates and is identical across runs.
+- **Salt:** same salt → same week; different salt → different rolls.
+
+## Open points (simplest option taken; flag in playtest)
+1. Course limit defaults to **2 classes per course per week** (v0.2 said 1): the economy model is balanced on 2; at 1 the career grinder doesn't win by week 20.
+2. Deal hours land on the **next** week, so hot-seat and online work the same. Deals to bot seats lapse (bots never propose or answer).
+3. `fired` = two weeks in a row holding a job without a shift (closed weeks excused). Gives `fired` a meaning and frees hoarded tier 5–6 slots.
+4. Underdog ties: everyone at the bottom gets it; nobody if all tied. The single-player econ model doesn't simulate it.
+5. Condo `equity` 4500 (75% of deposit). Deposits are never refunded; `move-in` pays the deposit only (rent at week end).
+6. Untested chances: `personal` 25%, housing pools 30%, nightlife 50% per dance.
+7. Flag mappings: `rise-and-grind-fortnight` → `wagePct: 10`, foam party → `vibesPerWeek: 5`. Writing should check the bodies still fit.
+8. Text for Writing: (the `game-start` bark is fixed to sixteen weeks) 14 location `tagline`s are still missing (optional until then).
+9. Goal offers come from the public seed, so devtools can compute other players' offers (not their picks). Accepted under the visibility decision.
+10. `passive.cloutPerWeek` is per week (as the model assumed), not a flat bonus while held.

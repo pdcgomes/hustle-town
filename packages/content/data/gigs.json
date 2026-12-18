@@ -24,7 +24,8 @@
    {
     "hasItem": "burner-phone"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "dog-walk",
@@ -51,7 +52,8 @@
    {
     "hasItem": "burner-phone"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "queue-stander",
@@ -78,7 +80,8 @@
    {
     "hasItem": "burner-phone"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "flatpack-assembly",
@@ -105,7 +108,8 @@
    {
     "hasItem": "burner-phone"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "captcha-farm",
@@ -135,7 +139,8 @@
    {
     "hasItem": "laptop"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "mystery-ride",
@@ -175,7 +180,8 @@
      }
     ]
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "rent-a-friend",
@@ -206,7 +212,8 @@
     "stat": "clout",
     "gte": 300
    }
-  ]
+  ],
+  "limitPerWeek": 3
  },
  {
   "id": "wedding-dj",
@@ -240,6 +247,7 @@
    {
     "hasItem": "laptop"
    }
-  ]
+  ],
+  "limitPerWeek": 3
  }
 ]

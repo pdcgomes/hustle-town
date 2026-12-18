@@ -1,233 +1,439 @@
 [
-  {
-    "trigger": "game-start",
-    "lines": [
-      { "spicy": "Welcome to Hustle Town! Where dreams come true, then get invoiced." },
-      { "spicy": "I'm Chip Shimmer, and this tan is not a cry for help." },
-      { "spicy": "Twenty weeks. One winner. Everyone else gets paid in exposure." },
-      { "spicy": "Let's meet our contestants! Brave, broke, and legally unable to sue." },
-      { "spicy": "Pick your goals, folks. Firm grip, steady hand, and nobody finish early.",
-        "mild": "Pick your goals, folks. Three goals, one dream, zero refunds." }
-    ]
-  },
-  {
-    "trigger": "moved",
-    "lines": [
-      { "spicy": "Walking! How charmingly pre-app of you." },
-      { "spicy": "Ah, the scenic route. Also known as the only route." },
-      { "spicy": "Keep moving, champ. Stationary targets get rent increases." },
-      { "spicy": "On the move! Nobody's tracking you. Except Gig-O-Matic. And MegaMart. And me." },
-      { "spicy": "Every step is two hours you can't invoice anyone for." },
-      { "spicy": "Strutting like that? Bouncer Brad's going to want your number.",
-        "mild": "Strutting like that? Bouncer Brad's going to want your skincare routine." }
-    ]
-  },
-  {
-    "trigger": "hired",
-    "lines": [
-      { "spicy": "Hired! Mum can finally stop saying you're 'between things'." },
-      { "spicy": "Hired! You're 'part of the family' now. The family doesn't pay overtime." },
-      { "spicy": "Hired! Your soul has been successfully onboarded." },
-      { "spicy": "Employment! The thrill of trading time for slightly less time." },
-      { "spicy": "Hired! First-day nerves? Just lie back and think of the dental plan.",
-        "mild": "Hired! First-day nerves? Just smile and think of the dental plan." }
-    ]
-  },
-  {
-    "trigger": "fired",
-    "lines": [
-      { "spicy": "Fired! Let's call it 'pursuing other opportunities'. Like crying." },
-      { "spicy": "They let you go. Gently. With security." },
-      { "spicy": "Fired! Don't worry. I've been fired by four networks, and look at me now." },
-      { "spicy": "Fired. They said it wasn't you, it was them. It was you." },
-      { "spicy": "You're 'Open To Work'! Love that little green halo of panic." }
-    ]
-  },
-  {
-    "trigger": "job-full",
-    "lines": [
-      { "spicy": "Position filled! By someone's nephew. It's always a nephew." },
-      { "spicy": "No vacancy. Even that job had better options than you." },
-      { "spicy": "Sorry, champ, that job's taken. Have you tried being the boss's cousin?" },
-      { "spicy": "Full up! One opening, forty applicants, and a guy who used the back door.",
-        "mild": "Full up! One opening, forty applicants, and a guy with a podcast." }
-    ]
-  },
-  {
-    "trigger": "burnout",
-    "lines": [
-      { "spicy": "Burnout! Your vibes have left the chat." },
-      { "spicy": "Running on fumes, iced coffee and spite. Only the spite is free." },
-      { "spicy": "Everything takes longer now. Like a software update, but sadder." },
-      { "spicy": "Burnout! Have you tried self-care? It's a candle. It's forty bucks." },
-      { "spicy": "Burnout! You look like you've been ridden hard and put away wet.",
-        "mild": "Burnout! You look like a phone on 2% in a cold car park." }
-    ]
-  },
-  {
-    "trigger": "step-failed:broke",
-    "lines": [
-      { "spicy": "Declined! Your card said no, then laughed a little." },
-      { "spicy": "Insufficient funds! A phrase that has followed me through three divorces." },
-      { "spicy": "Broke! Don't worry, it builds character. Character doesn't pay rent." },
-      { "spicy": "Card declined. Somewhere, a bank manager whispered 'yesss'." },
-      { "spicy": "Can't afford it? Oof. Nothing more humiliating than coming up short.",
-        "mild": "Can't afford it? Vinnie at Pawn & Prosper will give you forty bucks for anything." }
-    ]
-  },
-  {
-    "trigger": "step-failed:unqualified",
-    "lines": [
-      { "spicy": "Not qualified! The Polytechnic can fix that. Its accreditation board can't." },
-      { "spicy": "Unqualified, and you applied anyway? Very 'consultant' of you." },
-      { "spicy": "Requirements not met. Have you tried lying on your CV like the rest of us?" },
-      { "spicy": "Easy, tiger. Foreplay first: get a certificate.",
-        "mild": "Easy, tiger. Baby steps: get a certificate, then a dream." }
-    ]
-  },
-  {
-    "trigger": "step-failed",
-    "lines": [
-      { "spicy": "That didn't work. Plan B? Plan C? Champ, your plans go to Z." },
-      { "spicy": "Nope! Bold of you to try. Bold, and wrong." },
-      { "spicy": "Failed! But you failed with confidence, and that's leadership." },
-      { "spicy": "Can't do that. I'd explain why, but my tan needs me." }
-    ]
-  },
-  {
-    "trigger": "course-done",
-    "lines": [
-      { "spicy": "Course complete! You now know just enough to be insufferable." },
-      { "spicy": "Graduated! Your certificate is printed on genuine paper." },
-      { "spicy": "Qualified! Put it on your profile. Put it on everything. Put it on a mug." },
-      { "spicy": "Educated! Your student debt has been notified and is thrilled for you." },
-      { "spicy": "You finished! That wasn't so hard. Okay, it was a little bit hard.",
-        "mild": "You finished! Nobody's prouder than the Polytechnic's invoicing department." }
-    ]
-  },
-  {
-    "trigger": "world-event",
-    "lines": [
-      { "spicy": "Breaking news! It's bad. Unless you're a landlord." },
-      { "spicy": "This just in! Experts call it 'unprecedented', for the fourth time this month." },
-      { "spicy": "Headline time! Brace yourselves. I'm a narrator, not a chiropractor." },
-      { "spicy": "Big news, folks! Mostly for people with money. Rest of you, heads down." },
-      { "spicy": "The world has spoken! It said something stupid, but very loudly." }
-    ]
-  },
-  {
-    "trigger": "rent-paid",
-    "lines": [
-      { "spicy": "Rent paid! Your landlord thanks you from a hot tub." },
-      { "spicy": "Rent's in. Somewhere, a yacht gets a little bit longer." },
-      { "spicy": "Rent paid! Owning a home is easy. Step one: inherit a home." },
-      { "spicy": "Rent paid. Landon Lordsworth says your money's in safe hands. His." },
-      { "spicy": "Rent paid! Another week bent over by the property market.",
-        "mild": "Rent paid! Another week flattened by the property market." }
-    ]
-  },
-  {
-    "trigger": "asset-moon",
-    "lines": [
-      { "spicy": "To the moon! Your coin's up, and so is your insufferability." },
-      { "spicy": "Number go up! Quick, explain it to someone at a dinner party, uninvited." },
-      { "spicy": "The chart's going vertical! Like your blood pressure, but profitable." },
-      { "spicy": "It's rising! Hold it steady, don't get excited, and whatever you do, don't let go.",
-        "mild": "It's rising! Diamond hands, folks. Sweaty, trembling diamond hands." }
-    ]
-  },
-  {
-    "trigger": "asset-crash",
-    "lines": [
-      { "spicy": "Crash! Your portfolio is now a cautionary tale." },
-      { "spicy": "It's not a loss until you look at it. Don't look at it." },
-      { "spicy": "Blaze at the Crypto Kiosk says this is healthy. Blaze lives in a van." },
-      { "spicy": "Buy the dip, they said. Champ, you are the dip." },
-      { "spicy": "Oof, it went limp. Happens to every coin. Nobody's judging. I'm judging.",
-        "mild": "Oof. That tanked harder than my last pilot." }
-    ]
-  },
-  {
-    "trigger": "asset-moved",
-    "lines": [
-      { "spicy": "The market moved! Experts agree: who knows!" },
-      { "spicy": "Prices changed. Feelings changed. That's investing." },
-      { "spicy": "Market's moving! Blaze says it's 'just vibes'. Blaze is not licensed." },
-      { "spicy": "Up a bit, down a bit. Like my ratings, but with paperwork." }
-    ]
-  },
-  {
-    "trigger": "interacted:landed",
-    "lines": [
-      { "spicy": "Sabotage! Ooh, it's personal. I love personal. Personal sells." },
-      { "spicy": "Direct hit! That's not competition, that's content." },
-      { "spicy": "Ruthless! Put that on your CV under 'leadership'." },
-      { "spicy": "Friendship is temporary. Leaderboards are forever." },
-      { "spicy": "Low blow! Nobody saw it coming. Least of all them.",
-        "mild": "Blindsided! Nobody saw it coming. Least of all them." }
-    ]
-  },
-  {
-    "trigger": "interacted:blocked",
-    "lines": [
-      { "spicy": "Blocked! They saw you coming from three locations away." },
-      { "spicy": "Denied! Like a maintenance request." },
-      { "spicy": "Countered! The target came prepared. Unlike you." },
-      { "spicy": "Rejected! All that effort, and they weren't even in the mood. Door locked.",
-        "mild": "Rejected! They saw your plan and laughed. In the group chat." }
-    ]
-  },
-  {
-    "trigger": "deal-answered:accepted",
-    "lines": [
-      { "spicy": "Deal! A handshake, a smile, and a lifetime of resentment." },
-      { "spicy": "Accepted! Nothing says friendship like a binding verbal contract." },
-      { "spicy": "Done deal! Somebody just got fleeced. We'll find out who in week twelve." },
-      { "spicy": "They said yes! Always lovely when both parties are into it.",
-        "mild": "They said yes! Synergy! Let's never speak of the terms." }
-    ]
-  },
-  {
-    "trigger": "deal-answered:declined",
-    "lines": [
-      { "spicy": "Ouch! They left you on read." },
-      { "spicy": "Don't take it personally, champ. They did." },
-      { "spicy": "No deal! Their lawyer, who is also their cousin, advised against it." },
-      { "spicy": "Turned down! Happens to the best of us. Happens to me nightly.",
-        "mild": "Turned down! Happens to the best of us. Happens to me at every pitch meeting." }
-    ]
-  },
-  {
-    "trigger": "goal-met",
-    "lines": [
-      { "spicy": "Goal achieved! One step closer to being unbearable at reunions." },
-      { "spicy": "Box ticked! Life goal unlocked. Therapy goal still pending." },
-      { "spicy": "Goal met! Quick, post what it taught you about B2B sales." },
-      { "spicy": "Goal met! Your vision board just asked for a raise." },
-      { "spicy": "Ooh, you hit the spot! One down. Don't stop now.",
-        "mild": "Bullseye! One goal down. The others are getting nervous." }
-    ]
-  },
-  {
-    "trigger": "game-won",
-    "lines": [
-      { "spicy": "We have a winner! Everyone else, thank you for being content." },
-      { "spicy": "Game over! Hustle Town has a new main character." },
-      { "spicy": "Winner! Your prize: bragging rights and a lifelong inability to shut up." },
-      { "spicy": "That's the game! I'm Chip Shimmer. My tan and I thank you." },
-      { "spicy": "Winner winner! You came, you saw, and you came first.",
-        "mild": "Winner winner! You came, you saw, you invoiced." }
-    ]
-  },
-  {
-    "trigger": "player-last",
-    "lines": [
-      { "spicy": "Dead last! Someone has to make everyone else feel good." },
-      { "spicy": "Last place! Bold strategy: lower the bar until you clear it." },
-      { "spicy": "You're last. I'd say it's not a race, but it literally is." },
-      { "spicy": "Last place! Don't call it losing. Call it 'pre-revenue'." },
-      { "spicy": "Bringing up the rear again? Nobody does it better, champ.",
-        "mild": "Bringing up the rear again? Somebody has to hold the door." }
-    ]
-  }
+ {
+  "trigger": "game-start",
+  "lines": [
+   {
+    "spicy": "Welcome to Hustle Town! Where dreams come true, then get invoiced."
+   },
+   {
+    "spicy": "I'm Chip Shimmer, and this tan is not a cry for help."
+   },
+   {
+    "spicy": "Sixteen weeks. One winner. Everyone else gets paid in exposure."
+   },
+   {
+    "spicy": "Let's meet our contestants! Brave, broke, and legally unable to sue."
+   },
+   {
+    "spicy": "Pick your goals, folks. Firm grip, steady hand, and nobody finish early.",
+    "mild": "Pick your goals, folks. Three goals, one dream, zero refunds."
+   }
+  ]
+ },
+ {
+  "trigger": "moved",
+  "lines": [
+   {
+    "spicy": "Walking! How charmingly pre-app of you."
+   },
+   {
+    "spicy": "Ah, the scenic route. Also known as the only route."
+   },
+   {
+    "spicy": "Keep moving, champ. Stationary targets get rent increases."
+   },
+   {
+    "spicy": "On the move! Nobody's tracking you. Except Gig-O-Matic. And MegaMart. And me."
+   },
+   {
+    "spicy": "Every step is two hours you can't invoice anyone for."
+   },
+   {
+    "spicy": "Strutting like that? Bouncer Brad's going to want your number.",
+    "mild": "Strutting like that? Bouncer Brad's going to want your skincare routine."
+   }
+  ]
+ },
+ {
+  "trigger": "hired",
+  "lines": [
+   {
+    "spicy": "Hired! Mum can finally stop saying you're 'between things'."
+   },
+   {
+    "spicy": "Hired! You're 'part of the family' now. The family doesn't pay overtime."
+   },
+   {
+    "spicy": "Hired! Your soul has been successfully onboarded."
+   },
+   {
+    "spicy": "Employment! The thrill of trading time for slightly less time."
+   },
+   {
+    "spicy": "Hired! First-day nerves? Just lie back and think of the dental plan.",
+    "mild": "Hired! First-day nerves? Just smile and think of the dental plan."
+   }
+  ]
+ },
+ {
+  "trigger": "fired",
+  "lines": [
+   {
+    "spicy": "Fired! Let's call it 'pursuing other opportunities'. Like crying."
+   },
+   {
+    "spicy": "They let you go. Gently. With security."
+   },
+   {
+    "spicy": "Fired! Don't worry. I've been fired by four networks, and look at me now."
+   },
+   {
+    "spicy": "Fired. They said it wasn't you, it was them. It was you."
+   },
+   {
+    "spicy": "You're 'Open To Work'! Love that little green halo of panic."
+   }
+  ]
+ },
+ {
+  "trigger": "step-failed:job-full",
+  "lines": [
+   {
+    "spicy": "Position filled! By someone's nephew. It's always a nephew."
+   },
+   {
+    "spicy": "No vacancy. Even that job had better options than you."
+   },
+   {
+    "spicy": "Sorry, champ, that job's taken. Have you tried being the boss's cousin?"
+   },
+   {
+    "spicy": "Full up! One opening, forty applicants, and a guy who used the back door.",
+    "mild": "Full up! One opening, forty applicants, and a guy with a podcast."
+   }
+  ]
+ },
+ {
+  "trigger": "burnout",
+  "lines": [
+   {
+    "spicy": "Burnout! Your vibes have left the chat."
+   },
+   {
+    "spicy": "Running on fumes, iced coffee and spite. Only the spite is free."
+   },
+   {
+    "spicy": "Everything takes longer now. Like a software update, but sadder."
+   },
+   {
+    "spicy": "Burnout! Have you tried self-care? It's a candle. It's forty bucks."
+   },
+   {
+    "spicy": "Burnout! You look like you've been ridden hard and put away wet.",
+    "mild": "Burnout! You look like a phone on 2% in a cold car park."
+   }
+  ]
+ },
+ {
+  "trigger": "step-failed:broke",
+  "lines": [
+   {
+    "spicy": "Declined! Your card said no, then laughed a little."
+   },
+   {
+    "spicy": "Insufficient funds! A phrase that has followed me through three divorces."
+   },
+   {
+    "spicy": "Broke! Don't worry, it builds character. Character doesn't pay rent."
+   },
+   {
+    "spicy": "Card declined. Somewhere, a bank manager whispered 'yesss'."
+   },
+   {
+    "spicy": "Can't afford it? Oof. Nothing more humiliating than coming up short.",
+    "mild": "Can't afford it? Vinnie at Pawn & Prosper will give you forty bucks for anything."
+   }
+  ]
+ },
+ {
+  "trigger": "step-failed:unqualified",
+  "lines": [
+   {
+    "spicy": "Not qualified! The Polytechnic can fix that. Its accreditation board can't."
+   },
+   {
+    "spicy": "Unqualified, and you applied anyway? Very 'consultant' of you."
+   },
+   {
+    "spicy": "Requirements not met. Have you tried lying on your CV like the rest of us?"
+   },
+   {
+    "spicy": "Easy, tiger. Foreplay first: get a certificate.",
+    "mild": "Easy, tiger. Baby steps: get a certificate, then a dream."
+   }
+  ]
+ },
+ {
+  "trigger": "step-failed",
+  "lines": [
+   {
+    "spicy": "That didn't work. Plan B? Plan C? Champ, your plans go to Z."
+   },
+   {
+    "spicy": "Nope! Bold of you to try. Bold, and wrong."
+   },
+   {
+    "spicy": "Failed! But you failed with confidence, and that's leadership."
+   },
+   {
+    "spicy": "Can't do that. I'd explain why, but my tan needs me."
+   }
+  ]
+ },
+ {
+  "trigger": "course-done",
+  "lines": [
+   {
+    "spicy": "Course complete! You now know just enough to be insufferable."
+   },
+   {
+    "spicy": "Graduated! Your certificate is printed on genuine paper."
+   },
+   {
+    "spicy": "Qualified! Put it on your profile. Put it on everything. Put it on a mug."
+   },
+   {
+    "spicy": "Educated! Your student debt has been notified and is thrilled for you."
+   },
+   {
+    "spicy": "You finished! That wasn't so hard. Okay, it was a little bit hard.",
+    "mild": "You finished! Nobody's prouder than the Polytechnic's invoicing department."
+   }
+  ]
+ },
+ {
+  "trigger": "world-event",
+  "lines": [
+   {
+    "spicy": "Breaking news! It's bad. Unless you're a landlord."
+   },
+   {
+    "spicy": "This just in! Experts call it 'unprecedented', for the fourth time this month."
+   },
+   {
+    "spicy": "Headline time! Brace yourselves. I'm a narrator, not a chiropractor."
+   },
+   {
+    "spicy": "Big news, folks! Mostly for people with money. Rest of you, heads down."
+   },
+   {
+    "spicy": "The world has spoken! It said something stupid, but very loudly."
+   }
+  ]
+ },
+ {
+  "trigger": "rent-paid",
+  "lines": [
+   {
+    "spicy": "Rent paid! Your landlord thanks you from a hot tub."
+   },
+   {
+    "spicy": "Rent's in. Somewhere, a yacht gets a little bit longer."
+   },
+   {
+    "spicy": "Rent paid! Owning a home is easy. Step one: inherit a home."
+   },
+   {
+    "spicy": "Rent paid. Landon Lordsworth says your money's in safe hands. His."
+   },
+   {
+    "spicy": "Rent paid! Another week bent over by the property market.",
+    "mild": "Rent paid! Another week flattened by the property market."
+   }
+  ]
+ },
+ {
+  "trigger": "asset-moved:moon",
+  "lines": [
+   {
+    "spicy": "To the moon! Your coin's up, and so is your insufferability."
+   },
+   {
+    "spicy": "Number go up! Quick, explain it to someone at a dinner party, uninvited."
+   },
+   {
+    "spicy": "The chart's going vertical! Like your blood pressure, but profitable."
+   },
+   {
+    "spicy": "It's rising! Hold it steady, don't get excited, and whatever you do, don't let go.",
+    "mild": "It's rising! Diamond hands, folks. Sweaty, trembling diamond hands."
+   }
+  ]
+ },
+ {
+  "trigger": "asset-moved:crash",
+  "lines": [
+   {
+    "spicy": "Crash! Your portfolio is now a cautionary tale."
+   },
+   {
+    "spicy": "It's not a loss until you look at it. Don't look at it."
+   },
+   {
+    "spicy": "Blaze at the Crypto Kiosk says this is healthy. Blaze lives in a van."
+   },
+   {
+    "spicy": "Buy the dip, they said. Champ, you are the dip."
+   },
+   {
+    "spicy": "Oof, it went limp. Happens to every coin. Nobody's judging. I'm judging.",
+    "mild": "Oof. That tanked harder than my last pilot."
+   }
+  ]
+ },
+ {
+  "trigger": "asset-moved",
+  "lines": [
+   {
+    "spicy": "The market moved! Experts agree: who knows!"
+   },
+   {
+    "spicy": "Prices changed. Feelings changed. That's investing."
+   },
+   {
+    "spicy": "Market's moving! Blaze says it's 'just vibes'. Blaze is not licensed."
+   },
+   {
+    "spicy": "Up a bit, down a bit. Like my ratings, but with paperwork."
+   }
+  ]
+ },
+ {
+  "trigger": "interacted:landed",
+  "lines": [
+   {
+    "spicy": "Sabotage! Ooh, it's personal. I love personal. Personal sells."
+   },
+   {
+    "spicy": "Direct hit! That's not competition, that's content."
+   },
+   {
+    "spicy": "Ruthless! Put that on your CV under 'leadership'."
+   },
+   {
+    "spicy": "Friendship is temporary. Leaderboards are forever."
+   },
+   {
+    "spicy": "Low blow! Nobody saw it coming. Least of all them.",
+    "mild": "Blindsided! Nobody saw it coming. Least of all them."
+   }
+  ]
+ },
+ {
+  "trigger": "interacted:blocked",
+  "lines": [
+   {
+    "spicy": "Blocked! They saw you coming from three locations away."
+   },
+   {
+    "spicy": "Denied! Like a maintenance request."
+   },
+   {
+    "spicy": "Countered! The target came prepared. Unlike you."
+   },
+   {
+    "spicy": "Rejected! All that effort, and they weren't even in the mood. Door locked.",
+    "mild": "Rejected! They saw your plan and laughed. In the group chat."
+   }
+  ]
+ },
+ {
+  "trigger": "deal-answered:accepted",
+  "lines": [
+   {
+    "spicy": "Deal! A handshake, a smile, and a lifetime of resentment."
+   },
+   {
+    "spicy": "Accepted! Nothing says friendship like a binding verbal contract."
+   },
+   {
+    "spicy": "Done deal! Somebody just got fleeced. We'll find out who in week twelve."
+   },
+   {
+    "spicy": "They said yes! Always lovely when both parties are into it.",
+    "mild": "They said yes! Synergy! Let's never speak of the terms."
+   }
+  ]
+ },
+ {
+  "trigger": "deal-answered:declined",
+  "lines": [
+   {
+    "spicy": "Ouch! They left you on read."
+   },
+   {
+    "spicy": "Don't take it personally, champ. They did."
+   },
+   {
+    "spicy": "No deal! Their lawyer, who is also their cousin, advised against it."
+   },
+   {
+    "spicy": "Turned down! Happens to the best of us. Happens to me nightly.",
+    "mild": "Turned down! Happens to the best of us. Happens to me at every pitch meeting."
+   }
+  ]
+ },
+ {
+  "trigger": "goal-met",
+  "lines": [
+   {
+    "spicy": "Goal achieved! One step closer to being unbearable at reunions."
+   },
+   {
+    "spicy": "Box ticked! Life goal unlocked. Therapy goal still pending."
+   },
+   {
+    "spicy": "Goal met! Quick, post what it taught you about B2B sales."
+   },
+   {
+    "spicy": "Goal met! Your vision board just asked for a raise."
+   },
+   {
+    "spicy": "Ooh, you hit the spot! One down. Don't stop now.",
+    "mild": "Bullseye! One goal down. The others are getting nervous."
+   }
+  ]
+ },
+ {
+  "trigger": "game-won",
+  "lines": [
+   {
+    "spicy": "We have a winner! Everyone else, thank you for being content."
+   },
+   {
+    "spicy": "Game over! Hustle Town has a new main character."
+   },
+   {
+    "spicy": "Winner! Your prize: bragging rights and a lifelong inability to shut up."
+   },
+   {
+    "spicy": "That's the game! I'm Chip Shimmer. My tan and I thank you."
+   },
+   {
+    "spicy": "Winner winner! You came, you saw, and you came first.",
+    "mild": "Winner winner! You came, you saw, you invoiced."
+   }
+  ]
+ },
+ {
+  "trigger": "player-last",
+  "lines": [
+   {
+    "spicy": "Dead last! Someone has to make everyone else feel good."
+   },
+   {
+    "spicy": "Last place! Bold strategy: lower the bar until you clear it."
+   },
+   {
+    "spicy": "You're last. I'd say it's not a race, but it literally is."
+   },
+   {
+    "spicy": "Last place! Don't call it losing. Call it 'pre-revenue'."
+   },
+   {
+    "spicy": "Bringing up the rear again? Nobody does it better, champ.",
+    "mild": "Bringing up the rear again? Somebody has to hold the door."
+   }
+  ]
+ }
 ]
