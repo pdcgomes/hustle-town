@@ -1,17 +1,27 @@
-// Fits the sharp bot's EST table (solo weeks per life goal): one-goal solo sharp games, goal forced, median week it is met.
+// Fits the sharp bot's tables: solo weeks per life goal (EST, head start OFF, median) and the head start's worth in weeks
+// per difficulty (BONUS: mean weeks saved by the config head start, averaged over the goals of that difficulty).
+// One-goal solo sharp games, goal forced. Never met = maxWeeks + 4.
 import { content } from '@hustle/content';
 import { playGame } from './play';
 
 const games = Number(process.argv[2] ?? 300);
-const cfg = { goalKeep: 1, goalOffer: content.goals.length };
-const out: Record<string, number> = {};
-for (const g of content.goals) {
+const base = { goalKeep: 1, goalOffer: content.goals.length };
+const run = (g: string, head: boolean) => {
   const w: number[] = [];
   for (let i = 0; i < games; i++) {
-    const r = playGame({ seed: `fit-${i}`, seats: ['sharp'], config: cfg, goals: [[g.id]] });
-    w.push(r.seats[0]!.met.includes(g.id) ? r.weeks : content.config.maxWeeks + 4); // never met: past the cap
+    const r = playGame({ seed: `fit-${i}`, seats: ['sharp'], config: head ? base : { ...base, headStart: {} }, goals: [[g]] });
+    w.push(r.seats[0]!.met.includes(g) ? r.weeks : content.config.maxWeeks + 4);
   }
   w.sort((a, b) => a - b);
-  out[g.id] = w[Math.floor(w.length / 2)]!;
+  return { med: w[Math.floor(w.length / 2)]!, mean: w.reduce((a, b) => a + b, 0) / w.length };
+};
+const est: Record<string, number> = {};
+const saved: Record<string, number[]> = { '1': [], '2': [], '3': [] };
+for (const g of content.goals) {
+  const off = run(g.id, false), on = run(g.id, true);
+  est[g.id] = off.med;
+  saved[String(g.difficulty)]!.push(off.mean - on.mean);
+  console.error(g.id.padEnd(20), g.difficulty, 'est', off.med, 'mean', off.mean.toFixed(1), '->', on.mean.toFixed(1));
 }
-console.log(JSON.stringify(out));
+const bonus = Object.fromEntries(Object.entries(saved).map(([d, xs]) => [d, Math.round((100 * xs.reduce((a, b) => a + b, 0)) / Math.max(1, xs.length)) / 100]));
+console.log(JSON.stringify({ est, bonus }));

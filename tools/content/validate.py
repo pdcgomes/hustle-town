@@ -24,11 +24,12 @@ CATEGORIES = {'food', 'outfit', 'gadget', 'vehicle', 'appliance', 'luxury'}
 SERVICES = {'bank', 'pawn', 'exchange', 'lettings'}
 BUILTINS = {'work-shift', 'apply-job', 'take-class', 'buy-item', 'sell-item', 'deposit', 'withdraw', 'trade-asset', 'move-in', 'gig'}
 CONFIG_KEYS = {'hoursPerWeek', 'hoursPerStep', 'startCash', 'startVibes', 'maxWeeks', 'burnoutThreshold', 'burnoutHoursPct',
-               'goalOffer', 'goalKeep', 'savingsInterestBp', 'assetFeePct', 'personalEventPct', 'underdogCash', 'underdogVibes',
+               'goalOffer', 'goalKeep', 'savingsInterestBp', 'assetFeePct', 'personalEventPct', 'catchUpFromWeek',
+               'catchUpCredits', 'catchUpCreditCap', 'catchUpNudgePct', 'catchUpXp', 'catchUpClasses', 'catchUpNudges', 'catchUpCash', 'catchUpVibes', 'headStart',
                'weekTimerSec', 'weekTimerLateSec', 'weekTimerLateFromWeek'}
 ENGINE_EVENTS = {'cmd-rejected', 'moved', 'action', 'rolled', 'stat', 'item', 'hired', 'fired', 'course-done', 'step-failed',
                  'burnout', 'interacted', 'deal-offered', 'deal-answered', 'deal-settled', 'world-event', 'pool-event',
-                 'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'underdog', 'week-summary', 'game-won'}
+                 'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'week-summary', 'game-won'}
 QUALIFIERS = {'asset-moved': {'moon', 'crash'}, 'interacted': {'landed', 'blocked'}, 'deal-answered': {'accepted', 'declined'},
               'step-failed': {'broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'}}
 CLIENT_TRIGGERS = {'game-start', 'player-last'}
@@ -171,7 +172,19 @@ def effects(w, v): chk_list(w, v, effect)
 # ---------------------------------------------------------------- config
 cfg = C['config']
 if fields('config', cfg, CONFIG_KEYS):
-    for k, v in cfg.items(): chk_int(f'config.{k}', v, 0)
+    for k, v in cfg.items():
+        if k != 'headStart': chk_int(f'config.{k}', v, 0)
+    if not 1 <= cfg.get('catchUpFromWeek', 1): err('config.catchUpFromWeek', 'must be >= 1')
+    if not 0 <= cfg.get('catchUpNudgePct', 0) <= 100: err('config.catchUpNudgePct', 'must be 0..100')
+    hs = cfg.get('headStart')
+    if not isinstance(hs, dict): err('config.headStart', 'must be an object keyed by difficulty "1".."3"')
+    else:
+        for dk, grant in hs.items():
+            if dk not in ('1', '2', '3'): err(f'config.headStart.{dk}', 'key must be a difficulty "1".."3"')
+            if not isinstance(grant, dict): err(f'config.headStart.{dk}', 'must be an object'); continue
+            for gk, gv in grant.items():
+                if gk not in ('cash', 'vibes', 'clout', 'experience', 'freeClasses'): err(f'config.headStart.{dk}.{gk}', 'unknown grant')
+                else: chk_int(f'config.headStart.{dk}.{gk}', gv, 0)
     if cfg.get('goalKeep', 0) > cfg.get('goalOffer', 0): err('config', 'goalKeep > goalOffer')
     if cfg.get('maxWeeks', 0) < 1: err('config.maxWeeks', 'must be >= 1')
     if not 0 <= cfg.get('personalEventPct', 0) <= 100: err('config.personalEventPct', 'must be 0..100')

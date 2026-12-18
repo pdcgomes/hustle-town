@@ -7,7 +7,7 @@ import {
 } from '../../src';
 import { C, SALT, edit, opts, player, run, runC, started, variant, weekC } from '../util';
 
-const quiet = { personalEventPct: 0, underdogCash: 0, underdogVibes: 0 };
+const quiet = { personalEventPct: 0, catchUpCredits: 0, catchUpNudgePct: 0, catchUpXp: 0, catchUpClasses: 0, catchUpNudges: 0, headStart: {} };
 const PROTO = ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty', 'isPrototypeOf', 'toLocaleString', 'spectator'];
 const withIds = (ids: string[]) => ({ ...opts(2), players: ids.map((id) => ({ id, name: id, avatar: 'a' })) });
 
@@ -21,7 +21,7 @@ describe('review: player ids that are Object.prototype names', () => {
   });
   // Defence in depth: even a hostile state (deserialised, seat renamed) must not read through the prototype chain.
   const hostile = (id: string, mode: 'simultaneous' | 'sequential' = 'simultaneous'): GameState => {
-    const s = createGame(C, { ...opts(2), mode, config: { personalEventPct: 0, underdogCash: 0, underdogVibes: 0 } });
+    const s = createGame(C, { ...opts(2), mode, config: { personalEventPct: 0, catchUpCredits: 0, catchUpNudgePct: 0, catchUpXp: 0, catchUpClasses: 0, catchUpNudges: 0, headStart: {} } });
     return apply(edit(s, (x) => { x.players[1]!.id = id; x.players[1]!.offered = x.players[1]!.offered; }), { t: 'close-draft' }).state;
   };
   it('a seat named "constructor" does not crash close-week', () => {

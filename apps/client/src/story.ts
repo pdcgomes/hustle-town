@@ -3,7 +3,7 @@ import { content as C } from '@hustle/content';
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import {
-  IX, assetName, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
+  IX, assetName, describeGrant, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
   statName, tx, whyText, type Mode,
 } from './text';
 
@@ -45,7 +45,8 @@ function barkKey(ev: GameEvent): string | null {
 
 /** Build the story for one week from that week's events. `viewer` hides other players' goal names until game over. */
 export function buildStory(allEvents: GameEvent[], state: GameState, week: number, m: Mode, reveal: boolean): Section[] {
-  const raw = allEvents.filter((e) => e.week === week && e.e !== 'cmd-rejected');
+  // head starts happen at the goal draft (week 0): they are told with week 1
+  const raw = allEvents.filter((e) => (e.week === week || (week === 1 && e.week === 0 && e.e === 'head-start')) && e.e !== 'cmd-rejected');
   const events = reveal ? raw : eventsFor(raw, 'spectator');
   const name = (id?: string): string => (id ? state.players.find((p) => p.id === id)?.name ?? id : 'Someone');
   const sections: Section[] = [];
@@ -145,7 +146,21 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       case 'asset-moved': push(ev.pct >= 0 ? 'good' : 'bad', `${assetName(ev.asset, m)} ${ev.pct >= 0 ? 'up' : 'down'} ${Math.abs(ev.pct)}%.`, `event:asset-moved asset:${ev.asset}`); break;
       case 'rent-paid': push('bad', `${who} pays rent: ${money(ev.amount)}.`, 'event:rent-paid'); break;
       case 'goal-met': push('good', `${who} nails a life goal${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}!`, `event:goal-met${ev.goal ? ` goal:${ev.goal}` : ''}`); break;
-      case 'underdog': push('good', `${who} gets the underdog bonus: ${money(ev.cash)} and ${ev.vibes} vibes.`, 'event:underdog'); break;
+      case 'catch-up': {
+        const bits = [ev.credits > 0 ? `${ev.credits} free class${ev.credits > 1 ? 'es' : ''}` : ''];
+        for (const nu of ev.nudges) bits.push('course' in nu ? `a class knocked off ${courseName(nu.course, m)}` : `${statName(nu.stat)} ${signed(nu.delta)}`);
+        if (ev.cash) bits.push(money(ev.cash));
+        if (ev.vibes) bits.push(`${signed(ev.vibes)} vibes`);
+        const what = bits.filter(Boolean).join(', ');
+        push('good', m === 'mild' ? `A little help for ${who}, still way back: ${what}.` : `Pity party for ${who}, champ! Take the freebies: ${what}.`, 'event:catch-up');
+        break;
+      }
+      case 'head-start':
+        push('good', m === 'mild' ? `${who} dreams big and starts ahead: ${describeGrant(ev.grant)}.` : `Ambition pays, tiger! ${who} starts ahead: ${describeGrant(ev.grant)}.`, 'event:head-start');
+        break;
+      case 'free-class-used':
+        push('good', m === 'mild' ? `${who}'s class is on the house, ${money(ev.saved)} saved.` : `On the house! ${who} skips the ${money(ev.saved)} fee for ${courseName(ev.course, m)}.`, `event:free-class-used course:${ev.course}`);
+        break;
       case 'week-summary': break;
       case 'game-won': push('news', `Winner${ev.winners.length > 1 ? 's' : ''}: ${ev.winners.map(name).join(' and ')}!`, 'event:game-won'); break;
       default: break;

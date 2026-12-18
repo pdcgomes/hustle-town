@@ -152,6 +152,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
       const left = c.courses.filter((k) => !v.done.has(k.id) && !out.includes(k.id));
       left.sort((a, b) => {
         const pa = (me.courses[a.id] ?? 0) === 0 ? 1 : 0, pb = (me.courses[b.id] ?? 0) === 0 ? 1 : 0;
+        if (pa && pb && (me.freeClasses ?? 0) > 0 && a.cost !== b.cost) return b.cost - a.cost; // spend the credit on the dearest course
         return pa - pb || (a.cost + 40 * a.classHours * (a.classesNeeded - (me.courses[a.id] ?? 0))) - (b.cost + 40 * b.classHours * (b.classesNeeded - (me.courses[b.id] ?? 0)));
       });
       for (const k of left) out.push(k.id);
@@ -208,6 +209,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
     const tasks: Task[] = [...errands];
     if (applyTask) tasks.push(applyTask);
     let sb = budget;
+    let fc = me.freeClasses ?? 0; // free class credits waive the fee of a course we start
     const pv = { ...proj, done: new Set(proj.done) };
     if (job && al.shifts > 0) tasks.push({ loc: job.location, pri: 4, steps: Array.from({ length: al.shifts }, () => act('work-shift')), hours: al.shifts * job.shiftHours });
     // study
@@ -217,10 +219,10 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
       const k = ix.course.get(id)!;
       if (!holdsAll(ix, s, pv, k.requires)) continue;
       const started = (me.courses[id] ?? 0) > 0;
-      if (!started && sb < k.cost) continue;
+      if (!started && sb < k.cost && fc <= 0) continue;
       const n = Math.min(remain, k.classesNeeded - (me.courses[id] ?? 0), k.limitPerWeek ?? 2);
       if (n <= 0) continue;
-      if (!started) sb -= k.cost;
+      if (!started) { if (fc > 0 && k.cost > 0) fc--; else sb -= k.cost; }
       tasks.push({ loc: k.location, pri: 3, steps: Array.from({ length: n }, () => act('take-class', id)), hours: n * k.classHours });
       remain -= n;
       if ((me.courses[id] ?? 0) + n >= k.classesNeeded) pv.done.add(id);
@@ -324,12 +326,13 @@ function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeks
 
 function estSpend(ix: BIx, me: PlayerState, plan: PlanStep[]): number {
   let t = 0;
+  let fc = me.freeClasses ?? 0;
   const started = new Set<string>();
   for (const x of plan) {
     if (x.do !== 'action') continue;
     if (x.action === 'buy-item') t += ix.item.get(x.arg ?? '')?.price ?? 0;
     else if (x.action === 'move-in') t += ix.housing.get(x.arg ?? '')?.deposit ?? 0;
-    else if (x.action === 'take-class') { if (!(me.courses[x.arg ?? ''] ?? 0) && !started.has(x.arg ?? '')) t += ix.course.get(x.arg ?? '')?.cost ?? 0; started.add(x.arg ?? ''); }
+    else if (x.action === 'take-class') { if (!(me.courses[x.arg ?? ''] ?? 0) && !started.has(x.arg ?? '')) { const k = ix.course.get(x.arg ?? '')?.cost ?? 0; if (fc > 0 && k > 0) fc--; else t += k; } started.add(x.arg ?? ''); }
     else if (x.action === 'deposit') t += x.qty ?? 0;
     else { const a = ix.c.locations.flatMap((l) => l.actions).find((k) => k.id === x.action); t += a?.cost ?? 0; }
   }

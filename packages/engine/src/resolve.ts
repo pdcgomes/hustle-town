@@ -1,11 +1,30 @@
 import type { EventDef } from '@hustle/content';
 import {
-  closedSet, cmpProgress, holdsAll, netWorth, pct, priority, progress, sumMod, tr,
+  closedSet, cmpProgress, courseComplete, holdsAll, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
 } from './core';
 import { applyAssetPrice, applyEffects, applyPoolEvent, changeStat, drawFromPool, emit, type Ctx } from './effects';
 import { chance, pickIndex, rng } from './rng';
 import { runStep } from './steps';
 import type { PlanStep, PlayerState } from './types';
+
+/** Head start (contract v0.3.2): once per kept goal, the grant for its difficulty. Call right after a seat's goals are set. */
+export function grantHeadStart(ctx: Ctx, p: PlayerState): void {
+  const { s, ix } = ctx;
+  const table = s.config.headStart ?? {};
+  for (const g of p.goals) {
+    const d = ix.goal.get(g)?.difficulty;
+    const grant = d === undefined || !Object.hasOwn(table, String(d)) ? undefined : table[String(d)];
+    if (!grant) continue;
+    const { cash = 0, vibes = 0, clout = 0, experience = 0, freeClasses = 0 } = grant;
+    if (!(cash || vibes || clout || experience || freeClasses)) continue;
+    changeStat(ctx, p, 'cash', cash, 'head-start');
+    changeStat(ctx, p, 'vibes', vibes, 'head-start');
+    changeStat(ctx, p, 'clout', clout, 'head-start');
+    changeStat(ctx, p, 'experience', experience, 'head-start');
+    p.freeClasses = (p.freeClasses ?? 0) + freeClasses;
+    emit(ctx, { e: 'head-start', goal: g, grant: { ...(cash ? { cash } : {}), ...(vibes ? { vibes } : {}), ...(clout ? { clout } : {}), ...(experience ? { experience } : {}), ...(freeClasses ? { freeClasses } : {}) } }, p.id);
+  }
+}
 
 /** Week start: hours, burnout, used, deals. `s.week` must already be the new week. */
 export function startWeek(ctx: Ctx): void {
@@ -200,16 +219,28 @@ export function weekEnd(ctx: Ctx): void {
   if (winners.length) {
     s.winners = s.players.filter((p) => winners.includes(p.id)).map((p) => p.id);
     emit(ctx, { e: 'game-won', winners: s.winners });
-  } else if (rows.length > 1) { // 12
+  } else if (rows.length > 1 && w >= s.config.catchUpFromWeek) { // 12
     let low = rows[0] as (typeof rows)[number];
     for (const r of rows) if (cmpProgress(r, low) < 0) low = r;
     const lows = rows.filter((r) => cmpProgress(r, low) === 0);
     if (lows.length < rows.length) {
       for (const r of order.map((p) => lows.find((l) => l.p === p)).filter((x) => !!x)) {
         const p = (r as (typeof rows)[number]).p;
-        changeStat(ctx, p, 'cash', s.config.underdogCash, 'underdog');
-        changeStat(ctx, p, 'vibes', s.config.underdogVibes, 'underdog');
-        emit(ctx, { e: 'underdog', cash: s.config.underdogCash, vibes: s.config.underdogVibes }, p.id);
+        const cfg = s.config;
+        const credits = Math.max(0, Math.min(cfg.catchUpCredits, cfg.catchUpCreditCap - p.freeClasses));
+        p.freeClasses += credits;
+        const nudges = nudgesFor(ix, s, p);
+        for (const nudge of nudges) {
+          if ('stat' in nudge) changeStat(ctx, p, nudge.stat, nudge.delta, 'catch-up');
+          else {
+            const k = ix.course.get(nudge.course);
+            p.courses[nudge.course] = Math.min(k?.classesNeeded ?? 0, (p.courses[nudge.course] ?? 0) + cfg.catchUpClasses);
+            if (k && courseComplete(ix, p, k.id)) emit(ctx, { e: 'course-done', course: k.id }, p.id);
+          }
+        }
+        changeStat(ctx, p, 'cash', cfg.catchUpCash, 'catch-up');
+        changeStat(ctx, p, 'vibes', cfg.catchUpVibes, 'catch-up');
+        emit(ctx, { e: 'catch-up', credits, nudges, cash: cfg.catchUpCash, vibes: cfg.catchUpVibes }, p.id);
       }
     }
   }

@@ -3,7 +3,7 @@ import { scores } from '../src';
 import { C, act, edit, evs, ids, player, run, runC, started as startedRaw, variant, week, weekC, go } from './util';
 import type { CreateOpts } from '../src';
 // No random personal events and no underdog money unless a test asks for them.
-const started = (n = 2, o: Partial<CreateOpts> = {}) => startedRaw(n, { ...o, config: { personalEventPct: 0, underdogCash: 0, underdogVibes: 0, ...(o.config ?? {}) } });
+const started = (n = 2, o: Partial<CreateOpts> = {}) => startedRaw(n, { ...o, config: { personalEventPct: 0, catchUpCredits: 0, catchUpNudgePct: 0, catchUpXp: 0, catchUpClasses: 0, catchUpNudges: 0, headStart: {}, ...(o.config ?? {}) } });
 
 const [A, B, D] = ids(3) as [string, string, string];
 const idle = (...p: string[]) => Object.fromEntries(p.map((x) => [x, []]));
@@ -278,21 +278,21 @@ describe('burnout', () => {
   });
 });
 
-describe('goals, progress, winning, underdog', () => {
+describe('goals, progress, winning, catch-up', () => {
   const quiet = variant(world(wev({ id: 'quiet' })));
   const goals = (s: any, p: string, g: string[]) => { player(s, p).goals = g; };
   it('progress scoring: stat, course, housing tier, any/all; met first', () => {
     const s = edit(started(2), (x) => {
       goals(x, A, ['first-stack', 'out-of-the-basement', 'barista-baron']);
-      const a = player(x, A); a.stats.cash = 2500; a.housing = 'studio-flat'; a.courses['mixology'] = 1;
+      const a = player(x, A); a.stats.cash = 3600; a.housing = 'studio-flat'; a.courses['mixology'] = 1;
     });
     const sc = scores(s, C).find((r) => r.p === A)!;
     // first-stack 5000/10000 → 5000; out-of-the-basement: tier met (10000) + nw 2500+equity?/1500 → capped 10000 → met; barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
     expect(sc.met).toBe(1);
-    expect(sc.points).toBe(Math.trunc(2500 * 10000 / 4800) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
-    expect(sc.netWorth).toBe(2500);
+    expect(sc.points).toBe(Math.trunc(3600 * 10000 / 5600) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
+    expect(sc.netWorth).toBe(3600);
     const t = edit(s, (x) => { player(x, A).housing = 'moms-basement'; });
-    expect(scores(t, C)[0]!.points).toBe(Math.trunc(2500 * 10000 / 4800) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
+    expect(scores(t, C)[0]!.points).toBe(Math.trunc(3600 * 10000 / 5600) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
     const z = edit(s, (x) => { goals(x, A, ['steady-paycheck', 'big-brain', 'homeowner']); });
     expect(scores(z, C)[0]).toMatchObject({ met: 0, points: 6000 });
   });
@@ -303,7 +303,7 @@ describe('goals, progress, winning, underdog', () => {
     expect(r.state.winners).toEqual([A]);
     expect(r.state.phase).toBe('game-over');
     expect(evs(r.events, 'game-won')).toMatchObject([{ winners: [A] }]);
-    expect(evs(r.events, 'underdog')).toHaveLength(0);
+    expect(evs(r.events, 'catch-up')).toHaveLength(0);
     expect(player(r.state, A).met).toEqual(['rainy-day-fund']);
     expect(run(r.state, { t: 'next-week' }).events[0]).toMatchObject({ e: 'cmd-rejected', why: 'phase' });
   });
@@ -333,20 +333,23 @@ describe('goals, progress, winning, underdog', () => {
     const r = weekC(quiet, s, idle(A, B));
     expect(r.state.winners).toEqual([A]);
   });
-  it('underdog: lowest progress gets cash and vibes; ties at the bottom all get it; none when all tied', () => {
-    const base = edit(started(3, { config: { underdogCash: 150, underdogVibes: 10 } }), (x) => { for (const p of x.players) goals(x, p.id, ['first-stack']); });
+  it('catch-up: lowest progress gets it from catchUpFromWeek; ties at the bottom all get it; none when all tied or before', () => {
+    const cfg = { catchUpCredits: 1, catchUpCash: 150, catchUpVibes: 10, catchUpFromWeek: 3 };
+    const base = edit(started(3, { config: cfg }), (x) => { x.week = 3; for (const p of x.players) goals(x, p.id, ['first-stack']); });
     let s = edit(base, (x) => { player(x, A).stats.cash = 3000; player(x, B).stats.cash = 3000; });
     let r = weekC(quiet, s, idle(A, B, D));
-    expect(evs(r.events, 'underdog')).toMatchObject([{ p: D, cash: 150, vibes: 10 }]);
+    expect(evs(r.events, 'catch-up')).toMatchObject([{ p: D, credits: 1, cash: 150, vibes: 10 }]);
     expect(player(r.state, D).stats.cash).toBe(350);
-    expect(player(r.state, D).stats.vibes).toBe(60 - 4 + 10);
+    expect(player(r.state, D).freeClasses).toBe(1);
     expect(player(r.state, A).stats.cash).toBe(3000);
     s = edit(base, (x) => { player(x, A).stats.cash = 3000; });
     r = weekC(quiet, s, idle(A, B, D));
-    expect(evs(r.events, 'underdog').map((e) => e.p).sort()).toEqual([B, D].sort());
+    expect(evs(r.events, 'catch-up').map((e) => e.p).sort()).toEqual([B, D].sort());
     r = weekC(quiet, base, idle(A, B, D));
-    expect(evs(r.events, 'underdog')).toHaveLength(0);
-    expect(evs(weekC(quiet, started(1), idle(A)).events, 'underdog')).toHaveLength(0);
+    expect(evs(r.events, 'catch-up')).toHaveLength(0);
+    expect(evs(weekC(quiet, started(1), idle(A)).events, 'catch-up')).toHaveLength(0);
+    s = edit(base, (x) => { x.week = 2; player(x, A).stats.cash = 3000; });
+    expect(evs(weekC(quiet, s, idle(A, B, D)).events, 'catch-up')).toHaveLength(0);
   });
   it('week-summary reports netWorth for everyone (cash + savings + holdings + resale + equity)', () => {
     const s = edit(started(2), (x) => { const a = player(x, A); a.stats.cash = 100; a.stats.savings = 100; a.holdings['stonkr-index'] = 2; a.items.push({ id: 'laptop' }); a.housing = 'owner-condo'; });
@@ -388,9 +391,9 @@ describe('v0.3.1 rule clarifications', () => {
     const r = weekC(c, s, { [A]: [act('flag-act')], [B]: [] });
     expect(player(r.state, A).flags.wf).toBeUndefined(); // set in week 1, expires at the end of week 1
   });
-  it('the burnout event is decided after the underdog bonus', () => {
-    const s = edit(started(2, { config: { underdogCash: 0, underdogVibes: 30, personalEventPct: 0 } }), (x) => {
-      player(x, A).stats.vibes = 25; player(x, A).burnout = false; // goes under the threshold, but underdog lifts it back
+  it('the burnout event is decided after the catch-up bonus', () => {
+    const s = edit(started(2, { config: { catchUpCredits: 0, catchUpNudgePct: 0, catchUpVibes: 30, catchUpFromWeek: 1, personalEventPct: 0 } }), (x) => {
+      player(x, A).stats.vibes = 25; player(x, A).burnout = false; // goes under the threshold, but catch-up vibes lift it back
       player(x, B).stats.vibes = 80;
       player(x, A).goals = player(x, A).goals.slice(0, 1);
     });

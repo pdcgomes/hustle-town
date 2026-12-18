@@ -1,5 +1,5 @@
-import type { Config, Id, PlayerId, PoolId, StatId, Txt } from '@hustle/content';
-export type { Id, PlayerId, PoolId, StatId, Txt, Config };
+import type { Config, HeadStart, Id, PlayerId, PoolId, StatId, StoredStat, Txt } from '@hustle/content';
+export type { Id, PlayerId, PoolId, StatId, StoredStat, Txt, Config, HeadStart };
 
 export type BotLevel = 'autopilot' | 'easy' | 'sharp';
 export type Mode = 'simultaneous' | 'sequential';
@@ -18,6 +18,8 @@ export interface PlayerState {
   flags: Record<Id, number>;
   hours: number; burnout: boolean;
   owedHours: number;
+  /** Free class credits: each waives the fee of the next course you start (hours still apply). */
+  freeClasses: number;
   used: Record<Id, number>;
 }
 export interface Deal {
@@ -71,7 +73,9 @@ export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'world-event'; event: Id } | { e: 'pool-event'; event: Id; pool: PoolId }
   | { e: 'modifier-ended'; event: Id }
   | { e: 'asset-moved'; asset: Id; pct: number } | { e: 'rent-paid'; amount: number }
-  | { e: 'goal-met'; goal?: Id } | { e: 'underdog'; cash: number; vibes: number }
+  | { e: 'goal-met'; goal?: Id } | { e: 'catch-up'; credits: number; nudges: ({ stat: StoredStat; delta: number } | { course: Id })[]; cash: number; vibes: number }
+  | { e: 'head-start'; goal: Id; grant: HeadStart }
+  | { e: 'free-class-used'; course: Id; saved: number }
   | { e: 'week-summary'; netWorth: Record<PlayerId, number> }
   | { e: 'game-won'; winners: PlayerId[] });
 
@@ -81,6 +85,7 @@ export interface Odds { weight: number; of: number; text?: Txt }
 export interface StepPreview {
   i: number; startHour: number; hours: number; travel: number; cashAfter: number;
   at: Id; // where the player stands after this step
+  free?: true; // a free class credit pays this class's fee (cashAfter already shows $0)
   fail?: Why; rolls?: Odds[][];
 }
 export interface PlanPreview {

@@ -45,6 +45,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
         <div className="plan-grid">
           <Panel dataRef="panel:steps" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'warn' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
             <Bar value={pv.hoursUsed} max={me.hours} tone={pv.hoursLeft <= 0 ? 'warn' : undefined} />
+            {me.freeClasses > 0 && <p className="small good" data-ref="line:free-classes">Free class credits: <b>{me.freeClasses}</b>. The next course you start costs $0 (hours still count).</p>}
             <p className="small muted" data-ref="line:cash-after">Cash {money(me.stats.cash)} → <b>{money(pv.cashAfter)}</b> (before dice) · {pv.hoursLeft}h left</p>
             <ol className="steps" data-ref="list:steps">
               <li className="start small muted" data-ref="step:start">Start: {locName(me.location, mode)}</li>
@@ -55,6 +56,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
                     <div className="step-main">
                       <b>{stepLabel(s, mode, names)}</b>
                       <span className="small muted">{ps?.fail ? '' : `hr ${ps?.startHour}–${(ps?.startHour ?? 0) + (ps?.hours ?? 0)}${ps && ps.travel ? ` (${ps.travel}h travel)` : ''} · ${money(ps?.cashAfter ?? 0)} after`}</span>
+                      {ps?.free && <span className="small good" data-ref="tag:free-class">Free class: credit pays the fee ($0)</span>}
                       {ps?.fail && <span className="why">Will fail: {whyText(ps.fail).toLowerCase()}. Costs no time.</span>}
                       {ps?.rolls?.map((r, k) => (
                         <span key={k} className="small muted">Dice: {r.map((o) => `${Math.round((o.weight * 100) / o.of)}%${o.text ? ' ' + tx(o.text, mode) : ''}`).join(' / ')}</span>
@@ -112,7 +114,7 @@ function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; o
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
   const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names);
-  const meta = [c.hours ? `${c.hours}h` : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
+  const meta = [c.hours ? `${c.hours}h` : '', c.free ? 'free class credit · $0' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
   const go = () => {
     if (c.qty && s.do === 'action') {
       const n = Math.trunc(Number(qty));

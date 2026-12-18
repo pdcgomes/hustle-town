@@ -5,21 +5,21 @@ import { pickGoals, planWeek, type BotKind } from '@hustle/bots';
 
 export interface SeatRec {
   kind: BotKind; offered: string[]; kept: string[]; met: string[];
-  underdog: number; burnoutWeeks: number; stepFails: number; nw: number[]; firstWin?: number;
+  underdog: number; freeUsed: number; burnoutWeeks: number; stepFails: number; nw: number[]; firstWin?: number;
 }
 export interface GameRec {
   weeks: number; won: number[]; byGoals: boolean; seats: SeatRec[];
 }
-export interface GameOpts { seed: string; seats: BotKind[]; content?: Content; mode?: 'simultaneous' | 'sequential'; config?: Record<string, number>; /** force each seat's kept goals (tools only) */ goals?: string[][] }
+export interface GameOpts { seed: string; seats: BotKind[]; content?: Content; mode?: 'simultaneous' | 'sequential'; config?: Record<string, unknown>; /** force each seat's kept goals (tools only) */ goals?: string[][] }
 
 /** One headless game through the real engine, every seat played by its bot. */
 export function playGame(o: GameOpts): GameRec {
   const c = o.content ?? bundled;
   const n = o.seats.length;
   const ids = o.seats.map((_, i) => `p${i}`);
-  let s: GameState = createGame(c, { seed: o.seed, mode: o.mode ?? 'simultaneous', players: ids.map((id, i) => ({ id, name: `Bot ${i}`, avatar: 'default' + i })), ...(o.config && Object.keys(o.config).length ? { config: o.config } : {}) });
+  let s: GameState = createGame(c, { seed: o.seed, mode: o.mode ?? 'simultaneous', players: ids.map((id, i) => ({ id, name: `Bot ${i}`, avatar: 'default' + i })), ...(o.config && Object.keys(o.config).length ? { config: o.config as Record<string, number> } : {}) });
   const rec: SeatRec[] = o.seats.map((kind, i) => ({
-    kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, burnoutWeeks: 0, stepFails: 0, nw: [],
+    kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, freeUsed: 0, burnoutWeeks: 0, stepFails: 0, nw: [],
   }));
   for (let i = 0; i < n; i++) {
     const goals = o.goals?.[i] ?? pickGoals(s, ids[i]!, o.seats[i]!, c);
@@ -41,7 +41,8 @@ export function playGame(o: GameOpts): GameRec {
     s = r.state;
     for (const e of r.events) {
       const k = e.p ? ids.indexOf(e.p) : -1;
-      if (e.e === 'underdog' && k >= 0 && (e.cash > 0 || e.vibes > 0)) rec[k]!.underdog++;
+      if (e.e === 'catch-up' && k >= 0) rec[k]!.underdog++;
+      else if (e.e === 'free-class-used' && k >= 0) rec[k]!.freeUsed++;
       else if (e.e === 'step-failed' && k >= 0) rec[k]!.stepFails++;
       else if (e.e === 'week-summary') ids.forEach((id, j) => rec[j]!.nw.push(e.netWorth[id] ?? 0));
     }

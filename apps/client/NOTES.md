@@ -11,6 +11,8 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 - Persistence: `snapshotToJson` after every command (localStorage `hustle-town.save.v1`), prefs, and the unsent plan draft; `window.claude.hot.snapshot/ready` wired in `main.tsx`/`App.tsx` (a hot republish resumes the game straight away). Resume rebuilds events with `replay` (falls back to the stored state if the hash differs).
 - No `alert/confirm/prompt`; the "replace game?" dialog is inline.
 
+- v0.3.2: the draft cards show each goal's head start (`data-ref="head-start"`); the plan screen shows free class credits (`line:free-classes`, `tag:free-class`, `$0` classes in the option list); the story tells `catch-up`, `head-start` (told with week 1) and `free-class-used`; the stats grid shows credits (`stat:freeClasses`).
+
 ## Engine friction (worked around in the client; engine untouched)
 1. `legalSteps` judges against **start-of-week** cash/job, so it never offers "buy it after the shift pays" or "work after applying". The client takes a second pass with a fat wallet, flags steps that `previewPlan` says fail ("can't afford it (yet)"), and synthesises `work-shift` after an `apply-job` in the plan and `deposit` at the predicted cash. Worth an engine option (`legalSteps(..., planSoFar)`).
 2. `scores()` only gives totals, so per-goal progress is asked of the engine with a one-goal state clone.

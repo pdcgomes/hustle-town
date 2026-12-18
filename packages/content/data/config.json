@@ -11,9 +11,17 @@
  "savingsInterestBp": 100,
  "assetFeePct": 3,
  "personalEventPct": 25,
- "underdogCash": 500,
- "underdogVibes": 20,
+ "catchUpFromWeek": 3,
+ "catchUpCredits": 1,
+ "catchUpCreditCap": 2,
+ "catchUpNudgePct": 30,
+ "catchUpXp": 50,
+ "catchUpClasses": 1,
+ "catchUpNudges": 1,
+ "catchUpCash": 0,
+ "catchUpVibes": 0,
  "weekTimerSec": 120,
  "weekTimerLateSec": 90,
- "weekTimerLateFromWeek": 4
+ "weekTimerLateFromWeek": 4,
+ "headStart": {"1": {}, "2": {"cash": 300, "experience": 40}, "3": {"cash": 1500, "clout": 250, "experience": 150, "freeClasses": 2}}
 }

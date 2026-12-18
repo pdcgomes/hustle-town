@@ -11,7 +11,7 @@ export interface Report {
   bySeat: { seat: number; kind: string; winPct: number }[];
   goals: { id: string; offered: number; kept: number; keepPct: number; won: number; winPctWhenKept: number; metPct: number }[];
   family: { family: string; kept: number; winPctWhenKept: number }[];
-  underdog: { gamesWithAny: number; seatsReceiving: number; winPctReceiving: number; winPctNot: number; winPctBottomOfWeek8?: number };
+  underdog: { /** catch-up */ gamesWithAny: number; seatsReceiving: number; winPctReceiving: number; winPctNot: number; winPctBottomOfWeek8?: number };
   burnout: { pctSeatWeeks: number; pctSeatsEver: number };
   stepFailPerSeatWeek: number;
   netWorthByWeek: { week: number; mean: number; p10: number | null; p90: number | null }[];
@@ -73,7 +73,7 @@ export function format(r: Report, ms: number): string {
   L.push(`win week p10/p50/p90: ${w.p10}/${w.p50}/${w.p90} (mean ${w.mean}); reached maxWeeks(${r.maxWeeks}): ${w.pctAtMax}%; won on goals: ${w.pctByGoals}%`);
   L.push('win rate per seat type: ' + Object.entries(r.byKind).map(([k, v]) => `${k} ${v.winPct}% (wk ${v.meanWinWeek ?? '-'})`).join(' | '));
   L.push('win rate per first-seat position: ' + r.bySeat.map((b) => `#${b.seat + 1} ${b.winPct}%`).join(' | '));
-  L.push(`underdog: ≥1 bonus in ${r.underdog.gamesWithAny}% of games; seats receiving ${r.underdog.seatsReceiving}%, win ${r.underdog.winPctReceiving}% vs ${r.underdog.winPctNot}% without`);
+  L.push(`catch-up: ≥1 bonus in ${r.underdog.gamesWithAny}% of games; seats receiving ${r.underdog.seatsReceiving}%, win ${r.underdog.winPctReceiving}% vs ${r.underdog.winPctNot}% without`);
   L.push(`burnout: ${r.burnout.pctSeatWeeks}% of seat-weeks, ${r.burnout.pctSeatsEver}% of seats at least once; failed steps/seat-week ${r.stepFailPerSeatWeek}`);
   L.push('families (kept → win%): ' + r.family.map((f) => `${f.family} ${f.kept}→${f.winPctWhenKept}%`).join(', '));
   L.push('goal            offered keep% kept  win%|kept  met%');

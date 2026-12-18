@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Btn, Panel, useMode } from '../ui';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { cfg, describeConds, IX, tx } from '../text';
+import { cfg, describeConds, describeGrant, headStartOf, IX, tx } from '../text';
 
 const FAMILY: Record<string, string> = { wealth: 'Wealth', education: 'Education', career: 'Career', clout: 'Clout' };
 
@@ -33,6 +33,7 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
                 <span className="card-h"><b>{tx(g.name, mode)}</b><span className="dots" title={`Difficulty ${g.difficulty}`}>{'●'.repeat(g.difficulty)}{'○'.repeat(3 - g.difficulty)}</span></span>
                 <span className="flavor">{tx(g.flavor, mode)}</span>
                 <span className="req">{describeConds(g.target, mode)}</span>
+                {describeGrant(headStartOf(id)) && <span className="small good" data-ref="head-start">Head start: {describeGrant(headStartOf(id))}</span>}
                 <span className="tags">{g.family ? <span className="tag">{FAMILY[g.family]}</span> : <span className="tag alt">Mixed</span>}</span>
                 {blocker && <span className="why">Can't combine: {FAMILY[fam(id)!]} goals are one per family, and you've taken “{blocker}”. Untick it to swap.</span>}
               </button>

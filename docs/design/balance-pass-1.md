@@ -52,3 +52,42 @@ Starting point: sim-report-m1 recommendations, then iterated. ~470,000 simulated
 | Easy bot 4× solo: seats burned out ≥ once | ~89% | 24% |
 
 **Still missing 15%**: landlord-lite, megastar, pillar, full-stack, tycoon. The draft picks the cheapest legal hand, which is an argmin over a near-total ordering of goals, with 5 offered and 3 kept. Under a strict order the 25th-ranked goal is kept ~13% at best and the last ones ~0%, so no table can lift every goal. Raising the five lifts others under 15% instead (tried: lowering them by 2–10 weeks leaves 5–8 goals short; an iterative calibration did not converge). The fix is a bot change: break near-ties randomly (seeded), or sample hands by softmax of cost. Win\|kept stays under the 1.5× cap (max 31.6% vs 37.5%).
+
+---
+
+# Pass 2: catch-up and head start (rules v0.3.2)
+
+~290,000 simulated games in total (final verification: 30,000 on seeds 1–3, 2,000 per scenario per seed, plus 6,000 for the catch-up-off comparison, 12,000 with the head start off and 2,000 × 6 persona runs; the rest is tuning and `fit-est` fits). `node tools/sim/bin/sim.mjs … --head '{}'` switches the head start off, `--config catchUpCredits=0,catchUpNudges=0` the catch-up.
+
+## Rules as built (contracts v0.3.2)
+- **Rule A, catch-up** replaces the weekly underdog cash and vibes (`underdogCash/Vibes` and the `underdog` event are gone). At each week end `w ≥ catchUpFromWeek` (3) without a winner, the player furthest behind on goal progress (same definition and ties as before) gets: **+1 free class credit** (stacks to 2; the credit waives the fee of the next course they start, hours still count; event `free-class-used`), and **one nudge** toward their closest unmet condition: `career` → +50 experience; a stored stat (cash, savings, vibes, clout, experience) → +30 % of the remaining gap (min 1); `netWorth` → that much cash; `education` or `completedCourse` → +1 class in the course (no hours, no fee). Small cash/vibes parts exist as keys (`catchUpCash`, `catchUpVibes`, both 0: the simulator showed no help). Event `catch-up { credits, nudges, cash, vibes }`.
+- **Rule B, head start**: each kept goal grants once, when goals are set, `config.headStart[difficulty]`: **1: nothing; 2: $300 + 40 XP; 3: $1,500 + 250 clout + 150 XP + 2 free classes** (stacks over the three goals). Event `head-start { goal, grant }`.
+- Preview: `StepPreview.free` and a $0 `cashAfter` for a class a credit pays. Old states without `freeClasses`/the new keys get defaults (`normalize`).
+- **Goal data re-tuned** (needed to keep game length once head starts speed everything up, and to even out how attractive each goal is): `difficulty` re-labelled by fitted solo weeks (≥13 weeks → 3, 9–12 → 2, ≤8 → 1; 16 goals changed), and cheap goals made harder, slow ones easier. Thresholds: zen-master savings 500→4000; renaissance edu 3→4, clout 800→2200; out-of-the-basement NW 1800→3500; cheap-thrills savings 1500→4500; micro-famous clout 2000→3000; bling-thing +clout 1500; gym-rat +savings 3500; party-animal clout 1800→3000; first-stack NW 4800→5600; tycoon NW 10000→8500; megastar clout 4600→4000; verified-legend clout 4000→4500; quant-bro NW 7500→9000; landlord-lite NW 7500→6000; pillar NW 6000→4500, clout 1500→1000, career 4→5; full-stack savings 6000→4500; steady-paycheck savings 5500→4500. Flavor text fixed for tycoon, micro-famous, megastar, cheap-thrills, first-stack.
+- **Bots**: `est.json` is now `{ est, bonus }` (`fit-est` fits solo weeks with the head start off, and the weeks a head start saves per difficulty: 0 / 0.47 / 2.22). Sharp `pickGoals` ranks hands by `est − bonus` and adds a seeded ±3-week personal misjudgement per goal (`SHARP_NOISE`): without it the draft is an argmin over a near-total order and the slow goals stay unkept (the pass 1b finding). Bots plan free credits (kernel budget; study the dearest course first; easy studies when it holds a credit). **Easy now uses the bank** (it hoarded cash with savings goals open; +1 pp for easy).
+- Goldens regenerated; new `packages/engine/test/catchup.test.ts` (head start, credits, preview, catch-up, old snapshots).
+
+## Targets: before → after (seeds 1/2/3, 2,000 games each)
+| # | Target | Before (pass 1b) | After | |
+|---|---|---|---|---|
+| 1 | 4×sharp win wk p10 / p50, cap % | 10 / 12, 6.6–7.1% | 10, 10, 9 / 12, 12, 12; 4.3, 5.3, 4.7% | ✅ |
+| 2 | 2p / 6p median | 12 / 12 | 13, 13, 13 / 12, 12, 12 | ✅ |
+| 3 | Every goal kept ≥15% when offered | 5 below (0.7–7.6%) | 0 below, all seeds | ✅ |
+| 3b | Max win\|kept (limit 1.5× avg ≈ 37.5) | 31.6 | 38.0 (landlord-lite), 35.6 (pillar), 37.1 | ◐ seed 1 is 0.5 over |
+| 4 | Families (wealth / career / edu / clout / mixed) | 25.3 / 25.8 / 25.9 / 25.1 / 21.7 | s1 30.2 / 25.7 / 26.3 / 27.8 / 23.3; s2 30.2 / 27.1 / 25.4 / 28.0 / 23.1; s3 29.1 / 26.4 / 27.0 / 27.9 / 23.3 (wealth +15–21 % vs mean) | ✅ |
+| 5 | 2 sharp + 2 easy, easy win share per seat | 4.2–4.5 | 5.5, 6.0, 6.1 (catch-up off: 4.4, 5.0, 5.4; head start off: 4.6, 5.1, 4.8) | ❌ best 6.1 vs 8 |
+| 5b | Catch-up measurably helps easy | n/a | +0.7 pp (+14 %), sharp −0.8 pp | ✅ |
+| 6 | Seat fairness (4p, 2p, 6p, sequential) | 24.8–25.2; 49.2/50.8; 15.5–17.8; 23.9–26.2 | 22.9–26.6; 48.9–50.6; 15.3–18.6; 23.1–26.0 | ✅ (±2.5) |
+| 7 | Personas solo, offered all goals, by wk 16 | gig 58–60, infl 95, career 88, bal 52–54, crypto 11–13, auto 0 | gig 29, infl 99, career 100, bal 21, crypto 33, auto 0 (1,000 games, seed 4) | ◐ ordering kept, magnitudes moved |
+| 8 | Burnout, sharp seat-weeks | 0.7 % | 0.8 % | ✅ |
+
+With the head start off the same goals give a 4×sharp median of 14 and 15–17 % at the cap, so head starts are worth about two weeks of game length; the goal thresholds above were set with that in mind.
+
+## Why easy stays at ~6 %
+An easy bot alone does not finish three goals in 16 weeks (median never; ~5 % of seats finish when it plays against sharps). Catch-up helps whoever is furthest behind, so easy is lifted until it is no longer last, then the help stops. Sweeps (1,000 games, seed 1): nudges 1→3, nudge 30→60 %, XP 50→150, 2 classes, credits 2 (cap 3), $400 + 10 vibes a week: easy 4.7–5.9 %, and sharp's win share and game length fall with it. Only extreme settings moved it a point, so they were not taken. The remaining gap is the easy bot's own play (random shifts, skipped study); an 8 % target needs either a stronger easy bot or a rule that helps everyone below the leader, not just the last player.
+
+## Risks
+- Persona results moved (gig-hustler and balanced are lower, crypto higher): cheap goals in their hands got harder, tycoon/quant-bro got head starts. Cliffy as in pass 1.
+- Win\|kept is within 0.5 pp of the cap for two goals; those goals are kept ~15–25 % of the time, so it is noisy.
+- Head starts of three difficulty-3 goals stack ($4,500, 6 classes): the sharp bot avoids that hand on purpose, a human can take it.
+- Old text: `docs/design/economy.md` and `tools/econ/model.py` still describe the pass 1 goal numbers.

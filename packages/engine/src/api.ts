@@ -8,7 +8,7 @@ import { emit } from './effects';
 import { ixOf, type Ix } from './ix';
 import { isPlan } from './plan';
 import { rng } from './rng';
-import { runPlans, startWeek, weekEnd } from './resolve';
+import { grantHeadStart, runPlans, startWeek, weekEnd } from './resolve';
 import { derivedSalt, derivedSaltFor } from './salt';
 import { runStep } from './steps';
 import type {
@@ -24,6 +24,7 @@ const SALT = /^[0-9a-f]{16}$/;
 const PLAYER_ID = /^[A-Za-z0-9_-]{1,32}$/;
 /** Ids that can never be seats: names living on Object.prototype (`constructor`, `__proto__`, …) and the viewer 'spectator'. */
 const reserved = (id: string): boolean => id === 'spectator' || id in Object.prototype;
+const HEAD_KEYS = ['cash', 'vibes', 'clout', 'experience', 'freeClasses'];
 const has = (o: object, k: string): boolean => Object.hasOwn(o, k);
 
 // ---------------------------------------------------------------- creation
@@ -50,7 +51,10 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (opts.mode !== 'simultaneous' && opts.mode !== 'sequential') throw new Error('bad mode');
   if (opts.players.length < 1 || opts.players.length > 6) throw new Error('1–6 players');
   const config = { ...c.config, ...(opts.config ?? {}) };
-  for (const [k, v] of Object.entries(config)) if (!Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [k, v] of Object.entries(config)) if (k !== 'headStart' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [d, grant] of Object.entries(config.headStart ?? {})) {
+    if (!['1', '2', '3'].includes(d) || !isObj(grant) || Object.entries(grant).some(([k, v]) => !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0)) throw new Error(`config.headStart.${d} is not a valid grant`);
+  }
   if (config.goalOffer > c.goals.length || config.goalKeep > config.goalOffer) throw new Error('bad goalOffer/goalKeep');
   const ids = new Set<string>();
   const players: PlayerState[] = opts.players.map((o) => {
@@ -62,7 +66,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
       stats: { cash: config.startCash, savings: 0, vibes: config.startVibes, clout: 0, experience: 0 },
       idleWeeks: 0, housing: ix.tier1.id, items: [], courses: {}, holdings: {},
       offered: offerFor(c, config.goalOffer, config.goalKeep, opts.seed, o.id), goals: [], met: [], flags: {},
-      hours: config.hoursPerWeek, burnout: false, owedHours: 0, used: {},
+      hours: config.hoursPerWeek, burnout: false, owedHours: 0, freeClasses: 0, used: {},
     };
   });
   const s: GameState = {
@@ -72,8 +76,9 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
     world: { active: [] }, pending: { plans: {}, deals: [] },
     pools: Object.fromEntries([...ix.pool.keys()].map((k) => [k, { drawn: [] }])),
   };
-  for (const p of s.players) if (p.bot) p.goals = botGoals(s, p.id, c);
-  finishDraft({ c, ix, s, ev: [], salt: '', dry: false });
+  const ctx: Ctx = { c, ix, s, ev: [], salt: '', dry: false };
+  for (const p of s.players) if (p.bot) { p.goals = botGoals(s, p.id, c); grantHeadStart(ctx, p); }
+  finishDraft(ctx);
   return s;
 }
 
@@ -168,23 +173,34 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
 }
 
 // ---------------------------------------------------------------- apply
+/** Fill what states saved before v0.3.2 lack: players' `freeClasses` and the catch-up / head-start config keys (from `c`). Mutates and returns x. */
+export function normalize(x: GameState, c: Content = bundled): GameState {
+  for (const p of x.players) if (!Number.isSafeInteger(p.freeClasses)) p.freeClasses = 0;
+  const d = c.config as unknown as Record<string, unknown>, cf = x.config as unknown as Record<string, unknown>;
+  for (const k of ['catchUpFromWeek', 'catchUpCredits', 'catchUpCreditCap', 'catchUpNudgePct', 'catchUpXp', 'catchUpClasses', 'catchUpNudges', 'catchUpCash', 'catchUpVibes', 'headStart']) {
+    if (cf[k] === undefined) cf[k] = clone(d[k]);
+  }
+  return x;
+}
+
 export function apply(state: GameState, cmd: Command, c: Content = bundled): { state: GameState; events: GameEvent[] } {
   const err = validate(state, cmd, c);
   if (err) {
     const t = (cmd as { t?: unknown } | null)?.t;
     return { state, events: [{ week: state.week, e: 'cmd-rejected', cmd: typeof t === 'string' ? t.slice(0, 32) : '?', why: err.why }] };
   }
-  const s = clone(state);
+  const s = normalize(clone(state), c);
   const ctx: Ctx = { c, ix: ixOf(c), s, ev: [], salt: '', dry: false };
   const me = (id: string) => s.players.find((p) => p.id === id) as PlayerState;
 
   switch (cmd.t) {
     case 'pick-goals':
       me(cmd.p).goals = [...cmd.goals];
+      grantHeadStart(ctx, me(cmd.p));
       finishDraft(ctx);
       break;
     case 'close-draft':
-      for (const p of s.players) if (p.goals.length === 0) p.goals = botGoals(s, p.id, c);
+      for (const p of s.players) if (p.goals.length === 0) { p.goals = botGoals(s, p.id, c); grantHeadStart(ctx, p); }
       finishDraft(ctx);
       break;
     case 'propose-deal':
@@ -239,6 +255,7 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
       if (cmd.bot) me(cmd.p).bot = cmd.bot; else delete me(cmd.p).bot;
       if (s.phase === 'goal-draft' && cmd.bot && me(cmd.p).goals.length === 0) {
         me(cmd.p).goals = botGoals(s, cmd.p, c);
+        grantHeadStart(ctx, me(cmd.p));
         finishDraft(ctx);
       }
       break;
@@ -257,7 +274,7 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
   const me0 = state.players.find((q) => q.id === p);
   if (!me0) throw new Error(`unknown player ${p}`);
   if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash, gigPay: 'base' };
-  const s = clone(state);
+  const s = normalize(clone(state), c);
   const ctx: Ctx = { c, ix: ixOf(c), s, ev: [], salt: '', dry: true };
   const me = s.players.find((q) => q.id === p) as PlayerState;
   const steps: StepPreview[] = [];
@@ -265,7 +282,7 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
   plan.forEach((step, i) => {
     const out = runStep(ctx, me, step, i, clock);
     if (out.ok) {
-      steps.push({ i, startHour: clock, hours: out.hours, travel: out.travel, at: me.location, cashAfter: me.stats.cash, ...(out.rolls ? { rolls: out.rolls } : {}) });
+      steps.push({ i, startHour: clock, hours: out.hours, travel: out.travel, at: me.location, cashAfter: me.stats.cash, ...(out.rolls ? { rolls: out.rolls } : {}), ...(out.free ? { free: true as const } : {}) });
       clock += out.hours;
     } else steps.push({ i, startHour: clock, hours: 0, travel: 0, at: me.location, cashAfter: me.stats.cash, fail: out.why });
   });
@@ -345,6 +362,6 @@ export const serialize = (s: GameState): string => canonical(s);
 export function deserialize(str: string): GameState {
   const o = JSON.parse(str) as GameState;
   if (!isObj(o) || o.v !== 3 || !Array.isArray(o.players) || !isObj(o.pending) || !isObj(o.config)) throw new Error('corrupt state');
-  return o;
+  return normalize(o);
 }
 export type { Ix, BotLevel };

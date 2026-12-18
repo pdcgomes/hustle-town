@@ -73,7 +73,12 @@ export const ConfigSchema = z.strictObject({
   hoursPerWeek: int.min(0), hoursPerStep: int.min(0), startCash: int, startVibes: int.min(0).max(100),
   maxWeeks: int.min(1), burnoutThreshold: int.min(0), burnoutHoursPct: int.min(100),
   goalOffer: int.min(0), goalKeep: int.min(0), savingsInterestBp: int.min(0), assetFeePct: int.min(0),
-  personalEventPct: int.min(0).max(100), underdogCash: int.min(0), underdogVibes: int.min(0),
+  personalEventPct: int.min(0).max(100), catchUpFromWeek: int.min(1), catchUpCredits: int.min(0), catchUpCreditCap: int.min(0), catchUpNudgePct: int.min(0).max(100),
+  catchUpXp: int.min(0), catchUpClasses: int.min(0), catchUpNudges: int.min(0), catchUpCash: int.min(0), catchUpVibes: int.min(0),
+  headStart: z.record(z.enum(['1', '2', '3']), z.strictObject({
+    cash: int.min(0).optional(), vibes: int.min(0).optional(), clout: int.min(0).optional(),
+    experience: int.min(0).optional(), freeClasses: int.min(0).optional(),
+  })),
   weekTimerSec: int.min(0), weekTimerLateSec: int.min(0), weekTimerLateFromWeek: int.min(0),
 });
 

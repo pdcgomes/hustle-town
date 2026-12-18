@@ -19,7 +19,7 @@ export const ids = (n: number) => names.slice(0, n).map((x) => x + '-id1');
 
 /** A game in week-1 planning (everyone picked their cheapest goals). */
 export function started(n = 2, over: Partial<CreateOpts> = {}): GameState {
-  let s = createGame(C, opts(n, over));
+  let s = createGame(C, opts(n, { ...over, config: { headStart: {}, ...(over.config ?? {}) } })); // no head start unless a test asks
   s = apply(s, { t: 'close-draft' }).state;
   return s;
 }

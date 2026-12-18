@@ -10,7 +10,7 @@ export const GROUPS: [Group, string][] = [
   ['home', 'Home'], ['gigs', 'Gigs'], ['here', 'Around here'], ['mischief', 'Mischief'],
 ];
 
-export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean }
+export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean }
 
 export const groupOf = (s: PlanStep): Group => {
   if (s.do === 'go') return 'go';
@@ -61,6 +61,7 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
       key: JSON.stringify(step), step, group: groupOf(step),
       hours: last?.hours ?? 0, spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter),
       ...(last?.fail ? { fail: last.fail } : {}),
+      ...(last?.free ? { free: true } : {}),
       ...(step.do === 'action' && ['deposit', 'withdraw', 'trade-asset'].includes(step.action) ? { qty: true } : {}),
     };
     return cand;

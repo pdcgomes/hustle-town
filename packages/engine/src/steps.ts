@@ -6,12 +6,12 @@ import { applyEffects, changeStat, emit, type Ctx } from './effects';
 import { pickIndex, rng, type Rng } from './rng';
 import type { Odds, PlanStep, PlayerState, Why } from './types';
 
-export type StepOut = { ok: true; hours: number; travel: number; at: string; rolls?: Odds[][] } | { ok: false; why: Why };
+export type StepOut = { ok: true; hours: number; travel: number; at: string; rolls?: Odds[][]; free?: true } | { ok: false; why: Why };
 
 interface Prep {
   loc: string; work: number;
   closedX?: boolean; limitKey?: string; limit?: number;
-  unq?: boolean; full?: boolean; broke?: boolean;
+  unq?: boolean; full?: boolean; broke?: boolean; free?: boolean;
   rolls?: Odds[][]; act?: { action: string; arg?: string };
   run: (r: Rng, hour: number) => void;
 }
@@ -93,11 +93,13 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       const c = arg ? ix.course.get(arg) : undefined;
       if (!c || !atOk(c.location) || courseComplete(ix, p, c.id)) return INVALID;
       const first = (p.courses[c.id] ?? 0) === 0;
+      const free = first && c.cost > 0 && (p.freeClasses ?? 0) > 0; // a credit pays the fee of a course you start
       return {
         loc: c.location, work: c.classHours, limitKey: c.id, limit: c.limitPerWeek ?? 2, act: { action: 'take-class', arg: c.id },
-        unq: !holdsAll(ix, s, p, c.requires), broke: first && p.stats.cash < c.cost,
+        unq: !holdsAll(ix, s, p, c.requires), broke: first && !free && p.stats.cash < c.cost, free,
         run(_r, hour) {
-          if (first && c.cost) changeStat(ctx, p, 'cash', -c.cost, c.id, hour);
+          if (free) { p.freeClasses -= 1; emit(ctx, { e: 'free-class-used', course: c.id, saved: c.cost }, p.id, hour); }
+          else if (first && c.cost) changeStat(ctx, p, 'cash', -c.cost, c.id, hour);
           p.courses[c.id] = (p.courses[c.id] ?? 0) + 1;
           use(p, c.id);
           if (courseComplete(ix, p, c.id)) emit(ctx, { e: 'course-done', course: c.id }, p.id, hour);
@@ -233,7 +235,7 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
   const work = p.burnout && pr.work > 0 ? ceilDiv(pr.work * s.config.burnoutHoursPct, 100) : pr.work;
   const hours = travel + work;
   if (clock + hours > p.hours) return fail('no-time');
-  const out: StepOut = { ok: true, hours, travel, at: pr.loc, ...(pr.rolls ? { rolls: pr.rolls } : {}) };
+  const out: StepOut = { ok: true, hours, travel, at: pr.loc, ...(pr.rolls ? { rolls: pr.rolls } : {}), ...(pr.free ? { free: true as const } : {}) };
   if (!exec) return out;
   if (pr.loc !== p.location) {
     emit(ctx, { e: 'moved', from: p.location, to: pr.loc }, p.id, clock);

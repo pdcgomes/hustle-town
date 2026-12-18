@@ -127,3 +127,54 @@ export function travelHours(ix: Ix, s: GameState, p: PlayerState, to: string): n
   const disc = Math.max(0, ...p.items.map((i) => ix.item.get(i.id)?.passive?.travelDiscount ?? 0));
   return ceilDiv(steps * s.config.hoursPerStep * (100 - disc), 100);
 }
+
+type Cand = { c: Condition; stat?: StatId; gte?: number; course?: string };
+/** Nudge candidates inside a condition tree (`all` and `any` walked in order): `stat ≥ n` conditions and `completedCourse`. */
+function cands(c: Condition, out: Cand[]): void {
+  if ('stat' in c) { if (c.gte !== undefined) out.push({ c, stat: c.stat, gte: c.gte }); } else if ('completedCourse' in c) out.push({ c, course: c.completedCourse });
+  else if ('all' in c) c.all.forEach((x) => cands(x, out));
+  else if ('any' in c) c.any.forEach((x) => cands(x, out));
+}
+export type Nudge = { stat: 'cash' | 'savings' | 'vibes' | 'clout' | 'experience'; delta: number } | { course: string };
+/**
+ * Catch-up nudges (contract v0.3.2): rank the unmet `stat ≥ n` / `completedCourse` conditions of the player's unmet kept
+ * goals by score (highest first; ties: goal order, then condition order) and take the first `catchUpNudges` with distinct
+ * targets. career → +`catchUpXp` experience; netWorth → cash; another stored stat → `max(1, trunc(gap × catchUpNudgePct / 100))`
+ * on that stat; education / a course → `catchUpClasses` classes in the course (the named one; for education the started
+ * course closest to done). Hours are not charged.
+ */
+export function nudgesFor(ix: Ix, s: GameState, p: PlayerState): Nudge[] {
+  const ranked: (Cand & { score: number })[] = [];
+  for (const g of p.goals) {
+    if (p.met.includes(g)) continue;
+    const found: Cand[] = [];
+    for (const c of ix.goal.get(g)?.target ?? []) cands(c, found);
+    for (const f of found) if (!holds(ix, s, p, f.c)) ranked.push({ ...f, score: condScore(ix, s, p, f.c) });
+  }
+  ranked.sort((a, b) => b.score - a.score); // stable: ties keep goal and condition order
+  const cfg = s.config;
+  const out: Nudge[] = [];
+  const seen = new Set<string>();
+  for (const f of ranked) {
+    if (out.length >= cfg.catchUpNudges) break;
+    let n: Nudge | undefined;
+    if (f.course !== undefined) n = cfg.catchUpClasses > 0 ? { course: f.course } : undefined;
+    else if (f.stat === 'education') {
+      let pick: { id: string; left: number } | undefined;
+      for (const k of ix.c.courses) {
+        const done = classesDone(p, k.id);
+        if (done <= 0 || done >= k.classesNeeded) continue;
+        const left = k.classesNeeded - done;
+        if (!pick || left < pick.left) pick = { id: k.id, left };
+      }
+      n = pick && cfg.catchUpClasses > 0 ? { course: pick.id } : undefined;
+    } else if (f.stat === 'career') n = cfg.catchUpXp > 0 ? { stat: 'experience', delta: cfg.catchUpXp } : undefined;
+    else if (cfg.catchUpNudgePct > 0) {
+      const gap = Math.max(0, (f.gte as number) - statValue(ix, s, p, f.stat as StatId));
+      n = { stat: f.stat === 'netWorth' ? 'cash' : (f.stat as 'cash'), delta: Math.max(1, pct(gap, cfg.catchUpNudgePct)) };
+    }
+    const key = n ? ('course' in n ? 'c:' + n.course : 's:' + n.stat) : '';
+    if (n && !seen.has(key)) { seen.add(key); out.push(n); }
+  }
+  return out;
+}

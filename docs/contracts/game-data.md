@@ -1,4 +1,6 @@
-# Contract: Game data — v0.3 — locked candidate
+# Contract: Game data — v0.3.2 — locked candidate
+
+> **v0.3.2:** `config.json` loses `underdogCash`/`underdogVibes` and gains the catch-up keys and `headStart` (below); `difficulty` now also sets a goal's head start. Changelog: v0.3.2 added `catchUpFromWeek`, `catchUpCredits`, `catchUpCreditCap`, `catchUpNudgePct`, `catchUpXp`, `catchUpClasses`, `catchUpNudges`, `catchUpCash`, `catchUpVibes`, `headStart`; engine events `catch-up`, `head-start`, `free-class-used` are valid bark triggers; `underdog` removed.
 
 > **v0.3.1 clarifications** (wording only, from the engine review): ids sharing the engine's per-week `used` counters are unique across types and never built-in; no id is an `Object.prototype` name; world `assetPrice` may not sit inside a `roll`; stat conditions with both `gte` and `lte` are scored (engine-api §Goal progress); the loader deep-freezes loaded content.
 
@@ -200,20 +202,27 @@ interface BarkDef { trigger: string; lines: Txt[]; weight?: number; }   // one e
 ```
 `trigger` is an engine event `e`, optionally `e:qualifier`; lookup tries `e:qualifier`, then `e`. Qualifiers: `asset-moved:moon` (pct ≥ 25) / `:crash` (pct ≤ −25); `interacted:landed|blocked`; `deal-answered:accepted|declined`; `step-failed:<why>`. Client-only triggers: `game-start`, `player-last` (after `week-summary` from week 2: the single lowest netWorth; skipped on ties).
 
-### Config (`config.json`; every key required, all integers)
+### Config (`config.json`; every key required, all integers except `headStart`, an object of integer grants)
 | Key | Value | Meaning |
 |---|---|---|
 | `hoursPerWeek` | 60 | Weekly hour budget |
 | `hoursPerStep` | 2 | Travel hours per ring step |
 | `startCash` / `startVibes` | 200 / 60 | Starting stats |
 | `maxWeeks` | 16 | Last week; then rank by goal progress |
-| `burnoutThreshold` | 25 | Burnout when vibes below this at week start |
+| `burnoutThreshold` | 35 | Burnout when vibes below this at week start |
 | `burnoutHoursPct` | 200 | Burnout: action hours × 2 (half pay per hour) |
 | `goalOffer` / `goalKeep` | 5 / 3 | Life goals offered / kept |
 | `savingsInterestBp` | 100 | Weekly interest in basis points (1%) |
 | `assetFeePct` | 3 | Fee per asset trade |
 | `personalEventPct` | 25 | Weekly chance of a `personal` event, per player |
-| `underdogCash` / `underdogVibes` | 150 / 10 | Weekly catch-up for the player lowest on goal progress |
+| `catchUpFromWeek` | 3 | Catch-up runs at week ends from this week (Rule A) |
+| `catchUpCredits` / `catchUpCreditCap` | 1 / 2 | Free class credits the player furthest behind gets per week; they stack up to the cap |
+| `catchUpNudges` | 1 | How many unmet goal conditions get a nudge |
+| `catchUpNudgePct` | 30 | Nudge for a stored stat: % of the remaining gap (min 1) |
+| `catchUpXp` | 50 | Nudge for a `career` condition: experience |
+| `catchUpClasses` | 1 | Nudge for a course / `education` condition: classes added |
+| `catchUpCash` / `catchUpVibes` | 0 / 0 | Optional small cash / vibes part |
+| `headStart` | see `config.json` | Object keyed by goal difficulty `"1"`–`"3"`; each kept goal grants that entry once when goals are set. Entry keys: `cash`, `vibes`, `clout`, `experience`, `freeClasses` (all ints ≥ 0) |
 | `weekTimerSec` | 120 | Planning timer, weeks before `weekTimerLateFromWeek` (room only; 0 = untimed) |
 | `weekTimerLateSec` | 90 | Planning timer from that week on (room only; 0 = untimed) |
 | `weekTimerLateFromWeek` | 4 | First week on the late timer |

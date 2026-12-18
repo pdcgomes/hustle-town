@@ -83,11 +83,16 @@ export interface InteractionDef {
   requires?: Condition[]; targetEffects: Effect[]; selfEffects: Effect[]; counteredBy?: Id;
 }
 export interface BarkDef { trigger: string; lines: Txt[]; weight?: number }
+export interface HeadStart { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number }
 export interface Config {
   hoursPerWeek: number; hoursPerStep: number; startCash: number; startVibes: number; maxWeeks: number;
   burnoutThreshold: number; burnoutHoursPct: number; goalOffer: number; goalKeep: number;
   savingsInterestBp: number; assetFeePct: number; personalEventPct: number;
-  underdogCash: number; underdogVibes: number;
+  /** Catch-up (week end, from this week): the player furthest behind gets `catchUpCredits` free class credits (stack to `catchUpCreditCap`), a nudge toward their closest unmet stat goal (`catchUpNudgePct` % of the gap; career goals: +`catchUpXp` experience) and a small cash/vibes part. */
+  catchUpFromWeek: number; catchUpCredits: number; catchUpCreditCap: number; catchUpNudgePct: number; catchUpXp: number; catchUpClasses: number; catchUpNudges: number;
+  catchUpCash: number; catchUpVibes: number;
+  /** One-time grant per kept goal, keyed by the goal's difficulty ("1".."3"). */
+  headStart: Record<string, HeadStart>;
   weekTimerSec: number; weekTimerLateSec: number; weekTimerLateFromWeek: number;
 }
 export interface Content {

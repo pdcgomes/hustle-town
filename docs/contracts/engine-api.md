@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3 — locked candidate
+# Contract: Engine API — v0.3.2 — locked candidate
+
+> **v0.3.2 (Rule A + Rule B, `docs/decisions.md` 2026-12-18):** the weekly underdog cash and vibes bonus is replaced by **catch-up** (progress, not cash) and goals grant a one-time **head start**. New: `PlayerState.freeClasses`; events `catch-up`, `head-start`, `free-class-used` (`underdog` removed); `StepPreview.free`; config keys in `game-data.md`. Old states without `freeClasses` / the new config keys load with defaults (`deserialize`, and `apply`/`previewPlan` normalise a state first). Changelog: v0.3.2 added catch-up, head start, free class credits; removed `underdogCash`, `underdogVibes`, `underdog`.
 
 > **v0.3.1 clarifications** (wording only, from the engine review): reserved PlayerIds; plans are cloned and hidden only while planning; deal ids unique per week; `botted[]` defined; a wrong-shape plan is rejected; week-end flags count from next week; burnout check after underdog; closed-week `idleWeeks` excused; `richest`/`poorest` among eligible; world `assetPrice` once before targeting; `gte`+`lte` scoring; RNG slot notes; salt is lowercase hex; preview values gigs at base pay.
 
@@ -62,6 +64,7 @@ interface PlayerState {
   flags: Record<Id, number>;           // value = last week it holds; 0 = permanent
   hours: number; burnout: boolean;     // this week's budget and burnout, fixed at week start
   owedHours: number;                   // deal hours charged to next week
+  freeClasses: number;                 // free class credits (v0.3.2): each waives the fee of the next course you start
   used: Record<Id, number>;            // this week's uses per action/gig/course/interaction id
 }
 interface Deal { id: string; interaction: Id; from: PlayerId; to: PlayerId;
@@ -98,7 +101,7 @@ type PlanStep =
 |---|---|---|---|---|---|
 | `work-shift` | your job's location | `shiftHours` | – | – | Needs a job. Pay `wage × shiftHours`, + `pct(pay, Σ wagePct)`; + `xpPerShift`, `vibesPerShift` |
 | `apply-job` | the job's location | 1 | job | – | `requires` met, a free opening, not already in it. Frees your old slot |
-| `take-class` | the course's location | `classHours` | course | `limitPerWeek` ?? 2 | `requires` met, not complete. First class pays `cost` |
+| `take-class` | the course's location | `classHours` | course | `limitPerWeek` ?? 2 | `requires` met, not complete. First class pays `cost`, unless a free class credit pays it (`freeClasses − 1`, event `free-class-used`; a credit is spent only on a first class with `cost > 0`; hours still apply) |
 | `buy-item` | where it's sold | 0 | item | – | `cash ≥ price`; not already held. Consumables apply now |
 | `sell-item` | `pawn` | 0 | item | – | Held; + `resale` |
 | `deposit` / `withdraw` | `bank` | 0 | qty > 0 | – | Moves qty between cash and savings; needs the balance |
@@ -130,7 +133,7 @@ Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked 
 9. Per player in priority order: `personal` with `personalEventPct`, then their housing pool with `eventChancePct` → `pool-event`.
 10. Flags with value `w` expire. A flag set at week end (steps 1, 8, 9) counts its `weeks` from the **next** week (`setFlag weeks: n` set by a week-end effect in week w holds through `w + n`); one set while planning holds through `w + n − 1`.
 11. **Goals:** `goal-met` for kept goals holding now and not yet in `met`. Win check (§Winning).
-12. **Underdog** (no winner, w < maxWeeks): §Underdog. 13. `burnout` event for each player whose `vibes < burnoutThreshold` differs from their `burnout` flag (checked after the underdog bonus, so it never announces a burnout that won't happen); then `week-summary`; phase `week-end` (or `game-over`).
+12. **Catch-up** (no winner, w < maxWeeks, w ≥ `catchUpFromWeek`): §Catch-up. 13. `burnout` event for each player whose `vibes < burnoutThreshold` differs from their `burnout` flag (checked after the catch-up step, so it never announces a burnout that won't happen); then `week-summary`; phase `week-end` (or `game-over`).
 
 ## Deals
 - `propose-deal`: the interaction is a deal; the target is another player; both meet `requires`; no open or accepted deal with the same proposer, target and interaction this week. `deal` is a proposer-made id, unique **among this week's deals** (deals are cleared at week start, so ids may repeat in later weeks). → `deal-offered`.
@@ -142,7 +145,7 @@ Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked 
 At `createGame`, for each player: for `attempt = 0, 1, …`: take stream `rng(seed, '', 0, 'goals', p, attempt)`; copy all goal ids in content order; `goalOffer` times, remove and append index `next() % remaining`. If the offer is **family-legal**, i.e. (goals without a family) + (distinct families) ≥ `goalKeep`, it is the offer; otherwise next attempt. (Validated content always admits a legal offer; about 1% of draws redraw.)
 `pick-goals` is valid iff `goalKeep` distinct ids, all in `offered`, no two sharing a `family`. `botGoals` picks the legal set with the lowest Σ difficulty, ties by content order.
 
-## Goal progress, winning, underdog
+## Goal progress, winning, catch-up, head start
 Each condition scores 0..10000 (integer):
 - Met → 10000. `stat gte T` (T > 0) → `min(10000, trunc(max(0, value) × 10000 / T))`.
 - `stat` with both `gte G` and `lte L`: inside `[G, L]` → 10000. Below `G` → the `gte` formula (0 if `G ≤ 0`). Above `L` → `max(0, 10000 − trunc((value − L) × 10000 / max(1, L)))`.
@@ -153,7 +156,15 @@ A goal scores 10000 if met, else `trunc(Σ its conditions / count)`. **Progress*
 
 **Winning.** At a week end, players with all kept goals met win; several → highest netWorth; still tied → shared. If nobody has won at the end of `maxWeeks`, rank by `(met, points, netWorth)`; everyone tied at the top shares the win. → `game-won`, phase `game-over`.
 
-**Underdog.** At each week end without a winner before `maxWeeks`: every player with the lowest progress gets `+underdogCash` cash and `+underdogVibes` vibes → `underdog`. Ties at the bottom all get it; if every player is tied, nobody does.
+**Catch-up** (week-end step 12). At each week end `w ≥ catchUpFromWeek` without a winner before `maxWeeks` (2+ players), every player with the lowest progress (ties at the bottom all get it; none if every player is tied) gets, in priority order:
+1. **Free class credits:** `freeClasses += max(0, min(catchUpCredits, catchUpCreditCap − freeClasses))`. Credits already above the cap are kept.
+2. **Nudges:** rank the unmet `stat ≥ n` and `completedCourse` conditions of their unmet kept goals (walking `all`/`any`) by condition score, highest first, ties by goal then condition order. Take the first `catchUpNudges` with distinct targets. Per condition: `career` → `+catchUpXp` experience; `netWorth` → cash; `education` → `+catchUpClasses` classes in the started, incomplete course with the fewest classes left; `completedCourse` → `+catchUpClasses` classes in that course (capped at `classesNeeded`, `course-done` if it finishes, no hours or fee); any other stored stat → `+max(1, trunc(gap × catchUpNudgePct / 100))` on that stat (`gap` = target − value). A nudge of 0 (pct 0, xp 0, classes 0) is skipped. Stat nudges emit `stat` events with reason `catch-up`.
+3. A small part: `+catchUpCash` cash, `+catchUpVibes` vibes.
+→ `catch-up { credits, nudges: ({stat, delta} | {course})[], cash, vibes }` (`credits` = credits actually added). The event is emitted even when everything is zero.
+
+**Head start** (when a seat's goals are set: `pick-goals`, `close-draft`, `set-bot`, bot seats at `createGame`). For each kept goal, `config.headStart[String(goal.difficulty)]` (if present) is granted once: `cash`, `vibes`, `clout`, `experience` through `stat` events (reason `head-start`) and `freeClasses` added to the credits (no cap). → one `head-start { goal, grant }` per goal that grants anything, in goal order, at week 0. Events of bot seats created inside `createGame` are not returned (the state shows the result).
+
+**Free class preview.** `previewPlan` runs the same step logic: a class a credit pays shows no fee in `cashAfter` and `StepPreview.free: true`; an unaffordable first class passes the `broke` check when a credit covers it.
 
 ## Randomness
 - **Streams.** `rng(seed, salt, week, purpose, player?, index?)`: key = those parts joined with `|` (absent → `-`); sfc32 seeded with FNV-1a 32 of `key#a`, `key#b`, `key#c` and 1; first 12 outputs discarded. Draws within a stream are sequential `next()` → u32.
@@ -187,7 +198,8 @@ type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'world-event'; event: Id } | { e: 'pool-event'; event: Id; pool: PoolId }
   | { e: 'modifier-ended'; event: Id }
   | { e: 'asset-moved'; asset: Id; pct: number } | { e: 'rent-paid'; amount: number }
-  | { e: 'goal-met'; goal: Id } | { e: 'underdog'; cash: number; vibes: number }
+  | { e: 'goal-met'; goal: Id } | { e: 'catch-up'; credits: number; nudges: ({ stat: StoredStat; delta: number } | { course: Id })[]; cash: number; vibes: number }
+  | { e: 'head-start'; goal: Id; grant: HeadStart } | { e: 'free-class-used'; course: Id; saved: number }
   | { e: 'week-summary'; netWorth: Record<PlayerId, number> }
   | { e: 'game-won'; winners: PlayerId[] });
 ```
@@ -227,7 +239,7 @@ apps/server        Cloudflare Worker + Durable Object room
 1. Course limit defaults to **2 classes per course per week** (v0.2 said 1): the economy model is balanced on 2; at 1 the career grinder doesn't win by week 20.
 2. Deal hours land on the **next** week, so hot-seat and online work the same. Deals to bot seats lapse (bots never propose or answer).
 3. `fired` = two weeks in a row holding a job without a shift (closed weeks are excused: they neither count nor reset). Gives `fired` a meaning and frees hoarded tier 5–6 slots.
-4. Underdog ties: everyone at the bottom gets it; nobody if all tied. The single-player econ model doesn't simulate it.
+4. Catch-up ties: everyone at the bottom gets it; nobody if all tied. The single-player econ model doesn't simulate it. (v0.3.2: replaces the underdog cash.)
 5. Condo `equity` 4500 (75% of deposit). Deposits are never refunded; `move-in` pays the deposit only (rent at week end).
 6. Untested chances: `personal` 25%, housing pools 30%, nightlife 50% per dance.
 7. Flag mappings: `rise-and-grind-fortnight` → `wagePct: 10`, foam party → `vibesPerWeek: 5`. Writing should check the bodies still fit.

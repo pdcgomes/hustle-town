@@ -27,7 +27,9 @@ Where the contract was silent or ambiguous the simplest reading was taken. The r
 - `weeksLeft` ticks at week end after passives apply; an item with `lastsWeeks: n` bought in week w has it for n−1 further week ends.
 - Flags: `setFlag weeks: n` set while planning in week w holds through the end of week `w + n − 1`; set by a week-end effect (deal settlement, world/personal/housing events) it counts from the next week and holds through `w + n`. `value: false` clears.
 - `idleWeeks`: a shift resets it; a week where the job's location is closed is excused (neither counts nor resets).
-- Underdog event reports the configured cash/vibes (vibes may have clamped).
+- Catch-up (v0.3.2, replaces underdog): see contract §Catch-up. `catch-up` is emitted even when credits are 0 and nothing could be nudged; the credit top-up never removes credits above the cap; nudges of conditions inside `any` are candidates too.
+- Head start: granted by `grantHeadStart` right after a seat's goals are set; events of bot seats set inside `createGame` are dropped (state keeps the grant). A free credit is spent only on a first class with `cost > 0`.
+- `normalize(state, content)` (exported) fills `freeClasses` and the new config keys for pre-v0.3.2 states; `deserialize`, `apply` and `previewPlan` call it.
 - A player with no kept goals can never win by goals. Winners are checked before underdog; `game-won` is emitted before `week-summary`.
 - Burnout event (step 13) fires after the underdog bonus when "vibes < threshold" differs from this week's `burnout`; next week start then sets the flag.
 - Deals: ids are unique among this week's deals only (deals clear at week start); the contract now says so. An accepted deal moves to the end of `pending.deals`, which is how acceptance order is kept. Lapsed deals emit no event (the contract has none). A deal to a bot seat just lapses.

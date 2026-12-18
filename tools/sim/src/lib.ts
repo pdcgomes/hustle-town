@@ -4,7 +4,7 @@ import { PERSONAS, type BotKind } from '@hustle/bots';
 import { playGame, type GameRec } from './play';
 
 const KINDS: string[] = ['easy', 'sharp', ...PERSONAS];
-export interface Args { games: number; players: number; seats: BotKind[]; seed: string; json: boolean; rotate: boolean; workers: number; mode: 'simultaneous' | 'sequential'; config: Record<string, number> }
+export interface Args { games: number; players: number; seats: BotKind[]; seed: string; json: boolean; rotate: boolean; workers: number; mode: 'simultaneous' | 'sequential'; config: Record<string, unknown> }
 
 export function parseArgs(argv: string[]): Args {
   const a: Args = { games: 200, players: 4, seats: ['sharp'], seed: '1', json: false, rotate: false, workers: Math.max(1, Math.min(8, cpus().length)), mode: 'simultaneous', config: {} };
@@ -19,6 +19,7 @@ export function parseArgs(argv: string[]): Args {
     else if (k === '--rotate') a.rotate = true;
     else if (k === '--workers') a.workers = Math.max(1, Number(nx()));
     else if (k === '--config') for (const kv of nx().split(',')) { const [n, v] = kv.split('='); a.config[n!] = Number(v); }
+    else if (k === '--head') a.config.headStart = JSON.parse(nx());
     else if (k === '--sequential') a.mode = 'sequential';
     else throw new Error(`unknown flag ${k}`);
   }

@@ -13,7 +13,7 @@
         "gte": 7000
       }
     ],
-    "difficulty": 1,
+    "difficulty": 3,
     "family": "wealth"
   },
   {
@@ -22,15 +22,15 @@
       "spicy": "First Real Stack"
     },
     "flavor": {
-      "spicy": "Nearly five grand. Finally something to be nervous about."
+      "spicy": "Nearly six grand. Finally something to be nervous about."
     },
     "target": [
       {
         "stat": "netWorth",
-        "gte": 4800
+        "gte": 5600
       }
     ],
-    "difficulty": 1,
+    "difficulty": 2,
     "family": "wealth"
   },
   {
@@ -57,12 +57,12 @@
       "spicy": "Tycoon (Self-Declared)"
     },
     "flavor": {
-      "spicy": "Ten grand and a business card you printed yourself."
+      "spicy": "Eight and a half grand and a business card you printed yourself."
     },
     "target": [
       {
         "stat": "netWorth",
-        "gte": 10000
+        "gte": 8500
       }
     ],
     "difficulty": 3,
@@ -100,7 +100,7 @@
         "gte": 11
       }
     ],
-    "difficulty": 3,
+    "difficulty": 2,
     "family": "education"
   },
   {
@@ -119,10 +119,10 @@
       },
       {
         "stat": "savings",
-        "gte": 5500
+        "gte": 4500
       }
     ],
-    "difficulty": 1,
+    "difficulty": 2,
     "family": "career"
   },
   {
@@ -156,7 +156,7 @@
         "gte": 6
       }
     ],
-    "difficulty": 3,
+    "difficulty": 2,
     "family": "career"
   },
   {
@@ -165,12 +165,12 @@
       "spicy": "Micro-Famous"
     },
     "flavor": {
-      "spicy": "Two thousand strangers care. Your mother is one of them."
+      "spicy": "Three thousand strangers care. Your mother is one of them."
     },
     "target": [
       {
         "stat": "clout",
-        "gte": 2000
+        "gte": 3000
       }
     ],
     "difficulty": 1,
@@ -190,7 +190,7 @@
         "gte": 4000
       }
     ],
-    "difficulty": 2,
+    "difficulty": 3,
     "family": "clout"
   },
   {
@@ -199,13 +199,13 @@
       "spicy": "Megastar"
     },
     "flavor": {
-      "spicy": "Nearly five thousand clout. Fans keep begging for a closer look.",
-      "mild": "Nearly five thousand clout. Fans keep begging for a signed napkin."
+      "spicy": "Four thousand clout. Fans keep begging for a closer look.",
+      "mild": "Four thousand clout. Fans keep begging for a signed napkin."
     },
     "target": [
       {
         "stat": "clout",
-        "gte": 4600
+        "gte": 4000
       }
     ],
     "difficulty": 3,
@@ -229,10 +229,10 @@
       },
       {
         "stat": "savings",
-        "gte": 500
+        "gte": 4000
       }
     ],
-    "difficulty": 2
+    "difficulty": 1
   },
   {
     "id": "out-of-the-basement",
@@ -248,7 +248,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 1800
+        "gte": 3500
       }
     ],
     "difficulty": 1
@@ -266,7 +266,7 @@
         "housingTierGte": 5
       }
     ],
-    "difficulty": 3
+    "difficulty": 2
   },
   {
     "id": "bling-thing",
@@ -285,9 +285,13 @@
       },
       {
         "hasItem": "espresso-machine"
+      },
+      {
+        "stat": "clout",
+        "gte": 1500
       }
     ],
-    "difficulty": 2
+    "difficulty": 1
   },
   {
     "id": "renaissance",
@@ -300,7 +304,7 @@
     "target": [
       {
         "stat": "education",
-        "gte": 3
+        "gte": 4
       },
       {
         "stat": "career",
@@ -308,14 +312,14 @@
       },
       {
         "stat": "clout",
-        "gte": 800
+        "gte": 2200
       },
       {
         "stat": "vibes",
         "gte": 60
       }
     ],
-    "difficulty": 2
+    "difficulty": 1
   },
   {
     "id": "gym-rat",
@@ -336,6 +340,10 @@
       {
         "stat": "vibes",
         "gte": 90
+      },
+      {
+        "stat": "savings",
+        "gte": 3500
       }
     ],
     "difficulty": 1
@@ -360,7 +368,7 @@
         "gte": 5000
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "cheap-thrills",
@@ -368,7 +376,7 @@
       "spicy": "Cheap Thrills"
     },
     "flavor": {
-      "spicy": "A rusty bike, a grand and a half, and good vibes. Don't ask about the seat."
+      "spicy": "A rusty bike, four and a half grand, and good vibes. Don't ask about the seat."
     },
     "target": [
       {
@@ -376,7 +384,7 @@
       },
       {
         "stat": "savings",
-        "gte": 1500
+        "gte": 4500
       },
       {
         "stat": "vibes",
@@ -405,7 +413,7 @@
         "gte": 5
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "van-lifer",
@@ -466,7 +474,7 @@
       },
       {
         "stat": "clout",
-        "gte": 1800
+        "gte": 3000
       },
       {
         "hasItem": "streetwear-drip"
@@ -476,7 +484,7 @@
         "gte": 70
       }
     ],
-    "difficulty": 2
+    "difficulty": 1
   },
   {
     "id": "quant-bro",
@@ -495,10 +503,10 @@
       },
       {
         "stat": "netWorth",
-        "gte": 7500
+        "gte": 9000
       }
     ],
-    "difficulty": 2
+    "difficulty": 3
   },
   {
     "id": "verified-legend",
@@ -517,10 +525,10 @@
       },
       {
         "stat": "clout",
-        "gte": 4000
+        "gte": 4500
       }
     ],
-    "difficulty": 2
+    "difficulty": 3
   },
   {
     "id": "full-stack",
@@ -543,7 +551,7 @@
       },
       {
         "stat": "savings",
-        "gte": 6000
+        "gte": 4500
       }
     ],
     "difficulty": 3
@@ -569,7 +577,7 @@
         "gte": 85
       }
     ],
-    "difficulty": 3
+    "difficulty": 2
   },
   {
     "id": "landlord-lite",
@@ -588,7 +596,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 7500
+        "gte": 6000
       }
     ],
     "difficulty": 3
@@ -604,7 +612,7 @@
     "target": [
       {
         "stat": "career",
-        "gte": 4
+        "gte": 5
       },
       {
         "stat": "education",
@@ -612,11 +620,11 @@
       },
       {
         "stat": "netWorth",
-        "gte": 6000
+        "gte": 4500
       },
       {
         "stat": "clout",
-        "gte": 1500
+        "gte": 1000
       }
     ],
     "difficulty": 3

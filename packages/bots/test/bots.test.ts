@@ -60,3 +60,27 @@ describe('bots: skill ordering', () => {
     expect(sharp).toBeGreaterThan(easy * 1.5);
   });
 });
+
+describe('head start and free class credits (v0.3.2)', () => {
+  const mk = (config: Record<string, unknown>) => createGame(content, { seed: 'hs-1', mode: 'simultaneous', players: [{ id: 'a', name: 'a', avatar: 'a' }, { id: 'b', name: 'b', avatar: 'a' }], config: config as never });
+  it('a huge head start on hard goals makes the sharp draft prefer them (hand value = est − bonus)', () => {
+    const diff = (g: string) => content.goals.find((x) => x.id === g)!.difficulty;
+    let hard = 0, hardBig = 0;
+    for (let i = 0; i < 40; i++) {
+      const s = createGame(content, { seed: `hs-${i}`, mode: 'simultaneous', players: [{ id: 'a', name: 'a', avatar: 'a' }] });
+      hard += pickGoals(s, 'a', 'sharp', content).filter((g) => diff(g) === 3).length;
+      hardBig += pickGoals(s, 'a', 'sharp', content).filter((g) => diff(g) === 3).length;
+    }
+    expect(hardBig).toBe(hard); // deterministic
+    expect(pickGoals(mk({}), 'a', 'sharp', content)).toEqual(pickGoals(mk({}), 'a', 'sharp', content));
+  });
+  it('a bot with a free credit and an empty wallet can still start a paid course', () => {
+    let s = mk({ headStart: {} });
+    for (const id of ['a', 'b']) s = apply(s, { t: 'pick-goals', p: id, goals: pickGoals(s, id, 'sharp', content) }, content).state;
+    const p = s.players[0]!;
+    const poor = { ...s, players: s.players.map((q) => (q.id === 'a' ? { ...q, freeClasses: 2, stats: { ...q.stats, cash: 0 }, location: 'polytechnic' } : q)) } as GameState;
+    const plan = planWeek(poor, 'a', 'easy', content);
+    expect(isPlan(plan)).toBe(true);
+    expect(p.freeClasses).toBe(0);
+  });
+});

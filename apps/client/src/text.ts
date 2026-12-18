@@ -117,3 +117,17 @@ export function eventText(e: EventDef, m: Mode): { head: string; body: string } 
 }
 
 export const playerName = (s: GameState, id: string): string => s.players.find((p) => p.id === id)?.name ?? id;
+
+/** "$1,500, +250 clout, 2 free classes" for a head-start grant. */
+export function describeGrant(g: { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number }): string {
+  const bits: string[] = [];
+  if (g.cash) bits.push(money(g.cash));
+  if (g.vibes) bits.push(`+${g.vibes} vibes`);
+  if (g.clout) bits.push(`+${g.clout} clout`);
+  if (g.experience) bits.push(`+${g.experience} XP`);
+  if (g.freeClasses) bits.push(`${g.freeClasses} free class${g.freeClasses > 1 ? 'es' : ''}`);
+  return bits.join(', ');
+}
+/** Head start for a goal by its difficulty, from config. */
+export const headStartOf = (goal: string): { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number } =>
+  cfg.headStart[String(IX.goal.get(goal)?.difficulty ?? 0)] ?? {};

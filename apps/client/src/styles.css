@@ -101,3 +101,4 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .pill { display: inline-block; margin-left: 6px; padding: 0 6px; font-size: .8rem; font-weight: 700; border: 1.5px solid currentColor; } .pill.good { color: var(--good); } .pill.bad { color: var(--bad); }
 .ln > span:last-child { min-width: 0; }
 .board td.who { white-space: normal; min-width: 200px; }
+.small.good { color: var(--good); font-weight: 600; }

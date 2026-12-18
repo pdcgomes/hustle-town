@@ -15,6 +15,7 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
       <div><dt>Vibes</dt><dd data-ref="stat:vibes">{p.stats.vibes}</dd></div>
       <div><dt>Clout</dt><dd data-ref="stat:clout">{p.stats.clout}</dd></div>
       <div><dt>XP</dt><dd data-ref="stat:experience">{p.stats.experience}</dd></div>
+      {(p.freeClasses ?? 0) > 0 && <div><dt>Free classes</dt><dd data-ref="stat:freeClasses">{p.freeClasses}</dd></div>}
       {netWorth !== undefined && <div><dt>Net worth</dt><dd data-ref="stat:netWorth">{money(netWorth)}</dd></div>}
     </dl>
   );

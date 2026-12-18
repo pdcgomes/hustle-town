@@ -5,7 +5,7 @@ import type { CreateOpts } from '../src';
 
 const [A, B, D] = ids(3) as [string, string, string];
 const idle = (...p: string[]) => Object.fromEntries(p.map((x) => [x, []]));
-const started = (n = 2, o: Partial<CreateOpts> = {}) => startedRaw(n, { ...o, config: { personalEventPct: 0, underdogCash: 0, underdogVibes: 0, ...(o.config ?? {}) } });
+const started = (n = 2, o: Partial<CreateOpts> = {}) => startedRaw(n, { ...o, config: { personalEventPct: 0, catchUpCredits: 0, catchUpNudgePct: 0, catchUpXp: 0, catchUpClasses: 0, catchUpNudges: 0, headStart: {}, ...(o.config ?? {}) } });
 const rej = (s: GameState, cmd: any) => { const r = apply(s, cmd); expect(r.state).toBe(s); expect(r.events).toHaveLength(1); expect(r.events[0]).toMatchObject({ e: 'cmd-rejected' }); return (r.events[0] as any).why as string; };
 
 describe('createGame and the goal draft', () => {
