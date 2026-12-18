@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T14:24:42+00:00",
+  "updated": "2026-12-18T14:25:09+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -83,9 +83,10 @@
     {
       "id": "c-sabotage",
       "title": "Contracts 3/4: sabotage reaches a target anywhere",
-      "detail": "Recommended. Requiring the same place and hour would be blind guessing against hidden plans.",
+      "detail": "Done (delegated to the Co-Producer): sabotage reaches a target anywhere.",
       "unblocks": "Contract lock",
-      "blocking": true
+      "blocking": true,
+      "done": true
     },
     {
       "id": "c-goals",
@@ -570,6 +571,12 @@
       "decision": "Deals are negotiated live during planning and settled at week end",
       "why": "More social, no extra round; aligns the engine and network docs",
       "by": "Co-Producer (delegated by the Director)"
+    },
+    {
+      "at": "2026-12-18T14:25:09+00:00",
+      "decision": "Sabotage reaches a target anywhere",
+      "why": "Same place and hour would be blind guessing against hidden plans",
+      "by": "Co-Producer (delegated by the Director)"
     }
   ],
   "log": [
@@ -651,6 +658,11 @@
     {
       "at": "2026-12-18T14:24:42+00:00",
       "text": "Contract decisions 1 and 2 delegated from the board; going with the recommendations",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T14:25:09+00:00",
+      "text": "Contract decision 3 delegated from the board; going with the recommendation",
       "who": "Co-Producer"
     }
   ]

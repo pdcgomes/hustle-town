@@ -16,3 +16,4 @@
 | 2026-12-18 | Character direction approved (round 3); production pipeline: PixelLab or Retro Diffusion block-in, then snap.py, then hand finish; portraits by hand. Keep refining | Director: general direction is good |
 | 2026-12-18 | Visibility: plans and goals hidden, stats visible; room adds a per-week secret to the RNG (delegated) | Stops devtools prediction without a room-side engine |
 | 2026-12-18 | Deals negotiated live during planning, settled at week end (delegated) | More social; aligns engine and network docs |
+| 2026-12-18 | Sabotage reaches a target anywhere (delegated) | Same place and hour would be blind guessing against hidden plans |
