@@ -1,0 +1,28 @@
+{
+  "tool": "pixellab",
+  "endpoint": "POST /v2/create-image-pixflux",
+  "character": "brad",
+  "params": {
+    "description": "full-body standing huge nightclub bouncer, tiny bald head on a gigantic body, slab jaw, no neck, tiny black shades, deep brown skin, tight black t-shirt, chunky gold chain, black trousers, caricature sprite, 3 heads tall, big head and big hands, arms crossed, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light",
+    "image_size": {
+      "width": 56,
+      "height": 80
+    },
+    "text_guidance_scale": 8.0,
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "highly detailed",
+    "view": "side",
+    "direction": "south-east",
+    "no_background": true,
+    "seed": 3104,
+    "color_image": "refs/palette_swatch.png (forced 54-colour palette)"
+  },
+  "response": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "template": "docs/art/prompts/r3-characters.json"
+}

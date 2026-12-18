@@ -1,0 +1,61 @@
+{
+  "about": "Round 3 shared character prompt template. One subject block per character; each tool gets the same {subject} + {frame} text plus only the tool-specific framing its docs ask for. Rendered prompts and full parameter sets are saved next to every output in docs/art/explorations/r3/raw/*.json.",
+  "template": {
+    "frame": "caricature sprite, 3 heads tall, big head and big hands, {pose}, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light",
+    "prompt": "full-body standing {subject}, {frame}",
+    "retro_diffusion_suffix": "Full body head-to-toe visible, occupying about {fill} percent of canvas height with an empty margin above the head and below the feet, no ground, no floor, no cast shadow, on a plain white background.",
+    "retro_diffusion_note": "RD docs: do not write 'pixel art' or 'transparent background' in the prompt (the style and remove_bg handle those); the negative field is a no-op placeholder.",
+    "pixellab_params": {
+      "outline": "single color outline",
+      "shading": "detailed shading",
+      "detail": "highly detailed",
+      "view": "side",
+      "direction": "south-east",
+      "no_background": true
+    },
+    "negative": "anti-aliased, blurry, smooth gradient, 3D render, photo, noise, text, watermark, nudity",
+    "about_length": "Keep subject + frame under ~60 words: PixelLab's text encoder drops the tail of long prompts (round-3 test 1 lost every prop).",
+    "history": [
+      "t1 (pl_gig_v1long): 90-word prompt, style_strength 40 -> props dropped, Brad's colours copied",
+      "t2 (pl_gig, pl_chip): short prompt, style_strength 20 -> props back, but Chip cropped to a bust and Gig put on a bike",
+      "t3+: 'full-body standing' moved to the front of the prompt, style_strength 15, coverage_percentage 60"
+    ],
+    "portrait_note": "Portrait test uses the same template on a 48x52 canvas (pixflux needs even sides); compare with the 48x51 hand portraits."
+  },
+  "characters": {
+    "brad": {
+      "target_height": 73,
+      "subject": "huge nightclub bouncer, tiny bald head on a gigantic body, slab jaw, no neck, tiny black shades, deep brown skin, tight black t-shirt, chunky gold chain, black trousers",
+      "pose": "arms crossed"
+    },
+    "chip": {
+      "target_height": 60,
+      "subject": "smarmy game-show host, orange spray tan, pale goggle rings round the eyes, towering silver quiff, huge white grin, magenta sequin jacket, gold medallion, holding a silver microphone",
+      "pose": "one hand raised in welcome"
+    },
+    "gig": {
+      "target_height": 60,
+      "subject": "hunched skinny delivery courier, giant mint-green square delivery backpack bigger than his body, yellow bike helmet, long nose, eye bags, red hoodie, black shorts, phone in hand",
+      "pose": "hunched forward, staring at phone"
+    },
+    "influencer": {
+      "target_height": 60,
+      "subject": "glamorous influencer woman, huge curly hair bun, heart sunglasses on head, pouting duck lips, hot-pink crop top and tracksuit trousers, platform trainers, ring light on a tall selfie pole above her head",
+      "pose": "hip cocked, arm raised holding the pole"
+    },
+    "crypto": {
+      "target_height": 60,
+      "subject": "smug crypto bro, broad V-shaped torso, skinny legs, backwards cap, glowing red laser eyes, teal puffer vest, purple t-shirt, gold coin pendant, giant cyan crystal diamond hands, white sneakers",
+      "pose": "finger guns"
+    },
+    "influencer_portrait": {
+      "target_height": 51,
+      "canvas": [
+        48,
+        52
+      ],
+      "subject": "head-and-shoulders portrait of a glamorous influencer woman, huge curly hair bun, heart sunglasses pushed up, pouting duck lips, hot-pink crop top, ring light glow behind her head",
+      "pose": "portrait framing, chin tilted, selfie pout"
+    }
+  }
+}

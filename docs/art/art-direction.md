@@ -1,4 +1,4 @@
-# Hustle Town: Art Direction v0.2 (VGA pixel)
+# Hustle Town: Art Direction v0.3 (VGA pixel)
 
 See `explorations/pixel-club.png`, `pixel-sprites.png` and `palette.png`; `pixel-club.html` renders all three offline. Round 1 is in `explorations/archive/`.
 
@@ -59,21 +59,30 @@ See `explorations/pixel-club.png`, `pixel-sprites.png` and `palette.png`; `pixel
 - **UI:** ink0 plus a gold bevel, with corner studs.
 
 ## Characters
-- **Proportions:** caricature at 3–4 heads, with oversized heads, hands and props. One signature read each:
-  - **Chip:** silver quiff, tanning-goggle lines, too-white grin, squint and raised brow, sequins, mic.
-  - **Brad:** slab jaw, no neck, tiny shades with a glint, MUM forearm, chunky gold chain.
-- **Sizes:**
+Round 3 closes the Brad gap: see `explorations/r3/lineup.png`.
 
-| Asset | Size (px) |
-|---|---|
-| Portrait | 48×51 |
-| Chip | 26×49 |
-| Brad | 42×73 (scale is the joke) |
-| Avatars | 26×33–40 |
-| Shopkeepers | ≤ 32×56 |
-| Background extras | ≤ 16×32 rim-lit silhouettes |
+**Scale.** A standard adult is **60 px sole to crown** at 384×216. Hair, hats and props add up to 10 px. Shopkeepers are 56–64 px; background extras stay ≤ 16×32.
 
-- Eyes are 1–3 px; the mouth carries the expression.
+**Brad is the gag, not a different scale.** At 73 px (1.22×) he stays the biggest; nobody else's crown passes 64. His 14 px head against everyone's 19–20 px makes his size read as mass, not zoom.
+
+**Proportions.** About 3 heads tall, hands 5–7 px, shoes 8–11 px. Each character gets one silhouette that reads filled black, plus one gag:
+
+| Character | Silhouette | Gag |
+|---|---|---|
+| Chip | pompadour, padded shoulders, pin legs | too-white grin, mic, sequins |
+| Gig Goblin | hunched under a box bigger than him | 1-star sticker, phone glow |
+| Influencer | exclamation mark in a ring-light halo | duck pout, dog in handbag |
+| Crypto Bro | inverted triangle, laser beams | literal diamond hands |
+
+**Portraits.** Every player archetype and shopkeeper gets a 48×51 portrait like Chip's (3 mouths, blink, 4 expressions). The sprite sells the silhouette; the portrait carries the personality.
+
+**Finish (Brad's level for everyone).**
+- 1 px ink0 silhouette, 4-connected; interior lines in the darkest local step.
+- Rim light on the inner silhouette pixel, magenta left and cyan right, only on forms ≥ 8 px wide.
+- 3–4 steps per material, lit from the upper left; shadow bands hug the lower-right edge.
+- About one placed detail (seam, sequin, glint) per 4×4 px of torso. Eyes 2–4 px, mouths ≥ 6 px wide.
+- Stubble, curls and sequins are 2–3 px clusters, never checker dither.
+- ≤ 24 colours per body, plus ≤ 6 for rim light and emissive FX. FX are drawn after the outline and cut through it.
 
 ## Fonts (open licence only)
 - The mockup uses in-house glyphs: **Velvet 7** (proportional, cap 7, 10 px leading) and **Sign 5** (3×5 caps).
@@ -105,11 +114,12 @@ General diffusion fakes pixel art (drifting grid, hundreds of colours). Use pixe
    - Use them for block-ins, props and walk drafts. Never for hero faces, text or UI.
 2. **Downscale to native.** Detect the true pixel size and downscale nearest-neighbour. Reject anything off-grid.
 3. **Quantise to the master palette.** Nearest colour in OKLab, no dithering; a script flags off-ramp pixels.
+   - Steps 2–3 plus orphan clean-up, transparency and an upscaled preview: `tools/art/snap.py` with `docs/art/palette.json`.
 4. **Clean up in Aseprite.**
    - By hand: silhouette, outlines and orphans; redraw faces and hands; replace any text with our fonts.
    - By script:
      - zero off-palette pixels
-     - ≤ 12 colours per avatar
+     - colour budget per **Characters** (≤ 24 + FX)
      - orphan finder
      - size and baseline check
 5. **Consistency gate.** Compare against the bible sheet at 1× and 3× with these tests:
@@ -121,6 +131,11 @@ General diffusion fakes pixel art (drifting grid, hundreds of colours). Use pixe
 
 Expect 30–50% savings on sets and props. Characters stay hand-finished.
 
+**Round 3 test** (`explorations/r3/compare.png`, prompts in `prompts/r3-characters.json`):
+- **PixelLab:** pixflux with the palette forced (`color_image`) gave the best drafts: on-palette, on-scale and on-prompt, but generic indie faces with no caricature. Bitforge with Brad as a style image copied Brad's colours and dropped the props.
+- **Retro Diffusion:** not tested. The API refuses the account's free credits (`insufficient_balance`); it needs a USD balance.
+- **Verdict:** use generators for pose and prop block-ins at 56×64 with the palette forced, then hand-finish. Hand-pixel portraits.
+
 ## Prompt templates
 **S:** `pixel art, late-80s VGA adventure game, 256-colour hand-painted look, chunky pixels, hue-shifted ramps, dithering only in lighting, warm plum shadows, magenta and cyan neon accents, satirical caricature, no text`
 
@@ -130,11 +145,12 @@ Expect 30–50% savings on sets and props. Characters stay hand-finished.
 2. **Character:** `{S}. Full-body caricature, {h}px tall, 3.5 heads, {archetype}, {props}, expression {expr}, 3/4 facing right, selective dark outline, transparent background.`
 3. **Prop:** `{S}. Single prop {w}x{h}px, {object}, dark outline, light from upper left.`
 4. **Animation (PixelLab):** `{action}, {n} frames, same palette and proportions.`
+5. **Character, short form (r3):** `full-body standing {subject}, {frame}`, under ~60 words, because PixelLab drops the tail of long prompts. Fields live in `prompts/r3-characters.json`.
 
 ## Open questions
 1. Lock 384×216, or go chunkier with 320×180 (6× = 1080p)?
 2. Fonts: our own glyphs or Pixel Operator?
 3. Approve a paid generator (Retro Diffusion about $0.03–0.06 per image; PixelLab is a subscription)?
 4. Mild mode: swap gag signage?
-5. Talking portraits for every shopkeeper, or Chip only?
+5. ~~Talking portraits for every shopkeeper, or Chip only?~~ Every archetype and shopkeeper (r3, see **Characters**).
 6. Is mobile portrait a target?

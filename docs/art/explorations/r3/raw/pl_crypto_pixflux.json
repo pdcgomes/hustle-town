@@ -1,0 +1,28 @@
+{
+  "tool": "pixellab",
+  "endpoint": "POST /v2/create-image-pixflux",
+  "character": "crypto",
+  "params": {
+    "description": "full-body standing smug crypto bro, broad V-shaped torso, skinny legs, backwards cap, glowing red laser eyes, teal puffer vest, purple t-shirt, gold coin pendant, giant cyan crystal diamond hands, white sneakers, caricature sprite, 3 heads tall, big head and big hands, finger guns, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light",
+    "image_size": {
+      "width": 56,
+      "height": 64
+    },
+    "text_guidance_scale": 8.0,
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "highly detailed",
+    "view": "side",
+    "direction": "south-east",
+    "no_background": true,
+    "seed": 3104,
+    "color_image": "refs/palette_swatch.png (forced 54-colour palette)"
+  },
+  "response": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "template": "docs/art/prompts/r3-characters.json"
+}

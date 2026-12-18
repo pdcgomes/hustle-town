@@ -1,8 +1,8 @@
 {
   "template": "studio",
   "title": "Hustle Town",
-  "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is converging on VGA-era pixel art.",
-  "updated": "2026-12-18T12:46:01+00:00",
+  "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
+  "updated": "2026-12-18T13:03:52+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -50,12 +50,19 @@
     }
   ],
   "now": {
-    "doing": "Art round 3: character scale spec, hand-pixelled characters and the first Retro Diffusion vs PixelLab test",
-    "detail": "Chip, Gig Goblin, Influencer and Crypto Bro are being redrawn to Brad's level of finish, each with a portrait. Generators are capped at 20 Retro Diffusion credits and 12 PixelLab generations, all free tier.",
-    "waiting": "Your review of the contracts, the economy and the writing, plus the open network questions.",
-    "next": "Round 3 comparison sheet: hand-pixelled vs Retro Diffusion vs PixelLab."
+    "doing": "Waiting on Director reviews; next is the M1 engine once the contracts are locked",
+    "detail": "Art round 3 landed: a 60 px character spec, hand-pixelled characters and portraits, and a PixelLab test. Retro Diffusion refused the free credits.",
+    "waiting": "Art round 3 review, the contracts, the economy, the writing and the network questions.",
+    "next": "Lock the contracts, then start M1 engineering."
   },
   "needsYou": [
+    {
+      "id": "review-art-r3",
+      "title": "Review art round 3: characters",
+      "detail": "docs/art/explorations/r3/lineup.png and compare.png. Hand-pixelled ranks first; PixelLab (palette only) is usable for block-ins. Proposed pipeline: PixelLab block-in, then snap.py, then hand finish; portraits drawn by hand.",
+      "unblocks": "Locking the character style and the art pipeline",
+      "blocking": true
+    },
     {
       "id": "review-contracts",
       "title": "Review the game data and engine API contracts",
@@ -86,6 +93,12 @@
       "title": "Add the Gemini key from a computer",
       "detail": "In the hustle-town environment's Network secrets: host generativelanguage.googleapis.com, header x-goog-api-key.",
       "unblocks": "Concept painting with Nano Banana Pro"
+    },
+    {
+      "id": "rd-balance",
+      "title": "Retro Diffusion: add a small paid balance or drop it",
+      "detail": "Its API refused the 50 free credits (insufficient_balance), so it was never tested. PixelLab has 26 of 40 trial generations left.",
+      "unblocks": "A fair three-way generator test"
     }
   ],
   "phases": [
@@ -126,8 +139,8 @@
             },
             {
               "title": "Progress canvas (Atelier)",
-              "state": "doing",
-              "note": "static copy for the Claude app first; atelier export next"
+              "state": "done",
+              "note": "static copy with comment buttons"
             }
           ]
         },
@@ -195,7 +208,8 @@
             },
             {
               "title": "Round 3: character scale, portraits, generator test",
-              "state": "doing"
+              "state": "you",
+              "note": "review: 60 px spec, hand vs PixelLab"
             },
             {
               "title": "Concept painting with Gemini",
@@ -392,15 +406,15 @@
       "role": "Co-Producer",
       "owns": "Board, briefs, checks, commits",
       "reviewer": "Director",
-      "now": "Progress canvas",
+      "now": "Board and reviews",
       "active": true
     },
     {
       "role": "Art",
       "owns": "Art direction, pixel art, generator pipeline",
       "reviewer": "Director",
-      "now": "Round 3: characters and generator test",
-      "active": true
+      "now": "Waiting for round 3 review",
+      "active": false
     },
     {
       "role": "Design",
@@ -512,6 +526,16 @@
       "at": "2026-12-18T12:46:01+00:00",
       "text": "Art round 3 running: character scale and generator test; progress canvas started",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T13:03:52+00:00",
+      "text": "Board buttons now post comments that wake the Co-Producer",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T13:03:52+00:00",
+      "text": "Art round 3 landed: 60 px character spec, hand-pixelled characters and portraits; PixelLab 12 generations used; Retro Diffusion refused the free credits",
+      "who": "Art"
     }
   ]
 }

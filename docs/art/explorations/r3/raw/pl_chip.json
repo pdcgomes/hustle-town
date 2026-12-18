@@ -1,0 +1,31 @@
+{
+  "tool": "pixellab",
+  "endpoint": "POST /v2/create-image-bitforge",
+  "character": "chip",
+  "params": {
+    "description": "smarmy game-show host, orange spray tan, pale goggle rings round the eyes, towering silver quiff, huge white grin, magenta sequin jacket, gold medallion, holding a silver microphone, full-body caricature sprite, 3 heads tall, big head and big hands, one hand raised in welcome, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light",
+    "negative_description": "anti-aliased, blurry, smooth gradient, 3D render, photo, noise, text, watermark, nudity",
+    "image_size": {
+      "width": 56,
+      "height": 64
+    },
+    "text_guidance_scale": 8.0,
+    "style_strength": 20,
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "highly detailed",
+    "view": "side",
+    "direction": "south-east",
+    "no_background": true,
+    "seed": 3102,
+    "style_image": "refs/brad_style_56x64.png (Brad at 1:1, native pixels)",
+    "color_image": "refs/palette_swatch.png (forced 54-colour palette)"
+  },
+  "response": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "template": "docs/art/prompts/r3-characters.json"
+}

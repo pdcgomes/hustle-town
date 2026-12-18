@@ -12,3 +12,4 @@
 | 2026-12-17 | Engine: single `apply(state, cmd)`; integers only; per-stream seeded RNG; simultaneous weeks interleaved by hour with rotating seat priority | Determinism, fairness, one code path for hot-seat/online/bots |
 | 2026-12-17 | Art: flat vector 2D rejected; direction is refined chunky VGA-era pixel art (adventure-game craft, original IP); 3D parked | Director: r1 lacked character and charm, felt like generic AI art |
 | 2026-12-18 | The Atelier `studio` canvas (`.atelier/hustle-town.canvas.json`) is the production board; a static export is kept as a private artifact for the Claude app | Orchestration-level visibility on Mac (live) and iPad (snapshot), from one source |
+| 2026-12-18 | Characters: standard adult 60 px at 384×216, ~3 heads tall; Brad 73 px as a gag; every archetype and shopkeeper gets a 48×51 hand-drawn portrait (proposed, awaiting Director) | Fix the round-2 scale and finish mismatch |

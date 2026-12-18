@@ -1,0 +1,310 @@
+{
+  "name": "Hustle Town master palette",
+  "version": "0.2",
+  "source": "docs/art/explorations/pixel-club.html (RAMPS)",
+  "notes": "Ramps run dark to light. 58 ramp slots, 54 unique colours: wood, Brad and Chip's tan share their dark ends on purpose. Index = order in 'colors'. Transparency is not a palette entry.",
+  "ramps": {
+    "ink": [
+      "#0B0716",
+      "#1B0B2A",
+      "#2A0F3D",
+      "#3E1655",
+      "#57206E",
+      "#733186",
+      "#934A9C",
+      "#B874B4"
+    ],
+    "neon": [
+      "#4A0A3E",
+      "#7E0E56",
+      "#B8186E",
+      "#E8218C",
+      "#FF4FB0",
+      "#FF8FC8",
+      "#FFD0E6"
+    ],
+    "gold": [
+      "#2B1218",
+      "#4A1E1E",
+      "#74301F",
+      "#A04A24",
+      "#CB6F2A",
+      "#EE9A31",
+      "#FFC83D",
+      "#FFE27E",
+      "#FFF6C8"
+    ],
+    "tan": [
+      "#74301F",
+      "#B4471E",
+      "#E2692A",
+      "#F79039",
+      "#FFB866",
+      "#FFDDB0"
+    ],
+    "brad": [
+      "#2B1218",
+      "#4A1E1E",
+      "#6E3A26",
+      "#955A38",
+      "#BC8156"
+    ],
+    "skin": [
+      "#6E3A26",
+      "#B06A4C",
+      "#DC9F7A",
+      "#F6CBA6"
+    ],
+    "cyan": [
+      "#0A2238",
+      "#0B3F57",
+      "#0E7380",
+      "#12B3B4",
+      "#19E3D8",
+      "#9DFFF2"
+    ],
+    "green": [
+      "#1F5A44",
+      "#3FAE6E",
+      "#7BE0A3",
+      "#CFF8D8"
+    ],
+    "coral": [
+      "#5E0F24",
+      "#A81E3A",
+      "#E03A50",
+      "#FF5A6E"
+    ],
+    "stone": [
+      "#5F4E6B",
+      "#9C8798",
+      "#D2BCB0",
+      "#FFF1D6",
+      "#FFFFFF"
+    ]
+  },
+  "colors": [
+    "#0B0716",
+    "#1B0B2A",
+    "#2A0F3D",
+    "#3E1655",
+    "#57206E",
+    "#733186",
+    "#934A9C",
+    "#B874B4",
+    "#4A0A3E",
+    "#7E0E56",
+    "#B8186E",
+    "#E8218C",
+    "#FF4FB0",
+    "#FF8FC8",
+    "#FFD0E6",
+    "#2B1218",
+    "#4A1E1E",
+    "#74301F",
+    "#A04A24",
+    "#CB6F2A",
+    "#EE9A31",
+    "#FFC83D",
+    "#FFE27E",
+    "#FFF6C8",
+    "#B4471E",
+    "#E2692A",
+    "#F79039",
+    "#FFB866",
+    "#FFDDB0",
+    "#6E3A26",
+    "#955A38",
+    "#BC8156",
+    "#B06A4C",
+    "#DC9F7A",
+    "#F6CBA6",
+    "#0A2238",
+    "#0B3F57",
+    "#0E7380",
+    "#12B3B4",
+    "#19E3D8",
+    "#9DFFF2",
+    "#1F5A44",
+    "#3FAE6E",
+    "#7BE0A3",
+    "#CFF8D8",
+    "#5E0F24",
+    "#A81E3A",
+    "#E03A50",
+    "#FF5A6E",
+    "#5F4E6B",
+    "#9C8798",
+    "#D2BCB0",
+    "#FFF1D6",
+    "#FFFFFF"
+  ],
+  "aliases": {
+    "#0B0716": [
+      "ink0"
+    ],
+    "#1B0B2A": [
+      "ink1"
+    ],
+    "#2A0F3D": [
+      "ink2"
+    ],
+    "#3E1655": [
+      "ink3"
+    ],
+    "#57206E": [
+      "ink4"
+    ],
+    "#733186": [
+      "ink5"
+    ],
+    "#934A9C": [
+      "ink6"
+    ],
+    "#B874B4": [
+      "ink7"
+    ],
+    "#4A0A3E": [
+      "neon0"
+    ],
+    "#7E0E56": [
+      "neon1"
+    ],
+    "#B8186E": [
+      "neon2"
+    ],
+    "#E8218C": [
+      "neon3"
+    ],
+    "#FF4FB0": [
+      "neon4"
+    ],
+    "#FF8FC8": [
+      "neon5"
+    ],
+    "#FFD0E6": [
+      "neon6"
+    ],
+    "#2B1218": [
+      "gold0",
+      "brad0"
+    ],
+    "#4A1E1E": [
+      "gold1",
+      "brad1"
+    ],
+    "#74301F": [
+      "gold2",
+      "tan0"
+    ],
+    "#A04A24": [
+      "gold3"
+    ],
+    "#CB6F2A": [
+      "gold4"
+    ],
+    "#EE9A31": [
+      "gold5"
+    ],
+    "#FFC83D": [
+      "gold6"
+    ],
+    "#FFE27E": [
+      "gold7"
+    ],
+    "#FFF6C8": [
+      "gold8"
+    ],
+    "#B4471E": [
+      "tan1"
+    ],
+    "#E2692A": [
+      "tan2"
+    ],
+    "#F79039": [
+      "tan3"
+    ],
+    "#FFB866": [
+      "tan4"
+    ],
+    "#FFDDB0": [
+      "tan5"
+    ],
+    "#6E3A26": [
+      "brad2",
+      "skin0"
+    ],
+    "#955A38": [
+      "brad3"
+    ],
+    "#BC8156": [
+      "brad4"
+    ],
+    "#B06A4C": [
+      "skin1"
+    ],
+    "#DC9F7A": [
+      "skin2"
+    ],
+    "#F6CBA6": [
+      "skin3"
+    ],
+    "#0A2238": [
+      "cyan0"
+    ],
+    "#0B3F57": [
+      "cyan1"
+    ],
+    "#0E7380": [
+      "cyan2"
+    ],
+    "#12B3B4": [
+      "cyan3"
+    ],
+    "#19E3D8": [
+      "cyan4"
+    ],
+    "#9DFFF2": [
+      "cyan5"
+    ],
+    "#1F5A44": [
+      "green0"
+    ],
+    "#3FAE6E": [
+      "green1"
+    ],
+    "#7BE0A3": [
+      "green2"
+    ],
+    "#CFF8D8": [
+      "green3"
+    ],
+    "#5E0F24": [
+      "coral0"
+    ],
+    "#A81E3A": [
+      "coral1"
+    ],
+    "#E03A50": [
+      "coral2"
+    ],
+    "#FF5A6E": [
+      "coral3"
+    ],
+    "#5F4E6B": [
+      "stone0"
+    ],
+    "#9C8798": [
+      "stone1"
+    ],
+    "#D2BCB0": [
+      "stone2"
+    ],
+    "#FFF1D6": [
+      "stone3"
+    ],
+    "#FFFFFF": [
+      "stone4"
+    ]
+  }
+}

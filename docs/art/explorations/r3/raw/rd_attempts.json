@@ -1,0 +1,62 @@
+{
+  "tool": "retro-diffusion",
+  "character": "gig",
+  "result": "NOT GENERATED. Both attempts refused; stopped after 2 per the round-3 rule.",
+  "balance_before": {
+    "credits": 50,
+    "balance_usd": 0.0
+  },
+  "balance_after": {
+    "credits": 50,
+    "balance_usd": 0.0
+  },
+  "free_cost_checks": {
+    "note": "check_cost (free) on v1 and v2 for rd_lite/rd_core/rd_pro/rd_plus/rd_fast all returned credit_cost 0, remaining_credits 0, would_use 'blocked'; balance_cost 0.05 (lite), 0.10 (core), 0.18 (pro), 0.06 (plus), 0.03 (fast)."
+  },
+  "attempts": [
+    {
+      "endpoint": "POST /v1/inferences",
+      "params": {
+        "prompt": "full-body standing hunched skinny delivery courier, giant mint-green square delivery backpack bigger than his body, yellow bike helmet, long nose, eye bags, red hoodie, black shorts, phone in hand, caricature sprite, 3 heads tall, big head and big hands, hunched forward, staring at phone, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light Full body head-to-toe visible, occupying about 83 percent of canvas height with an empty margin above the head and below the feet, no ground, no floor, no cast shadow, on a plain white background.",
+        "prompt_style": "rd_lite__default",
+        "width": 64,
+        "height": 72,
+        "num_images": 1,
+        "remove_bg": true,
+        "seed": 3101,
+        "input_palette": "refs/palette_swatch.png (54 master colours)",
+        "reference_images": [
+          "refs/brad_4x_white.png (Brad 42x73 at 4x nearest, on white)"
+        ]
+      },
+      "http": 400,
+      "error": {
+        "code": "insufficient_balance",
+        "message": "Not enough balance."
+      }
+    },
+    {
+      "endpoint": "POST /v2/inferences (async task)",
+      "params": {
+        "prompt": "full-body standing hunched skinny delivery courier, giant mint-green square delivery backpack bigger than his body, yellow bike helmet, long nose, eye bags, red hoodie, black shorts, phone in hand, caricature sprite, 3 heads tall, big head and big hands, hunched forward, staring at phone, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light Full body head-to-toe visible, occupying about 83 percent of canvas height with an empty margin above the head and below the feet, no ground, no floor, no cast shadow, on a plain white background.",
+        "prompt_style": "rd_lite__default",
+        "width": 64,
+        "height": 72,
+        "num_images": 1,
+        "remove_bg": true,
+        "seed": 3101,
+        "input_palette": "refs/palette_swatch.png (54 master colours)",
+        "reference_images": [
+          "refs/brad_4x_white.png (Brad 42x73 at 4x nearest, on white)"
+        ]
+      },
+      "http": "202 accepted, task failed",
+      "error": {
+        "status_code": 400,
+        "code": "insufficient_balance",
+        "message": "Not enough balance."
+      }
+    }
+  ],
+  "diagnosis": "The account's 50 credits are the website's free daily bank (usage.free, 'free_claim_example: RD Lite x5'). The API bills prepaid USD balance (0.00) and check_cost reports would_use 'blocked'; the public docs do not say how to spend free credits through the API."
+}

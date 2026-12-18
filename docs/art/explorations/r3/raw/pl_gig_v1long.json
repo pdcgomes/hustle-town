@@ -1,0 +1,31 @@
+{
+  "tool": "pixellab",
+  "endpoint": "POST /v2/create-image-bitforge",
+  "character": "gig",
+  "params": {
+    "description": "Gig Goblin, a hunched exhausted delivery courier with a long nose, heavy eye bags and stubble, a yellow cycling helmet with a phone clamped on top, a giant mint-green square thermal delivery backpack taller than his head, a red hoodie, three phones strapped along one forearm, black cycling shorts and battered trainers. Full-body caricature, about 3 heads tall, oversized head and hands, hunched forward under the backpack, mid-stride, staring at a phone, standing facing three-quarters right, chunky dark plum outline, late-1980s VGA adventure-game character, hue-shifted colour ramps, warm plum shadows, magenta rim light on the left edge and cyan rim light on the right edge, no text.",
+    "negative_description": "anti-aliased, blurry, smooth gradient, 3D render, photo, noise, text, watermark, nudity",
+    "image_size": {
+      "width": 56,
+      "height": 64
+    },
+    "text_guidance_scale": 8.0,
+    "style_strength": 40,
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "highly detailed",
+    "view": "side",
+    "direction": "south-east",
+    "no_background": true,
+    "seed": 3101,
+    "style_image": "refs/brad_style_56x64.png (Brad at 1:1, native pixels)",
+    "color_image": "refs/palette_swatch.png (forced 54-colour palette)"
+  },
+  "response": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "template": "docs/art/prompts/r3-characters.json"
+}

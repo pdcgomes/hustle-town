@@ -1,0 +1,28 @@
+{
+  "tool": "pixellab",
+  "endpoint": "POST /v2/create-image-pixflux",
+  "character": "influencer_portrait",
+  "params": {
+    "description": "full-body standing head-and-shoulders portrait of a glamorous influencer woman, huge curly hair bun, heart sunglasses pushed up, pouting duck lips, hot-pink crop top, ring light glow behind her head, caricature sprite, 3 heads tall, big head and big hands, portrait framing, chin tilted, selfie pout, facing three-quarters right, dark plum outline, VGA adventure game, magenta and cyan rim light",
+    "image_size": {
+      "width": 48,
+      "height": 52
+    },
+    "text_guidance_scale": 8.0,
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "detail": "highly detailed",
+    "view": "side",
+    "direction": "south-east",
+    "no_background": true,
+    "seed": 3105,
+    "color_image": "refs/palette_swatch.png (forced 54-colour palette)"
+  },
+  "response": {
+    "usage": {
+      "type": "generations",
+      "generations": 1.0
+    }
+  },
+  "template": "docs/art/prompts/r3-characters.json"
+}
