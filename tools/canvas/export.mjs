@@ -26,10 +26,34 @@ const data = ${JSON.stringify(data)};
 const repo = ${JSON.stringify(process.env.REPO_URL ?? '')};
 const theme = (themes as any[]).find((t) => t.id === ${JSON.stringify(theme)});
 import { makePost } from ${JSON.stringify(fileURLToPath(new URL('./bridge.ts', import.meta.url)))};
+(globalThis as any).__atRepo = repo;
 const post = makePost(data.title ?? 'Canvas', repo, receive);
 start(post, { canvas: { kind: 'template', template: data.template, data }, theme, state: {}, sessions: [] }, async () => ({}));
 `);
+// The claude.ai viewer opens only real <a href> taps; a script-made click does nothing.
+// So swap the kit's Link (a button that posts openFile/openUrl) for a real link:
+// files go to their page on GitHub, web links open as they are.
+const realLinks = {
+  name: 'real-links',
+  setup(b) {
+    b.onLoad({ filter: /packages[\\/]kit[\\/]src[\\/]text\.tsx$/ }, (a) => {
+      const src = readFileSync(a.path, 'utf8');
+      const re = /export function Link\([\s\S]*?\n}\n/;
+      if (!re.test(src)) throw new Error('real-links: Link not found in text.tsx');
+      const link = `export function Link({ href, path, line, children }: { href?: string; path?: string; line?: number; children?: ReactNode }) {
+  const repo = (globalThis as any).__atRepo as string | undefined;
+  const url = href ?? (path && repo ? repo + '/blob/main/' + path.replace(/^\\.\\//, '') + (line ? '#L' + line : '') : undefined);
+  const label = children ?? path?.split('/').pop() ?? href;
+  if (!url || !/^https:\\/\\//.test(url)) return <span className="at-link" title={path ?? href}>{label}</span>;
+  return <a className="at-link" href={url} target="_blank" rel="noopener noreferrer" title={path ?? href}>{label}</a>;
+}
+`;
+      return { contents: src.replace(re, link), loader: 'tsx' };
+    });
+  },
+};
 const r = await build({
+  plugins: [realLinks],
   entryPoints: [boot], bundle: true, format: 'iife', minify: true, write: false, jsx: 'automatic',
   define: { 'process.env.NODE_ENV': '"production"' },
   nodePaths: [join(atelier, 'node_modules')], loader: { '.json': 'json' }, logLevel: 'error',

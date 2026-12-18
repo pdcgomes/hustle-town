@@ -91,31 +91,31 @@
     {
       "id": "c-goals",
       "title": "Contracts 4/4: allow duplicate life goals across hands; grow the list to about 30",
-      "detail": "Recommended: 17 life goals can't offer 5 each to 6 players.",
+      "detail": "Done (delegated to the Co-Producer): duplicates allowed across hands, never twice in one hand; a writer is growing the list to 30.",
       "unblocks": "Contract lock",
       "blocking": true,
-      "status": "done"
+      "done": true
     },
     {
       "id": "e-families",
       "title": "Economy 1/3: only one life goal per family in a hand",
       "detail": "Done (delegated to the Co-Producer): one life goal per family; ladder goals get a family tag.",
       "unblocks": "Balance baseline",
-      "status": "done"
+      "done": true
     },
     {
       "id": "e-burnout",
       "title": "Economy 2/3: burnout also costs pay, not just hours",
       "detail": "Done (delegated to the Co-Producer): burnout doubles the hours per step, so it halves pay.",
       "unblocks": "Balance baseline",
-      "status": "done"
+      "done": true
     },
     {
       "id": "e-underdog",
       "title": "Economy 3/3: underdog catch-up of +$150 and +10 vibes a week for the last-placed player",
       "detail": "Done (delegated to the Co-Producer): last on goal progress gets +$150 and +10 vibes a week.",
       "unblocks": "Balance baseline",
-      "status": "done"
+      "done": true
     },
     {
       "id": "review-art-r3",
@@ -136,7 +136,7 @@
       "title": "Answer network questions 2–6",
       "detail": "Done (delegated to the Co-Producer): no LAN in v1; hide plans and goals only; rooms last 30 days, no accounts; timer 120 s then 90 s, untimed option. Cloudflare account split out below.",
       "unblocks": "Online design lock (M3)",
-      "status": "done"
+      "done": true
     },
     {
       "id": "cloudflare-account",
