@@ -114,5 +114,179 @@
     }
    }
   ]
+ },
+ {
+  "id": "dull-and-sons-bonds",
+  "name": {
+   "spicy": "Dull & Sons Bond Ladder"
+  },
+  "startPrice": 50,
+  "crashFloor": 30,
+  "weeklyMove": [
+   {
+    "weight": 4,
+    "effects": [
+     {
+      "assetPrice": "dull-and-sons-bonds",
+      "pct": 3
+     }
+    ],
+    "text": {
+     "spicy": "Dull & Sons bonds inch up. The firm's mission is 'barely'."
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "dull-and-sons-bonds",
+      "pct": 1
+     }
+    ],
+    "text": {
+     "spicy": "Bonds shuffle forward. A clerk yawns in celebration."
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "dull-and-sons-bonds",
+      "pct": -1
+     }
+    ],
+    "text": {
+     "spicy": "Bonds slip a hair. The ladder is, quietly, one rung shorter."
+    }
+   },
+   {
+    "weight": 1,
+    "effects": [
+     {
+      "assetPrice": "dull-and-sons-bonds",
+      "pct": -2
+     }
+    ],
+    "text": {
+     "spicy": "Bonds sag. Dull & Sons issue a statement, then a nap."
+    }
+   }
+  ]
+ },
+ {
+  "id": "pickle-futures",
+  "name": {
+   "spicy": "Artisanal Pickle Futures"
+  },
+  "startPrice": 40,
+  "crashFloor": 4,
+  "weeklyMove": [
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "pickle-futures",
+      "pct": 80
+     }
+    ],
+    "text": {
+     "spicy": "Pickles boom! A celebrity ate one on camera and wept. Brine is liquid gold."
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "pickle-futures",
+      "pct": 25
+     }
+    ],
+    "text": {
+     "spicy": "Pickles climb. Fermentation is a bull market in a jar."
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "pickle-futures",
+      "pct": -20
+     }
+    ],
+    "text": {
+     "spicy": "Pickles sour. Traders say it's 'a normal vinegar correction'."
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "pickle-futures",
+      "pct": -50
+     }
+    ],
+    "text": {
+     "spicy": "Pickles collapse. The jar was never sealed. The jar was never real."
+    }
+   }
+  ]
+ },
+ {
+  "id": "sock-drawer-holdings",
+  "name": {
+   "spicy": "Sock Drawer Holdings"
+  },
+  "startPrice": 30,
+  "crashFloor": 3,
+  "weeklyMove": [
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "sock-drawer-holdings",
+      "pct": 20
+     }
+    ],
+    "text": {
+     "spicy": "Socks match! First time in history. Investors are still processing."
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "sock-drawer-holdings",
+      "pct": 8
+     }
+    ],
+    "text": {
+     "spicy": "Socks stable. One of them found its pair under the sofa."
+    }
+   },
+   {
+    "weight": 3,
+    "effects": [
+     {
+      "assetPrice": "sock-drawer-holdings",
+      "pct": -6
+     }
+    ],
+    "text": {
+     "spicy": "A sock goes missing. The drawer calls it 'natural shrinkage'."
+    }
+   },
+   {
+    "weight": 2,
+    "effects": [
+     {
+      "assetPrice": "sock-drawer-holdings",
+      "pct": -20
+     }
+    ],
+    "text": {
+     "spicy": "Moth outbreak. Holdings are now mostly holes and optimism."
+    }
+   }
+  ]
  }
 ]

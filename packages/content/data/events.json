@@ -970,5 +970,869 @@
     "add": -100
    }
   ]
+ },
+ {
+  "id": "bank-closed-for-reflection",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Bank Closes For Staff Reflection"
+  },
+  "body": {
+   "spicy": "Bank of Mild Regret shuts its doors for a week. Staff are 'processing'. All withdrawals are suspended, and so is everyone's patience.",
+   "mild": "Bank of Mild Regret shuts for a week. Staff are 'processing'. All queries are suspended, along with everyone's patience."
+  },
+  "target": "all",
+  "durationWeeks": 1,
+  "effects": [],
+  "modifiers": {
+   "closed": [
+    "bank-of-mild-regret"
+   ]
+  }
+ },
+ {
+  "id": "gym-sweat-audit",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "SWOLE Gym Shut For Sweat Audit"
+  },
+  "body": {
+   "spicy": "Inspectors found 'unexplained moisture' on every surface. The gym is closed a week. The protein shakes remain, ominously."
+  },
+  "target": "all",
+  "durationWeeks": 1,
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ],
+  "modifiers": {
+   "closed": [
+    "swole-gym"
+   ]
+  }
+ },
+ {
+  "id": "gig-surge-everywhere",
+  "pool": "world",
+  "weight": 2,
+  "headline": {
+   "spicy": "Gig-O-Matic Declares Surge Everywhere"
+  },
+  "body": {
+   "spicy": "The app says demand is 'unprecedented'. Pay is up 15% for a week. The app's cut also rose. Nobody's checked how."
+  },
+  "target": "all",
+  "durationWeeks": 1,
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ],
+  "modifiers": {
+   "gigPayPct": 15
+  }
+ },
+ {
+  "id": "gig-pay-rebalanced",
+  "pool": "world",
+  "weight": 2,
+  "headline": {
+   "spicy": "Gig-O-Matic Rebalances Rewards"
+  },
+  "body": {
+   "spicy": "A 'rewards refresh' trims gig pay by 15% for two weeks. The app calls it 'a journey'. Drivers call it other things."
+  },
+  "target": "all",
+  "durationWeeks": 2,
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ],
+  "modifiers": {
+   "gigPayPct": -15
+  }
+ },
+ {
+  "id": "megamart-four-minute-sale",
+  "pool": "world",
+  "weight": 2,
+  "headline": {
+   "spicy": "MegaMart Flash Sale Lasts Four Minutes"
+  },
+  "body": {
+   "spicy": "Everything must go, including your self-control. You leave with a trolley of discounted things and one very happy fondue set."
+  },
+  "target": "all",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -25
+   },
+   {
+    "stat": "vibes",
+    "add": 5
+   }
+  ]
+ },
+ {
+  "id": "kombucha-loft-batch-awakens",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Kombucha Loft Batch Gains Confidence"
+  },
+  "body": {
+   "spicy": "The communal brew has grown a personality and an opinion on your posture. Loft closed a week while it's 'spoken to'."
+  },
+  "target": "all",
+  "durationWeeks": 1,
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ],
+  "modifiers": {
+   "closed": [
+    "kombucha-loft"
+   ]
+  }
+ },
+ {
+  "id": "content-house-feud-leaks",
+  "pool": "world",
+  "weight": 2,
+  "headline": {
+   "spicy": "Content House Feud Leaks Online"
+  },
+  "body": {
+   "spicy": "The scripted drama went unscripted. Millions watched six influencers argue about a dishwasher. The loudest account takes the hit or the glory."
+  },
+  "target": "most-clout",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": 400
+       }
+      ],
+      "text": {
+       "spicy": "Your side won the dishwasher. Followers call you 'brave'. You just wanted clean plates."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": -300
+       }
+      ],
+      "text": {
+       "spicy": "You loaded it wrong, on camera. Followers call it 'a cry for help'."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "crypto-kiosk-power-cut",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Crypto Kiosk Loses Power, Keeps Faith"
+  },
+  "body": {
+   "spicy": "A power cut darkens the booth for a week. The attendant insists the money is 'still out there'. He's holding a torch and a dream."
+  },
+  "target": "all",
+  "durationWeeks": 1,
+  "effects": [],
+  "modifiers": {
+   "closed": [
+    "crypto-kiosk"
+   ]
+  }
+ },
+ {
+  "id": "open-house-chaos",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Open House Goes Spectacularly Wrong"
+  },
+  "body": {
+   "spicy": "Rent-a-Hovel's viewing collapsed into a bidding war over a damp cupboard, then into a fire drill. Landlords panic and drop rents 10% for two weeks."
+  },
+  "target": "all",
+  "durationWeeks": 2,
+  "effects": [],
+  "modifiers": {
+   "rentPct": -10
+  }
+ },
+ {
+  "id": "blocks-lift-out-again",
+  "pool": "world",
+  "weight": 2,
+  "headline": {
+   "spicy": "The Blocks Lift Out Again"
+  },
+  "body": {
+   "spicy": "Six floors, nine flights, zero sympathy. Anyone renting in the towers arrives home sweaty, resentful and slightly fitter."
+  },
+  "target": "all",
+  "requires": [
+   {
+    "any": [
+     {
+      "housingIs": "roommate-room"
+     },
+     {
+      "housingIs": "studio-flat"
+     }
+    ]
+   }
+  ],
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ]
+ },
+ {
+  "id": "pickle-shortage-panic",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Artisanal Pickle Shortage Grips Nation"
+  },
+  "body": {
+   "spicy": "Brine is the new oil. Pickle Futures leap 35% as grown adults hoard gherkins. One man is seen crying into a jar."
+  },
+  "target": "all",
+  "effects": [
+   {
+    "assetPrice": "pickle-futures",
+    "pct": 35
+   }
+  ]
+ },
+ {
+  "id": "stonkr-quarterly-sigh",
+  "pool": "world",
+  "weight": 1,
+  "headline": {
+   "spicy": "Beige Men Sigh Quarterly, Index Dips"
+  },
+  "body": {
+   "spicy": "Analysts exhale at the same moment. Stonkr Index Fund falls 8%. 'Mood', they say, over a very sad sandwich."
+  },
+  "target": "all",
+  "effects": [
+   {
+    "assetPrice": "stonkr-index",
+    "pct": -8
+   }
+  ]
+ },
+ {
+  "id": "gym-pass-finally-used",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Gym Pass Finally Gets Used"
+  },
+  "body": {
+   "spicy": "You went, you lifted something, you left. The pass is no longer a monthly apology."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "hasItem": "gym-pass"
+   }
+  ],
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": 10
+       }
+      ],
+      "text": {
+       "spicy": "Endorphins! You feel unstoppable until the stairs."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": -5
+       }
+      ],
+      "text": {
+       "spicy": "You pulled something at the squat rack. Pride, mostly.",
+       "mild": "You tweaked something at the squat rack. A cushion has been bought."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gold-chain-honest-appraisal",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Gold Chain Gets Honest Appraisal"
+  },
+  "body": {
+   "spicy": "A pawnbroker taps your chain, hums and delivers a verdict. It's either treasure or very shiny regret."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "hasItem": "gold-chain"
+   }
+  ],
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": 100
+       }
+      ],
+      "text": {
+       "spicy": "Solid enough! A collector offers $100 for a loan. You get it back, glowing."
+      }
+     },
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": -5
+       }
+      ],
+      "text": {
+       "spicy": "Gold-plated. Your whole personality is gold-plated. You wear it anyway."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bank-finds-your-balance",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Bank Finds Your Balance Interesting"
+  },
+  "body": {
+   "spicy": "A cheerful letter from Bank of Mild Regret: a 'loyalty adjustment' has landed in your savings. The font is apologetic."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "stat": "savings",
+    "gte": 100
+   }
+  ],
+  "effects": [
+   {
+    "stat": "savings",
+    "add": 25
+   }
+  ]
+ },
+ {
+  "id": "collab-offer-from-content-house",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Content House Offers Collab"
+  },
+  "body": {
+   "spicy": "Six influencers want your 'energy'. It's an intimate collab with a ring light, shared lanyards and mutual tagging.",
+   "mild": "Six influencers want your 'energy'. It's a collab with a ring light, shared lanyards and mutual tagging."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "stat": "clout",
+    "gte": 500
+   }
+  ],
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": 200
+       }
+      ],
+      "text": {
+       "spicy": "It trended for ninety minutes. Your name was spelled wrong in all of them."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -50
+       }
+      ],
+      "text": {
+       "spicy": "You paid for the lighting. Nobody said the lighting was extra."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "alumni-newsletter-asks",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Polytechnic Alumni Newsletter Wants You"
+  },
+  "body": {
+   "spicy": "Congratulations, you're an alumnus! The newsletter is warm, the donation form is warmer, and the accreditation line is smaller."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "completedCourse": "intro-adulting"
+   }
+  ],
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": 100
+       }
+      ],
+      "text": {
+       "spicy": "An old classmate needs a reference. You get a finder's fee. You barely remember them."
+      }
+     },
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -25
+       }
+      ],
+      "text": {
+       "spicy": "You donated $25 for a plaque. It says 'Friend of the Polytechnic'. It's a lie."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mum-irons-your-shirt",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Mum Irons Your Interview Shirt"
+  },
+  "body": {
+   "spicy": "She did it without being asked, then asked about your prospects. Warm, crisp and mildly interrogated."
+  },
+  "target": "drawer",
+  "requires": [
+   {
+    "housingIs": "moms-basement"
+   }
+  ],
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": 5
+   }
+  ]
+ },
+ {
+  "id": "self-checkout-accuses-you",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Self-Checkout Accuses You Of Things"
+  },
+  "body": {
+   "spicy": "'Unexpected item in bagging area.' It's your own wallet. A teenager arrives to clear it, sighing from a great height."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ]
+ },
+ {
+  "id": "app-rates-you-two-stars",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "App Rates You Two Stars For Existing"
+  },
+  "body": {
+   "spicy": "The feedback reads: 'Breathed audibly.' Gig-O-Matic says it will 'look into it', then looks away."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ]
+ },
+ {
+  "id": "kiosk-stranger-whispers-tip",
+  "pool": "personal",
+  "weight": 2,
+  "headline": {
+   "spicy": "Kiosk Stranger Whispers A Hot Tip"
+  },
+  "body": {
+   "spicy": "A man in a visor leans in at the Crypto Kiosk and murmurs a coin name. His confidence is higher than his credentials."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": 100
+       }
+      ],
+      "text": {
+       "spicy": "The tip was good! He vanishes, never to be thanked, in a puff of overconfidence."
+      }
+     },
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -50
+       }
+      ],
+      "text": {
+       "spicy": "The tip was a gourd. A literal gourd. He sold you a gourd."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "roommates-thin-walls",
+  "pool": "roommates",
+  "weight": 2,
+  "headline": {
+   "spicy": "Thin Walls, Thick Details"
+  },
+  "body": {
+   "spicy": "You now know your flatmate's playlist, his dating style and exactly what Tuesday is for. Earplugs go up 300%.",
+   "mild": "You now know your flatmate's playlist, his dating style and every note of his opera. Earplugs go up 300%."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": -5
+   }
+  ]
+ },
+ {
+  "id": "roommates-surprise-dinner",
+  "pool": "roommates",
+  "weight": 2,
+  "headline": {
+   "spicy": "Surprise Dinner Party In Your Kitchen"
+  },
+  "body": {
+   "spicy": "Strangers, candles and a stew of unknown provenance. You were invited by implication."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": 10
+       }
+      ],
+      "text": {
+       "spicy": "Dinner was brilliant. Someone's cousin offered to fix your sink."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -25
+       }
+      ],
+      "text": {
+       "spicy": "You 'split the bill' at 80%. The stew was not worth it."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "roommates-shared-hoodie",
+  "pool": "roommates",
+  "weight": 2,
+  "headline": {
+   "spicy": "Someone Is Wearing Your Hoodie"
+  },
+  "body": {
+   "spicy": "It's on a flatmate, in a photo, with caption. They've gone viral in it. You've gone nowhere."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": 200
+       }
+      ],
+      "text": {
+       "spicy": "They tagged you. It's your first mention in months. Use it wisely."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": -5
+       }
+      ],
+      "text": {
+       "spicy": "Mystery stain on the sleeve. You've sworn off asking."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "van-campsite-hookup",
+  "pool": "van-life",
+  "weight": 2,
+  "headline": {
+   "spicy": "Campsite Offers Free Hookup"
+  },
+  "body": {
+   "spicy": "A friendly camper offers you a hookup. It's for the electricity. Probably. They've left a note: 'No pressure, lots of voltage.'",
+   "mild": "A friendly camper offers you a hookup. It's for the electricity. They've left a note: 'Free charging, bring snacks.'"
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": 5
+   }
+  ]
+ },
+ {
+  "id": "van-sunrise-parking-spot",
+  "pool": "van-life",
+  "weight": 2,
+  "headline": {
+   "spicy": "Perfect Sunrise, Illegal Parking Spot"
+  },
+  "body": {
+   "spicy": "You woke up to a gold sky and a quiet field. Only the ticket flapping on your windscreen ruined the vibe. Slightly."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "vibes",
+    "add": 10
+   },
+   {
+    "stat": "cash",
+    "add": -25
+   }
+  ]
+ },
+ {
+  "id": "van-damp-seats-tour",
+  "pool": "van-life",
+  "weight": 2,
+  "headline": {
+   "spicy": "Van Tour Goes Viral, Seats Stay Damp"
+  },
+  "body": {
+   "spicy": "Someone filmed your tidy van and set it to quiet piano. Everyone loves the aesthetic. Nobody mentions the mould."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": 200
+       }
+      ],
+      "text": {
+       "spicy": "Strangers call it 'cosy goals'. You call it 'a smell with curtains'."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -25
+       }
+      ],
+      "text": {
+       "spicy": "A dehumidifier arrives. A fee arrives. The smell stays."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "karaoke-warble-goes-viral",
+  "pool": "nightlife",
+  "weight": 2,
+  "headline": {
+   "spicy": "Karaoke Warble Goes Viral"
+  },
+  "body": {
+   "spicy": "You attempted a ballad in a key not yet discovered. The room fell silent. Then it filmed."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "clout",
+        "add": 200
+       }
+      ],
+      "text": {
+       "spicy": "Strangers beg for the encore. You oblige, to everyone's regret."
+      }
+     },
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "vibes",
+        "add": -5
+       }
+      ],
+      "text": {
+       "spicy": "You were 'brave'. That's what they say about a haircut."
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "bar-tab-mix-up",
+  "pool": "nightlife",
+  "weight": 2,
+  "headline": {
+   "spicy": "Bar Tab Mix-Up At The Velvet"
+  },
+  "body": {
+   "spicy": "The tab lists nine cocktails you can't pronounce and one you'll never forget. Brad's journal later explains it all."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "roll": [
+     {
+      "weight": 1,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": 25
+       }
+      ],
+      "text": {
+       "spicy": "The mix-up favoured you. Brad hums and looks away."
+      }
+     },
+     {
+      "weight": 2,
+      "effects": [
+       {
+        "stat": "cash",
+        "add": -50
+       }
+      ],
+      "text": {
+       "spicy": "Someone drank your name on the tab. Nine times. In a flourish."
+      }
+     }
+    ]
+   }
+  ]
  }
 ]

@@ -435,5 +435,47 @@
     "mild": "Bringing up the rear again? Somebody has to hold the door."
    }
   ]
+ },
+ {
+  "trigger": "catch-up",
+  "lines": [
+   {
+    "spicy": "A little boost for the back marker! Every show needs an underdog."
+   },
+   {
+    "spicy": "Last place gets a hand up. Don't get used to it, tiger."
+   },
+   {
+    "spicy": "Charity, folks! Mine, for once. Don't tell the network."
+   }
+  ]
+ },
+ {
+  "trigger": "head-start",
+  "lines": [
+   {
+    "spicy": "Big goals, big head start! Ambition has a delivery fee, and I paid it."
+   },
+   {
+    "spicy": "Aim high and you get a leg up. Mine's in a cast."
+   },
+   {
+    "spicy": "A head start for the dreamers! Don't waste it. Everyone else will."
+   }
+  ]
+ },
+ {
+  "trigger": "free-class-used",
+  "lines": [
+   {
+    "spicy": "Free class! Education so cheap it's practically suspicious."
+   },
+   {
+    "spicy": "A free lesson! Pay attention, champ. Nobody's ever done it before."
+   },
+   {
+    "spicy": "Zero dollars for knowledge. That's the price my exes put on me."
+   }
+  ]
  }
 ]

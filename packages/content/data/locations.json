@@ -7,6 +7,9 @@
   "blurb": {
    "spicy": "Free rent, free laundry, free commentary. Your childhood bedroom, preserved as a monument to potential."
   },
+  "tagline": {
+   "spicy": "Free rent, free commentary"
+  },
   "ring": 0,
   "keeper": {
    "name": {
@@ -52,6 +55,9 @@
   "blurb": {
    "spicy": "Fortified fast food. The meat is a mystery; the shifts are long and hard.",
    "mild": "Fortified fast food. The meat is a mystery, and the sauce is under NDA."
+  },
+  "tagline": {
+   "spicy": "Fast food, slow regret"
   },
   "ring": 1,
   "keeper": {
@@ -110,6 +116,9 @@
   },
   "blurb": {
    "spicy": "Aisle after aisle of things you don't need, at prices you can't afford. Self-checkout judges silently."
+  },
+  "tagline": {
+   "spicy": "Aisles of things you regret"
   },
   "ring": 2,
   "keeper": {
@@ -198,6 +207,9 @@
   },
   "blurb": {
    "spicy": "Turn treasured possessions into slightly less cash. Every item has a story; every story has a discount."
+  },
+  "tagline": {
+   "spicy": "Cash for your cherished junk"
   },
   "ring": 3,
   "keeper": {
@@ -299,6 +311,9 @@
   "blurb": {
    "spicy": "A shopping-centre booth selling tomorrow's money today. Refunds: never. Yachts: theoretically."
   },
+  "tagline": {
+   "spicy": "Tomorrow's money, today's gamble"
+  },
   "ring": 4,
   "keeper": {
    "name": {
@@ -373,6 +388,9 @@
   },
   "blurb": {
    "spicy": "Your money, safely kept and gently shrunk. Interest rates so low they need a hug."
+  },
+  "tagline": {
+   "spicy": "Your money, gently shrunk"
   },
   "ring": 5,
   "keeper": {
@@ -451,6 +469,9 @@
   },
   "blurb": {
    "spicy": "Degrees in eight weeks or your money back. Money not back. Accreditation pending since 1997."
+  },
+  "tagline": {
+   "spicy": "Accreditation pending since 1997"
   },
   "ring": 6,
   "keeper": {
@@ -536,6 +557,9 @@
   "blurb": {
    "spicy": "The app that makes you your own boss, then fires you. Surge pricing for them, not you."
   },
+  "tagline": {
+   "spicy": "Be your own boss, briefly"
+  },
   "ring": 7,
   "keeper": {
    "name": {
@@ -587,6 +611,9 @@
   "blurb": {
    "spicy": "Grey towers of shared flats and thin walls. You'll know your neighbours' lives, tastes and plumbing."
   },
+  "tagline": {
+   "spicy": "Thin walls, thick details"
+  },
   "ring": 8,
   "keeper": {
    "name": {
@@ -634,6 +661,9 @@
   },
   "blurb": {
    "spicy": "Charming homes full of character, damp and someone else's furniture. Your deposit is technically a donation."
+  },
+  "tagline": {
+   "spicy": "Damp, charming, deposit lost"
   },
   "ring": 9,
   "keeper": {
@@ -698,6 +728,9 @@
   },
   "blurb": {
    "spicy": "Hot desks, cold brew, lukewarm startups. Everyone's a founder; nobody's a customer."
+  },
+  "tagline": {
+   "spicy": "Lukewarm startups, cold brew"
   },
   "ring": 10,
   "keeper": {
@@ -773,6 +806,9 @@
   },
   "blurb": {
    "spicy": "Lift heavy, grunt louder, post the mirror selfie. Results not guaranteed. Protein shakes mandatory."
+  },
+  "tagline": {
+   "spicy": "Lift heavy, post harder"
   },
   "ring": 11,
   "keeper": {
@@ -871,6 +907,9 @@
   },
   "blurb": {
    "spicy": "Bottle service, bad decisions and Bouncer Brad. What happens here goes straight online."
+  },
+  "tagline": {
+   "spicy": "Bad decisions, bottle service"
   },
   "ring": 12,
   "keeper": {
@@ -995,6 +1034,9 @@
   },
   "blurb": {
    "spicy": "Six influencers, one ring light, zero privacy. The drama is scripted; the mould is real."
+  },
+  "tagline": {
+   "spicy": "Six influencers, zero privacy"
   },
   "ring": 13,
   "keeper": {

@@ -194,7 +194,8 @@ describe('pool events (personal, housing, nightlife)', () => {
   const quiet = (c: any) => world(wev({ id: 'quiet' }))(c);
   it('personal pool fires with personalEventPct per player', () => {
     const s = started(3, { config: { personalEventPct: 100 } });
-    const r = weekC(variant(quiet), s, idle(A, B, D));
+    // only ungated personal events: gated ones (requires) are skipped for drawers who fail them
+    const r = weekC(variant((x) => { quiet(x); x.events = x.events.filter((e: any) => e.pool !== 'personal' || !e.requires); }), s, idle(A, B, D));
     expect(evs(r.events, 'pool-event').filter((e) => (e as any).pool === 'personal')).toHaveLength(3);
     const none = weekC(variant(quiet), started(3, { config: { personalEventPct: 0 } }), idle(A, B, D));
     expect(evs(none.events, 'pool-event')).toHaveLength(0);
