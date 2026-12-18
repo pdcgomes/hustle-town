@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T15:44:05+00:00",
+  "updated": "2026-12-18T16:02:50+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -66,7 +66,7 @@
     }
   ],
   "now": {
-    "doing": "M1: monorepo, content loader and deterministic engine",
+    "doing": "M1: bots + simulator, text-only client and engine review running in parallel",
     "detail": "Engine first (Sonnet), then the text-only playable version and bots + simulator in parallel, then an Opus engine review. The text-only version will be a private artifact you can play on the iPad.",
     "waiting": "The innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
     "next": "Hot-seat game playable end to end; golden replay tests pass."
@@ -323,27 +323,28 @@
           "items": [
             {
               "title": "Monorepo setup (pnpm, TS, Vite, Vitest)",
-              "state": "todo"
+              "state": "done"
             },
             {
               "title": "Deterministic engine and content loader",
-              "state": "todo"
+              "state": "done",
+              "note": "130 tests, 3 golden games"
             },
             {
               "title": "Text-only playable version",
-              "state": "todo"
+              "state": "doing"
             },
             {
               "title": "Bots and headless simulator",
-              "state": "todo"
+              "state": "doing"
             },
             {
               "title": "Semantic refs on every rendered element (feedback-mode hook)",
-              "state": "todo"
+              "state": "doing"
             },
             {
               "title": "Engine review (Opus)",
-              "state": "todo"
+              "state": "doing"
             }
           ]
         }
@@ -732,6 +733,11 @@
       "at": "2026-12-18T15:44:05+00:00",
       "text": "Director approved M1; feedback mode added as a requirement (hooks in M1, full feature with the first real UI)",
       "who": "Director"
+    },
+    {
+      "at": "2026-12-18T16:02:50+00:00",
+      "text": "Engine and content loader landed: 130 tests green, 3 golden replay games; bots + simulator, text-only client and Opus engine review started in parallel",
+      "who": "Engine Programmer"
     }
   ]
 }
