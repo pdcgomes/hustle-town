@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:31:12+00:00",
+  "updated": "2026-12-18T14:24:42+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -67,16 +67,18 @@
     {
       "id": "c-visibility",
       "title": "Contracts 1/4: keep the visibility rule, plus a secret weekly value",
-      "detail": "Recommended: keep plans and goals hidden and stats visible, and have the room add a secret value each week. Today the public seed lets anyone with devtools predict GourdCoin moves, world events and dice rolls.",
+      "detail": "Done (delegated to the Co-Producer): keep the rule; the room adds a secret value each week.",
       "unblocks": "Contract lock",
-      "blocking": true
+      "blocking": true,
+      "done": true
     },
     {
       "id": "c-deals",
       "title": "Contracts 2/4: negotiate deals live during planning, resolve them at week end",
-      "detail": "Recommended: more social and no extra round. The engine and network docs currently disagree.",
+      "detail": "Done (delegated to the Co-Producer): negotiate deals live during planning, settle them at week end.",
       "unblocks": "Contract lock",
-      "blocking": true
+      "blocking": true,
+      "done": true
     },
     {
       "id": "c-sabotage",
@@ -556,6 +558,18 @@
       "decision": "Character direction approved: 60 px standard, Brad 73 px, hand-drawn portraits; generator block-in, then snap, then hand finish",
       "why": "Round 3 fixed the scale and finish mismatch",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-18T14:24:42+00:00",
+      "decision": "Visibility: plans and goals hidden, stats visible; the room adds a secret value each week to the RNG",
+      "why": "Stops devtools from predicting asset moves, events and rolls without a room-side engine",
+      "by": "Co-Producer (delegated by the Director)"
+    },
+    {
+      "at": "2026-12-18T14:24:42+00:00",
+      "decision": "Deals are negotiated live during planning and settled at week end",
+      "why": "More social, no extra round; aligns the engine and network docs",
+      "by": "Co-Producer (delegated by the Director)"
     }
   ],
   "log": [
@@ -633,6 +647,11 @@
       "at": "2026-12-18T13:31:12+00:00",
       "text": "Economy review landed: ready for playtest after 5 number changes (T5/T6 wages down, T3/T4 up, maxWeeks 16, 90 s timer from week 4) and 2 rule changes; 3 Director decisions",
       "who": "Reviewer"
+    },
+    {
+      "at": "2026-12-18T14:24:42+00:00",
+      "text": "Contract decisions 1 and 2 delegated from the board; going with the recommendations",
+      "who": "Co-Producer"
     }
   ]
 }

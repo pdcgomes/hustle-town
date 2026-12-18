@@ -14,3 +14,5 @@
 | 2026-12-18 | The Atelier `studio` canvas (`.atelier/hustle-town.canvas.json`) is the production board; a static export is kept as a private artifact for the Claude app | Orchestration-level visibility on Mac (live) and iPad (snapshot), from one source |
 | 2026-12-18 | Characters: standard adult 60 px at 384×216, ~3 heads tall; Brad 73 px as a gag; every archetype and shopkeeper gets a 48×51 hand-drawn portrait | Fix the round-2 scale and finish mismatch; approved by the Director |
 | 2026-12-18 | Character direction approved (round 3); production pipeline: PixelLab or Retro Diffusion block-in, then snap.py, then hand finish; portraits by hand. Keep refining | Director: general direction is good |
+| 2026-12-18 | Visibility: plans and goals hidden, stats visible; room adds a per-week secret to the RNG (delegated) | Stops devtools prediction without a room-side engine |
+| 2026-12-18 | Deals negotiated live during planning, settled at week end (delegated) | More social; aligns engine and network docs |
