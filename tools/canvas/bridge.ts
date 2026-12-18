@@ -12,12 +12,27 @@ export function makePost(title: string, repo: string, receive: Receive) {
   let queue: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastEl: Element | null = null;
+  let pendingAnchor: Promise<unknown> | null = null;
   const seen = new Set<string>();
+  // Resolve the namespace early (allowed at load); verbs are only called from gestures.
+  const commentsP: Promise<any> = Promise.resolve((window as any).claude?.use?.('comments')).catch(() => null);
+  let comments: any = null;
+  commentsP.then((c) => (comments = c));
 
+  // Take the anchor at the gesture itself: the button may re-render away before the comment is sent.
   addEventListener('pointerdown', (e) => {
     const t = e.target as Element | null;
-    lastEl = t?.closest?.('button, a, .at-ask') ?? t;
+    lastEl = t?.closest?.('.at-ask, button, a') ?? t;
+    if (comments && lastEl?.isConnected) pendingAnchor = comments.anchorFor(lastEl).catch(() => null);
   }, true);
+
+  const anchorNow = async (c: any) => {
+    const early = pendingAnchor ? await pendingAnchor : null;
+    pendingAnchor = null;
+    if (early) return early;
+    const el = lastEl?.isConnected ? lastEl : document.querySelector('.at-ask') ?? document.getElementById('root') ?? document.body;
+    return c.anchorFor(el);
+  };
 
   const box = document.createElement('div');
   box.setAttribute('role', 'status');
@@ -39,18 +54,17 @@ export function makePost(title: string, repo: string, receive: Receive) {
     queue = [];
     if (!lines.length) return;
     const text = [`[board] ${title}`, ...lines].join('\n');
-    const c: any = await (window as any).claude?.use?.('comments')?.catch?.(() => null);
+    const c: any = await commentsP;
     if (!c) return toast('Comments are not available in this view, so nothing was sent.');
-    const target = lastEl ?? document.getElementById('root')!;
     try {
       const can = await c.canSendToClaude();
       if (can === 'available') {
         if (thread) await c.sendToClaude({ threadId: thread, text });
-        else thread = (await c.sendToClaude({ anchor: await c.anchorFor(target), text })).threadId;
+        else thread = (await c.sendToClaude({ anchor: await anchorNow(c), text })).threadId;
         toast('Sent to the Co-Producer. It will act on it and refresh the board.');
       } else {
         if (thread) await c.reply(thread, text);
-        else thread = (await c.create({ anchor: await c.anchorFor(target), text })).threadId;
+        else thread = (await c.create({ anchor: await anchorNow(c), text })).threadId;
         toast(`Saved as a comment; Claude could not be reached right now (${can}). The Co-Producer will pick it up when it next reads the comments.`);
       }
     } catch (e: any) {
