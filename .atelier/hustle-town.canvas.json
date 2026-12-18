@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T14:25:09+00:00",
+  "updated": "2026-12-18T14:30:04+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -58,9 +58,9 @@
     }
   ],
   "now": {
-    "doing": "Waiting on 7 Director decisions (4 contract, 3 economy)",
-    "detail": "Both reviews are done. Once you decide, one revision pass fixes the contracts and data, then they lock and M1 starts.",
-    "waiting": "The 7 decisions, plus the writing review, the network questions and the Retro Diffusion balance.",
+    "doing": "Writer growing life goals to about 30; waiting on 3 economy decisions",
+    "detail": "All 4 contract decisions are settled. Once the economy decisions are in, one revision pass fixes the contracts and data, then they lock and M1 starts.",
+    "waiting": "The 3 economy decisions, plus the writing review, the network questions and the Retro Diffusion balance.",
     "next": "Contracts v0.3 locked, then the M1 engine."
   },
   "needsYou": [
@@ -93,7 +93,8 @@
       "title": "Contracts 4/4: allow duplicate life goals across hands; grow the list to about 30",
       "detail": "Recommended: 17 life goals can't offer 5 each to 6 players.",
       "unblocks": "Contract lock",
-      "blocking": true
+      "blocking": true,
+      "status": "done"
     },
     {
       "id": "e-families",
@@ -663,6 +664,11 @@
     {
       "at": "2026-12-18T14:25:09+00:00",
       "text": "Contract decision 3 delegated from the board; going with the recommendation",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T14:30:04+00:00",
+      "text": "Contract decision 4 accepted (delegated): duplicate life goals across hands; writer growing the list to about 30",
       "who": "Co-Producer"
     }
   ]

@@ -18,3 +18,4 @@
 | 2026-12-18 | Deals negotiated live during planning, settled at week end (delegated) | More social; aligns engine and network docs |
 | 2026-12-18 | Sabotage reaches a target anywhere (delegated) | Same place and hour would be blind guessing against hidden plans |
 | 2026-12-18 | Terminology: "goal cards" are now **life goals** and event "decks" are now **event pools** (`PoolId`, `pool`, `eventPool`, `goalOffer`, `offered`) | It isn't a card game; the old words suggested one |
+| 2026-12-18 | Life goals: each player's 5 are drawn independently, so the same life goal can appear in more than one hand (never twice in one hand); grow the list from 17 to about 30 (delegated) | 17 life goals can't offer 5 each to 6 players; more variety per game |
