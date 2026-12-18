@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { previewPlan, scores } from '@hustle/engine';
-import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
+import type { Command, GameState, PlanStep, PlayerState } from '@hustle/engine';
 import { Btn, Panel, Bar, Seg, useMode } from '../ui';
-import type { BotLevel } from '../session';
+import type { BotLevel, BotLevels } from '../session';
+import { Deals } from './Deals';
+import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
-import { GROUPS, candidates, whereAfter, type Cand } from '../planning';
-import { IX, cfg, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
+import { GROUPS, candidates, mischief, whereAfter, type Cand, type Mischief } from '../planning';
+import { IX, cfg, effectBits, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 
-type Tab = 'plan' | 'me' | 'town';
+type Tab = 'plan' | 'deals' | 'me' | 'town';
 
-export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: {
+export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots }: {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null; onHandOver: (l: BotLevel) => void;
+  onDeal: (c: Command) => void; bots: BotLevels;
 }) {
   const [asking, setAsking] = useState(false);
   const [lvl, setLvl] = useState<BotLevel>('sharp');
@@ -19,6 +22,8 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
   const [tab, setTab] = useState<Tab>('plan');
   const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
   const cands = useMemo(() => candidates(state, me.id, plan, pv), [state, me.id, plan, pv]);
+  const pranks = useMemo(() => mischief(state, me.id, plan, pv), [state, me.id, plan, pv]);
+  const offers = mine(state, me.id).incoming.length;
   const names = (id: string) => playerName(state, id);
   const at = whereAfter(state, me.id, pv);
   const loc = IX.loc.get(at)!;
@@ -37,8 +42,10 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
       </div>
 
       <Seg dataRef="tabs:plan" value={tab} onChange={setTab}
-        options={[{ v: 'plan', label: 'Plan' }, { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }]} />
+        options={[{ v: 'plan', label: 'Plan' }, { v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' }, { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }]} />
+      {offers > 0 && tab !== 'deals' && <p className="small" data-ref="banner:offers"><b>{offers} deal offer{offers > 1 ? 's' : ''} waiting.</b> <Btn dataRef="button:see-offers" onClick={() => setTab('deals')}>Have a look</Btn></p>}
 
+      {tab === 'deals' && <Deals state={state} me={me} bots={bots} onDeal={onDeal} error={error} />}
       {tab === 'me' && <MeTab state={state} me={me} />}
       {tab === 'town' && <TownTab state={state} me={me} />}
       {tab === 'plan' && (
@@ -76,7 +83,6 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
             {error && <p className="why" role="alert">{error}</p>}
             <Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{plan.length ? 'Lock in plan' : 'Skip the week'}</Btn>
             <div className="row" data-ref="panel:extras">
-              <span title="Coming soon" data-ref="tooltip:deals"><Btn dataRef="button:deals" disabled title="Coming soon">Deals</Btn></span>
               {asking ? (
                 <span className="row" data-ref="confirm:hand-over">
                   <span>Let a bot play the rest of the game for {me.name}?</span>
@@ -91,6 +97,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: 
           <Panel dataRef="panel:add" title={`Add a step · at ${locName(at, mode)}`}>
             <p className="small muted" data-ref="card:here"><b>{tx(loc.keeper.name, mode)}:</b> “{tx(loc.keeper.greeting[state.week % loc.keeper.greeting.length], mode)}”</p>
             {GROUPS.map(([g, title]) => {
+              if (g === 'mischief') return <Pranks key={g} list={pranks} names={names} onAdd={add} />;
               const list = cands.filter((c) => c.group === g);
               if (!list.length) return null;
               return (
@@ -136,3 +143,36 @@ function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; o
   );
 }
 
+
+/** Sabotage: pick the mischief, then the victim. The engine adds the trip; hours, fee and the item that stops it are shown up front. */
+function Pranks({ list, names, onAdd }: { list: Mischief[]; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
+  const mode = useMode();
+  if (!list.length) return null;
+  const its = [...new Set(list.map((m) => m.it.id))];
+  return (
+    <div className="group" data-ref="group:mischief">
+      <h3>Mischief</h3>
+      <ul className="opts">
+        {its.map((id) => {
+          const rows = list.filter((m) => m.it.id === id);
+          const it = rows[0]!.it;
+          return (
+            <li key={id} data-ref={`option:interaction:${id}`} className="prank">
+              <b>{tx(it.label, mode)}</b>
+              <span className="small muted">At {locName(it.location, mode)}. Them: {effectBits(it.targetEffects)}.{it.selfEffects.length ? ` You: ${effectBits(it.selfEffects)}.` : ''}{it.cost ? ` Fee ${money(it.cost)}.` : ''} Stopped by {it.counteredBy ? itemName(it.counteredBy, mode) : 'nothing'}.</span>
+              <div className="row">
+                {rows.map((m) => (
+                  <button key={m.target} type="button" className={`btn ghost${m.fail ? ' warnrow' : ''}`} data-ref={`button:add ${stepRefOf(m)}`} onClick={() => onAdd(m.step)}
+                    title={m.blockedBy ? `${names(m.target)} owns ${itemName(m.blockedBy, mode)}: it will be blocked` : undefined}>
+                    {names(m.target)} <span className="small muted">{m.hours + m.travel}h{m.travel ? ` (${m.travel} travel)` : ''}{m.spend > 0 ? ` · −${money(m.spend)}` : ''}{m.blockedBy ? ' · will be blocked' : ' · lands'}{m.fail ? ` · ${whyText(m.fail).toLowerCase()} (yet)` : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+const stepRefOf = (m: Mischief): string => stepRef(m.step);

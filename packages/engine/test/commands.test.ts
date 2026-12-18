@@ -186,6 +186,17 @@ describe('deals', () => {
     expect(player(n, D).hours).toBe(60);
     expect(n.pending.deals).toEqual([]);
   });
+  it('bot seats propose and answer like any seat (v0.3.3: drivers send the commands)', () => {
+    let s = started(3);
+    s = apply(s, { t: 'set-bot', p: B, bot: 'sharp' }).state;
+    const r = d1(s, 'd9', B, A);
+    expect(r.events).toMatchObject([{ e: 'deal-offered', deal: 'd9', p: B }]);
+    const a = apply(r.state, { t: 'answer-deal', p: A, deal: 'd9', accept: true });
+    expect(a.events).toMatchObject([{ e: 'deal-answered', accept: true, p: A }]);
+    const back = d1(a.state, 'd8', A, B);
+    const b = apply(back.state, { t: 'answer-deal', p: B, deal: 'd8', accept: true });
+    expect(b.events).toMatchObject([{ e: 'deal-answered', accept: true, p: B }]);
+  });
   it('decline, open deals lapse, failed settlement when cash is short', () => {
     let s = started(3);
     s = d1(s).state; s = d1(s, 'd2', A, D).state; s = d1(s, 'd3', B, D).state;

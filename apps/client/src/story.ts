@@ -31,13 +31,14 @@ export function bark(trigger: string, state: GameState, salt: string, m: Mode): 
   return null;
 }
 
-const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid']);
+const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered']);
 
 function barkKey(ev: GameEvent): string | null {
   switch (ev.e) {
     case 'asset-moved': return ev.pct >= 25 ? 'asset-moved:moon' : ev.pct <= -25 ? 'asset-moved:crash' : null;
     case 'interacted': return `interacted:${ev.blocked ? 'blocked' : 'landed'}`;
     case 'step-failed': return `step-failed:${ev.why}`;
+    case 'deal-answered': return `deal-answered:${ev.accept ? 'accepted' : 'declined'}`;
     case 'burnout': return ev.on ? 'burnout' : null;
     default: return BARKED.has(ev.e) ? ev.e : null;
   }
@@ -130,9 +131,27 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         push(ev.blocked ? 'plain' : 'bad', `${who}: ${tx(it?.label, m)} → ${name(ev.target)}. ${ev.blocked ? 'Blocked!' : 'It lands.'}`, `event:interacted interaction:${ev.interaction}`);
         break;
       }
-      case 'deal-offered': push('plain', `${who} puts a deal on the table.`, 'event:deal-offered'); break;
-      case 'deal-answered': push('plain', `${who} ${ev.accept ? 'accepts' : 'declines'} a deal.`, 'event:deal-answered'); break;
-      case 'deal-settled': push(ev.ok ? 'good' : 'bad', ev.ok ? 'A deal goes through.' : 'A deal falls apart at the last minute.', 'event:deal-settled'); break;
+      case 'deal-offered': {
+        const d = state.pending.deals.find((x) => x.id === ev.deal);
+        push('plain', `${who} offers ${d ? name(d.to) : 'someone'}: ${tx(IX.inter.get(d?.interaction ?? '')?.label, m) || 'a deal'}.`, `event:deal-offered deal:${ev.deal}`);
+        break;
+      }
+      case 'deal-answered': {
+        const d = state.pending.deals.find((x) => x.id === ev.deal);
+        const what = tx(IX.inter.get(d?.interaction ?? '')?.label, m);
+        push('plain', ev.accept
+          ? `${who} shakes on it${d ? ` with ${name(d.from)}` : ''}${what ? `: ${what}` : ''}.`
+          : `${who} turns ${d ? name(d.from) : 'them'} down${what ? `: ${what}` : ''}.`, `event:deal-answered accept:${ev.accept}`);
+        break;
+      }
+      case 'deal-settled': {
+        const d = state.pending.deals.find((x) => x.id === ev.deal);
+        const it = IX.inter.get(d?.interaction ?? '');
+        const label = it ? tx(it.label, m) : 'a deal';
+        const who2 = d ? `${name(d.from)} and ${name(d.to)}` : who;
+        push(ev.ok ? 'good' : 'bad', ev.ok ? `${who2} close it: ${label}.` : `${who2}: ${label} falls apart. Somebody was short.`, `event:deal-settled deal:${ev.deal}`, ev.ok && it ? `Both give up ${it.hours}h of next week.` : undefined);
+        break;
+      }
       case 'world-event': case 'pool-event': {
         const d = IX.event.get(ev.event);
         if (d) push('news', fill(tx(d.headline, m), vars), `event:${ev.e} event:${d.id}`, fill(tx(d.body, m), vars));

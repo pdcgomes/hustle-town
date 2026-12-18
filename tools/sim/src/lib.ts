@@ -4,10 +4,10 @@ import { PERSONAS, type BotKind } from '@hustle/bots';
 import { playGame, type GameRec } from './play';
 
 const KINDS: string[] = ['easy', 'sharp', ...PERSONAS];
-export interface Args { games: number; players: number; seats: BotKind[]; seed: string; json: boolean; rotate: boolean; workers: number; mode: 'simultaneous' | 'sequential'; config: Record<string, unknown> }
+export interface Args { games: number; players: number; seats: BotKind[]; seed: string; json: boolean; rotate: boolean; workers: number; mode: 'simultaneous' | 'sequential'; config: Record<string, unknown>; /** deals and sabotage (off with --no-social) */ social: boolean }
 
 export function parseArgs(argv: string[]): Args {
-  const a: Args = { games: 200, players: 4, seats: ['sharp'], seed: '1', json: false, rotate: false, workers: Math.max(1, Math.min(8, cpus().length)), mode: 'simultaneous', config: {} };
+  const a: Args = { games: 200, players: 4, seats: ['sharp'], seed: '1', json: false, rotate: false, workers: Math.max(1, Math.min(8, cpus().length)), mode: 'simultaneous', config: {}, social: true };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i]!, nx = () => argv[++i] ?? '';
     if (k === '--') continue;
@@ -21,6 +21,7 @@ export function parseArgs(argv: string[]): Args {
     else if (k === '--config') for (const kv of nx().split(',')) { const [n, v] = kv.split('='); a.config[n!] = Number(v); }
     else if (k === '--head') a.config.headStart = JSON.parse(nx());
     else if (k === '--sequential') a.mode = 'sequential';
+    else if (k === '--no-social') a.social = false;
     else throw new Error(`unknown flag ${k}`);
   }
   for (const s of a.seats) if (!KINDS.includes(s)) throw new Error(`unknown seat type ${s} (use ${KINDS.join(', ')})`);
@@ -39,7 +40,7 @@ export function seatsFor(a: Args, i: number): BotKind[] {
 }
 export const runRange = (a: Args, from: number, to: number): GameRec[] => {
   const out: GameRec[] = [];
-  for (let i = from; i < to; i++) out.push(playGame({ seed: `${a.seed}-${i}`, seats: seatsFor(a, i), mode: a.mode, config: a.config }));
+  for (let i = from; i < to; i++) out.push(playGame({ seed: `${a.seed}-${i}`, seats: seatsFor(a, i), mode: a.mode, config: a.config, social: a.social }));
   return out;
 };
 

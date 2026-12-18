@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3.2 — locked candidate
+# Contract: Engine API — v0.3.3 — locked candidate
+
+> **v0.3.3 (wording only, no engine change):** bot seats take part in deals. `propose-deal` / `answer-deal` are ordinary commands for any seated `p`, bot seats included; the **driver** (client, room host, simulator) sends them on a bot's behalf, using `dealMoves`/`dealPass` from `@hustle/bots`, before the week closes. Deal settlement rules are unchanged. Open point 2 reworded. Changelog: v0.3.3 removed "deals to bot seats lapse".
 
 > **v0.3.2 (Rule A + Rule B, `docs/decisions.md` 2026-12-18):** the weekly underdog cash and vibes bonus is replaced by **catch-up** (progress, not cash) and goals grant a one-time **head start**. New: `PlayerState.freeClasses`; events `catch-up`, `head-start`, `free-class-used` (`underdog` removed); `StepPreview.free`; config keys in `game-data.md`. Old states without `freeClasses` / the new config keys load with defaults (`deserialize`, and `apply`/`previewPlan` normalise a state first). Changelog: v0.3.2 added catch-up, head start, free class credits; removed `underdogCash`, `underdogVibes`, `underdog`.
 
@@ -237,7 +239,7 @@ apps/server        Cloudflare Worker + Durable Object room
 
 ## Open points (simplest option taken; flag in playtest)
 1. Course limit defaults to **2 classes per course per week** (v0.2 said 1): the economy model is balanced on 2; at 1 the career grinder doesn't win by week 20.
-2. Deal hours land on the **next** week, so hot-seat and online work the same. Deals to bot seats lapse (bots never propose or answer).
+2. Deal hours land on the **next** week, so hot-seat and online work the same. A bot seat proposes and answers like any other seat: the engine does not care who sends the command, so the driver (client, room host, simulator) sends them for it (`@hustle/bots` `dealMoves`/`dealPass`). A deal nobody answers still lapses at week end (AFK humans, and economy-only personas).
 3. `fired` = two weeks in a row holding a job without a shift (closed weeks are excused: they neither count nor reset). Gives `fired` a meaning and frees hoarded tier 5–6 slots.
 4. Catch-up ties: everyone at the bottom gets it; nobody if all tied. The single-player econ model doesn't simulate it. (v0.3.2: replaces the underdog cash.)
 5. Condo `equity` 4500 (75% of deposit). Deposits are never refunded; `move-in` pays the deposit only (rent at week end).

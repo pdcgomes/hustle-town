@@ -1,6 +1,7 @@
 // Plan-builder helpers: candidate steps from the engine's legalSteps, annotated with previewPlan.
 import { content } from '@hustle/content';
 import { legalSteps, previewPlan, scores } from '@hustle/engine';
+import type { InteractionDef } from '@hustle/content';
 import type { GameState, PlanPreview, PlanStep, Why } from '@hustle/engine';
 import { IX } from './text';
 
@@ -41,8 +42,10 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
   const seen = new Set<string>();
   const out: PlanStep[] = [];
   const add = (s: PlanStep) => { const k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } };
-  for (const s of legalSteps(state, who, at, used)) if (!(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'))) add(s);
-  for (const s of legalSteps(rich, who, at, used)) if (!(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'))) add(s);
+  // mischief has its own picker (`mischief`): an interact step works from anywhere, the engine adds the trip
+  const plain = (s: PlanStep) => s.do !== 'interact' && !(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'));
+  for (const s of legalSteps(state, who, at, used)) if (plain(s)) add(s);
+  for (const s of legalSteps(rich, who, at, used)) if (plain(s)) add(s);
 
   const loc = IX.loc.get(at);
   const me = state.players.find((p) => p.id === who)!;
@@ -72,4 +75,28 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
 export function goalPoints(state: GameState, who: string, goal: string): number {
   const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
   return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
+}
+
+export interface Mischief {
+  it: InteractionDef; target: string; step: PlanStep;
+  hours: number; travel: number; spend: number; fail?: Why;
+  /** the target holds the item that stops it: the hours and the fee are still spent */
+  blockedBy?: string;
+}
+/** Every sabotage × every other seat, previewed as the next step of the plan. */
+export function mischief(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Mischief[] {
+  const out: Mischief[] = [];
+  for (const it of IX.inter.values()) {
+    if (it.kind !== 'sabotage') continue;
+    for (const t of state.players) {
+      if (t.id === who) continue;
+      const step: PlanStep = { do: 'interact', interaction: it.id, target: t.id };
+      const next = previewPlan(state, who, [...plan, step]);
+      const last = next.steps[next.steps.length - 1];
+      if (!last || last.fail === 'invalid') continue;
+      const blockedBy = it.counteredBy && t.items.some((i) => i.id === it.counteredBy) ? it.counteredBy : undefined;
+      out.push({ it, target: t.id, step, hours: last.hours, travel: last.travel, spend: pv.cashAfter - last.cashAfter, ...(last.fail ? { fail: last.fail } : {}), ...(blockedBy ? { blockedBy } : {}) });
+    }
+  }
+  return out;
 }

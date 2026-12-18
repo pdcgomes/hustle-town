@@ -13,6 +13,8 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 
 - v0.3.2: the draft cards show each goal's head start (`data-ref="head-start"`); the plan screen shows free class credits (`line:free-classes`, `tag:free-class`, `$0` classes in the option list); the story tells `catch-up`, `head-start` (told with week 1) and `free-class-used`; the stats grid shows credits (`stat:freeClasses`).
 
+- M2 deals + mischief: `Deals` tab on the plan screen (`screens/Deals.tsx`, logic in `src/deals.ts`): offers for you (accept/decline), make an offer (partner → deal → terms → "Offer it"), your deals this week. Only your own deals are shown. Offers can go to bot seats (they answer at once, `session.botDeals` → `dealPass`) and to humans who haven't played yet (hot-seat moves on once you have). Bots make their offers at week start. Mischief (`Pranks` in `Plan.tsx`, `planning.mischief`) lists every sabotage × victim with hours, trip, fee and "will be blocked" from `previewPlan`; interact steps work from anywhere. Story names deals and settlements. Test: `test/deals.test.tsx`.
+
 ## Engine friction (worked around in the client; engine untouched)
 1. `legalSteps` judges against **start-of-week** cash/job, so it never offers "buy it after the shift pays" or "work after applying". The client takes a second pass with a fat wallet, flags steps that `previewPlan` says fail ("can't afford it (yet)"), and synthesises `work-shift` after an `apply-job` in the plan and `deposit` at the predicted cash. Worth an engine option (`legalSteps(..., planSoFar)`).
 2. `scores()` only gives totals, so per-goal progress is asked of the engine with a one-goal state clone.
@@ -20,5 +22,5 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 4. Bots API: `planWeek` has no way to see the seat's partly-played week, so the client plays a bot's whole plan at its turn; no engine change was needed.
 
 ## Not done / next
-- Hand-over UI: "Let a bot finish for me" on the plan screen, per-seat hand over/take back under the scoreboard. "Deals" is a disabled stub (tooltip "Coming soon"). Deals and sabotage targets are shown (sabotage appears under "Mischief"); deal proposing/answering UI is not built (engine supports it; bots never answer).
+- Hand-over UI: "Let a bot finish for me" on the plan screen, per-seat hand over/take back under the scoreboard.
 - Scoreboard is public stats only; a player's goal progress lives on their own planning screen (Me & goals tab).

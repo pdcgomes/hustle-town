@@ -79,7 +79,7 @@ export function App({ initial }: { initial: Bundle }) {
     const me = playerOf(state, route.who);
     const plan = draft.key === key ? draft.plan : [];
     body = isUnlocked
-      ? <Plan state={state} me={me} plan={plan} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
+      ? <Plan state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
           onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
       : <Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} />;
   } else if (route.kind === 'weekEnd') {

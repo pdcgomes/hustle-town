@@ -1,6 +1,6 @@
 // Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
 import { content as C } from '@hustle/content';
-import type { ActionDef, Condition, EventDef, Modifiers, Txt } from '@hustle/content';
+import type { ActionDef, Condition, Effect, EventDef, Modifiers, Txt } from '@hustle/content';
 import type { GameState, PlanStep } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
@@ -131,3 +131,13 @@ export function describeGrant(g: { cash?: number; vibes?: number; clout?: number
 /** Head start for a goal by its difficulty, from config. */
 export const headStartOf = (goal: string): { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number } =>
   cfg.headStart[String(IX.goal.get(goal)?.difficulty ?? 0)] ?? {};
+
+/** "+130 clout, −2 vibes, +$45" for the plain stat effects of an interaction (dice and items don't occur in them). */
+export function effectBits(effects: Effect[]): string {
+  const bits: string[] = [];
+  for (const e of effects) {
+    if (!('stat' in e) || e.add === 0) continue;
+    bits.push(e.stat === 'cash' || e.stat === 'savings' ? `${e.add > 0 ? '+' : '−'}${money(Math.abs(e.add))}` : `${signed(e.add)} ${statName(e.stat).toLowerCase()}`);
+  }
+  return bits.join(', ') || 'nothing';
+}

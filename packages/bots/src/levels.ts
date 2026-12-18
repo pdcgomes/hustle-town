@@ -1,13 +1,14 @@
 import { content as bundled } from '@hustle/content';
 import type { Content } from '@hustle/content';
-import { botGoals, rng, type GameState, type Id, type PlanStep, type PlayerId, type PlayerState } from '@hustle/engine';
+import { botGoals, previewPlan, rng, type GameState, type Id, type PlanStep, type PlayerId, type PlayerState } from '@hustle/engine';
 import { DEFAULTS, planKernel, type Params } from './kernel';
 import est from './est.json';
 import { bix, flat, holds, viewOf, type BIx } from './util';
+import { pickSabotage } from './social';
 
-export type Persona = 'gig-hustler' | 'influencer' | 'career-grinder' | 'crypto-degenerate' | 'balanced' | 'autopilot';
+export type Persona = 'gig-hustler' | 'influencer' | 'career-grinder' | 'crypto-degenerate' | 'balanced' | 'autopilot' | 'dealmaker' | 'saboteur';
 export type BotKind = 'easy' | 'sharp' | Persona;
-export const PERSONAS: Persona[] = ['gig-hustler', 'influencer', 'career-grinder', 'crypto-degenerate', 'balanced', 'autopilot'];
+export const PERSONAS: Persona[] = ['gig-hustler', 'influencer', 'career-grinder', 'crypto-degenerate', 'balanced', 'autopilot', 'dealmaker', 'saboteur'];
 export const isPersona = (k: string): k is Persona => (PERSONAS as string[]).includes(k);
 
 /** Strategy personas from tools/econ/model.py: the life goals each plays for, and its knobs. */
@@ -17,6 +18,9 @@ export const PERSONA: Record<Persona, { hand: string[]; params: Partial<Params> 
   influencer: { hand: ['influencer', 'first-stack', 'bling-thing'], params: { jobPref: 'wage', maxShifts: 2, posts: 3, selfies: true, shop: ['burner-phone', 'ring-light', 'streetwear-drip', 'designer-sunglasses', 'gold-chain', 'espresso-machine'], study: 'list', courses: ['marketing-cert'], studyHrs: 4, house: 3, gig: true, vmin: 40 } },
   'crypto-degenerate': { hand: ['tycoon', 'quant-bro', 'bling-thing'], params: { jobPref: 'wage', maxShifts: 4, minShifts: 2, study: 'list', courses: ['trading-101'], studyHrs: 4, invest: { asset: 'gourd-coin', frac: 0.95 }, shop: ['interview-outfit', 'laptop', 'gold-chain', 'designer-sunglasses', 'espresso-machine'], house: 1, vmin: 40 } },
   balanced: { hand: ['renaissance', 'micro-famous', 'first-stack'], params: { jobPref: 'wage', maxShifts: 4, minShifts: 2, study: 'career', studyHrs: 8, posts: 1, selfies: true, shop: ['burner-phone', 'ring-light'], house: 3, bank: 400, bankFrom: 8, vmin: 55 } },
+  // the social personas play the balanced economy, so any edge they show comes from deals / sabotage (see social.ts)
+  dealmaker: { hand: ['renaissance', 'micro-famous', 'first-stack'], params: { jobPref: 'wage', maxShifts: 4, minShifts: 2, study: 'career', studyHrs: 8, posts: 1, selfies: true, shop: ['burner-phone', 'ring-light'], house: 3, bank: 400, bankFrom: 8, vmin: 55 } },
+  saboteur: { hand: ['renaissance', 'micro-famous', 'first-stack'], params: { jobPref: 'wage', maxShifts: 4, minShifts: 2, study: 'career', studyHrs: 8, posts: 1, selfies: true, shop: ['burner-phone', 'ring-light'], house: 3, bank: 400, bankFrom: 8, vmin: 55 } },
   autopilot: { hand: ['first-stack', 'steady-paycheck', 'out-of-the-basement'], params: { jobPref: 'wage', maxShifts: 5, reckless: true, vmin: 0, house: 1 } },
 };
 
@@ -151,10 +155,28 @@ export function paramsFor(s: GameState, me: PlayerState, level: BotKind, c: Cont
   const x = PERSONA[level].params; return { ...DEFAULTS, ...x, shop: [...(x.shop ?? [])], courses: [...(x.courses ?? [])] };
 }
 
-/** A plan for this week (start-of-week state). Deterministic: same state → same plan. */
-export function planWeek(state: GameState, playerId: PlayerId, level: BotKind, content: Content = bundled): PlanStep[] {
+/**
+ * A plan for this week (start-of-week state). Deterministic: same state → same plan.
+ * With `social` (default) the bot may add a sabotage step (see social.ts); `{ social: false }` plays the pure economy.
+ */
+export function planWeek(state: GameState, playerId: PlayerId, level: BotKind, content: Content = bundled, opts: { social?: boolean } = {}): PlanStep[] {
   const me = state.players.find((q) => q.id === playerId);
   if (!me) throw new Error(`unknown player ${playerId}`);
-  const plan = planKernel(state, me, paramsFor(state, me, level, content), content);
+  const P = paramsFor(state, me, level, content);
+  const sab = opts.social === false ? [] : pickSabotage(state, playerId, level, content);
+  // keep room for the mischief: its hours plus a rough trip
+  if (sab.length) P.idle = (P.idle ?? 0) + sab.reduce((a, x) => a + x.hours + 3, 0);
+  let plan = planKernel(state, me, P, content).slice(0, 63);
+  for (const x of sab) {
+    for (let drop = 0; drop < 3; drop++) {
+      const tryPlan: PlanStep[] = [...plan, { do: 'interact', interaction: x.interaction, target: x.target }];
+      const pv = previewPlan(state, playerId, tryPlan, content);
+      if (!pv.steps[pv.steps.length - 1]?.fail && pv.valid) { plan = tryPlan; break; }
+      // out of hours: give back a trailing gig to make room
+      const k = plan.map((q) => q.do === 'action' && q.action === 'gig').lastIndexOf(true);
+      if (k < 0) break;
+      plan = plan.filter((_, i) => i !== k);
+    }
+  }
   return plan.slice(0, 64);
 }

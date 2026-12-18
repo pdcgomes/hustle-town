@@ -102,3 +102,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .ln > span:last-child { min-width: 0; }
 .board td.who { white-space: normal; min-width: 200px; }
 .small.good { color: var(--good); font-weight: 600; }
+
+.deal, .prank { display: flex; flex-direction: column; gap: 4px; border: 2px solid var(--line); padding: 8px; background: var(--card); }
+.deal .row, .prank .row { flex-wrap: wrap; }
+.opt-btn.on { background: var(--soft); border-color: var(--hot); }

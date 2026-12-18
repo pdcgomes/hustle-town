@@ -4,7 +4,7 @@ import { content } from '@hustle/content';
 import {
   apply, createGame, hashState, replay, seatsWithoutPlan, snapshot, snapshotFromJson, validate,
 } from '@hustle/engine';
-import { pickGoals, planWeek } from '@hustle/bots';
+import { dealPass, pickGoals, planWeek } from '@hustle/bots';
 import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from '@hustle/engine';
 
 /** Levels the UI offers. Personas stay out of the UI. */
@@ -84,6 +84,19 @@ export function run(sess: Session, cmd: Command): Session {
   return { ...sess, log: [...sess.log, cmd], state: r.state, events: [...sess.events, ...r.events] };
 }
 
+/** Bots answer any offer made to them, and (before anyone has played) make their own. Humans who haven't played can be asked. */
+function botDeals(sess: Session): Session {
+  const kinds = Object.fromEntries(Object.entries(sess.botLevels).filter(([id]) => !isEngineBot(sess.state, id)));
+  if (!Object.keys(kinds).length) return sess;
+  let cur = sess;
+  const humans = cur.state.players.filter((p) => !isBot(cur.state, p.id, cur.botLevels) && !Object.hasOwn(cur.state.pending.plans, p.id)).map((p) => p.id);
+  dealPass(cur.state, kinds, content, (st, cmd) => {
+    try { cur = run({ ...cur, state: st }, cmd); } catch (e) { if (!(e instanceof Rejected)) throw e; }
+    return cur.state;
+  }, { propose: true, humans });
+  return cur;
+}
+
 /** The client's own bot turns: goals for every client-bot seat, then plans in priority order until a human is due. */
 function botTurns(sess: Session): Session {
   let s = sess;
@@ -94,11 +107,12 @@ function botTurns(sess: Session): Session {
       if (lvl && !p.bot && p.goals.length === 0) s = run(s, { t: 'pick-goals', p: p.id, goals: pickGoals(s.state, p.id, lvl) });
     }
   } else if (s.state.phase === 'planning') {
+    s = botDeals(s);
     for (;;) {
       const id = seatsWithoutPlan(s.state).find((x) => !isEngineBot(s.state, x));
       const lvl = id && bots[id];
       if (!id || !lvl) break;
-      let plan = planWeek(s.state, id, lvl);
+      let plan = planWeek(s.state, id, lvl, content);
       if (validate(s.state, { t: 'submit-plan', p: id, plan })) plan = [];
       s = run(s, { t: 'submit-plan', p: id, plan });
     }

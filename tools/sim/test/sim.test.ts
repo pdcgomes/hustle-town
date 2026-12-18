@@ -23,6 +23,21 @@ describe('sim', () => {
     const pos = new Set(Array.from({ length: 30 }, (_, i) => seatsFor(b, i).indexOf('balanced')));
     expect(pos.size).toBe(4);
   });
+  it('--no-social turns deals and sabotage off, and the report counts them when on', () => {
+    expect(a.social).toBe(true);
+    const b = parseArgs(['--games', '12', '--seats', 'sharp,dealmaker,saboteur,easy', '--seed', '7', '--no-social']);
+    expect(b.social).toBe(false);
+    const fam = (g: string) => content.goals.find((x) => x.id === g)?.family;
+    const off = aggregate(runRange(b, 0, 12), fam, content.config.maxWeeks);
+    expect(off.social.dealsProposed).toBe(0);
+    expect(off.social.interactionsLanded + off.social.interactionsBlocked).toBe(0);
+    const on = aggregate(runRange({ ...b, social: true }, 0, 12), fam, content.config.maxWeeks);
+    expect(on.social.dealsProposed).toBeGreaterThan(0);
+    expect(on.social.dealsSettled).toBeGreaterThan(0);
+    expect(on.social.interactionsLanded).toBeGreaterThan(0);
+    expect(Object.keys(on.social.byKind)).toEqual(expect.arrayContaining(['dealmaker', 'saboteur']));
+    expect(JSON.stringify(runRange(b, 0, 12))).not.toBe(JSON.stringify(runRange({ ...b, social: true }, 0, 12)));
+  });
   it('rejects bad flags', () => {
     expect(() => parseArgs(['--seats', 'nope'])).toThrow();
   });
