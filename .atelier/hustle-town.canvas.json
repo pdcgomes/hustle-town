@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T20:10:07+00:00",
+  "updated": "2026-12-18T20:19:53+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -82,10 +82,10 @@
     }
   ],
   "now": {
-    "doing": "M2: content depth and deals/sabotage, in parallel",
-    "detail": "Then a final balance pass across everything, including deal-heavy and sabotage-heavy play.",
-    "waiting": "Play the greybox (M1 sign-off); the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "M2 gate: simulator shows no dominant strategy."
+    "doing": "M2 final balance pass",
+    "detail": "Fixing weak play styles, unfinished mixed games, easy-player wins and self-harming sabotage, while keeping every passing target.",
+    "waiting": "Play the greybox (now with deals and mischief); the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "M2 gate: no dominant strategy."
   },
   "needsYou": [
     {
@@ -404,15 +404,17 @@
           "items": [
             {
               "title": "Content depth: ~60 events, taglines, barks, 2–3 investments",
-              "state": "doing"
+              "state": "done",
+              "note": "63 events, 14 taglines, 5 investments"
             },
             {
               "title": "Deals and sabotage end to end (UI, bots, simulator)",
-              "state": "doing"
+              "state": "done",
+              "note": "sabotage currently self-harming; fixed in final pass"
             },
             {
               "title": "Balance pass with the simulator",
-              "state": "todo",
+              "state": "doing",
               "note": "final pass after content + deals; fix personas (gig 29%, balanced 21%) and 17.6% of mixed games reaching week 16"
             },
             {
@@ -828,6 +830,11 @@
     {
       "at": "2026-12-18T20:10:07+00:00",
       "text": "Catch-up + head-start rules landed (easy players 5.5–6.1%, every goal kept ≥15%). M1 closed as built; M2 started: content depth and deals/sabotage in parallel",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T20:19:53+00:00",
+      "text": "Deals and sabotage playable (client, bots, sim); content depth in; greybox updated. Final M2 balance pass started",
       "who": "Co-Producer"
     }
   ]
