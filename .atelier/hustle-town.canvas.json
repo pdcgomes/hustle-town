@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T18:55:27+00:00",
+  "updated": "2026-12-18T19:35:59+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -82,9 +82,9 @@
     }
   ],
   "now": {
-    "doing": "Re-fitting the sharp bot and fixing stale numbers in text",
+    "doing": "Rule changes: catch-up gives progress; hard goals give a head start; tuned with the simulator",
     "detail": "Greybox now has balanced numbers and real Easy/Sharp bots.",
-    "waiting": "Play the greybox; beginner-help rule; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
     "next": "Balance targets all green, then M2 content."
   },
   "needsYou": [
@@ -98,16 +98,18 @@
     {
       "id": "beginner-help",
       "title": "Beginner help: catch-up gives progress, not cash?",
-      "detail": "Simulated easy players win 2.5% (target 8%); even $3,000 a week only gets them to 4.7% and breaks game length. Recommended: from week 3, the player furthest behind gets one free class or a step toward an unmet goal instead of cash. Done = go with that; Ask = discuss.",
+      "detail": "Done (Director): catch-up gives progress (free class + boost toward a goal) from week 3.",
       "unblocks": "Balance target 5",
-      "blocking": false
+      "blocking": false,
+      "done": true
     },
     {
       "id": "hard-goal-reward",
       "title": "Give hard life goals a reason to be picked?",
-      "detail": "All 30 goals can be met solo by week 16, but the 5 slowest (landlord-lite, megastar, pillar, full-stack, tycoon; 14–16 weeks solo) are almost never kept, because all goals count the same. Recommended: keeping a hard goal grants a one-time head start (e.g. medium +$100, hard +$250 and a free class), tuned with the simulator. Done = go with that; Ask = discuss.",
+      "detail": "Done (Director): medium and hard goals grant a one-time head start when kept.",
       "unblocks": "Balance target 3",
-      "blocking": false
+      "blocking": false,
+      "done": true
     },
     {
       "id": "c-visibility",
@@ -808,6 +810,11 @@
       "at": "2026-12-18T18:55:27+00:00",
       "text": "Pass 1b: sharp bot's goal estimates now fitted from the simulator; easy bots avoid burnout (easy win share 3.0% → 4.3%); greybox updated",
       "who": "AI/Tools Programmer"
+    },
+    {
+      "at": "2026-12-18T19:35:59+00:00",
+      "text": "Director approved both rule changes: catch-up gives progress from week 3; hard goals grant a head start. Rule change + simulator tuning started",
+      "who": "Director"
     }
   ]
 }
