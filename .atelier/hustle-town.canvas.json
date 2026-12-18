@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T16:18:15+00:00",
+  "updated": "2026-12-18T16:20:12+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -71,13 +71,17 @@
     {
       "label": "Engine review",
       "path": "docs/reviews/engine-review.md"
+    },
+    {
+      "label": "Sim report M1",
+      "path": "docs/design/sim-report-m1.md"
     }
   ],
   "now": {
-    "doing": "M1: bots + simulator finishing",
-    "detail": "Engine reviewed and fixed; the text greybox is playable on a private page.",
-    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "M1 gate: hot-seat end to end, golden replays pass, simulator report."
+    "doing": "M1 built; waiting on your playtest",
+    "detail": "Engine, client, bots and simulator are done and tested. The simulator says games end too soon (week 9) because a few cheap goals dominate.",
+    "waiting": "Play the greybox; your go on the balance pass; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "Balance pass with the simulator, and real bots in the greybox."
   },
   "needsYou": [
     {
@@ -352,7 +356,8 @@
             },
             {
               "title": "Bots and headless simulator",
-              "state": "doing"
+              "state": "done",
+              "note": "easy, sharp, 6 personas; ~200 games/s"
             },
             {
               "title": "Semantic refs on every rendered element (feedback-mode hook)",
@@ -383,7 +388,8 @@
             },
             {
               "title": "Balance pass with the simulator",
-              "state": "todo"
+              "state": "todo",
+              "note": "sim says games end at week 9, not 12–16; 5 goals dominate, 7 are traps"
             }
           ]
         }
@@ -760,6 +766,11 @@
       "at": "2026-12-18T16:18:15+00:00",
       "text": "Engine review fixes applied (contract v0.3.1, goldens unchanged); text-only greybox playable on a private page",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T16:20:12+00:00",
+      "text": "Bots + simulator landed; 4×sharp games end at week 9 (target 12–16): cheap goals dominate, 7 goals are traps, underdog and burnout barely matter",
+      "who": "AI/Tools Programmer"
     }
   ]
 }
