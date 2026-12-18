@@ -11,3 +11,4 @@
 | 2026-12-17 | Studio state lives in repo files (STUDIO.md, decisions, contracts) | Cheapest shared memory across agents/sessions |
 | 2026-12-17 | Engine: single `apply(state, cmd)`; integers only; per-stream seeded RNG; simultaneous weeks interleaved by hour with rotating seat priority | Determinism, fairness, one code path for hot-seat/online/bots |
 | 2026-12-17 | Art: flat vector 2D rejected; direction is refined chunky VGA-era pixel art (adventure-game craft, original IP); 3D parked | Director: r1 lacked character and charm, felt like generic AI art |
+| 2026-12-18 | The Atelier `studio` canvas (`.atelier/hustle-town.canvas.json`) is the production board; a static export is kept as a private artifact for the Claude app | Orchestration-level visibility on Mac (live) and iPad (snapshot), from one source |

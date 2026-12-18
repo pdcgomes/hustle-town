@@ -1,0 +1,517 @@
+{
+  "template": "studio",
+  "title": "Hustle Town",
+  "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is converging on VGA-era pixel art.",
+  "updated": "2026-12-18T12:46:01+00:00",
+  "links": [
+    {
+      "label": "Production board (text)",
+      "path": "STUDIO.md"
+    },
+    {
+      "label": "Pitch & plan",
+      "path": "docs/pitch.md"
+    },
+    {
+      "label": "Studio operating model",
+      "path": "docs/studio-operating-model.md"
+    },
+    {
+      "label": "Decision log",
+      "path": "docs/decisions.md"
+    },
+    {
+      "label": "Game data contract",
+      "path": "docs/contracts/game-data.md"
+    },
+    {
+      "label": "Engine API contract",
+      "path": "docs/contracts/engine-api.md"
+    },
+    {
+      "label": "Network architecture",
+      "path": "docs/network-architecture.md"
+    },
+    {
+      "label": "Art direction",
+      "path": "docs/art/art-direction.md"
+    },
+    {
+      "label": "Economy",
+      "path": "docs/design/economy.md"
+    },
+    {
+      "label": "Voice guide",
+      "path": "docs/writing/voice-guide.md"
+    },
+    {
+      "label": "Repository",
+      "href": "https://github.com/pdcgomes/hustle-town"
+    }
+  ],
+  "now": {
+    "doing": "Art round 3: character scale spec, hand-pixelled characters and the first Retro Diffusion vs PixelLab test",
+    "detail": "Chip, Gig Goblin, Influencer and Crypto Bro are being redrawn to Brad's level of finish, each with a portrait. Generators are capped at 20 Retro Diffusion credits and 12 PixelLab generations, all free tier.",
+    "waiting": "Your review of the contracts, the economy and the writing, plus the open network questions.",
+    "next": "Round 3 comparison sheet: hand-pixelled vs Retro Diffusion vs PixelLab."
+  },
+  "needsYou": [
+    {
+      "id": "review-contracts",
+      "title": "Review the game data and engine API contracts",
+      "detail": "v0.1 plus the v0.2 amendments at the bottom of game-data.md. The visibility rule is the decision to check: plans and goals are hidden, stats are visible.",
+      "unblocks": "Locking the contracts and starting the engine (M1)",
+      "blocking": true
+    },
+    {
+      "id": "review-economy",
+      "title": "Review the economy",
+      "detail": "Wins in weeks 12–16 by strategy, crypto is high variance, autopilot never wins. Risks: late career snowball, gentle burnout.",
+      "unblocks": "The balance baseline"
+    },
+    {
+      "id": "review-writing",
+      "title": "Review the writing",
+      "detail": "Voice guide, location text, 30 events and Chip's lines. Is the innuendo level right?",
+      "unblocks": "The writing style lock"
+    },
+    {
+      "id": "network-questions",
+      "title": "Answer network questions 2–6",
+      "detail": "Offline/LAN play, what stays hidden, game lifetime and identity, Cloudflare account, turn timer.",
+      "unblocks": "Online design lock (M3)"
+    },
+    {
+      "id": "gemini-key",
+      "title": "Add the Gemini key from a computer",
+      "detail": "In the hustle-town environment's Network secrets: host generativelanguage.googleapis.com, header x-goog-api-key.",
+      "unblocks": "Concept painting with Nano Banana Pro"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p1",
+      "name": "Prove it",
+      "note": "Pre-production and a playable greybox"
+    },
+    {
+      "id": "p2",
+      "name": "Make it",
+      "note": "Full content, online play, art and audio"
+    },
+    {
+      "id": "p3",
+      "name": "Ship it",
+      "note": "Friends beta and polish"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Pre-production",
+      "phase": "p1",
+      "status": "active",
+      "gate": "Contracts locked; art, economy and writing directions approved by the Director",
+      "groups": [
+        {
+          "name": "Studio",
+          "items": [
+            {
+              "title": "Pitch, operating model, decision log",
+              "state": "done"
+            },
+            {
+              "title": "Repo and cloud environment (art API keys)",
+              "state": "done"
+            },
+            {
+              "title": "Progress canvas (Atelier)",
+              "state": "doing",
+              "note": "static copy for the Claude app first; atelier export next"
+            }
+          ]
+        },
+        {
+          "name": "Contracts",
+          "items": [
+            {
+              "title": "Game data contract v0.2",
+              "state": "you",
+              "note": "review"
+            },
+            {
+              "title": "Engine API contract v0.1",
+              "state": "you",
+              "note": "review"
+            },
+            {
+              "title": "Network architecture",
+              "state": "you",
+              "note": "Q1 answered; Q2–6 open"
+            }
+          ]
+        },
+        {
+          "name": "Design",
+          "items": [
+            {
+              "title": "Economy data and model",
+              "state": "you",
+              "note": "review"
+            },
+            {
+              "title": "Merge location text and event modifiers into the data",
+              "state": "todo",
+              "note": "Haiku"
+            }
+          ]
+        },
+        {
+          "name": "Writing",
+          "items": [
+            {
+              "title": "Voice guide, locations, 30 events, Chip's lines",
+              "state": "you",
+              "note": "review"
+            },
+            {
+              "title": "Van-life deck events",
+              "state": "todo"
+            }
+          ]
+        },
+        {
+          "name": "Art",
+          "items": [
+            {
+              "title": "Round 1: flat 2D vs 3D toon",
+              "state": "done",
+              "note": "flat 2D rejected; 3D shelved"
+            },
+            {
+              "title": "Round 2: VGA pixel direction, 384×216, 54 colours",
+              "state": "done",
+              "note": "right direction"
+            },
+            {
+              "title": "Round 3: character scale, portraits, generator test",
+              "state": "doing"
+            },
+            {
+              "title": "Concept painting with Gemini",
+              "state": "todo",
+              "note": "needs the key"
+            }
+          ]
+        },
+        {
+          "name": "Audio",
+          "items": [
+            {
+              "title": "Main theme mood board, prompts, cue list",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M1",
+      "name": "Playable greybox",
+      "phase": "p1",
+      "status": "next",
+      "gate": "Hot-seat game playable end to end, golden replay tests pass",
+      "groups": [
+        {
+          "name": "Engineering",
+          "items": [
+            {
+              "title": "Monorepo setup (pnpm, TS, Vite, Vitest)",
+              "state": "todo"
+            },
+            {
+              "title": "Deterministic engine and content loader",
+              "state": "todo"
+            },
+            {
+              "title": "Text-only playable version",
+              "state": "todo"
+            },
+            {
+              "title": "Bots and headless simulator",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "name": "Full content and balance",
+      "phase": "p2",
+      "status": "later",
+      "gate": "All 12 locations; simulator shows no dominant strategy",
+      "groups": [
+        {
+          "name": "Content",
+          "items": [
+            {
+              "title": "All locations, jobs, items, events",
+              "state": "todo"
+            },
+            {
+              "title": "Balance pass with the simulator",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "name": "Online play",
+      "phase": "p2",
+      "status": "later",
+      "gate": "6 friends finish a game online, with a host drop",
+      "groups": [
+        {
+          "name": "Network",
+          "items": [
+            {
+              "title": "Durable Object room, lobby, codes and links",
+              "state": "todo"
+            },
+            {
+              "title": "Simultaneous weeks, reconnect, host migration",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "name": "Art and audio",
+      "phase": "p2",
+      "status": "later",
+      "gate": "Every location and character in final pixel art; music and sound effects in",
+      "groups": [
+        {
+          "name": "Production",
+          "items": [
+            {
+              "title": "Locations and characters",
+              "state": "todo"
+            },
+            {
+              "title": "Music and sound effects",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "name": "Friends beta",
+      "phase": "p3",
+      "status": "later",
+      "gate": "Playtests done, public link",
+      "groups": [
+        {
+          "name": "Beta",
+          "items": [
+            {
+              "title": "Playtests and polish",
+              "state": "todo"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "later": "Wrapping for desktop or mobile (Tauri or Capacitor), a mild-content setting, optional peer-to-peer/LAN mode.",
+  "flow": {
+    "title": "How a deliverable moves",
+    "note": "The Co-Producer briefs, a department agent makes, the Co-Producer checks, the Director approves.",
+    "nodes": [
+      {
+        "id": "brief",
+        "label": "Brief"
+      },
+      {
+        "id": "make",
+        "label": "Make"
+      },
+      {
+        "id": "check",
+        "label": "Co-Producer check"
+      },
+      {
+        "id": "director",
+        "label": "Director review"
+      },
+      {
+        "id": "locked",
+        "label": "Locked"
+      }
+    ],
+    "edges": [
+      {
+        "from": "brief",
+        "to": "make"
+      },
+      {
+        "from": "make",
+        "to": "check"
+      },
+      {
+        "from": "check",
+        "to": "director"
+      },
+      {
+        "from": "director",
+        "to": "locked"
+      },
+      {
+        "from": "director",
+        "to": "brief",
+        "label": "feedback"
+      }
+    ],
+    "current": "director"
+  },
+  "roles": [
+    {
+      "role": "Director",
+      "owns": "Vision, taste, final calls",
+      "now": "Reviewing M0 deliverables",
+      "active": true
+    },
+    {
+      "role": "Co-Producer",
+      "owns": "Board, briefs, checks, commits",
+      "reviewer": "Director",
+      "now": "Progress canvas",
+      "active": true
+    },
+    {
+      "role": "Art",
+      "owns": "Art direction, pixel art, generator pipeline",
+      "reviewer": "Director",
+      "now": "Round 3: characters and generator test",
+      "active": true
+    },
+    {
+      "role": "Design",
+      "owns": "Economy, rules, content data",
+      "reviewer": "Co-Producer",
+      "now": "Waiting for review"
+    },
+    {
+      "role": "Writing",
+      "owns": "Voice, events, narrator, location text",
+      "reviewer": "Director",
+      "now": "Waiting for review"
+    },
+    {
+      "role": "Engineering",
+      "owns": "Engine, client, server, bots, simulator",
+      "reviewer": "Co-Producer",
+      "now": "Starts at M1"
+    },
+    {
+      "role": "Networking",
+      "owns": "Online architecture",
+      "reviewer": "Director",
+      "now": "Waiting for answers"
+    },
+    {
+      "role": "Audio",
+      "owns": "Music, sound effects, cue list",
+      "reviewer": "Director",
+      "now": "Not started"
+    }
+  ],
+  "decisions": [
+    {
+      "at": "2026-12-17T12:56:15+00:00",
+      "decision": "Original IP in the life-sim genre, working title Hustle Town",
+      "why": "Avoid remake IP; freedom to expand",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-17T12:56:15+00:00",
+      "decision": "Larry-level innuendo; every string has spicy and mild versions",
+      "why": "A mild setting later is then just a toggle",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-17T12:56:15+00:00",
+      "decision": "2–6 players; online weeks are planned simultaneously",
+      "why": "Avoid 6-player downtime",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-17T12:56:15+00:00",
+      "decision": "Online: a Cloudflare Durable Object room is the source of truth; a player host runs the table",
+      "why": "Host migration becomes trivial; about $0 to run",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-17T13:04:54+00:00",
+      "decision": "Engine: one apply(state, command), integers only, per-stream seeded RNG",
+      "why": "Determinism and one code path for hot-seat, online and bots",
+      "by": "Co-Producer"
+    },
+    {
+      "at": "2026-12-17T13:11:33+00:00",
+      "decision": "Art: VGA-era chunky pixel art; flat vector rejected, 3D shelved",
+      "why": "Round 1 lacked character and felt like generic AI art",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-18T12:46:01+00:00",
+      "decision": "Atelier studio canvas is the progress board, with a static copy for the Claude app",
+      "why": "Orchestration-level visibility on Mac and iPad",
+      "by": "Director"
+    }
+  ],
+  "log": [
+    {
+      "at": "2026-12-17T12:56:15+00:00",
+      "text": "Repo created; studio docs, pitch and network architecture pushed",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-17T13:04:54+00:00",
+      "text": "Game data and engine API contracts drafted",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-17T13:09:14+00:00",
+      "text": "Art round 1 landed: flat 2D vs 3D toon",
+      "who": "Art"
+    },
+    {
+      "at": "2026-12-17T13:23:38+00:00",
+      "text": "Writing v1 landed: voice guide, 12 locations, 30 events, Chip's lines",
+      "who": "Writing"
+    },
+    {
+      "at": "2026-12-17T13:35:38+00:00",
+      "text": "Economy v1 landed: wins in weeks 12–16, 17 goal cards; contract amendments v0.2",
+      "who": "Design"
+    },
+    {
+      "at": "2026-12-17T13:47:01+00:00",
+      "text": "Art round 2 landed: VGA pixel direction, club scene, sprites, palette",
+      "who": "Art"
+    },
+    {
+      "at": "2026-12-18T12:46:01+00:00",
+      "text": "Art round 3 running: character scale and generator test; progress canvas started",
+      "who": "Co-Producer"
+    }
+  ]
+}

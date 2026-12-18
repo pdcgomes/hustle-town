@@ -1,0 +1,34 @@
+// Turns an Atelier template canvas into one self-contained HTML file (a static snapshot).
+// Stop-gap until `atelier export` exists upstream (pdcgomes/atelier).
+//
+// Usage: ATELIER_DIR=/path/to/atelier node tools/canvas/export.mjs .atelier/hustle-town.canvas.json dist/canvas/index.html [theme-id]
+// Needs an atelier checkout with `npm install` done (for esbuild, react and the kit).
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const [, , input, out, theme = 'neon-dusk'] = process.argv;
+const atelier = resolve(process.env.ATELIER_DIR ?? '../atelier');
+const { build } = createRequire(join(atelier, 'package.json'))('esbuild');
+const data = JSON.parse(readFileSync(input, 'utf8'));
+
+const dir = mkdtempSync(join(tmpdir(), 'canvas-export-'));
+const boot = join(dir, 'boot.tsx');
+writeFileSync(boot, `
+import { start } from ${JSON.stringify(join(atelier, 'packages/kit/src/runtime.tsx'))};
+import themes from ${JSON.stringify(join(atelier, 'packages/themes/themes.json'))};
+const data = ${JSON.stringify(data)};
+const theme = (themes as any[]).find((t) => t.id === ${JSON.stringify(theme)});
+start(() => {}, { canvas: { kind: 'template', template: data.template, data }, theme, state: {}, sessions: [] }, async () => ({}));
+`);
+const r = await build({
+  entryPoints: [boot], bundle: true, format: 'iife', minify: true, write: false, jsx: 'automatic',
+  define: { 'process.env.NODE_ENV': '"production"' },
+  nodePaths: [join(atelier, 'node_modules')], loader: { '.json': 'json' }, logLevel: 'error',
+});
+const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const search = data.search ?? `Progress board for ${data.title ?? 'a project'}, drawn from an Atelier canvas: milestones, deliverables and their states, what needs the owner, roles, decisions and a log. A dark, monospace production dashboard in the style of a studio tracker or kanban.`;
+writeFileSync(out, `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(data.title ?? 'Canvas')}</title><meta name="claude:search" content="${esc(search)}"></head><body><div id="root"></div><script>${js}</script></body></html>\n`);
+console.log(out, (js.length / 1024).toFixed(0) + ' KB');

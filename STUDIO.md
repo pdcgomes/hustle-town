@@ -1,36 +1,13 @@
-# STUDIO: production board
+# STUDIO
 
-> One page, always current. Every agent reads this first. Update it when work starts, finishes or blocks.
+The production board is the Atelier canvas **`.atelier/hustle-town.canvas.json`** (`studio` template). Agents read it first; the Co-Producer keeps it current.
 
-**Milestone:** M0 Pre-production
-**Director:** Pedro · **Co-Producer:** main Claude session
+- **Live, on the Director's Mac:** Atelier shows the canvas from this folder (`atelier open`).
+- **Anywhere else (Claude app, iPad):** a static copy is kept as the private artifact "Hustle Town studio board" (slug `95d7a3d2-750c-41ce-a25c-b85c81c0cbdc`). After board changes at a checkpoint, rebuild and republish it:
+  `ATELIER_DIR=<atelier checkout> node tools/canvas/export.mjs .atelier/hustle-town.canvas.json dist/canvas/index.html`
+  Comments on that artifact wake the Co-Producer session.
 
-## In progress
-
-## Awaiting Director review
-- Art r2 pixel direction: 384×216 native (5× = 1080p), 54-colour master palette; `docs/art/explorations/pixel-club.png`, `pixel-sprites.png`, `palette.png`, `docs/art/art-direction.md`
-- Economy v1: content data + `tools/econ/model.py` + `docs/design/economy.md` (wins in weeks 12–16 by strategy; autopilot never wins)
-- Contract amendments v0.2 (bottom of `game-data.md`)
-- Writing v1: `docs/writing/voice-guide.md`, `docs/writing/locations.md`, `events.json`, `barks.json`. 
-- Contracts v0.1: `docs/contracts/game-data.md`, `docs/contracts/engine-api.md`
-
-## Up next (M0)
-- Follow-up (Haiku): convert event flags → `modifiers`; add `tagline`s + location text from `docs/writing/locations.md` into `locations.json`; `van-life` events
-| # | Workstream | Task | Depends on | Model |
-|---|---|---|---|---|
-| ~~1~~ | Design | ✅ draft: Game data contract (locations, jobs, items, events, goal cards) → `docs/contracts/game-data.md` | none | Opus |
-| ~~2~~ | Engineering | ✅ draft: Engine API contract (state, actions, events, RNG) → `docs/contracts/engine-api.md` | 1 (draft) | Opus |
-| 3 | Design | Economy spreadsheet + core rules one-pager | 1 | Sonnet |
-| 4 | Engineering | Monorepo setup (pnpm, TS, Vite, Vitest) + engine skeleton + text-only playable version | 2 | Sonnet |
-| 5 | Art | Style exploration: 2D flat vs 3D toon diorama, one location + one character each | asset manifest | Sonnet + gen tools |
-| 6 | Audio | Main theme mood board, prompts, cue list contract | location list | Sonnet |
-| 7 | Writing | Narrator voice guide (spicy/mild) + 20 sample events | 1 | Sonnet |
-
-## Blocked / waiting on Director
-- Art tool test: Retro Diffusion + PixelLab keys saved in the `hustle-town` cloud environment (free tiers: RD 50 credits, PixelLab 40-generation trial). Gemini key not yet set
-- Network open questions 2–6 (Q1 answered: room is source of truth) (`docs/network-architecture.md`)
-- Claude GitHub App access to private repos (hustle-town, alfamafighterturbo)
-
-## Done
-- Initial pitch & plan (`docs/pitch.md`)
-- Network architecture proposal (`docs/network-architecture.md`)
+## Updating the board
+- Item `state`: `todo` → `doing` → `you` (waiting on the Director) → `done` (only after review).
+- Times come from the clock or git (`date -Iseconds`, `git log --format=%cI`), never guessed.
+- Decisions also go in `docs/decisions.md`. Add log entries; never rewrite them.

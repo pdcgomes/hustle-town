@@ -1,6 +1,6 @@
 # Hustle Town: agent conventions
 
-- Read `STUDIO.md` first. Update it when you start, finish or block a task.
+- Read `STUDIO.md` and the board `.atelier/hustle-town.canvas.json` first. Only the Co-Producer edits the board; report status changes in your final reply.
 - Record decisions as one line in `docs/decisions.md` (date, decision, why).
 - Shared interfaces live in `docs/contracts/`. Don't change one silently: flag it in your report.
 - Stack: TypeScript, pnpm workspaces. `packages/engine` is pure and deterministic (no DOM, no Date.now, no Math.random; use the seeded RNG).
