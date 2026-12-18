@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:03:52+00:00",
+  "updated": "2026-12-18T13:08:44+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -50,18 +50,19 @@
     }
   ],
   "now": {
-    "doing": "Waiting on Director reviews; next is the M1 engine once the contracts are locked",
+    "doing": "Retro Diffusion RD Lite test, to complete the generator comparison",
     "detail": "Art round 3 landed: a 60 px character spec, hand-pixelled characters and portraits, and a PixelLab test. Retro Diffusion refused the free credits.",
     "waiting": "Art round 3 review, the contracts, the economy, the writing and the network questions.",
-    "next": "Lock the contracts, then start M1 engineering."
+    "next": "The comparison sheet with all three: hand-drawn, PixelLab, Retro Diffusion."
   },
   "needsYou": [
     {
       "id": "review-art-r3",
       "title": "Review art round 3: characters",
-      "detail": "docs/art/explorations/r3/lineup.png and compare.png. Hand-pixelled ranks first; PixelLab (palette only) is usable for block-ins. Proposed pipeline: PixelLab block-in, then snap.py, then hand finish; portraits drawn by hand.",
+      "detail": "Done: the general direction is approved; keep refining. Character rules and pipeline are locked.",
       "unblocks": "Locking the character style and the art pipeline",
-      "blocking": true
+      "blocking": true,
+      "done": true
     },
     {
       "id": "review-contracts",
@@ -97,8 +98,9 @@
     {
       "id": "rd-balance",
       "title": "Retro Diffusion: add a small paid balance or drop it",
-      "detail": "Its API refused the 50 free credits (insufficient_balance), so it was never tested. PixelLab has 26 of 40 trial generations left.",
-      "unblocks": "A fair three-way generator test"
+      "detail": "Done: retry with the free RD Lite model to see what it produces before choosing a generator.",
+      "unblocks": "A fair three-way generator test",
+      "done": true
     }
   ],
   "phases": [
@@ -208,13 +210,18 @@
             },
             {
               "title": "Round 3: character scale, portraits, generator test",
-              "state": "you",
-              "note": "review: 60 px spec, hand vs PixelLab"
+              "state": "done",
+              "note": "approved; keep refining"
             },
             {
               "title": "Concept painting with Gemini",
               "state": "todo",
               "note": "needs the key"
+            },
+            {
+              "title": "Retro Diffusion RD Lite test",
+              "state": "doing",
+              "note": "free credits; fills the comparison sheet"
             }
           ]
         },
@@ -413,8 +420,8 @@
       "role": "Art",
       "owns": "Art direction, pixel art, generator pipeline",
       "reviewer": "Director",
-      "now": "Waiting for round 3 review",
-      "active": false
+      "now": "Retro Diffusion RD Lite test",
+      "active": true
     },
     {
       "role": "Design",
@@ -489,6 +496,12 @@
       "decision": "Atelier studio canvas is the progress board, with a static copy for the Claude app",
       "why": "Orchestration-level visibility on Mac and iPad",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-18T13:08:44+00:00",
+      "decision": "Character direction approved: 60 px standard, Brad 73 px, hand-drawn portraits; generator block-in, then snap, then hand finish",
+      "why": "Round 3 fixed the scale and finish mismatch",
+      "by": "Director"
     }
   ],
   "log": [
@@ -536,6 +549,11 @@
       "at": "2026-12-18T13:03:52+00:00",
       "text": "Art round 3 landed: 60 px character spec, hand-pixelled characters and portraits; PixelLab 12 generations used; Retro Diffusion refused the free credits",
       "who": "Art"
+    },
+    {
+      "at": "2026-12-18T13:08:44+00:00",
+      "text": "Director approved the round-3 character direction; Retro Diffusion RD Lite test started",
+      "who": "Co-Producer"
     }
   ]
 }
