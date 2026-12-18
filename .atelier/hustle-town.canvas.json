@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:08:44+00:00",
+  "updated": "2026-12-18T13:09:14+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -50,10 +50,10 @@
     }
   ],
   "now": {
-    "doing": "Retro Diffusion RD Lite test, to complete the generator comparison",
-    "detail": "Art round 3 landed: a 60 px character spec, hand-pixelled characters and portraits, and a PixelLab test. Retro Diffusion refused the free credits.",
-    "waiting": "Art round 3 review, the contracts, the economy, the writing and the network questions.",
-    "next": "The comparison sheet with all three: hand-drawn, PixelLab, Retro Diffusion."
+    "doing": "Waiting on Director reviews",
+    "detail": "Retro Diffusion's API refused the free credits for every model, so its column is still empty. Nothing was spent.",
+    "waiting": "Retro Diffusion balance decision, the contracts, the economy, the writing and the network questions.",
+    "next": "Lock the contracts, then start M1 engineering."
   },
   "needsYou": [
     {
@@ -101,6 +101,12 @@
       "detail": "Done: retry with the free RD Lite model to see what it produces before choosing a generator.",
       "unblocks": "A fair three-way generator test",
       "done": true
+    },
+    {
+      "id": "rd-topup",
+      "title": "Retro Diffusion: add about $1–5 of prepaid balance, or skip it",
+      "detail": "The API won't use the 50 free credits for any model, RD Lite included (the cost check says 'blocked'); they seem to work only in its web app. RD Lite costs $0.05 per image, so 5 characters is about $0.25.",
+      "unblocks": "The Retro Diffusion column of the comparison"
     }
   ],
   "phases": [
@@ -220,8 +226,8 @@
             },
             {
               "title": "Retro Diffusion RD Lite test",
-              "state": "doing",
-              "note": "free credits; fills the comparison sheet"
+              "state": "you",
+              "note": "blocked: needs a small prepaid balance"
             }
           ]
         },
@@ -420,8 +426,8 @@
       "role": "Art",
       "owns": "Art direction, pixel art, generator pipeline",
       "reviewer": "Director",
-      "now": "Retro Diffusion RD Lite test",
-      "active": true
+      "now": "Waiting: Retro Diffusion balance",
+      "active": false
     },
     {
       "role": "Design",
@@ -554,6 +560,11 @@
       "at": "2026-12-18T13:08:44+00:00",
       "text": "Director approved the round-3 character direction; Retro Diffusion RD Lite test started",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T13:09:14+00:00",
+      "text": "RD Lite test blocked: the API won't use the free credits (cost check 'blocked'); nothing spent",
+      "who": "Art"
     }
   ]
 }
