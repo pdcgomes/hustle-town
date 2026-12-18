@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:24:54+00:00",
+  "updated": "2026-12-18T13:25:27+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -50,7 +50,7 @@
     }
   ],
   "now": {
-    "doing": "Contract review by a reviewer agent (asked from the board)",
+    "doing": "Two reviews asked from the board: the contracts and the economy",
     "detail": "Checking the data files against the contracts, whether the engine API can run them, fair simultaneous resolution, the visibility rule and the network fit.",
     "waiting": "Retro Diffusion balance, the economy, the writing and the network questions.",
     "next": "At most 4 contract decisions for you, then lock and start M1."
@@ -74,7 +74,7 @@
     {
       "id": "review-economy",
       "title": "Review the economy",
-      "detail": "Wins in weeks 12–16 by strategy, crypto is high variance, autopilot never wins. Risks: late career snowball, gentle burnout.",
+      "detail": "Asked the agent: a balance reviewer is testing the career snowball, burnout, travel, goal cards, sabotage and deal payoff, and game length. You will get at most 3 decisions to make.",
       "unblocks": "The balance baseline"
     },
     {
@@ -177,8 +177,8 @@
           "items": [
             {
               "title": "Economy data and model",
-              "state": "you",
-              "note": "review"
+              "state": "doing",
+              "note": "balance review in progress"
             },
             {
               "title": "Merge location text and event modifiers into the data",
@@ -463,7 +463,7 @@
       "role": "Reviewer",
       "owns": "Independent technical review",
       "reviewer": "Director",
-      "now": "Contract review",
+      "now": "Contract review and economy balance review",
       "active": true
     }
   ],
@@ -576,6 +576,11 @@
     {
       "at": "2026-12-18T13:24:54+00:00",
       "text": "First board button press arrived as a comment: 'Ask the agent' on the contract review; reviewer agent started",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T13:25:27+00:00",
+      "text": "Second board button press: 'Ask the agent' on the economy; balance reviewer started",
       "who": "Co-Producer"
     }
   ]
