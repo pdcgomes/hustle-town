@@ -4,7 +4,8 @@ import type { Ix } from './ix';
 import { chance, pickIndex, type Rng } from './rng';
 import type { EventBody, GameEvent, GameState, PlayerState } from './types';
 
-export interface Ctx { c: Content; ix: Ix; s: GameState; ev: GameEvent[]; salt: string; dry: boolean }
+export interface Ctx { c: Content; ix: Ix; s: GameState; ev: GameEvent[]; salt: string; dry: boolean;
+  /** True while the week end runs: flags set now count their `weeks` from the next week. */ closing?: boolean }
 
 export function emit(ctx: Ctx, body: EventBody, p?: string, hour?: number): void {
   const e = { week: ctx.s.week, ...(hour !== undefined ? { hour } : {}), ...(p !== undefined ? { p } : {}), ...body };
@@ -67,7 +68,7 @@ export function applyEffects(ctx: Ctx, pl: PlayerState, effects: Effect[], src: 
       if (k >= 0) { pl.items.splice(k, 1); emit(ctx, { e: 'item', item: e.takeItem, gained: false }, pl.id, hour); }
     } else if ('setFlag' in e) {
       if (e.value === false) delete pl.flags[e.setFlag];
-      else pl.flags[e.setFlag] = e.weeks === undefined ? 0 : ctx.s.week + e.weeks - 1;
+      else pl.flags[e.setFlag] = e.weeks === undefined ? 0 : ctx.s.week + e.weeks - (ctx.closing ? 0 : 1);
     } else if ('roll' in e) {
       if (ctx.dry) continue;
       const k = pickIndex(r, e.roll.map((o) => o.weight));

@@ -50,6 +50,12 @@ export const holdsAll = (ix: Ix, s: GameState, p: PlayerState, cs: Condition[] |
 /** 0..10000 progress toward one condition (engine-api §Goal progress). */
 export function condScore(ix: Ix, s: GameState, p: PlayerState, c: Condition): number {
   if (holds(ix, s, p, c)) return 10000;
+  if ('stat' in c && c.lte !== undefined && c.gte !== undefined) {
+    // a range [gte, lte]: inside = 10000 (handled above); below → distance to gte; above → 10000 minus the overshoot relative to lte
+    const v = statValue(ix, s, p, c.stat);
+    if (v > c.lte) return Math.max(0, 10000 - tr(((v - c.lte) * 10000) / Math.max(1, c.lte)));
+    return c.gte > 0 ? Math.min(10000, tr((Math.max(0, v) * 10000) / c.gte)) : 0;
+  }
   if ('stat' in c && c.gte !== undefined && c.gte > 0) {
     return Math.min(10000, tr((Math.max(0, statValue(ix, s, p, c.stat)) * 10000) / c.gte));
   }

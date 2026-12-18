@@ -78,6 +78,30 @@ describe('broken fixtures fail with clear messages', () => {
     const m = problems(r);
     expect(m).toMatch(/ghost-a/); expect(m).toMatch(/ghost-b/); expect(m).toMatch(/2 problems/);
   });
+  it('ids sharing the used counters are unique across actions, gigs, courses and interactions', () => {
+    const r = clone(); r.gigs[0].id = r.locations.flatMap((l: any) => l.actions)[0].id;
+    expect(problems(r)).toMatch(/also a action|also a gig/);
+    const r2 = clone(); r2.interactions[0].id = r2.courses[0].id;
+    expect(problems(r2)).toMatch(/share one id space/);
+  });
+  it('built-in action ids are forbidden for gigs, courses and interactions', () => {
+    const r = clone(); r.gigs[0].id = 'work-shift';
+    expect(problems(r)).toMatch(/work-shift is a built-in action id/);
+  });
+  it('Object.prototype names are not ids', () => {
+    const r = clone(); r.items[0].id = 'constructor';
+    expect(problems(r)).toMatch(/constructor is an Object.prototype name/);
+  });
+  it('a world assetPrice may not sit inside a roll', () => {
+    const r = clone(); const asset = r.assets[0].id;
+    const w = r.events.find((e: any) => e.pool === 'world');
+    w.effects = [{ roll: [{ weight: 1, effects: [{ assetPrice: asset, pct: 10 }], text: { spicy: 'x' } }] }];
+    expect(problems(r)).toMatch(/may not put assetPrice inside a roll/);
+  });
+  it('loaded content is deep-frozen', () => {
+    expect(Object.isFrozen(content)).toBe(true);
+    expect(Object.isFrozen(content.locations[0]!.actions[0]!.label)).toBe(true);
+  });
   it('rejects a non-object root and missing files', () => {
     expect(problems(null)).toMatch(/\(root\)|expected object/);
     const r = clone(); delete r.barks;

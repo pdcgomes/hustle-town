@@ -1,0 +1,119 @@
+// Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
+import { content as C } from '@hustle/content';
+import type { ActionDef, Condition, EventDef, Modifiers, Txt } from '@hustle/content';
+import type { GameState, PlanStep } from '@hustle/engine';
+
+export type Mode = 'spicy' | 'mild';
+
+export const tx = (x: Txt | undefined, m: Mode): string => (x ? (m === 'mild' ? x.mild ?? x.spicy : x.spicy) : '');
+/** Client copy: `t(mode, spicy, mild?)`; mild falls back to spicy when the line has no innuendo. */
+export const t = (m: Mode, spicy: string, mild?: string): string => (m === 'mild' ? mild ?? spicy : spicy);
+export const fill = (s: string, vars: Record<string, string>): string => s.replace(/\{(\w+)\}/g, (all, k: string) => vars[k] ?? all);
+
+export const money = (n: number): string => {
+  const s = Math.abs(Math.trunc(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return `${n < 0 ? '-' : ''}$${s}`;
+};
+export const signed = (n: number): string => `${n >= 0 ? '+' : '−'}${Math.abs(n)}`;
+
+const idx = <T extends { id: string }>(l: T[]): Map<string, T> => new Map(l.map((x) => [x.id, x]));
+const actions = new Map<string, { a: ActionDef; at: string }>();
+for (const l of C.locations) for (const a of l.actions) actions.set(a.id, { a, at: l.id });
+export const IX = {
+  loc: idx(C.locations), job: idx(C.jobs), gig: idx(C.gigs), course: idx(C.courses), item: idx(C.items),
+  housing: idx(C.housing), asset: idx(C.assets), event: idx(C.events), goal: idx(C.goals), inter: idx(C.interactions),
+  action: actions,
+};
+export const cfg = C.config;
+
+export const locName = (id: string, m: Mode): string => tx(IX.loc.get(id)?.name, m) || id;
+export const jobTitle = (id: string, m: Mode): string => tx(IX.job.get(id)?.title, m) || id;
+export const itemName = (id: string, m: Mode): string => tx(IX.item.get(id)?.name, m) || id;
+export const courseName = (id: string, m: Mode): string => tx(IX.course.get(id)?.name, m) || id;
+export const housingName = (id: string, m: Mode): string => tx(IX.housing.get(id)?.name, m) || id;
+export const assetName = (id: string, m: Mode): string => tx(IX.asset.get(id)?.name, m) || id;
+export const goalName = (id: string, m: Mode): string => tx(IX.goal.get(id)?.name, m) || id;
+
+const STAT_NAME: Record<string, string> = {
+  cash: 'Cash', savings: 'Savings', vibes: 'Vibes', clout: 'Clout', experience: 'Experience',
+  education: 'Courses done', career: 'Career tier', netWorth: 'Net worth',
+};
+export const statName = (s: string): string => STAT_NAME[s] ?? s;
+
+export function describeCond(c: Condition, m: Mode): string {
+  if ('stat' in c) {
+    const isMoney = ['cash', 'savings', 'netWorth'].includes(c.stat);
+    const f = (n: number) => (isMoney ? money(n) : String(n));
+    if (c.gte !== undefined && c.lte !== undefined) return `${statName(c.stat)} ${f(c.gte)}–${f(c.lte)}`;
+    if (c.gte !== undefined) return `${statName(c.stat)} ${f(c.gte)}+`;
+    return `${statName(c.stat)} at most ${f(c.lte ?? 0)}`;
+  }
+  if ('hasItem' in c) return `Own ${itemName(c.hasItem, m)}`;
+  if ('lacksItem' in c) return `Don't own ${itemName(c.lacksItem, m)}`;
+  if ('completedCourse' in c) return `Finish ${courseName(c.completedCourse, m)}`;
+  if ('housingTierGte' in c) {
+    const h = C.housing.find((x) => x.tier === c.housingTierGte);
+    return h ? `Live somewhere like ${housingName(h.id, m)} or better` : `Housing tier ${c.housingTierGte}+`;
+  }
+  if ('housingIs' in c) return `Live in ${housingName(c.housingIs, m)}`;
+  if ('flag' in c) return c.is === false ? `Not "${c.flag}"` : `Has "${c.flag}"`;
+  if ('any' in c) return c.any.map((x) => describeCond(x, m)).join(' or ');
+  return c.all.map((x) => describeCond(x, m)).join(' and ');
+}
+export const describeConds = (cs: Condition[] | undefined, m: Mode): string => (cs ?? []).map((c) => describeCond(c, m)).join(', ');
+
+export function describeMods(mod: Modifiers, m: Mode): string {
+  const out: string[] = [];
+  const sg = (n: number) => `${n > 0 ? '+' : ''}${n}%`;
+  if (mod.rentPct) out.push(`Rent ${sg(mod.rentPct)}`);
+  if (mod.wagePct) out.push(`${mod.wageJobs ? mod.wageJobs.map((j) => jobTitle(j, m)).join(', ') : 'Shift'} pay ${sg(mod.wagePct)}`);
+  if (mod.gigPayPct) out.push(`Gig pay ${sg(mod.gigPayPct)}`);
+  if (mod.gigsOff) out.push('Gigs are off');
+  if (mod.closed?.length) out.push(`Closed: ${mod.closed.map((l) => locName(l, m)).join(', ')}`);
+  if (mod.blockedTags?.length) out.push(`No ${mod.blockedTags.join('/')} actions`);
+  if (mod.hoursDelta) out.push(`${signed(mod.hoursDelta)} hours a week`);
+  if (mod.vibesPerWeek) out.push(`${signed(mod.vibesPerWeek)} vibes a week`);
+  return out.join(' · ');
+}
+
+const WHY: Record<string, string> = {
+  invalid: "That didn't make sense here", closed: 'Closed', limit: 'Weekly limit hit', unqualified: 'Not qualified',
+  'job-full': 'No openings', broke: "Can't afford it", 'no-time': 'Out of hours',
+};
+export const whyText = (why: string): string => WHY[why] ?? why;
+
+/** One-line label for a plan step (also used in the story log). */
+export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string = (id) => id): string {
+  if (step.do === 'go') return `Go to ${locName(step.to, m)}`;
+  if (step.do === 'interact') return `${tx(IX.inter.get(step.interaction)?.label, m)} (${names(step.target)})`;
+  const arg = step.arg ?? '';
+  switch (step.action) {
+    case 'work-shift': return 'Work a shift';
+    case 'apply-job': return `Apply: ${jobTitle(arg, m)}`;
+    case 'take-class': return `Class: ${courseName(arg, m)}`;
+    case 'buy-item': return `Buy ${itemName(arg, m)}`;
+    case 'sell-item': return `Pawn ${itemName(arg, m)}`;
+    case 'deposit': return `Deposit ${money(step.qty ?? 0)}`;
+    case 'withdraw': return `Withdraw ${money(step.qty ?? 0)}`;
+    case 'trade-asset': return (step.qty ?? 0) >= 0 ? `Buy ${step.qty} ${assetName(arg, m)}` : `Sell ${-(step.qty ?? 0)} ${assetName(arg, m)}`;
+    case 'move-in': return `Move to ${housingName(arg, m)}`;
+    case 'gig': return `Gig: ${tx(IX.gig.get(arg)?.label, m)}`;
+    default: return tx(IX.action.get(step.action)?.a.label, m) || step.action;
+  }
+}
+
+const ARG_TAG: Record<string, string> = {
+  'apply-job': 'job', 'take-class': 'course', 'buy-item': 'item', 'sell-item': 'item', 'move-in': 'housing', gig: 'gig', 'trade-asset': 'asset',
+};
+/** Reference tag for a step: `action:work-shift job:barista`. */
+export function stepRef(step: PlanStep): string {
+  if (step.do === 'go') return `go to:${step.to}`;
+  if (step.do === 'interact') return `interact:${step.interaction} target:${step.target}`;
+  return `action:${step.action}${step.arg ? ` ${ARG_TAG[step.action] ?? 'arg'}:${step.arg}` : ''}`;
+}
+
+export function eventText(e: EventDef, m: Mode): { head: string; body: string } {
+  return { head: tx(e.headline, m), body: tx(e.body, m) };
+}
+
+export const playerName = (s: GameState, id: string): string => s.players.find((p) => p.id === id)?.name ?? id;

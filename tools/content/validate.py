@@ -96,6 +96,18 @@ def ids_of(f):
 
 LOC, JOB, GIG, CRS, ITEM, HOUSE, ASSET, EVT, GOAL, INTER = (ids_of(f) for f in
     ['locations', 'jobs', 'gigs', 'courses', 'items', 'housing', 'assets', 'events', 'goals', 'interactions'])
+# ids sharing the engine's per-week `used` counters are one id space; none may be a built-in or an Object.prototype name
+_claimed = {}
+for _kind, _ids in [('action', [a.get('id') for l in LOC.values() for a in l.get('actions', []) if isinstance(a, dict)]),
+                    ('gig', list(GIG)), ('course', list(CRS)), ('interaction', list(INTER))]:
+    for _id in _ids:
+        if _kind != 'action' and _id in BUILTINS: err(f'{_kind}.{_id}', f'{_id} is a built-in action id')
+        if _id in _claimed and _claimed[_id] != _kind: err(f'{_kind}.{_id}', f'id {_id} is also a {_claimed[_id]} (actions, gigs, courses and interactions share one id space)')
+        _claimed[_id] = _kind
+JS_PROTO = {'constructor', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable', 'toLocaleString', '__proto__',
+            '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__'}
+for _id in list(_claimed) + [e.get('pool') for e in EVT.values()]:
+    if _id in JS_PROTO: err('ids', f'{_id} is an Object.prototype name')
 POOLS_WITH_EVENTS = {e.get('pool') for e in EVT.values()}
 POOLS_DRAWN = {'world'}                       # engine draws one world event per week
 POOLS_REFERENCED = set()
@@ -293,6 +305,13 @@ for eid, e in EVT.items():
     if e.get('target') not in TARGETS: err(w, f'unknown target {e.get("target")}')
     if e.get('pool') != 'world' and e.get('target') != 'drawer': err(w, 'non-world events target the drawer')
     if e.get('pool') == 'world' and e.get('target') == 'drawer': err(w, 'world events have no drawer')
+    if e.get('pool') == 'world':
+        def _in_roll(effs, nested):
+            for x in effs if isinstance(effs, list) else []:
+                if isinstance(x, dict) and ('assetPrice' in x and nested): return True
+                if isinstance(x, dict) and 'roll' in x and any(_in_roll(o.get('effects'), True) for o in x['roll'] if isinstance(o, dict)): return True
+            return False
+        if _in_roll(e.get('effects'), False): err(w, 'world events may not put assetPrice inside a roll')
     conds(f'{w}.requires', e.get('requires', [])); effects(f'{w}.effects', e.get('effects', []))
     if 'modifiers' in e:
         if e.get('pool') != 'world': err(w, 'only world events carry modifiers')

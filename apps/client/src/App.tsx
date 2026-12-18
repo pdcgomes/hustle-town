@@ -1,0 +1,122 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { priority } from '@hustle/engine';
+import type { PlanStep } from '@hustle/engine';
+import { Btn, Dialog, ModeCtx, Seg } from './ui';
+import { Setup, type ResumeInfo } from './screens/Setup';
+import { Pass } from './screens/Pass';
+import { Draft } from './screens/Draft';
+import { Plan } from './screens/Plan';
+import { Resolve } from './screens/Resolve';
+import { Board } from './screens/Board';
+import { Over } from './screens/Over';
+import { Rejected, fromJson, newSession, play, playerOf, routeOf, toJson, type Session, type Setup as SetupT } from './session';
+import { bark } from './story';
+import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
+import { BUILD_ID, hitTest } from './refs';
+import { cfg, type Mode } from './text';
+
+type Stage = 'story' | 'board';
+
+export function App({ initial }: { initial: Bundle }) {
+  const boot = useMemo(() => {
+    const json = initial.save ?? loadSave();
+    const s = json ? fromJson(json) : null;
+    return { saved: s, fromHot: !!initial.save && !!s && s.state.phase !== 'game-over' };
+  }, [initial]);
+  const [saved, setSaved] = useState<Session | null>(boot.saved);
+  const [sess, setSess] = useState<Session | null>(boot.fromHot ? boot.saved : null);
+  const [mode, setModeState] = useState<Mode>(initial.prefs?.mode ?? loadPrefs().mode);
+  const [unlocked, setUnlocked] = useState<string>('');
+  const [stage, setStage] = useState<Stage>(boot.saved?.state.phase === 'game-over' ? 'board' : 'story');
+  const [draft, setDraft] = useState<{ key: string; plan: PlanStep[] }>(initial.draft ?? loadDraft() ?? { key: '', plan: [] });
+  const [error, setError] = useState<string | null>(null);
+  const [replace, setReplace] = useState<SetupT | null>(null);
+
+  // hot-republish snapshot always reads the latest values
+  const latest = useRef<Bundle>({});
+  latest.current = { save: sess ? toJson(sess) : saved ? toJson(saved) : null, prefs: { mode }, draft };
+  useEffect(() => { window.claude?.hot?.snapshot?.(() => latest.current); }, []);
+  useEffect(() => {
+    window.__hustle = { hitTest, build: BUILD_ID, state: () => sess?.state, log: () => sess?.log };
+  }, [sess]);
+
+  const setMode = (m: Mode) => { setModeState(m); storePrefs({ mode: m }); };
+  const commit = (s: Session) => { setSess(s); setSaved(s); storeSave(toJson(s)); };
+  const setPlan = (plan: PlanStep[], key: string) => { const d = { key, plan }; setDraft(d); storeDraft(d); };
+
+  const startGame = (setup: SetupT) => {
+    const s = newSession(setup);
+    setReplace(null); setError(null); setUnlocked(''); setStage('story');
+    setPlan([], '');
+    commit(s);
+  };
+  const tryStart = (setup: SetupT) => (saved && saved.state.phase !== 'game-over' ? setReplace(setup) : startGame(setup));
+
+  const route = sess ? routeOf(sess.state) : null;
+  const state = sess?.state;
+  const key = route ? `${route.kind}:${'who' in route ? route.who : ''}:${state!.week}` : '';
+  const isUnlocked = unlocked === key;
+
+  const resumeInfo: ResumeInfo | null = saved
+    ? { week: saved.state.week, phase: saved.state.phase, names: saved.state.players.map((p) => p.name), over: saved.state.phase === 'game-over' }
+    : null;
+
+  const act = (fn: () => Session) => {
+    try { commit(fn()); setError(null); } catch (e) { setError(e instanceof Rejected ? e.message : String(e)); }
+  };
+
+  let body;
+  if (!sess || !state || !route) {
+    body = <Setup onStart={tryStart} resume={resumeInfo} onMode={setMode}
+      onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
+  } else if (route.kind === 'draft') {
+    const me = playerOf(state, route.who);
+    body = isUnlocked
+      ? <Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} />
+      : <Pass who={me.name} why={`Pick your ${cfg.goalKeep} life goals. They stay secret until the end.`}
+          bark={me.id === state.players.find((p) => !p.bot)?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} />;
+  } else if (route.kind === 'plan') {
+    const me = playerOf(state, route.who);
+    const plan = draft.key === key ? draft.plan : [];
+    body = isUnlocked
+      ? <Plan state={state} me={me} plan={plan} setPlan={(p) => setPlan(p, key)} error={error}
+          onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
+      : <Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} />;
+  } else if (route.kind === 'weekEnd') {
+    const nextHuman = priority(state, state.week + 1).find((p) => !p.bot);
+    body = stage === 'story'
+      ? <Resolve state={state} events={sess.events} onNext={() => setStage('board')} />
+      : <main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
+          <Board state={state} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })} />
+          <Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read the week</Btn>
+        </main>;
+  } else {
+    body = stage === 'story'
+      ? <Resolve state={state} events={sess.events} over onNext={() => setStage('board')} />
+      : <Over state={state} events={sess.events} onStory={() => setStage('story')} onNew={() => setSess(null)} />;
+  }
+
+  return (
+    <ModeCtx.Provider value={mode}>
+      <div className="app" data-ref="app" data-variant={mode} data-build={BUILD_ID}>
+        <header className="bar-top" data-ref="header">
+          <b className="logo" data-ref="logo">Hustle Town</b>
+          <div className="spacer" />
+          <Seg dataRef="toggle:text-mode-header" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={setMode} />
+          {sess && <Btn dataRef="button:menu-new-game" onClick={() => setSess(null)}>New game</Btn>}
+        </header>
+        {body}
+        <footer className="foot" data-ref="footer">build {BUILD_ID}</footer>
+        {replace && (
+          <Dialog dataRef="replace-game" title="Replace the game in progress?">
+            <p>Starting a new game overwrites the saved one. The old one is gone for good.</p>
+            <div className="row">
+              <Btn dataRef="button:cancel" onClick={() => setReplace(null)}>Keep old game</Btn>
+              <Btn dataRef="button:replace" kind="danger" onClick={() => startGame(replace)}>Start new game</Btn>
+            </div>
+          </Dialog>
+        )}
+      </div>
+    </ModeCtx.Provider>
+  );
+}

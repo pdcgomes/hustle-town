@@ -21,6 +21,10 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object
 const isStr = (x: unknown): x is string => typeof x === 'string' && x.length > 0;
 const DEAL_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SALT = /^[0-9a-f]{16}$/;
+const PLAYER_ID = /^[A-Za-z0-9_-]{1,32}$/;
+/** Ids that can never be seats: names living on Object.prototype (`constructor`, `__proto__`, …) and the viewer 'spectator'. */
+const reserved = (id: string): boolean => id === 'spectator' || id in Object.prototype;
+const has = (o: object, k: string): boolean => Object.hasOwn(o, k);
 
 // ---------------------------------------------------------------- creation
 function offerFor(c: Content, goalOffer: number, goalKeep: number, seed: string, p: string): Id[] {
@@ -50,7 +54,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (config.goalOffer > c.goals.length || config.goalKeep > config.goalOffer) throw new Error('bad goalOffer/goalKeep');
   const ids = new Set<string>();
   const players: PlayerState[] = opts.players.map((o) => {
-    if (!isStr(o.id) || o.id.includes('|') || ids.has(o.id)) throw new Error(`bad or duplicate player id ${String(o.id)}`);
+    if (!isStr(o.id) || !PLAYER_ID.test(o.id) || reserved(o.id) || ids.has(o.id)) throw new Error(`bad or duplicate player id ${String(o.id)}`);
     ids.add(o.id);
     return {
       id: o.id, name: o.name, avatar: o.avatar, ...(o.bot ? { bot: o.bot } : {}),
@@ -137,10 +141,10 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
       if (bad) return bad;
       if (!seat(x.p)) return e('player', 'not seated');
       if (state.mode === 'sequential') {
-        if (state.pending.plans[x.p]) return e('rule', 'already played this week');
+        if (has(state.pending.plans, x.p)) return e('rule', 'already played this week');
         for (const q of priority(state)) {
           if (q.id === x.p) break;
-          if (!state.pending.plans[q.id] && !q.bot) return e('rule', `${q.id} goes first`);
+          if (!has(state.pending.plans, q.id) && !q.bot) return e('rule', `${q.id} goes first`);
         }
       }
       return null;
@@ -196,24 +200,26 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
       emit(ctx, { e: 'deal-answered', deal: cmd.deal, accept: cmd.accept }, cmd.p);
       break;
     }
-    case 'submit-plan':
-      if (s.mode === 'simultaneous') s.pending.plans[cmd.p] = cmd.plan;
+    case 'submit-plan': {
+      const plan = clone(cmd.plan); // never keep a reference to the caller's array
+      if (s.mode === 'simultaneous') s.pending.plans[cmd.p] = plan;
       else {
         ctx.salt = derivedSalt(s);
         for (const q of priority(s)) {
           if (q.id === cmd.p) break;
-          if (!s.pending.plans[q.id]) playBot(ctx, q);
+          if (!has(s.pending.plans, q.id)) playBot(ctx, q);
         }
-        s.pending.plans[cmd.p] = cmd.plan;
-        runPlans(ctx, new Map([[cmd.p, cmd.plan]]));
+        s.pending.plans[cmd.p] = plan;
+        runPlans(ctx, new Map([[cmd.p, plan]]));
       }
       break;
+    }
     case 'close-week':
       if (s.mode === 'simultaneous') {
         ctx.salt = cmd.salt as string;
         const plans = new Map<string, PlanStep[]>();
         for (const q of priority(s)) {
-          const stored = s.pending.plans[q.id];
+          const stored = has(s.pending.plans, q.id) ? s.pending.plans[q.id] : undefined;
           const plan = stored ?? botPlan(s, q.id, q.bot ?? 'autopilot', c, ctx.salt);
           s.pending.plans[q.id] = plan;
           plans.set(q.id, plan);
@@ -221,7 +227,7 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
         runPlans(ctx, plans);
       } else {
         ctx.salt = derivedSaltFor(s.seed, s.week);
-        for (const q of priority(s)) if (!s.pending.plans[q.id]) playBot(ctx, q);
+        for (const q of priority(s)) if (!has(s.pending.plans, q.id)) playBot(ctx, q);
       }
       weekEnd(ctx);
       break;
@@ -250,7 +256,7 @@ function playBot(ctx: Ctx, q: PlayerState): void {
 export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Content = bundled): PlanPreview {
   const me0 = state.players.find((q) => q.id === p);
   if (!me0) throw new Error(`unknown player ${p}`);
-  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash };
+  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash, gigPay: 'base' };
   const s = clone(state);
   const ctx: Ctx = { c, ix: ixOf(c), s, ev: [], salt: '', dry: true };
   const me = s.players.find((q) => q.id === p) as PlayerState;
@@ -263,7 +269,7 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
       clock += out.hours;
     } else steps.push({ i, startHour: clock, hours: 0, travel: 0, at: me.location, cashAfter: me.stats.cash, fail: out.why });
   });
-  return { valid: true, steps, hoursUsed: clock, hoursLeft: me.hours - clock, cashAfter: me.stats.cash };
+  return { valid: true, steps, hoursUsed: clock, hoursLeft: me.hours - clock, cashAfter: me.stats.cash, gigPay: 'base' };
 }
 
 /** Steps that would succeed for p standing at `at` with `hourUsed` hours spent (state as it is now). */
@@ -310,13 +316,15 @@ export function legalSteps(state: GameState, p: string, at: Id, hourUsed: number
 // ---------------------------------------------------------------- views
 export function viewFor(state: GameState, viewer: string): PlayerView {
   const over = state.phase === 'game-over';
+  const planning = state.phase === 'planning';
   const v = clone(state) as unknown as PlayerView;
   v.players = v.players.map((p) => {
     if (over || p.id === viewer) return p;
     const { offered: _o, goals: _g, met: _m, ...rest } = p as PlayerState;
     return rest;
   });
-  if (!over) v.pending.plans = viewer in v.pending.plans ? { [viewer]: v.pending.plans[viewer] as PlanStep[] } : {};
+  // plans are hidden only while the week is open (contract: "until WeekClosed")
+  if (planning) v.pending.plans = has(v.pending.plans, viewer) ? { [viewer]: v.pending.plans[viewer] as PlanStep[] } : {};
   return v;
 }
 export function eventsFor(events: GameEvent[], viewer: string): GameEvent[] {

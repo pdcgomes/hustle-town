@@ -78,7 +78,9 @@ function worldEvent(ctx: Ctx): void {
   if (!ev) return;
   emit(ctx, { e: 'world-event', event: ev.id });
   if (ev.modifiers) s.world.active.push({ event: ev.id, until: s.week + (ev.durationWeeks ?? 1) });
+  // a world assetPrice moves the market once, before targeting, whether or not anyone is hit
   const once = new Set<object>();
+  for (const e of ev.effects) if ('assetPrice' in e) { once.add(e); applyAssetPrice(ctx, e.assetPrice, e.pct); }
   for (const p of pickTargets(ctx, ev)) {
     applyEffects(ctx, p, ev.effects, ev.id, rng(s.seed, ctx.salt, s.week, 'event', p.id, ev.id), undefined, once);
   }
@@ -89,6 +91,7 @@ export function weekEnd(ctx: Ctx): void {
   const { s, ix, c } = ctx;
   const w = s.week;
   const order = priority(s);
+  ctx.closing = true;
 
   settleDeals(ctx); // 1
 
@@ -124,8 +127,9 @@ export function weekEnd(ctx: Ctx): void {
   for (const p of order) {
     if (!p.job) { p.idleWeeks = 0; continue; }
     const job = ix.job.get(p.job);
-    const idle = (p.used['work-shift'] ?? 0) === 0 && !(job && closed.has(job.location));
-    p.idleWeeks = idle ? p.idleWeeks + 1 : 0;
+    if ((p.used['work-shift'] ?? 0) > 0) p.idleWeeks = 0;
+    else if (job && closed.has(job.location)) continue; // closed week: excused (neither counts nor resets)
+    else p.idleWeeks += 1;
     if (p.idleWeeks >= 2) {
       const slot = s.jobs[p.job];
       if (slot) slot.filled = slot.filled.filter((x) => x !== p.id);
@@ -172,8 +176,6 @@ export function weekEnd(ctx: Ctx): void {
 
   for (const p of order) { // 10
     for (const [f, until] of Object.entries(p.flags)) if (until === w) delete p.flags[f];
-    const low = p.stats.vibes < s.config.burnoutThreshold;
-    if (low !== p.burnout) emit(ctx, { e: 'burnout', on: low }, p.id);
   }
 
   for (const p of order) { // 11
@@ -212,7 +214,11 @@ export function weekEnd(ctx: Ctx): void {
     }
   }
 
-  const nw: Record<string, number> = {}; // 13
+  for (const p of order) { // 13: after the underdog bonus, so it never announces a burnout that won't happen
+    const low = p.stats.vibes < s.config.burnoutThreshold;
+    if (low !== p.burnout) emit(ctx, { e: 'burnout', on: low }, p.id);
+  }
+  const nw: Record<string, number> = {};
   for (const p of s.players) nw[p.id] = netWorth(ix, s, p);
   emit(ctx, { e: 'week-summary', netWorth: nw });
   s.phase = winners.length ? 'game-over' : 'week-end';

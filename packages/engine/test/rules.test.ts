@@ -93,7 +93,7 @@ describe('week end', () => {
     r = weekC(c, r.state, idle(A, B), 2);
     expect(r.state.assets['gourd-coin']!.price).toBe(2); // floor
   });
-  it('idle jobs: two weeks without a shift → fired; closed week excuses; a shift resets', () => {
+  it('idle jobs: two weeks without a shift → fired; a closed week is excused (no count, no reset); a shift resets', () => {
     let s = edit(started(2), (x) => { player(x, A).job = 'fry-cook'; x.jobs['fry-cook']!.filled = [A]; });
     const q = variant(world(wev({ id: 'quiet' })));
     let r = weekC(q, s, idle(A, B));
@@ -103,10 +103,12 @@ describe('week end', () => {
     expect(player(r.state, A).job).toBeUndefined();
     expect(r.state.jobs['fry-cook']!.filled).toEqual([]);
     expect(evs(r.events, 'fired')).toMatchObject([{ p: A, job: 'fry-cook' }]);
-    // closed → excused and reset
+    // closed → excused: neither counts nor resets
+    const closedC = variant((x: any) => { world(wev({ id: 'quiet' }))(x); x.events.push(wev({ id: 'ai-replaced-burger-flippers', pool: 'unused', durationWeeks: 3, modifiers: { closed: [C.jobs.find((j) => j.id === 'fry-cook')!.location] } })); });
     s = edit(s, (x) => { player(x, A).idleWeeks = 1; x.world.active.push({ event: 'ai-replaced-burger-flippers', until: 1 }); });
-    r = weekC(q, s, idle(A, B));
-    expect(player(r.state, A).idleWeeks).toBe(0);
+    r = weekC(closedC, s, idle(A, B));
+    expect(player(r.state, A).idleWeeks).toBe(1);
+    expect(player(r.state, A).job).toBe('fry-cook');
     // working resets
     s = edit(s, (x) => { player(x, A).idleWeeks = 1; x.world.active = []; });
     r = weekC(q, s, { [A]: [act('work-shift')], [B]: [] });
@@ -363,5 +365,46 @@ describe('next-week', () => {
     r = runC(q, r.state, { t: 'next-week' });
     expect(r.state).toMatchObject({ week: 2, phase: 'planning', pending: { plans: {}, deals: [] } });
     expect(player(r.state, A)).toMatchObject({ used: {}, burnout: true, hours: 60 });
+  });
+});
+
+describe('v0.3.1 rule clarifications', () => {
+  const wk = (o: any) => ({ id: 'flagger', pool: 'world', weight: 1, headline: { spicy: 'h' }, body: { spicy: 'b' }, target: 'all', effects: [{ setFlag: 'wf', weeks: 1 }], ...o });
+  it('a weeks:1 flag set by a week-end event holds through the NEXT week, then expires', () => {
+    const c = variant((x: any) => {
+      x.events = [...x.events.filter((e: any) => e.pool !== 'world'), wk({})];
+    });
+    let r = weekC(c, started(2), idle(A, B));
+    expect(player(r.state, A).flags.wf).toBe(2); // set at the end of week 1 → holds through week 2
+    r = runC(c, r.state, { t: 'next-week' });
+    expect(player(r.state, A).flags.wf).toBe(2); // still on during week 2 planning
+  });
+  it('a weeks:1 flag set during planning (a step) still holds through that week', () => {
+    const c = variant((x: any) => {
+      x.locations.find((l: any) => l.actions.length).actions[0] = { ...x.locations.find((l: any) => l.actions.length).actions[0], id: 'flag-act', cost: 0, hours: 1, requires: [], effects: [{ setFlag: 'wf', weeks: 1 }] };
+    });
+    const l = c.locations.find((q) => q.actions.some((a) => a.id === 'flag-act'))!;
+    let s = edit(started(2), (x) => { player(x, A).location = l.id; });
+    const r = weekC(c, s, { [A]: [act('flag-act')], [B]: [] });
+    expect(player(r.state, A).flags.wf).toBeUndefined(); // set in week 1, expires at the end of week 1
+  });
+  it('the burnout event is decided after the underdog bonus', () => {
+    const s = edit(started(2, { config: { underdogCash: 0, underdogVibes: 30, personalEventPct: 0 } }), (x) => {
+      player(x, A).stats.vibes = 25; player(x, A).burnout = false; // goes under the threshold, but underdog lifts it back
+      player(x, B).stats.vibes = 80;
+      player(x, A).goals = player(x, A).goals.slice(0, 1);
+    });
+    const r = weekC(C, s, idle(A, B));
+    expect(player(r.state, A).stats.vibes).toBeGreaterThanOrEqual(r.state.config.burnoutThreshold);
+    expect(evs(r.events, 'burnout').filter((e) => e.p === A)).toEqual([]);
+  });
+  it('a gte+lte stat condition scores 100% inside the range, and by distance outside it', () => {
+    const c = variant((x: any) => { x.goals[0].target = [{ stat: 'cash', gte: 100, lte: 200 }]; });
+    const g = c.goals[0]!.id;
+    const at = (cash: number) => { const s = edit(started(2), (x) => { player(x, A).goals = [g]; player(x, A).stats.cash = cash; }); return scores(s, c).find((r) => r.p === A)!.points; };
+    expect(at(150)).toBe(10000);
+    expect(at(50)).toBe(5000);   // below: 50/100
+    expect(at(300)).toBe(5000);  // above: 10000 − (300−200)/200
+    expect(at(1000)).toBe(0);    // far above clamps at 0
   });
 });

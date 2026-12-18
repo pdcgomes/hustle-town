@@ -83,7 +83,11 @@ export interface StepPreview {
   at: Id; // where the player stands after this step
   fail?: Why; rolls?: Odds[][];
 }
-export interface PlanPreview { valid: boolean; steps: StepPreview[]; hoursUsed: number; hoursLeft: number; cashAfter: number }
+export interface PlanPreview {
+  valid: boolean; steps: StepPreview[]; hoursUsed: number; hoursLeft: number; cashAfter: number;
+  /** How gigs are valued in `cashAfter`: always the base pay (a 100% surge); the surge odds are in `rolls`. Other random gains are excluded. */
+  gigPay: 'base';
+}
 
 export type PlayerView = Omit<GameState, 'players' | 'pending'> & {
   players: (Omit<PlayerState, 'offered' | 'goals' | 'met'> & Partial<Pick<PlayerState, 'offered' | 'goals' | 'met'>>)[];

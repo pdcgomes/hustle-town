@@ -1,0 +1,74 @@
+// Plan-builder helpers: candidate steps from the engine's legalSteps, annotated with previewPlan.
+import { content } from '@hustle/content';
+import { legalSteps, previewPlan, scores } from '@hustle/engine';
+import type { GameState, PlanPreview, PlanStep, Why } from '@hustle/engine';
+import { IX } from './text';
+
+export type Group = 'go' | 'work' | 'study' | 'shop' | 'money' | 'home' | 'gigs' | 'here' | 'mischief';
+export const GROUPS: [Group, string][] = [
+  ['go', 'Travel'], ['work', 'Work'], ['study', 'Study'], ['shop', 'Shop'], ['money', 'Money'],
+  ['home', 'Home'], ['gigs', 'Gigs'], ['here', 'Around here'], ['mischief', 'Mischief'],
+];
+
+export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean }
+
+export const groupOf = (s: PlanStep): Group => {
+  if (s.do === 'go') return 'go';
+  if (s.do === 'interact') return 'mischief';
+  switch (s.action) {
+    case 'work-shift': case 'apply-job': return 'work';
+    case 'take-class': return 'study';
+    case 'buy-item': case 'sell-item': return 'shop';
+    case 'deposit': case 'withdraw': case 'trade-asset': return 'money';
+    case 'move-in': return 'home';
+    case 'gig': return 'gigs';
+    default: return 'here';
+  }
+};
+
+export const whereAfter = (state: GameState, who: string, pv: PlanPreview): string =>
+  pv.steps.length ? pv.steps[pv.steps.length - 1]!.at : state.players.find((p) => p.id === who)!.location;
+
+/**
+ * legalSteps judges against start-of-week cash, so a second pass with a fat wallet finds the buys the plan
+ * could afford after earning; previewPlan then flags the ones that still fail. Deposits are synthesised so
+ * their amount follows the plan's predicted cash.
+ */
+export function candidates(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Cand[] {
+  const at = whereAfter(state, who, pv);
+  const used = pv.hoursUsed;
+  const rich: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, stats: { ...p.stats, cash: p.stats.cash + 1_000_000 } } : p)) };
+  const seen = new Set<string>();
+  const out: PlanStep[] = [];
+  const add = (s: PlanStep) => { const k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } };
+  for (const s of legalSteps(state, who, at, used)) if (!(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'))) add(s);
+  for (const s of legalSteps(rich, who, at, used)) if (!(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'))) add(s);
+
+  const loc = IX.loc.get(at);
+  const me = state.players.find((p) => p.id === who)!;
+  if (loc?.services?.includes('bank')) {
+    if (pv.cashAfter > 0) add({ do: 'action', action: 'deposit', qty: pv.cashAfter });
+    if (me.stats.savings > 0) add({ do: 'action', action: 'withdraw', qty: me.stats.savings });
+  }
+  // hired earlier in this very plan: the shift is plannable even though legalSteps can't see it yet
+  const hiredHere = plan.some((s, i) => s.do === 'action' && s.action === 'apply-job' && !pv.steps[i]?.fail && IX.job.get(s.arg ?? '')?.location === at);
+  if (hiredHere) add({ do: 'action', action: 'work-shift' });
+
+  return out.map((step) => {
+    const next = previewPlan(state, who, [...plan, step]);
+    const last = next.steps[next.steps.length - 1];
+    const cand: Cand = {
+      key: JSON.stringify(step), step, group: groupOf(step),
+      hours: last?.hours ?? 0, spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter),
+      ...(last?.fail ? { fail: last.fail } : {}),
+      ...(step.do === 'action' && ['deposit', 'withdraw', 'trade-asset'].includes(step.action) ? { qty: true } : {}),
+    };
+    return cand;
+  }).filter((c) => !(c.fail === 'no-time' || c.fail === 'invalid'));
+}
+
+/** 0..10000 score of one goal for one player, asked of the engine (so no goal maths is duplicated here). */
+export function goalPoints(state: GameState, who: string, goal: string): number {
+  const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
+  return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
+}

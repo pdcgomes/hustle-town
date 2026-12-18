@@ -19,6 +19,15 @@ const QUALIFIERS: Record<string, string[]> = {
 };
 const CLIENT_TRIGGERS = new Set(['game-start', 'player-last']);
 
+/** Freeze a whole value tree so clients handed content (event text, previews) cannot mutate it. */
+function deepFreeze<T>(x: T): T {
+  if (typeof x === 'object' && x !== null && !Object.isFrozen(x)) {
+    Object.freeze(x);
+    for (const v of Object.values(x)) deepFreeze(v);
+  }
+  return x;
+}
+
 /** Validate raw JSON (shape via zod, references via cross-checks). Throws ContentError listing every problem. */
 export function loadContent(raw: unknown): Content {
   const parsed = ContentSchema.safeParse(raw);
@@ -39,6 +48,27 @@ export function loadContent(raw: unknown): Content {
   const ASSET = table('assets', c.assets), EVT = table('events', c.events), GOAL = table('goals', c.goals);
   const INTER = table('interactions', c.interactions);
 
+  // ids that share the engine's per-week `used` counters must be unique across actions, gigs, courses and interactions
+  const usedIds = new Map<string, string>();
+  const claim = (kind: string, id: string) => {
+    if (kind !== 'action' && (BUILTIN_ACTIONS as readonly string[]).includes(id)) err(`${kind}.${id}`, `${id} is a built-in action id`);
+    const other = usedIds.get(id);
+    if (other !== undefined && other !== kind) err(`${kind}.${id}`, `id ${id} is also a ${other} (actions, gigs, courses and interactions share one id space)`);
+    usedIds.set(id, kind);
+  };
+  for (const l of c.locations) for (const a of l.actions) claim('action', a.id);
+  for (const g of c.gigs) claim('gig', g.id);
+  for (const k of c.courses) claim('course', k.id);
+  for (const i of c.interactions) claim('interaction', i.id);
+  // ids and pool/flag names become object keys in game state: never a name that lives on Object.prototype
+  const protoName = (where: string, id: string) => { if (id in Object.prototype) err(where, `${id} is an Object.prototype name`); };
+  for (const [kind, list] of Object.entries({ locations: c.locations, jobs: c.jobs, gigs: c.gigs, courses: c.courses, items: c.items,
+    housing: c.housing, assets: c.assets, events: c.events, goals: c.goals, interactions: c.interactions })) {
+    for (const r of list as { id: string }[]) protoName(`${kind}.${r.id}`, r.id);
+  }
+  for (const l of c.locations) for (const a of l.actions) protoName(`locations.${l.id}.actions.${a.id}`, a.id);
+  for (const e of c.events) protoName(`events.${e.id}.pool`, e.pool);
+
   const poolsWithEvents = new Set(c.events.map((e) => e.pool));
   const poolsDrawn = new Set(['world']);
   const poolsReferenced = new Set<string>();
@@ -58,7 +88,7 @@ export function loadContent(raw: unknown): Content {
   const eff = (w: string, x: Effect): void => {
     if ('giveItem' in x) need(w, x.giveItem, ITEM, 'item');
     else if ('takeItem' in x) need(w, x.takeItem, ITEM, 'item');
-    else if ('setFlag' in x) flagsSet.add(x.setFlag);
+    else if ('setFlag' in x) { flagsSet.add(x.setFlag); protoName(w, x.setFlag); }
     else if ('roll' in x) x.roll.forEach((o, i) => effs(`${w}.roll[${i}].effects`, o.effects));
     else if ('drawEvent' in x) { poolsDrawn.add(x.drawEvent); poolsReferenced.add(x.drawEvent); }
     else if ('assetPrice' in x) need(w, x.assetPrice, ASSET, 'asset');
@@ -135,6 +165,12 @@ export function loadContent(raw: unknown): Content {
     if (e.pool !== 'world' && e.target !== 'drawer') err(w, 'non-world events target the drawer');
     if (e.pool === 'world' && e.target === 'drawer') err(w, 'world events have no drawer');
     conds(`${w}.requires`, e.requires); effs(`${w}.effects`, e.effects);
+    // a world event's assetPrice moves the market once, so it may not sit inside a roll (it would move once per outcome)
+    if (e.pool === 'world') {
+      const inRoll = (l: Effect[], nested: boolean): boolean => l.some((x) =>
+        ('assetPrice' in x && nested) || ('roll' in x && x.roll.some((o) => inRoll(o.effects, true))));
+      if (inRoll(e.effects, false)) err(w, 'world events may not put assetPrice inside a roll');
+    }
     if (e.modifiers) {
       if (e.pool !== 'world') err(w, 'only world events carry modifiers');
       if (e.durationWeeks === undefined) err(w, 'modifiers need durationWeeks');
@@ -181,5 +217,5 @@ export function loadContent(raw: unknown): Content {
   for (const f of [...flagsSet].sort()) if (!flagsRead.has(f)) err('flags', `flag ${f} is set but never read`);
 
   if (errs.length) throw new ContentError(errs);
-  return c;
+  return deepFreeze(c);
 }

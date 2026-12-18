@@ -1,12 +1,14 @@
 # Contract: Game data — v0.3 — locked candidate
 
+> **v0.3.1 clarifications** (wording only, from the engine review): ids sharing the engine's per-week `used` counters are unique across types and never built-in; no id is an `Object.prototype` name; world `assetPrice` may not sit inside a `roll`; stat conditions with both `gte` and `lte` are scored (engine-api §Goal progress); the loader deep-freezes loaded content.
+
 **Owners:** Design (structure), Writing (text). **Consumers:** engine, client, bots, simulator, `tools/content/validate.py`.
 Once locked, any change needs a line in `docs/decisions.md`. Rules (how data is used) live in `engine-api.md`; this doc defines shapes and their meaning.
 
 ## Principles
 - All content is **data**: JSON in `packages/content/data/`, validated at load by zod (`packages/content/src/schema.ts`) and in CI by `python3 tools/content/validate.py`. **Unknown fields are errors.** No game rules hidden in the client.
 - **Integers only.** No fractional numbers anywhere in data. Engine arithmetic: `engine-api.md` §Integer arithmetic.
-- IDs are `kebab-case`, stable, never reused, unique per type. Content action ids are also unique across all locations and never equal a built-in action id.
+- IDs are `kebab-case`, stable, never reused, unique per type. Content **action, gig, course and interaction ids share one id space** (the engine's per-week `used` counters key on them): they are unique across all of those types and across all locations, and never equal a built-in action id. No id, flag or pool name may be an `Object.prototype` name (`constructor`, `toString`, `__proto__`, …). `loadContent` returns deep-frozen content.
 - Player-facing text is a `Txt`. `spicy` is required. `mild` is written only when the joke needs a different turn; readers fall back to `spicy`, so every string has both variants at runtime (the CLAUDE.md rule).
 - `Txt` may contain the placeholders `{player}`, `{target}`, `{amount}`, `{place}`, `{item}`; the engine supplies values in event payloads. No other `{…}`.
 - Vocabulary: **life goals** and **event pools**.
@@ -48,7 +50,7 @@ type Effect =                                      // applied in array order
   | { setFlag: Id; value?: boolean; weeks?: number }  // per player; expires after `weeks` week ends
   | { roll: Outcome[] }                            // weighted pick, see engine-api §Randomness
   | { drawEvent: PoolId; chancePct?: number }      // draw one event for this player; chance default 100
-  | { assetPrice: Id; pct: number }                // world-level: applied once per event, never per target
+  | { assetPrice: Id; pct: number }                // world-level: applied once per event, before targets are chosen, never per target; not allowed inside a `roll` of a world event
   | { say: Txt };                                  // narrator/shopkeeper line
 type Outcome = { weight: number; effects: Effect[]; text: Txt };   // weight ≥ 1
 ```

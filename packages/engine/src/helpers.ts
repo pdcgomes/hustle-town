@@ -7,7 +7,7 @@ import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from './type
 
 /** Seats with no stored plan: `close-week` fills these with botPlan (the room lists them in `botted[]`). */
 export const seatsWithoutPlan = (s: GameState): PlayerId[] =>
-  priority(s).filter((p) => !s.pending.plans[p.id]).map((p) => p.id);
+  priority(s).filter((p) => !Object.hasOwn(s.pending.plans, p.id)).map((p) => p.id);
 /** The salt sequential mode uses for the current week. */
 export const sequentialSalt = (s: GameState): string => derivedSalt(s);
 /** Whose turn it is in sequential mode (first seat in priority order without a played plan), or undefined. */

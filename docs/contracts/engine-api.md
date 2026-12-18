@@ -1,5 +1,7 @@
 # Contract: Engine API — v0.3 — locked candidate
 
+> **v0.3.1 clarifications** (wording only, from the engine review): reserved PlayerIds; plans are cloned and hidden only while planning; deal ids unique per week; `botted[]` defined; a wrong-shape plan is rejected; week-end flags count from next week; burnout check after underdog; closed-week `idleWeeks` excused; `richest`/`poorest` among eligible; world `assetPrice` once before targeting; `gte`+`lte` scoring; RNG slot notes; salt is lowercase hex; preview values gigs at base pay.
+
 **Owner:** Engineering. **Consumers:** client, room server (Durable Object), bots, simulator, tests.
 Data shapes: `game-data.md`. Networking: `docs/network-architecture.md`. Once locked, any change needs a line in `docs/decisions.md`.
 
@@ -25,14 +27,14 @@ viewFor(state, viewer: PlayerId | 'spectator'): PlayerView         // hidden inf
 eventsFor(events: GameEvent[], viewer: PlayerId | 'spectator'): GameEvent[]
 scores(state): { p: PlayerId; met: number; points: number; netWorth: number }[]
 
-hashState(state): string            // canonical JSON (sorted keys, no spaces) → FNV-1a 64, hex
+hashState(state): string            // canonical JSON (keys sorted in UTF-16 code-unit order, no spaces; `-0` → `0`) → FNV-1a 64, hex
 rulesetHash(content): string        // same hash over content; pinned in GameStarted
 serialize(state): string; deserialize(s: string): GameState
 
 botPlan(state, p: PlayerId, level: BotLevel): PlanStep[]           // BotLevel = 'autopilot'|'easy'|'sharp'
 botGoals(state, p: PlayerId): Id[]
 ```
-`PlanPreview` lists each step's start hour, hours, travel, cash after, and predicted failure (assuming nobody else acts), plus roll outcomes as odds, never results.
+`PlanPreview` lists each step's start hour, hours, travel, cash after, and predicted failure (assuming nobody else acts), plus roll outcomes as odds, never results. Cash after values **gigs at base pay** (a 100% surge; the surge odds are in `rolls`) and excludes every other random gain; `PlanPreview.gigPay: 'base'` says so.
 
 ## State
 ```ts
@@ -79,9 +81,10 @@ Presence (`connected`) is not game state; the room tracks it. A saved state is n
 | `{ t:'next-week' }` | week-end | `WeekOpened{week, deadline}` | → planning, week + 1 (§Week start) |
 | `{ t:'set-bot'; p; bot: BotLevel \| null }` | any | `SeatChanged` | Seat played by a bot, or back to its human |
 
-`p` must be a seated player. `cmd-rejected.why`: `phase | player | shape | rule`. `salt` is required in simultaneous mode (16 hex chars, room-generated at close); sequential mode derives it.
+`p` must be a seated player. `cmd-rejected.why`: `phase | player | shape | rule`. `salt` is required in simultaneous mode (16 **lowercase** hex chars, room-generated at close); sequential mode derives it.
+**Player ids.** A `PlayerId` must match `[A-Za-z0-9_-]{1,32}` (clients make 6–32 character ids; the engine only requires 1–32). `createGame` throws on an id that is off-pattern, a duplicate, `spectator` (the viewer name) or any name on `Object.prototype` (`constructor`, `toString`, `valueOf`, `__proto__`, …). The engine never keeps a reference to a command's arrays: `submit-plan` stores a copy.
 
-**Plans.** A plan is at most 64 steps. A plan of the wrong shape counts as missing. At `close-week`, every seat without a valid plan (bots, AFK players) gets `botPlan(state, p, player.bot ?? 'autopilot')`, using that week's salt; the room lists them in `botted[]`.
+**Plans.** A plan is at most 64 steps. A plan of the wrong shape is **rejected** (`cmd-rejected{shape}`): the seat's previous plan, if any, stands. At `close-week`, every seat with no stored plan (bots, AFK players) gets `botPlan(state, p, player.bot ?? 'autopilot')`, using that week's salt. `botted[]` in `WeekClosed` is exactly those seats (the engine's `seatsWithoutPlan` before the close); the room cannot compute it without interpreting commands, so the closing client reports it.
 ```ts
 type PlanStep =
   | { do: 'go'; to: Id }
@@ -120,17 +123,17 @@ Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked 
 1. Open deals lapse. Accepted deals settle in acceptance order (§Deals).
 2. Rent (`+ pct(rent, Σ rentPct)`) → `rent-paid`; housing `vibesPerWeek`; modifier `vibesPerWeek`.
 3. Items: passive `vibesPerWeek`, `cloutPerWeek`; `weeksLeft` ticks, expired items go.
-4. Jobs: `idleWeeks` + 1 if you had a job, worked no shift and its location wasn't closed, else 0. At 2 → `fired`, slot freed.
+4. Jobs: with a job: a shift worked → `idleWeeks = 0`; no shift and the job's location open → `idleWeeks + 1`; no shift and the location **closed** → unchanged (the week is excused: it neither counts nor resets). No job → 0. At 2 → `fired`, slot freed.
 5. Savings interest. 6. Assets move (content order) → `asset-moved`.
 7. Modifiers with `until = w` end → `modifier-ended`.
 8. One `world` event is drawn and applied → `world-event`; with modifiers it joins `active` with `until = w + durationWeeks`.
 9. Per player in priority order: `personal` with `personalEventPct`, then their housing pool with `eventChancePct` → `pool-event`.
-10. Flags with value `w` expire. `burnout` event when crossing the threshold.
+10. Flags with value `w` expire. A flag set at week end (steps 1, 8, 9) counts its `weeks` from the **next** week (`setFlag weeks: n` set by a week-end effect in week w holds through `w + n`); one set while planning holds through `w + n − 1`.
 11. **Goals:** `goal-met` for kept goals holding now and not yet in `met`. Win check (§Winning).
-12. **Underdog** (no winner, w < maxWeeks): §Underdog. 13. `week-summary`; phase `week-end` (or `game-over`).
+12. **Underdog** (no winner, w < maxWeeks): §Underdog. 13. `burnout` event for each player whose `vibes < burnoutThreshold` differs from their `burnout` flag (checked after the underdog bonus, so it never announces a burnout that won't happen); then `week-summary`; phase `week-end` (or `game-over`).
 
 ## Deals
-- `propose-deal`: the interaction is a deal; the target is another player; both meet `requires`; no open or accepted deal with the same proposer, target and interaction this week. `deal` is a proposer-made id, unique in the game. → `deal-offered`.
+- `propose-deal`: the interaction is a deal; the target is another player; both meet `requires`; no open or accepted deal with the same proposer, target and interaction this week. `deal` is a proposer-made id, unique **among this week's deals** (deals are cleared at week start, so ids may repeat in later weeks). → `deal-offered`.
 - `answer-deal`: only the target, only an open deal. Accept is rejected if either party already has 2 accepted deals this week. → `deal-answered`.
 - **Settlement** (week end): re-check `requires` for both and proposer `cash ≥ cost`. OK → proposer pays `cost`, gets `selfEffects`; target gets `targetEffects`; both get `owedHours += hours`; `deal-settled{ok:true}`. Else `deal-settled{ok:false}`.
 - Because deal hours land on next week, the rules are the same in both modes and answering after submitting is fine.
@@ -142,6 +145,7 @@ At `createGame`, for each player: for `attempt = 0, 1, …`: take stream `rng(se
 ## Goal progress, winning, underdog
 Each condition scores 0..10000 (integer):
 - Met → 10000. `stat gte T` (T > 0) → `min(10000, trunc(max(0, value) × 10000 / T))`.
+- `stat` with both `gte G` and `lte L`: inside `[G, L]` → 10000. Below `G` → the `gte` formula (0 if `G ≤ 0`). Above `L` → `max(0, 10000 − trunc((value − L) × 10000 / max(1, L)))`.
 - `completedCourse` → `trunc(classesDone × 10000 / classesNeeded)`. `housingTierGte T` → `trunc(tier × 10000 / T)`.
 - `all` → `trunc(Σ children / n)`; `any` → max child. Anything else unmet → 0.
 
@@ -153,11 +157,11 @@ A goal scores 10000 if met, else `trunc(Σ its conditions / count)`. **Progress*
 
 ## Randomness
 - **Streams.** `rng(seed, salt, week, purpose, player?, index?)`: key = those parts joined with `|` (absent → `-`); sfc32 seeded with FNV-1a 32 of `key#a`, `key#b`, `key#c` and 1; first 12 outputs discarded. Draws within a stream are sequential `next()` → u32.
-- **Salt.** Week w uses `salt_w` from `close-week`: room-generated in simultaneous mode, so nothing about week w's randomness is knowable while planning. Sequential mode: `salt_w = FNV-1a 64 hex of seed|salt|w`. Goal offers use salt `''` and week 0.
-- **Purposes:** `step` (p, step index: every random thing inside that step, including a drawn event's rolls), `asset` (asset id), `world`, `event` (p, event id: a world event's rolls for that target), `weekend` (p, pool id: chance, pick and rolls), `bot` (p), `goals` (p, attempt).
+- **Salt.** Week w uses `salt_w` from `close-week` (lowercase hex): room-generated in simultaneous mode, so nothing about week w's randomness is knowable while planning. Sequential mode: `salt_w = FNV-1a 64 hex of seed|salt|w`. Goal offers use salt `''` and week 0.
+- **Purposes:** `step` (p, step index: every random thing inside that step, including a drawn event's rolls), `asset` (the asset id goes in the **player** slot), `world`, `event` (p, event id: a world event's rolls for that target), `weekend` (p, pool id: chance, pick and rolls; deal settlement uses index `deal:<deal id>` with the proposer as p), `bot` (p), `goals` (p, attempt).
 - **Roll / weighted pick:** `i = next() % Σweight`, walk entries in array order. **Chance:** `next() % 100 < pct`.
-- **Pool draw:** candidates = the pool's events not yet in `drawn`, content order (none left → clear `drawn`, use all). Weighted pick, add to `drawn`. `target` is resolved after the pick; `requires` filters targets. `richest`/`poorest` use netWorth, `most-clout` clout; ties → first in priority.
-- **Target `all`:** rolls are made per player from that player's `event` stream. `assetPrice` applies once.
+- **Pool draw:** candidates = the pool's events not yet in `drawn`, content order (none left → clear `drawn`, use all). Weighted pick, add to `drawn`. `target` is resolved after the pick; `requires` filters targets first, so `richest`/`poorest`/`most-clout` mean the richest, poorest or most-followed **eligible** player. `richest`/`poorest` use netWorth, `most-clout` clout; ties → first in priority.
+- **Target `all`:** rolls are made per player from that player's `event` stream. A world event's `assetPrice` applies **once**, before targets are chosen (so it moves the market even if no player is eligible); content may not put `assetPrice` inside a `roll` of a world event.
 - `previewPlan` never draws; re-planning can't fish for rolls.
 
 ## Integer arithmetic
@@ -191,11 +195,11 @@ Bark triggers and audio cues use these `e` values (qualifiers in `game-data.md`)
 
 ## Visibility
 - **Hidden:** plans until `WeekClosed`; life goals and offers until game over. **Public:** stats, items, jobs, housing, deals, events.
-- `viewFor` removes other players' `offered`, `goals`, `met` and pending plans (spectators see none of them). `eventsFor` strips `goal` from other players' `goal-met`.
+- `viewFor` removes other players' `offered`, `goals`, `met` until game over, and other players' pending plans **while `phase` is `planning`** (spectators see none of them); once the week is closed all plans are public. `eventsFor` strips `goal` from other players' `goal-met`.
 - The v1 room doesn't run the engine, so a client holds full state and devtools can read others' goals (accepted). The per-week salt is what stops the public seed predicting rolls, asset moves and draws.
 
 ## Rooms and identity (where the engine touches them)
-- `PlayerId` is the device-local random `playerId` (localStorage; `[A-Za-z0-9_-]{6,32}`); tokens never reach the engine. No accounts in v1.
+- `PlayerId` is the device-local random `playerId` (localStorage; `[A-Za-z0-9_-]{6,32}`; reserved names: see §Commands); tokens never reach the engine. No accounts in v1.
 - `GameStarted{seed, engineVersion, rulesetHash, config}` → `createGame`. The room generates `seed` (≥ 64 random bits, hex); hot-seat generates it locally.
 - A game is fully rebuilt from `GameStarted` plus the log (or a snapshot plus the tail), so 30-day room persistence and rejoin-by-link need nothing from the engine.
 - Clients send `StateHash{week}` of the state right after `close-week`.
@@ -222,7 +226,7 @@ apps/server        Cloudflare Worker + Durable Object room
 ## Open points (simplest option taken; flag in playtest)
 1. Course limit defaults to **2 classes per course per week** (v0.2 said 1): the economy model is balanced on 2; at 1 the career grinder doesn't win by week 20.
 2. Deal hours land on the **next** week, so hot-seat and online work the same. Deals to bot seats lapse (bots never propose or answer).
-3. `fired` = two weeks in a row holding a job without a shift (closed weeks excused). Gives `fired` a meaning and frees hoarded tier 5–6 slots.
+3. `fired` = two weeks in a row holding a job without a shift (closed weeks are excused: they neither count nor reset). Gives `fired` a meaning and frees hoarded tier 5–6 slots.
 4. Underdog ties: everyone at the bottom gets it; nobody if all tied. The single-player econ model doesn't simulate it.
 5. Condo `equity` 4500 (75% of deposit). Deposits are never refunded; `move-in` pays the deposit only (rent at week end).
 6. Untested chances: `personal` 25%, housing pools 30%, nightlife 50% per dance.
