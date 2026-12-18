@@ -1,26 +1,33 @@
 // Turns an Atelier template canvas into one self-contained HTML file (a static snapshot).
 // Stop-gap until `atelier export` exists upstream (pdcgomes/atelier).
 //
-// Usage: ATELIER_DIR=/path/to/atelier node tools/canvas/export.mjs .atelier/hustle-town.canvas.json dist/canvas/index.html [theme-id]
+// Buttons post comments to the artifact (tools/canvas/bridge.ts); the artifact must declare `comments: {}`.
+// Usage: REPO_URL=https://github.com/<owner>/<repo> ATELIER_DIR=/path/to/atelier node tools/canvas/export.mjs .atelier/hustle-town.canvas.json dist/canvas/index.html [theme-id]
 // Needs an atelier checkout with `npm install` done (for esbuild, react and the kit).
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 
 const [, , input, out, theme = 'neon-dusk'] = process.argv;
 const atelier = resolve(process.env.ATELIER_DIR ?? '../atelier');
 const { build } = createRequire(join(atelier, 'package.json'))('esbuild');
 const data = JSON.parse(readFileSync(input, 'utf8'));
 
+
 const dir = mkdtempSync(join(tmpdir(), 'canvas-export-'));
 const boot = join(dir, 'boot.tsx');
 writeFileSync(boot, `
 import { start } from ${JSON.stringify(join(atelier, 'packages/kit/src/runtime.tsx'))};
+import { receive } from ${JSON.stringify(join(atelier, 'packages/kit/src/bridge.ts'))};
 import themes from ${JSON.stringify(join(atelier, 'packages/themes/themes.json'))};
 const data = ${JSON.stringify(data)};
+const repo = ${JSON.stringify(process.env.REPO_URL ?? '')};
 const theme = (themes as any[]).find((t) => t.id === ${JSON.stringify(theme)});
-start(() => {}, { canvas: { kind: 'template', template: data.template, data }, theme, state: {}, sessions: [] }, async () => ({}));
+import { makePost } from ${JSON.stringify(fileURLToPath(new URL('./bridge.ts', import.meta.url)))};
+const post = makePost(data.title ?? 'Canvas', repo, receive);
+start(post, { canvas: { kind: 'template', template: data.template, data }, theme, state: {}, sessions: [] }, async () => ({}));
 `);
 const r = await build({
   entryPoints: [boot], bundle: true, format: 'iife', minify: true, write: false, jsx: 'automatic',
