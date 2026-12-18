@@ -1,0 +1,350 @@
+import type { Content } from '@hustle/content';
+import { previewPlan, type GameState, type PlanStep, type PlayerState } from '@hustle/engine';
+import { bix, closure, discount, holdsAll, travel, viewOf, worth, type BIx, type V } from './util';
+
+/** Strategy knobs (the same ones tools/econ/model.py uses). A "level" or a "persona" is just a Params recipe. */
+export interface Params {
+  jobPref: 'wage' | 'tier' | 'none';
+  maxShifts: number; minShifts: number;
+  study: 'none' | 'career' | 'edu' | 'mixed' | 'list';
+  studyHrs: number;
+  courses: string[];          // priority list (prerequisites are added)
+  posts: number; selfies: boolean; sponsor: boolean;
+  gig: boolean;
+  shop: string[];             // buy when affordable
+  invest?: { asset: string; frac: number };
+  bank?: number; bankFrom?: number;   // deposit cash above this (week ≥ bankFrom)
+  house: number; houseForce: boolean; rentFrac: number;
+  vmin: number; reserve: number; reckless: boolean;
+  prune: boolean;             // remove steps previewPlan says would fail
+  idle?: number;              // hours deliberately left unused (easy bots)
+}
+export const DEFAULTS: Params = {
+  jobPref: 'wage', maxShifts: 5, minShifts: 0, study: 'none', studyHrs: 0, courses: [], posts: 0, selfies: false, sponsor: true,
+  gig: false, shop: [], house: 1, houseForce: false, rentFrac: 0.35, vmin: 40, reserve: 100, reckless: false, prune: true,
+};
+
+interface Rest { loc: string; id: string; hours: number; cost: number; vibes: number; limit: number; requires?: import('@hustle/content').Condition[] }
+interface Static {
+  jobs: { j: import('@hustle/content').JobDef; items: string[]; rest: import('@hustle/content').Condition[] }[];
+  rests: Rest[];
+  gigs: { g: import('@hustle/content').GigDef; rate: number }[];
+}
+const statics = new WeakMap<Content, Static>();
+function staticOf(c: Content): Static {
+  const hit = statics.get(c);
+  if (hit) return hit;
+  const jobs = c.jobs.map((j) => ({
+    j, items: j.requires.flatMap((r) => ('hasItem' in r ? [r.hasItem] : [])), rest: j.requires.filter((r) => !('hasItem' in r)),
+  }));
+  const rests: Rest[] = [];
+  for (const l of c.locations) for (const a of l.actions) {
+    const vb = a.effects.reduce((x, e) => x + ('stat' in e && e.stat === 'vibes' ? e.add : 0), 0);
+    if (vb > 0) rests.push({ loc: l.id, id: a.id, hours: a.hours, cost: a.cost ?? 0, vibes: vb, limit: a.limitPerWeek ?? 99, ...(a.requires ? { requires: a.requires } : {}) });
+  }
+  const gigs = c.gigs.map((g) => {
+    const tw = g.surge.reduce((a, x) => a + x.weight, 0);
+    return { g, rate: g.surge.reduce((a, x) => a + (x.weight * g.basePay * x.pct) / 100, 0) / (tw || 1) / g.hours };
+  }).sort((a, b) => b.rate - a.rate);
+  const st = { jobs, rests, gigs };
+  statics.set(c, st);
+  return st;
+}
+
+interface Task { loc: string; pri: number; steps: PlanStep[]; hours: number }
+const act = (action: string, arg?: string, qty?: number): PlanStep => ({ do: 'action', action, ...(arg ? { arg } : {}), ...(qty !== undefined ? { qty } : {}) });
+
+/** Visit locations nearest-first (ring distance), tasks at a location by priority. */
+function sweep(ix: BIx, s: GameState, disc: number, from: string, tasks: Task[]): Task[] {
+  const left = [...tasks], out: Task[] = [];
+  let at = from;
+  while (left.length) {
+    let best = left[0]!.loc, bt = Infinity;
+    for (const t of left) {
+      const d = travel(ix, s, disc, at, t.loc) * 100 + t.pri;
+      if (d < bt) { bt = d; best = t.loc; }
+    }
+    const here = left.filter((t) => t.loc === best).sort((a, b) => a.pri - b.pri);
+    for (const t of here) left.splice(left.indexOf(t), 1);
+    out.push(...here);
+    at = best;
+  }
+  return out;
+}
+
+export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content): PlanStep[] {
+  const ix = bix(c);
+  const st = staticOf(c);
+  const v = viewOf(ix, me);
+  const H = Math.max(0, me.hours - (P.idle ?? 0));
+  const bp = s.config.burnoutHoursPct;
+  const wk = (h: number) => (me.burnout && h > 0 ? Math.floor((h * bp + 99) / 100) : h);
+  const weeksLeft = s.config.maxWeeks - s.week + 1;
+  const home = ix.housing.get(v.housing)!;
+  let budget = v.cash - (P.reserve + 2 * home.rent);
+  const reserve = P.reserve + 2 * home.rent;
+  const cur = v.job ? ix.job.get(v.job) : undefined;
+  const wageEff = cur?.wage ?? 12;
+  const errands: Task[] = [];
+  const proj: V = { ...v, items: new Set(v.items), done: new Set(v.done) };
+  let hoursFixed = 0;
+
+  // --- housing
+  const ch = ix.housing.get(v.housing)!;
+  const income = cur ? cur.wage * cur.shiftHours * 3 : P.gig ? 220 : 120;
+  let moveTo: string | undefined;
+  for (const h of ix.tiers) {
+    if (h.tier <= ch.tier || h.tier > P.house) continue;
+    if ((P.houseForce || h.rent <= income * P.rentFrac) && v.cash >= h.deposit + reserve + 2 * h.rent) moveTo = h.id;
+  }
+  if (moveTo) {
+    const h = ix.housing.get(moveTo)!;
+    errands.push({ loc: ix.service.get('lettings')!, pri: 0, steps: [act('move-in', moveTo)], hours: 2 });
+    budget -= h.deposit; proj.cash -= h.deposit; proj.housing = moveTo;
+  }
+  // --- shopping
+  for (const it of P.shop) {
+    const d = ix.item.get(it), at = ix.shopAt.get(it);
+    if (!d || !at || proj.items.has(it) || d.price > budget) continue;
+    errands.push({ loc: at, pri: 1, steps: [act('buy-item', it)], hours: 0 });
+    budget -= d.price; proj.cash -= d.price; proj.items.add(it);
+  }
+  // --- job
+  let job = cur;
+  let applyTask: Task | undefined;
+  if (P.jobPref !== 'none') {
+    const studyHrsGuess = P.studyHrs;
+    let best: { j: typeof cur; key: [number, number]; miss: string[] } | undefined;
+    for (const { j, items, rest } of st.jobs) {
+      if (j.id !== v.job && (s.jobs[j.id]?.filled.length ?? 0) >= j.openings) continue;
+      if (!holdsAll(ix, s, proj, rest)) continue;
+      const missItems = items.filter((i) => !proj.items.has(i));
+      if (missItems.reduce((a, i) => a + (ix.item.get(i)?.price ?? 1e9), 0) > budget) continue;
+      const trav = j.id === v.job ? 0 : travel(ix, s, discount(ix, proj), me.location, j.location);
+      const sh = Math.min(P.maxShifts, Math.max(0, Math.floor((H - trav - studyHrsGuess - 8) / j.shiftHours)));
+      const pay = j.wage * j.shiftHours * sh;
+      const key: [number, number] = P.jobPref === 'tier' ? [j.tier, pay] : [pay, j.tier];
+      if (!best || key[0] > best.key[0] || (key[0] === best.key[0] && key[1] > best.key[1])) best = { j, key, miss: missItems };
+    }
+    if (best?.j && best.j.id !== v.job) {
+      const j = best.j;
+      const switchOk = !cur || (P.jobPref === 'tier' ? j.tier > cur.tier : j.wage * j.shiftHours > 1.2 * cur.wage * cur.shiftHours);
+      if (switchOk) {
+        for (const i of best.miss) {
+          errands.push({ loc: ix.shopAt.get(i)!, pri: 1, steps: [act('buy-item', i)], hours: 0 });
+          budget -= ix.item.get(i)!.price; proj.cash -= ix.item.get(i)!.price; proj.items.add(i);
+        }
+        job = j;
+        applyTask = { loc: j.location, pri: 2, steps: [act('apply-job', j.id)], hours: 1 };
+      }
+    }
+  }
+  // --- study list
+  const classesFor = (): string[] => {
+    const out: string[] = [];
+    const add = (id: string) => { for (const x of closure(ix, id, v.done)) if (!out.includes(x)) out.push(x); };
+    for (const id of P.courses) add(id);
+    if (P.study === 'career' || P.study === 'mixed') {
+      const t = targetJob(ix, s, v, P, budget, weeksLeft, wageEff);
+      if (t) for (const x of t) if (!out.includes(x)) out.push(x);
+    }
+    if (P.study === 'edu' || P.study === 'mixed') {
+      const left = c.courses.filter((k) => !v.done.has(k.id) && !out.includes(k.id));
+      left.sort((a, b) => {
+        const pa = (me.courses[a.id] ?? 0) === 0 ? 1 : 0, pb = (me.courses[b.id] ?? 0) === 0 ? 1 : 0;
+        return pa - pb || (a.cost + 40 * a.classHours * (a.classesNeeded - (me.courses[a.id] ?? 0))) - (b.cost + 40 * b.classHours * (b.classesNeeded - (me.courses[b.id] ?? 0)));
+      });
+      for (const k of left) out.push(k.id);
+    }
+    return out;
+  };
+  const studyList = P.studyHrs > 0 && P.study !== 'none' ? classesFor() : [];
+
+  // --- rest candidates
+  const restOpts: Rest[] = st.rests.filter((r) => holdsAll(ix, s, proj, r.requires));
+  const anchor = job?.location ?? me.location;
+  const disc = discount(ix, proj);
+  const pickRests = (n: number): Rest[] => {
+    const used: Record<string, number> = {}; const out: Rest[] = []; let spent = 0;
+    for (let k = 0; k < n; k++) {
+      let b: Rest | undefined, be = Infinity;
+      for (const r of restOpts) {
+        if ((used[r.id] ?? 0) >= r.limit || spent + r.cost > Math.max(0, budget)) continue;
+        const e = (r.hours + travel(ix, s, disc, anchor, r.loc) * 0.5 + r.cost / Math.max(wageEff, 6)) / r.vibes;
+        if (e < be) { be = e; b = r; }
+      }
+      if (!b) break;
+      used[b.id] = (used[b.id] ?? 0) + 1; spent += b.cost; out.push(b);
+    }
+    return out;
+  };
+
+  // --- invest / bank tasks (fixed)
+  const fixed: Task[] = [];
+  if (P.invest) {
+    const a = c.assets.find((x) => x.id === P.invest!.asset);
+    const price = s.assets[P.invest.asset]?.price ?? 0;
+    if (a && price > 0) {
+      const held = v.units[a.id] ?? 0;
+      const total = held * price + Math.max(0, proj.cash - reserve);
+      const want = Math.floor((total * P.invest.frac) / price);
+      let qty = want - held;
+      const fee = s.config.assetFeePct;
+      if (qty > 0) { while (qty > 0 && qty * price + Math.floor((qty * price * fee) / 100) > proj.cash - 20) qty--; }
+      if (qty !== 0 && Math.abs(qty * price) >= 40) fixed.push({ loc: ix.service.get('exchange')!, pri: 9, steps: [act('trade-asset', a.id, qty)], hours: 0 });
+    }
+  }
+  if (P.bank !== undefined && s.week >= (P.bankFrom ?? 0)) {
+    const q = proj.cash - P.bank - reserve;
+    if (q >= 150) fixed.push({ loc: ix.service.get('bank')!, pri: 9, steps: [act('deposit', undefined, q)], hours: 0 });
+  }
+
+  // --- gigs
+  const gigsOpts = P.gig ? st.gigs.filter((x) => holdsAll(ix, s, proj, x.g.requires)) : [];
+
+  // --- hours estimator + realiser
+  interface Alloc { shifts: number; sf: number; pf: number; rests: number }
+  const realise = (al: Alloc) => {
+    const tasks: Task[] = [...errands];
+    if (applyTask) tasks.push(applyTask);
+    let sb = budget;
+    const pv = { ...proj, done: new Set(proj.done) };
+    if (job && al.shifts > 0) tasks.push({ loc: job.location, pri: 4, steps: Array.from({ length: al.shifts }, () => act('work-shift')), hours: al.shifts * job.shiftHours });
+    // study
+    let remain = Math.floor((P.studyHrs * al.sf) / 4);
+    for (const id of studyList) {
+      if (remain <= 0) break;
+      const k = ix.course.get(id)!;
+      if (!holdsAll(ix, s, pv, k.requires)) continue;
+      const started = (me.courses[id] ?? 0) > 0;
+      if (!started && sb < k.cost) continue;
+      const n = Math.min(remain, k.classesNeeded - (me.courses[id] ?? 0), k.limitPerWeek ?? 2);
+      if (n <= 0) continue;
+      if (!started) sb -= k.cost;
+      tasks.push({ loc: k.location, pri: 3, steps: Array.from({ length: n }, () => act('take-class', id)), hours: n * k.classHours });
+      remain -= n;
+      if ((me.courses[id] ?? 0) + n >= k.classesNeeded) pv.done.add(id);
+    }
+    // posts
+    const np = Math.ceil(P.posts * al.pf);
+    if (np > 0 || (P.sponsor && P.posts > 0 && al.pf > 0)) {
+      const chouse = ix.service.get('content') ?? 'content-house';
+      const steps: PlanStep[] = []; let hrs = 0;
+      const pol = proj.items.has('ring-light');
+      for (let i = 0; i < np && i < 6; i++) { steps.push(act(pol && i < 3 ? 'film-polished-video' : 'film-a-video')); hrs += 4; }
+      if (P.sponsor) for (const [id, lim, h] of [['sponsored-post-mega', 1, 4], ['sponsored-post-big', 1, 3], ['sponsored-post-small', 2, 3]] as const) {
+        const a = c.locations.find((l) => l.id === chouse)?.actions.find((x) => x.id === id);
+        if (a && holdsAll(ix, s, proj, a.requires)) { for (let i = 0; i < lim; i++) steps.push(act(id)); hrs += lim * h; }
+      }
+      if (steps.length) tasks.push({ loc: chouse, pri: 5, steps, hours: hrs });
+    }
+    if (P.selfies && al.pf > 0) tasks.push({ loc: 'club-velvet-hangover', pri: 6, steps: [act('club-selfie'), act('club-selfie')], hours: 2 });
+    const rests = pickRests(al.rests);
+    for (const r of rests) tasks.push({ loc: r.loc, pri: 7, steps: [act(r.id)], hours: r.hours });
+    tasks.push(...fixed);
+    const pre = sweep(ix, s, disc, me.location, tasks.filter((t) => t.pri <= 1));
+    const ordered = [...pre, ...sweep(ix, s, disc, pre.length ? pre[pre.length - 1]!.loc : me.location, tasks.filter((t) => t.pri > 1))];
+    // hours
+    let at = me.location, clock = 0;
+    const steps: PlanStep[] = [];
+    for (const t of ordered) { clock += travel(ix, s, disc, at, t.loc) + wk(t.hours); at = t.loc; steps.push(...t.steps); }
+    // vibes estimate
+    let vib = v.vibes;
+    const hz = ix.housing.get(proj.housing)!;
+    vib += hz.vibesPerWeek + (job ? job.vibesPerShift * al.shifts : 0);
+    for (const i of proj.items) vib += ix.item.get(i)?.passive?.vibesPerWeek ?? 0;
+    for (const r of rests) vib += r.vibes;
+    return { steps, clock, at, vib };
+  };
+  const fill = (r: { steps: PlanStep[]; clock: number; at: string; vib: number }, shifts: number) => {
+    let left = H - r.clock;
+    if (P.gig && gigsOpts.length) {
+      const used: Record<string, number> = {};
+      for (let guard = 0; guard < 12; guard++) {
+        const o = gigsOpts.find((x) => (used[x.g.id] ?? 0) < (x.g.limitPerWeek ?? 3) && wk(x.g.hours) <= left);
+        if (!o) break;
+        r.steps.push(act('gig', o.g.id)); used[o.g.id] = (used[o.g.id] ?? 0) + 1; left -= wk(o.g.hours);
+        r.vib += o.g.vibes ?? 0;
+      }
+    }
+    if (job && shifts > 0 && job.location === r.at) {
+      // extra shifts only when still sustainable; gentle: one more if time allows and vibes stay high
+      const sh = wk(job.shiftHours);
+      while (left >= sh && shifts < P.maxShifts && r.vib + job.vibesPerShift >= P.vmin) { r.steps.push(act('work-shift')); left -= sh; shifts++; r.vib += job.vibesPerShift; }
+    }
+    return r.steps;
+  };
+
+  let chosen: PlanStep[] | undefined;
+  const ladder: [number, number][] = [[1, 1], [0.5, 0.5], [0, 0]];
+  const maxS = job ? P.maxShifts : 0, minS = job ? Math.min(P.minShifts, maxS) : 0;
+  outer: for (const [sf, pf] of ladder) {
+    for (let shifts = maxS; shifts >= minS; shifts--) {
+      for (let rests = 0; rests <= 8; rests++) {
+        const r = realise({ shifts, sf, pf, rests });
+        if (r.clock > H) break;
+        if (P.reckless || r.vib >= P.vmin) { chosen = fill(r, shifts); break outer; }
+      }
+    }
+  }
+  if (!chosen) {
+    let best = realise({ shifts: 0, sf: 0, pf: 0, rests: 0 });
+    for (let rests = 1; rests <= 8; rests++) { const r = realise({ shifts: 0, sf: 0, pf: 0, rests }); if (r.clock > H) break; best = r; }
+    chosen = best.steps;
+  }
+  if (!P.prune) return chosen;
+  // previewPlan clones the whole state: only ask when something could really fail (money tight, a contested opening, a closure)
+  const risky = s.world.active.length > 0 || chosen.some((x) => x.do === 'action' && (x.action === 'apply-job' || x.action === 'trade-asset')) || estSpend(ix, me, chosen) > v.cash * 0.7;
+  return risky ? pruneFails(s, me.id, chosen, c) : chosen;
+}
+
+/** Cheapest path to a better job: its missing course chain (port of model.py pick_target_job). */
+function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeksLeft: number, wageEff: number): string[] | undefined {
+  const cur = v.job ? ix.job.get(v.job)?.wage ?? 0 : 0;
+  let best: { score: number; miss: string[] } | undefined;
+  for (const j of ix.c.jobs) {
+    if (j.wage <= cur) continue;
+    const miss: string[] = [];
+    for (const r of j.requires) if ('completedCourse' in r) for (const x of closure(ix, r.completedCourse, v.done)) if (!miss.includes(x)) miss.push(x);
+    if (!miss.length) continue;
+    const cl = j.requires.find((r) => 'stat' in r && r.stat === 'clout' && r.gte !== undefined);
+    if (cl && 'gte' in cl && (cl.gte ?? 0) > v.clout + 300 * weeksLeft) continue;
+    const items = j.requires.flatMap((r) => ('hasItem' in r && !v.items.has(r.hasItem) ? [r.hasItem] : []));
+    const cost = miss.reduce((a, k) => a + ix.course.get(k)!.cost, 0) + items.reduce((a, i) => a + (ix.item.get(i)?.price ?? 0), 0);
+    const hrs = miss.reduce((a, k) => a + ix.course.get(k)!.classHours * ix.course.get(k)!.classesNeeded, 0);
+    const gain = (j.wage - Math.max(cur, 12)) * 36;
+    let score = (gain * Math.max(1, weeksLeft - hrs / 8)) / (cost + hrs * wageEff + 1);
+    if (P.jobPref === 'tier') score *= 1 + j.tier * 0.15;
+    if ((s.jobs[j.id]?.filled.length ?? 0) >= j.openings) score *= 0.4;
+    if (!best || score > best.score) best = { score, miss };
+  }
+  void budget;
+  return best?.miss;
+}
+
+function estSpend(ix: BIx, me: PlayerState, plan: PlanStep[]): number {
+  let t = 0;
+  const started = new Set<string>();
+  for (const x of plan) {
+    if (x.do !== 'action') continue;
+    if (x.action === 'buy-item') t += ix.item.get(x.arg ?? '')?.price ?? 0;
+    else if (x.action === 'move-in') t += ix.housing.get(x.arg ?? '')?.deposit ?? 0;
+    else if (x.action === 'take-class') { if (!(me.courses[x.arg ?? ''] ?? 0) && !started.has(x.arg ?? '')) t += ix.course.get(x.arg ?? '')?.cost ?? 0; started.add(x.arg ?? ''); }
+    else if (x.action === 'deposit') t += x.qty ?? 0;
+    else { const a = ix.c.locations.flatMap((l) => l.actions).find((k) => k.id === x.action); t += a?.cost ?? 0; }
+  }
+  return t;
+}
+
+/** Drop steps previewPlan says fail (broke, no-time, …), a few rounds, so the plan wastes no hours on dead steps. */
+export function pruneFails(s: GameState, p: string, plan: PlanStep[], c: Content): PlanStep[] {
+  let cur = plan;
+  for (let i = 0; i < 3 && cur.length; i++) {
+    const pv = previewPlan(s, p, cur, c);
+    const bad = new Set(pv.steps.filter((x) => x.fail).map((x) => x.i));
+    if (!bad.size) break;
+    cur = cur.filter((_, k) => !bad.has(k));
+  }
+  return cur;
+}
+export { worth };

@@ -1,0 +1,13 @@
+{
+  "name": "@hustle/sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sim": "node bin/sim.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": { "@hustle/bots": "workspace:*", "@hustle/content": "workspace:*", "@hustle/engine": "workspace:*" },
+  "devDependencies": { "esbuild": "^0.28.0" }
+}
