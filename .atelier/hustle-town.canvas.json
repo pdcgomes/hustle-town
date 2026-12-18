@@ -2,8 +2,12 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T16:02:50+00:00",
+  "updated": "2026-12-18T16:18:15+00:00",
   "links": [
+    {
+      "label": "Play the greybox",
+      "href": "https://claude.ai/artifact/PTRxYdL8yxq8hcMxTun9LK"
+    },
     {
       "label": "Production board (text)",
       "path": "STUDIO.md"
@@ -63,15 +67,26 @@
     {
       "label": "Feedback mode",
       "path": "docs/design/feedback-mode.md"
+    },
+    {
+      "label": "Engine review",
+      "path": "docs/reviews/engine-review.md"
     }
   ],
   "now": {
-    "doing": "M1: bots + simulator, text-only client and engine review running in parallel",
-    "detail": "Engine first (Sonnet), then the text-only playable version and bots + simulator in parallel, then an Opus engine review. The text-only version will be a private artifact you can play on the iPad.",
-    "waiting": "The innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "Hot-seat game playable end to end; golden replay tests pass."
+    "doing": "M1: bots + simulator finishing",
+    "detail": "Engine reviewed and fixed; the text greybox is playable on a private page.",
+    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "M1 gate: hot-seat end to end, golden replays pass, simulator report."
   },
   "needsYou": [
+    {
+      "id": "play-greybox",
+      "title": "Play the text greybox (hot-seat, iPad)",
+      "detail": "Try a 2-player game against a bot. Note anything confusing, dull or broken: leave a comment on the game page, or tell me here. Deals UI is not in yet.",
+      "unblocks": "M1 gate (hot-seat playable end to end)",
+      "blocking": false
+    },
     {
       "id": "c-visibility",
       "title": "Contracts 1/4: keep the visibility rule, plus a secret weekly value",
@@ -332,7 +347,8 @@
             },
             {
               "title": "Text-only playable version",
-              "state": "doing"
+              "state": "done",
+              "note": "playable on a private page; deals UI not yet"
             },
             {
               "title": "Bots and headless simulator",
@@ -340,11 +356,12 @@
             },
             {
               "title": "Semantic refs on every rendered element (feedback-mode hook)",
-              "state": "doing"
+              "state": "done"
             },
             {
               "title": "Engine review (Opus)",
-              "state": "doing"
+              "state": "done",
+              "note": "2 must-fixes applied; contract v0.3.1"
             }
           ]
         }
@@ -738,6 +755,11 @@
       "at": "2026-12-18T16:02:50+00:00",
       "text": "Engine and content loader landed: 130 tests green, 3 golden replay games; bots + simulator, text-only client and Opus engine review started in parallel",
       "who": "Engine Programmer"
+    },
+    {
+      "at": "2026-12-18T16:18:15+00:00",
+      "text": "Engine review fixes applied (contract v0.3.1, goldens unchanged); text-only greybox playable on a private page",
+      "who": "Co-Producer"
     }
   ]
 }
