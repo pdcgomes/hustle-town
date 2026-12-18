@@ -2,7 +2,7 @@
  {
   "id": "fry-cook",
   "title": {
-   "spicy": "Fry Cook"
+   "spicy": "Patty Placement Associate"
   },
   "location": "burger-bunker",
   "tier": 1,
@@ -16,7 +16,7 @@
  {
   "id": "shift-supervisor",
   "title": {
-   "spicy": "Shift Supervisor"
+   "spicy": "Senior Bun Strategist"
   },
   "location": "burger-bunker",
   "tier": 2,
@@ -38,7 +38,7 @@
  {
   "id": "franchise-manager",
   "title": {
-   "spicy": "Franchise Manager"
+   "spicy": "Chief Burger Officer"
   },
   "location": "burger-bunker",
   "tier": 4,
@@ -67,7 +67,7 @@
  {
   "id": "stock-shelver",
   "title": {
-   "spicy": "Stock Shelver"
+   "spicy": "Shelf Experience Associate"
   },
   "location": "megamart",
   "tier": 1,
@@ -81,7 +81,7 @@
  {
   "id": "department-lead",
   "title": {
-   "spicy": "Department Lead"
+   "spicy": "Aisle Operations Visionary"
   },
   "location": "megamart",
   "tier": 3,
@@ -110,7 +110,7 @@
  {
   "id": "store-director",
   "title": {
-   "spicy": "Store Director"
+   "spicy": "Chief Aisle Officer"
   },
   "location": "megamart",
   "tier": 5,
@@ -142,7 +142,7 @@
  {
   "id": "lab-assistant",
   "title": {
-   "spicy": "Lab Assistant"
+   "spicy": "Pipette Success Partner"
   },
   "location": "polytechnic",
   "tier": 2,
@@ -164,7 +164,7 @@
  {
   "id": "adjunct-lecturer",
   "title": {
-   "spicy": "Adjunct Lecturer"
+   "spicy": "Adjunct Thought Facilitator"
   },
   "location": "polytechnic",
   "tier": 4,
@@ -225,7 +225,7 @@
  {
   "id": "bank-teller",
   "title": {
-   "spicy": "Bank Teller"
+   "spicy": "Deposit Experience Associate"
   },
   "location": "bank-of-mild-regret",
   "tier": 2,
@@ -247,7 +247,7 @@
  {
   "id": "loan-officer",
   "title": {
-   "spicy": "Loan Officer"
+   "spicy": "Senior Regret Underwriter"
   },
   "location": "bank-of-mild-regret",
   "tier": 4,
@@ -305,7 +305,7 @@
  {
   "id": "kiosk-attendant",
   "title": {
-   "spicy": "Kiosk Attendant"
+   "spicy": "Blockchain Welcome Lead"
   },
   "location": "crypto-kiosk",
   "tier": 1,
@@ -345,7 +345,7 @@
  {
   "id": "counter-clerk",
   "title": {
-   "spicy": "Counter Clerk"
+   "spicy": "Heirloom Intake Associate"
   },
   "location": "pawn-and-prosper",
   "tier": 1,
@@ -359,7 +359,7 @@
  {
   "id": "appraiser",
   "title": {
-   "spicy": "Appraiser"
+   "spicy": "Value Realisation Specialist"
   },
   "location": "pawn-and-prosper",
   "tier": 3,
@@ -388,7 +388,7 @@
  {
   "id": "leasing-intern",
   "title": {
-   "spicy": "Leasing Intern"
+   "spicy": "Viewing Enthusiasm Intern"
   },
   "location": "rent-a-hovel",
   "tier": 2,
@@ -410,7 +410,7 @@
  {
   "id": "licensed-agent",
   "title": {
-   "spicy": "Licensed Agent"
+   "spicy": "Senior Character Consultant"
   },
   "location": "rent-a-hovel",
   "tier": 4,
@@ -439,7 +439,7 @@
  {
   "id": "barista-brewer",
   "title": {
-   "spicy": "Barista Brewer"
+   "spicy": "Fermentation Host"
   },
   "location": "kombucha-loft",
   "tier": 1,
@@ -453,7 +453,7 @@
  {
   "id": "wellness-coach",
   "title": {
-   "spicy": "Wellness Coach"
+   "spicy": "Holistic Vibe Architect"
   },
   "location": "kombucha-loft",
   "tier": 3,
@@ -479,7 +479,7 @@
  {
   "id": "coat-check",
   "title": {
-   "spicy": "Coat Check"
+   "spicy": "Garment Custody Associate"
   },
   "location": "club-velvet-hangover",
   "tier": 1,
@@ -493,7 +493,7 @@
  {
   "id": "bartender",
   "title": {
-   "spicy": "Bartender"
+   "spicy": "Senior Mixture Strategist"
   },
   "location": "club-velvet-hangover",
   "tier": 2,
@@ -515,7 +515,7 @@
  {
   "id": "gym-front-desk",
   "title": {
-   "spicy": "Gym Front Desk"
+   "spicy": "Member Journey Greeter"
   },
   "location": "swole-gym",
   "tier": 1,
@@ -529,7 +529,7 @@
  {
   "id": "personal-trainer",
   "title": {
-   "spicy": "Personal Trainer"
+   "spicy": "Senior Gains Strategist"
   },
   "location": "swole-gym",
   "tier": 3,
@@ -574,7 +574,7 @@
  {
   "id": "content-producer",
   "title": {
-   "spicy": "Content Producer"
+   "spicy": "Senior Virality Strategist"
   },
   "location": "content-house",
   "tier": 4,
@@ -604,7 +604,7 @@
  {
   "id": "head-of-content",
   "title": {
-   "spicy": "Head of Content"
+   "spicy": "Chief Clout Officer"
   },
   "location": "content-house",
   "tier": 5,
@@ -637,7 +637,7 @@
  {
   "id": "dispatcher",
   "title": {
-   "spicy": "Dispatcher"
+   "spicy": "Task Allocation Associate"
   },
   "location": "gig-o-matic-hq",
   "tier": 2,

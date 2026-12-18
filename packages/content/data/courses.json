@@ -106,7 +106,7 @@
  {
   "id": "food-safety",
   "name": {
-   "spicy": "Food Safety Certificate"
+   "spicy": "Food Safety Certificate (Sticker Included)"
   },
   "location": "burger-bunker",
   "cost": 40,
@@ -116,7 +116,7 @@
  {
   "id": "retail-resilience",
   "name": {
-   "spicy": "Retail Resilience Workshop"
+   "spicy": "Retail Resilience Workshop (Bring Tissues)"
   },
   "location": "megamart",
   "cost": 80,
@@ -136,7 +136,7 @@
  {
   "id": "appraisal-cert",
   "name": {
-   "spicy": "Appraisal Certificate"
+   "spicy": "Appraisal Certificate (Everything Is Forty Bucks)"
   },
   "location": "pawn-and-prosper",
   "cost": 250,
@@ -191,7 +191,7 @@
  {
   "id": "marketing-cert",
   "name": {
-   "spicy": "Marketing Certificate"
+   "spicy": "Marketing Certificate (Synergy Module)"
   },
   "location": "content-house",
   "cost": 400,

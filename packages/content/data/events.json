@@ -5,7 +5,7 @@
     "weight": 3,
     "headline": { "spicy": "The Algorithm Changed Again" },
     "body": {
-      "spicy": "Nobody knows what it wants now. Rumour says thirst traps and sad dogs. Your reach depends on a coin flip.",
+      "spicy": "Nobody knows what it wants now. Rumour says it likes it raw, unfiltered and posted at 3am. Your reach depends on a coin flip.",
       "mild": "Nobody knows what it wants now. Rumour says sad dogs and shouting. Your reach depends on a coin flip."
     },
     "target": "all",
@@ -123,7 +123,7 @@
     "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Bank Raises Interest By 0.01%" },
-    "body": { "spicy": "The Bank of Mild Regret celebrates with a small beige cake. Everyone's savings grow by $25. Gerald calls it 'basically a yacht'." },
+    "body": { "spicy": "The Bank of Mild Regret celebrates with a small beige cake. Everyone's savings grow by $25. Gerald whispers 'a golden age'." },
     "target": "all",
     "effects": [
       { "stat": "savings", "add": 25 }
@@ -273,7 +273,7 @@
         { "weight": 3, "effects": [{ "stat": "cash", "add": -100 }],
           "text": { "spicy": "The starter kit is 400 candles. Your room now smells of 'Ocean Hustle'." } },
         { "weight": 1, "effects": [{ "stat": "cash", "add": 400 }],
-          "text": { "spicy": "You got in early. You're the top of the triangle now. It feels weird, but not $400 weird." } }
+          "text": { "spicy": "You got in early. You're top of the triangle now. Don't look down; it's all your friends." } }
       ] }
     ]
   },

@@ -5,7 +5,7 @@
       { "spicy": "Welcome to Hustle Town! Where dreams come true, then get invoiced." },
       { "spicy": "I'm Chip Shimmer, and this tan is not a cry for help." },
       { "spicy": "Twenty weeks. One winner. Everyone else gets paid in exposure." },
-      { "spicy": "Let's meet our contestants! Wow. Okay. Let's not linger." },
+      { "spicy": "Let's meet our contestants! Brave, broke, and legally unable to sue." },
       { "spicy": "Pick your goals, folks. Firm grip, steady hand, and nobody finish early.",
         "mild": "Pick your goals, folks. Three goals, one dream, zero refunds." }
     ]
@@ -48,8 +48,8 @@
     "lines": [
       { "spicy": "Position filled! By someone's nephew. It's always a nephew." },
       { "spicy": "No vacancy. Even that job had better options than you." },
-      { "spicy": "Sorry, champ, that job's taken. Have you tried being born earlier?" },
-      { "spicy": "Full up! They had one opening and someone else got in first.",
+      { "spicy": "Sorry, champ, that job's taken. Have you tried being the boss's cousin?" },
+      { "spicy": "Full up! One opening, forty applicants, and a guy who used the back door.",
         "mild": "Full up! One opening, forty applicants, and a guy with a podcast." }
     ]
   },
@@ -68,7 +68,7 @@
     "trigger": "step-failed:broke",
     "lines": [
       { "spicy": "Declined! Your card said no, then laughed a little." },
-      { "spicy": "Insufficient funds. Have you tried being rich?" },
+      { "spicy": "Insufficient funds! A phrase that has followed me through three divorces." },
       { "spicy": "Broke! Don't worry, it builds character. Character doesn't pay rent." },
       { "spicy": "Card declined. Somewhere, a bank manager whispered 'yesss'." },
       { "spicy": "Can't afford it? Oof. Nothing more humiliating than coming up short.",
@@ -99,7 +99,7 @@
     "lines": [
       { "spicy": "Course complete! You now know just enough to be insufferable." },
       { "spicy": "Graduated! Your certificate is printed on genuine paper." },
-      { "spicy": "Qualified! Put it on LinkedIn. Put it on everything. Put it on a mug." },
+      { "spicy": "Qualified! Put it on your profile. Put it on everything. Put it on a mug." },
       { "spicy": "Educated! Your student debt has been notified and is thrilled for you." },
       { "spicy": "You finished! That wasn't so hard. Okay, it was a little bit hard.",
         "mild": "You finished! Nobody's prouder than the Polytechnic's invoicing department." }
@@ -123,7 +123,7 @@
       { "spicy": "Rent paid! Owning a home is easy. Step one: inherit a home." },
       { "spicy": "Rent paid. Landon Lordsworth says your money's in safe hands. His." },
       { "spicy": "Rent paid! Another week bent over by the property market.",
-        "mild": "Rent paid! Another week lovingly squeezed by the property market." }
+        "mild": "Rent paid! Another week flattened by the property market." }
     ]
   },
   {
@@ -133,7 +133,7 @@
       { "spicy": "Number go up! Quick, explain it to someone at a dinner party, uninvited." },
       { "spicy": "The chart's going vertical! Like your blood pressure, but profitable." },
       { "spicy": "It's rising! Hold it steady, don't get excited, and whatever you do, don't let go.",
-        "mild": "It's rising! Diamond hands, champ. Sweaty, trembling diamond hands." }
+        "mild": "It's rising! Diamond hands, folks. Sweaty, trembling diamond hands." }
     ]
   },
   {
@@ -144,7 +144,7 @@
       { "spicy": "Blaze at the Crypto Kiosk says this is healthy. Blaze lives in a van." },
       { "spicy": "Buy the dip, they said. Champ, you are the dip." },
       { "spicy": "Oof, it went limp. Happens to every coin. Nobody's judging. I'm judging.",
-        "mild": "Oof. That went down harder than my fourth marriage." }
+        "mild": "Oof. That tanked harder than my last pilot." }
     ]
   },
   {
@@ -153,7 +153,7 @@
       { "spicy": "The market moved! Experts agree: who knows!" },
       { "spicy": "Prices changed. Feelings changed. That's investing." },
       { "spicy": "Market's moving! Blaze says it's 'just vibes'. Blaze is not licensed." },
-      { "spicy": "Up a bit, down a bit. Like my hairline, but with paperwork." }
+      { "spicy": "Up a bit, down a bit. Like my ratings, but with paperwork." }
     ]
   },
   {
@@ -163,7 +163,7 @@
       { "spicy": "Direct hit! That's not competition, that's content." },
       { "spicy": "Ruthless! Put that on your CV under 'leadership'." },
       { "spicy": "Friendship is temporary. Leaderboards are forever." },
-      { "spicy": "Took them from behind! Nobody saw it coming. Least of all them.",
+      { "spicy": "Low blow! Nobody saw it coming. Least of all them.",
         "mild": "Blindsided! Nobody saw it coming. Least of all them." }
     ]
   },
@@ -172,8 +172,8 @@
     "lines": [
       { "spicy": "Blocked! They saw you coming from three locations away." },
       { "spicy": "Denied! Like a maintenance request." },
-      { "spicy": "Countered! The target came prepared. Unlike you, champ." },
-      { "spicy": "Rejected! They said 'not tonight' and locked the door.",
+      { "spicy": "Countered! The target came prepared. Unlike you." },
+      { "spicy": "Rejected! All that effort, and they weren't even in the mood. Door locked.",
         "mild": "Rejected! They saw your plan and laughed. In the group chat." }
     ]
   },
@@ -190,11 +190,11 @@
   {
     "trigger": "deal-answered:declined",
     "lines": [
-      { "spicy": "Declined! Ouch. They left you on read." },
-      { "spicy": "Rejected! Don't take it personally. They did." },
+      { "spicy": "Ouch! They left you on read." },
+      { "spicy": "Don't take it personally, champ. They did." },
       { "spicy": "No deal! Their lawyer, who is also their cousin, advised against it." },
       { "spicy": "Turned down! Happens to the best of us. Happens to me nightly.",
-        "mild": "Turned down! Happens to the best of us. Happens to me weekly, on air." }
+        "mild": "Turned down! Happens to the best of us. Happens to me at every pitch meeting." }
     ]
   },
   {
@@ -203,7 +203,7 @@
       { "spicy": "Goal achieved! One step closer to being unbearable at reunions." },
       { "spicy": "Box ticked! Life goal unlocked. Therapy goal still pending." },
       { "spicy": "Goal met! Quick, post what it taught you about B2B sales." },
-      { "spicy": "Goal met! Somewhere, your vision board is weeping." },
+      { "spicy": "Goal met! Your vision board just asked for a raise." },
       { "spicy": "Ooh, you hit the spot! One down. Don't stop now.",
         "mild": "Bullseye! One goal down. The others are getting nervous." }
     ]

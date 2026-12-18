@@ -2,7 +2,7 @@
  {
   "id": "moms-basement",
   "name": {
-   "spicy": "Mom's Basement"
+   "spicy": "Mum's Basement"
   },
   "tier": 1,
   "rent": 0,
@@ -37,7 +37,7 @@
  {
   "id": "van-life",
   "name": {
-   "spicy": "Converted Van"
+   "spicy": "Converted Van (Lifestyle, Not Emergency)"
   },
   "tier": 4,
   "rent": 25,

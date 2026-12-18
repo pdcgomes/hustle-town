@@ -8,6 +8,21 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 
 ---
 
+## `moms-basement`: Mum's Basement
+- **Blurb:** Free rent, free laundry, free commentary. Your childhood bedroom, preserved as a monument to potential.
+- **Keeper:** **Mum**: loves you unconditionally and has opinions about your career.
+- **Greetings:**
+  1. There's lasagna. There's also A Conversation. Take both.
+  2. Shoes off, dreams on hold. Have you eaten?
+  3. I'm not saying move out. I'm saying the Wi-Fi password just changed.
+
+## `the-blocks`: The Blocks
+- **Blurb:** Grey towers of shared flats and thin walls. You'll know your neighbours' lives, tastes and plumbing.
+- **Keeper:** **Trev the Caretaker**: owns the only ladder and charges to lend it.
+- **Greetings:**
+  1. Lift's broken. Stairs are broken. Hope's holding up.
+  2. **Walls are thin, so you'll learn a lot about your neighbours. Mostly volume.** / *Walls are thin, so you'll learn all your neighbours' playlists. Every one.*
+
 ## `burger-bunker`: Burger Bunker
 - **Tagline:** Flip It. Survive It.
 - **Blurb:** **Fortified fast food. The meat is a mystery; the shifts are long and hard.** / *Fortified fast food. The meat is a mystery, and the sauce is under NDA.*
@@ -39,7 +54,7 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 - **Greetings:**
   1. Welcome, scholar! Tuition is due. In a philosophical sense, so are we all.
   2. Our graduates work everywhere. Mostly at Burger Bunker, but everywhere.
-  3. **Our night classes are very hands-on. Legally, that's all I can say.** / *Our night classes are very hands-on. Bring gloves. Don't ask why.*
+  3. **Our night classes are very hands-on. Legally, that's all I can say.** / *Our night classes are very hands-on. Bring an apron and a waiver.*
 - **Background gags:**
   - The crest's motto reads "SCIENTIA, PROBABILITER" (Knowledge, Probably).
   - The trophy cabinet holds one participation ribbon and a framed rejection letter from the accreditation board.
@@ -63,7 +78,7 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 - **Greetings:**
   1. Fam. FAM. Have you heard of the blockchain? Don't answer. Buy.
   2. Diamond hands, baby. Mine are diamond because I sold the actual diamonds.
-  3. **Get in early, pull out late. That's the whole whitepaper.** / *Buy high, sell low. Wait. Other way. That's the whole whitepaper.*
+  3. **Get in early, go in deep, stay in forever. That's the whole whitepaper.** / *Buy high, sell low. Wait. Other way. That's the whole whitepaper.*
 - **Background gags:**
   - A hand-drawn price chart whose arrow runs off the whiteboard, up the wall and across the ceiling.
   - A cardboard cutout of a supercar with a parking ticket on the windscreen.
@@ -99,7 +114,7 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 - **Greetings:**
   1. Welcome to the hive! Grab a beanbag, find yourself, find funding.
   2. Today's kombucha is called "Synergy". It's mostly vinegar and ambition.
-  3. **Let's circle back, touch base, and penetrate a new market together.** / *Let's circle back, touch base, and leverage our learnings. Namaste.*
+  3. **Let's circle back, touch base, and penetrate a new market together.** / *Let's circle back, touch base, and leverage our learnings. Then circle back again.*
 - **Background gags:**
   - A whiteboard showing the pivot history: "Dating app → Dog dating app → Dog → ???"
   - A kombucha culture (SCOBY) in a jar, wearing a lanyard that reads "CO-FOUNDER".
@@ -110,7 +125,7 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 - **Keeper:** **Bouncer Brad**: huge, sunglasses, gold chain, MUM tattoo. Secretly cries at sunsets and keeps a gratitude journal.
 - **Greetings:**
   1. You're not on the list. Nobody's on the list. I just like having a list.
-  2. The chain's from my mum. The tattoo's for my mum. Be nice or I'll tell her.
+  2. Chain's from my mum. Tattoo's for my mum. Be nice or I'll tell her.
   3. **Arms up. I pat everybody down. It's policy. Also cardio.** / *Arms up. I pat everybody down. Mum says I'm very thorough.*
 - **Background gags:**
   - The velvet rope is attached to a post at one end and to nothing at the other.
@@ -121,7 +136,7 @@ Limits: blurb ≤20 words, tagline 3–5 words, greeting ≤15 words.
 - **Blurb:** Lift heavy, grunt louder, post the mirror selfie. Results not guaranteed. Protein shakes mandatory.
 - **Keeper:** **Coach Brick Deltoid**: measures time in reps and love in protein. Has never once said "rest day".
 - **Greetings:**
-  1. Bro. BRO. You look like you've never lifted a feeling.
+  1. Bro. BRO. You've never lifted a feeling, have you?
   2. Rule one: hydrate. Rule two: tell everyone you hydrate.
   3. **Everyone's grunting, sweating and moaning. Relax, it's leg day.** / *Everyone's grunting and quietly crying. Relax, it's leg day.*
 - **Background gags:**

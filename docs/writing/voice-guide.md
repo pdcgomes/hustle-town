@@ -66,11 +66,14 @@ Write `mild` only when spicy has innuendo; otherwise spicy serves both.
 - *Greeting:* obsession aimed at the player, plus a sales hook.
 
 ## Naming conventions
-- **Jobs:** the real job in a LinkedIn title, grander each tier: "Patty Placement Associate" → "Senior Bun Strategist" → "Chief Burger Officer".
+- **Jobs:** the real job as a corporate title, grander each tier: "Patty Placement Associate" → "Senior Bun Strategist" → "Chief Burger Officer".
 - **Items:** product + one unnecessary claim: "Artisanal Tap Water", "Founder Hoodie (Beige)". No real brands.
 - **Gigs:** verb + noun + app optimism: "Deliver One (1) Burrito", "Queue For A Stranger".
 - **Events:** Title Case chyron headline ("Celebrity Dog Endorses Meme Coin"); the body lands the sting and states multi-week effects plainly.
 - **IDs:** kebab-case joke summary (`wealth-tax-typo`).
+
+## House style
+British spelling and words (Mum, flat, neighbour, mould, car park); dollars for money. Chip gets no sign-off and no repeated tag; "champ" at most once in four barks.
 
 ## Banned territory
 Never the target of a joke, in any setting:

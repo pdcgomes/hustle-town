@@ -2,19 +2,25 @@
  {
   "id": "moms-basement",
   "name": {
-   "spicy": "TODO-writing: Mom's Basement"
+   "spicy": "Mum's Basement"
   },
   "blurb": {
-   "spicy": "TODO-writing: Mom's Basement blurb"
+   "spicy": "Free rent, free laundry, free commentary. Your childhood bedroom, preserved as a monument to potential."
   },
   "ring": 0,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Mom's Basement keeper"
+    "spicy": "Mum"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Mom's Basement greeting"
+     "spicy": "There's lasagna. There's also A Conversation. Take both."
+    },
+    {
+     "spicy": "Shoes off, dreams on hold. Have you eaten?"
+    },
+    {
+     "spicy": "I'm not saying move out. I'm saying the Wi-Fi password just changed."
     }
    ]
   },
@@ -41,19 +47,27 @@
  {
   "id": "burger-bunker",
   "name": {
-   "spicy": "TODO-writing: Burger Bunker"
+   "spicy": "Burger Bunker"
   },
   "blurb": {
-   "spicy": "TODO-writing: Burger Bunker blurb"
+   "spicy": "Fortified fast food. The meat is a mystery; the shifts are long and hard.",
+   "mild": "Fortified fast food. The meat is a mystery, and the sauce is under NDA."
   },
   "ring": 1,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Burger Bunker keeper"
+    "spicy": "Sergeant Gristle"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Burger Bunker greeting"
+     "spicy": "At ease, recruit. Fries are hot. Morale is not."
+    },
+    {
+     "spicy": "You want it fast or you want it with dignity? We only stock fast."
+    },
+    {
+     "spicy": "Welcome to the Bunker. Everyone here handles meat for minimum wage.",
+     "mild": "Welcome to the Bunker. Our burgers survived three health inspections. Barely."
     }
    ]
   },
@@ -92,19 +106,26 @@
  {
   "id": "megamart",
   "name": {
-   "spicy": "TODO-writing: MegaMart"
+   "spicy": "MegaMart"
   },
   "blurb": {
-   "spicy": "TODO-writing: MegaMart blurb"
+   "spicy": "Aisle after aisle of things you don't need, at prices you can't afford. Self-checkout judges silently."
   },
   "ring": 2,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: MegaMart keeper"
+    "spicy": "Deb from Customer Service"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: MegaMart greeting"
+     "spicy": "Unexpected item in your bagging area? Hon, that's your whole life."
+    },
+    {
+     "spicy": "Loyalty card? We're very loyal to you, hon. Our data team especially."
+    },
+    {
+     "spicy": "Back again? Those cucumbers aren't going to squeeze themselves, hon.",
+     "mild": "Back again? Those coupons aren't going to clip themselves, hon."
     }
    ]
   },
@@ -173,19 +194,26 @@
  {
   "id": "pawn-and-prosper",
   "name": {
-   "spicy": "TODO-writing: Pawn & Prosper"
+   "spicy": "Pawn & Prosper"
   },
   "blurb": {
-   "spicy": "TODO-writing: Pawn & Prosper blurb"
+   "spicy": "Turn treasured possessions into slightly less cash. Every item has a story; every story has a discount."
   },
   "ring": 3,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Pawn & Prosper keeper"
+    "spicy": "Vinnie Lowball"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Pawn & Prosper greeting"
+     "spicy": "What've you got? Don't tell me. Forty bucks."
+    },
+    {
+     "spicy": "Sentimental value? Lovely. I pay in regular value."
+    },
+    {
+     "spicy": "I've handled bigger, I've handled smaller. Let's see what you're packing.",
+     "mild": "I've seen better, I've seen worse. Let's see what's in the bag."
     }
    ]
   },
@@ -209,7 +237,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: junk"
+         "spicy": "A sock, a spoon and someone's retainer. Vinnie calls it 'a very fair forty'."
         }
        },
        {
@@ -221,7 +249,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: ok"
+         "spicy": "A working watch and a dead phone. Vinnie swears he's never seen either."
         }
        },
        {
@@ -233,7 +261,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: jackpot"
+         "spicy": "Actual gold! Vinnie's face falls. 'Forty bucks,' he says, weakly. You take eighty."
         }
        }
       ]
@@ -263,19 +291,26 @@
  {
   "id": "crypto-kiosk",
   "name": {
-   "spicy": "TODO-writing: Crypto Kiosk"
+   "spicy": "Crypto Kiosk"
   },
   "blurb": {
-   "spicy": "TODO-writing: Crypto Kiosk blurb"
+   "spicy": "A shopping-centre booth selling tomorrow's money today. Refunds: never. Yachts: theoretically."
   },
   "ring": 4,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Crypto Kiosk keeper"
+    "spicy": "Blaze Chainsworth"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Crypto Kiosk greeting"
+     "spicy": "Fam. FAM. Have you heard of the blockchain? Don't answer. Buy."
+    },
+    {
+     "spicy": "Diamond hands, baby. Mine are diamond because I sold the actual diamonds."
+    },
+    {
+     "spicy": "Get in early, go in deep, stay in forever. That's the whole whitepaper.",
+     "mild": "Buy high, sell low. Wait. Other way. That's the whole whitepaper."
     }
    ]
   },
@@ -293,7 +328,7 @@
         "weight": 3,
         "effects": [],
         "text": {
-         "spicy": "TODO-writing: nobody replies"
+         "spicy": "Nobody replies. One person reacts with a shrug, then leaves the group."
         }
        },
        {
@@ -305,7 +340,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: a stranger quote-tweets"
+         "spicy": "A stranger shares it with 'this is the way'. Your clout jumps. So does your stomach."
         }
        }
       ]
@@ -328,19 +363,26 @@
  {
   "id": "bank-of-mild-regret",
   "name": {
-   "spicy": "TODO-writing: Bank of Mild Regret"
+   "spicy": "Bank of Mild Regret"
   },
   "blurb": {
-   "spicy": "TODO-writing: Bank of Mild Regret blurb"
+   "spicy": "Your money, safely kept and gently shrunk. Interest rates so low they need a hug."
   },
   "ring": 5,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Bank of Mild Regret keeper"
+    "spicy": "Gerald Overdraft, Branch Manager"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Bank of Mild Regret greeting"
+     "spicy": "Welcome back. Your balance has been… noticed."
+    },
+    {
+     "spicy": "Deposit, withdraw, or just sit quietly and regret? The first regret's free."
+    },
+    {
+     "spicy": "Pulling out early? There's a penalty for that. There always is.",
+     "mild": "Withdrawing early? There's a fee for that. There's a fee for this sentence."
     }
    ]
   },
@@ -363,7 +405,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: waived"
+         "spicy": "Gerald whispers 'fine' and waives it. The whisper is still $0. This once."
         }
        },
        {
@@ -375,7 +417,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: denied"
+         "spicy": "Denied. Gerald whispers 'no' and bills you a small fee for the whisper."
         }
        }
       ]
@@ -396,19 +438,26 @@
  {
   "id": "polytechnic",
   "name": {
-   "spicy": "TODO-writing: Polytechnic of Questionable Accreditation"
+   "spicy": "Polytechnic of Questionable Accreditation"
   },
   "blurb": {
-   "spicy": "TODO-writing: Polytechnic of Questionable Accreditation blurb"
+   "spicy": "Degrees in eight weeks or your money back. Money not back. Accreditation pending since 1997."
   },
   "ring": 6,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Polytechnic of Questionable Accreditation keeper"
+    "spicy": "Dean Cornelius Credential"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Polytechnic of Questionable Accreditation greeting"
+     "spicy": "Welcome, scholar! Tuition is due. In a philosophical sense, so are we all."
+    },
+    {
+     "spicy": "Our graduates work everywhere. Mostly at Burger Bunker, but everywhere."
+    },
+    {
+     "spicy": "Our night classes are very hands-on. Legally, that's all I can say.",
+     "mild": "Our night classes are very hands-on. Bring an apron and a waiver."
     }
    ]
   },
@@ -431,7 +480,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: nothing"
+         "spicy": "Four people, one textbook, bad lighting. The Polytechnic's admissions bot likes it."
         }
        },
        {
@@ -443,7 +492,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: study selfie pops"
+         "spicy": "Study selfie pops! 'Hot nerds of Hustle Town' trends, and you're in the corner."
         }
        }
       ]
@@ -473,19 +522,26 @@
  {
   "id": "gig-o-matic-hq",
   "name": {
-   "spicy": "TODO-writing: Gig-O-Matic HQ"
+   "spicy": "Gig-O-Matic HQ"
   },
   "blurb": {
-   "spicy": "TODO-writing: Gig-O-Matic HQ blurb"
+   "spicy": "The app that makes you your own boss, then fires you. Surge pricing for them, not you."
   },
   "ring": 7,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Gig-O-Matic HQ keeper"
+    "spicy": "GIGI, the Gig-O-Matic Assistant"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Gig-O-Matic HQ greeting"
+     "spicy": "Hi! I'm GIGI! You're an independent contractor! That means no!"
+    },
+    {
+     "spicy": "Your rating is 4.2 stars! Below 4.3, you'll be gently deactivated! :)"
+    },
+    {
+     "spicy": "Need a quickie? Fifteen-minute gigs! No strings! No benefits!",
+     "mild": "Need cash fast? Fifteen-minute gigs! No strings! No benefits! No lunch!"
     }
    ]
   },
@@ -517,19 +573,23 @@
  {
   "id": "the-blocks",
   "name": {
-   "spicy": "TODO-writing: The Blocks (Shared Housing)"
+   "spicy": "The Blocks"
   },
   "blurb": {
-   "spicy": "TODO-writing: The Blocks (Shared Housing) blurb"
+   "spicy": "Grey towers of shared flats and thin walls. You'll know your neighbours' lives, tastes and plumbing."
   },
   "ring": 8,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: The Blocks (Shared Housing) keeper"
+    "spicy": "Trev the Caretaker"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: The Blocks (Shared Housing) greeting"
+     "spicy": "Lift's broken. Stairs are broken. Hope's holding up."
+    },
+    {
+     "spicy": "Walls are thin, so you'll learn a lot about your neighbours. Mostly volume.",
+     "mild": "Walls are thin, so you'll learn all your neighbours' playlists. Every one."
     }
    ]
   },
@@ -561,19 +621,26 @@
  {
   "id": "rent-a-hovel",
   "name": {
-   "spicy": "TODO-writing: Rent-a-Hovel Realty"
+   "spicy": "Rent-a-Hovel Realty"
   },
   "blurb": {
-   "spicy": "TODO-writing: Rent-a-Hovel Realty blurb"
+   "spicy": "Charming homes full of character, damp and someone else's furniture. Your deposit is technically a donation."
   },
   "ring": 9,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Rent-a-Hovel Realty keeper"
+    "spicy": "Landon Lordsworth"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Rent-a-Hovel Realty greeting"
+     "spicy": "Bijou! Characterful! Damp-adjacent! When can you move in?"
+    },
+    {
+     "spicy": "Rent's going up. No reason. It's vibes-based pricing."
+    },
+    {
+     "spicy": "It's cosy. You'll be right on top of your roommates. Some of them like that.",
+     "mild": "It's cosy. You'll hear your roommates think. Some of them don't."
     }
    ]
   },
@@ -615,19 +682,26 @@
  {
   "id": "kombucha-loft",
   "name": {
-   "spicy": "TODO-writing: Kombucha Co-Working Loft"
+   "spicy": "Kombucha Co-Working Loft"
   },
   "blurb": {
-   "spicy": "TODO-writing: Kombucha Co-Working Loft blurb"
+   "spicy": "Hot desks, cold brew, lukewarm startups. Everyone's a founder; nobody's a customer."
   },
   "ring": 10,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Kombucha Co-Working Loft keeper"
+    "spicy": "Skye Ferment, Chief Vibes Officer"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Kombucha Co-Working Loft greeting"
+     "spicy": "Welcome to the hive! Grab a beanbag, find yourself, find funding."
+    },
+    {
+     "spicy": "Today's kombucha is called \"Synergy\". It's mostly vinegar and ambition."
+    },
+    {
+     "spicy": "Let's circle back, touch base, and penetrate a new market together.",
+     "mild": "Let's circle back, touch base, and leverage our learnings. Then circle back again."
     }
    ]
   },
@@ -683,19 +757,26 @@
  {
   "id": "swole-gym",
   "name": {
-   "spicy": "TODO-writing: SWOLE Gym"
+   "spicy": "SWOLE Gym"
   },
   "blurb": {
-   "spicy": "TODO-writing: SWOLE Gym blurb"
+   "spicy": "Lift heavy, grunt louder, post the mirror selfie. Results not guaranteed. Protein shakes mandatory."
   },
   "ring": 11,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: SWOLE Gym keeper"
+    "spicy": "Coach Brick Deltoid"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: SWOLE Gym greeting"
+     "spicy": "Bro. BRO. You've never lifted a feeling, have you?"
+    },
+    {
+     "spicy": "Rule one: hydrate. Rule two: tell everyone you hydrate."
+    },
+    {
+     "spicy": "Everyone's grunting, sweating and moaning. Relax, it's leg day.",
+     "mild": "Everyone's grunting and quietly crying. Relax, it's leg day."
     }
    ]
   },
@@ -736,7 +817,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: meh"
+         "spicy": "Flexed, posed, posted. Mum liked it. Mum likes everything."
         }
        },
        {
@@ -748,7 +829,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: gains go viral"
+         "spicy": "Your mirror selfie blows up. Strangers call you inspiring. The mirror calls its lawyer."
         }
        }
       ]
@@ -774,19 +855,26 @@
  {
   "id": "club-velvet-hangover",
   "name": {
-   "spicy": "TODO-writing: Club Velvet Hangover"
+   "spicy": "Club Velvet Hangover"
   },
   "blurb": {
-   "spicy": "TODO-writing: Club Velvet Hangover blurb"
+   "spicy": "Bottle service, bad decisions and Bouncer Brad. What happens here goes straight online."
   },
   "ring": 12,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Club Velvet Hangover keeper"
+    "spicy": "Bouncer Brad"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Club Velvet Hangover greeting"
+     "spicy": "You're not on the list. Nobody's on the list. I just like having a list."
+    },
+    {
+     "spicy": "Chain's from my mum. Tattoo's for my mum. Be nice or I'll tell her."
+    },
+    {
+     "spicy": "Arms up. I pat everybody down. It's policy. Also cardio.",
+     "mild": "Arms up. I pat everybody down. Mum says I'm very thorough."
     }
    ]
   },
@@ -809,7 +897,7 @@
         "weight": 3,
         "effects": [],
         "text": {
-         "spicy": "TODO-writing: danced"
+         "spicy": "You danced like nobody was watching. Everybody was. Brad gave a thumbs-up."
         }
        },
        {
@@ -821,7 +909,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: viral worm"
+         "spicy": "Your move catches on. It's called 'the Regret Worm'. Strangers do it in car parks."
         }
        }
       ]
@@ -851,7 +939,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: meh"
+         "spicy": "Blurry, dim, mostly an elbow. Three likes: Mum, Brad and a bot."
         }
        },
        {
@@ -863,7 +951,8 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: thirst trap lands"
+         "spicy": "The selfie lands! Fire emojis, heart eyes and one 'is this legal?'. It's the lighting.",
+         "mild": "The selfie lands! Fire emojis, heart eyes and one 'where's that jacket from?'."
         }
        }
       ]
@@ -886,19 +975,26 @@
  {
   "id": "content-house",
   "name": {
-   "spicy": "TODO-writing: Content House"
+   "spicy": "Content House"
   },
   "blurb": {
-   "spicy": "TODO-writing: Content House blurb"
+   "spicy": "Six influencers, one ring light, zero privacy. The drama is scripted; the mould is real."
   },
   "ring": 13,
   "keeper": {
    "name": {
-    "spicy": "TODO-writing: Content House keeper"
+    "spicy": "Kenzie Klout"
    },
    "greeting": [
     {
-     "spicy": "TODO-writing: Content House greeting"
+     "spicy": "OMG hiiii, don't move, you're in my content. Okay, now move."
+    },
+    {
+     "spicy": "Smash that like button. No, the actual button. The doorbell's broken."
+    },
+    {
+     "spicy": "We're doing a collab. It's super intimate. Bring a ring light and no shame.",
+     "mild": "We're doing a collab. Bring a ring light and a sponsor."
     }
    ]
   },
@@ -921,7 +1017,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: flop"
+         "spicy": "Nobody watched. The algorithm did, and sighed."
         }
        },
        {
@@ -933,7 +1029,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: decent"
+         "spicy": "Eight hundred views. Six are you; one's Mum."
         }
        },
        {
@@ -945,7 +1041,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: big"
+         "spicy": "It trends for an afternoon. A stranger names their goat after you."
         }
        },
        {
@@ -957,7 +1053,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: viral"
+         "spicy": "VIRAL! You did something silly in a doorway and the whole town adores it."
         }
        }
       ]
@@ -991,7 +1087,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: flop"
+         "spicy": "Perfect lighting, zero views. The ring light has never felt so expensive."
         }
        },
        {
@@ -1003,7 +1099,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: decent"
+         "spicy": "Solid numbers! Strangers comment 'ok' and 'fair', the highest praise online."
         }
        },
        {
@@ -1015,7 +1111,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: big"
+         "spicy": "Brands slide in. One wants you to 'authentically' love a protein powder."
         }
        },
        {
@@ -1027,7 +1123,7 @@
          }
         ],
         "text": {
-         "spicy": "TODO-writing: viral"
+         "spicy": "VIRAL! Your ring light is blamed, praised and trademarked within the hour."
         }
        }
       ]

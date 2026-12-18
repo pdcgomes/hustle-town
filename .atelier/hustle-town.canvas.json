@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T14:34:16+00:00",
+  "updated": "2026-12-18T14:36:16+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -55,12 +55,16 @@
     {
       "label": "Economy review",
       "path": "docs/reviews/economy-review.md"
+    },
+    {
+      "label": "Writing review",
+      "path": "docs/reviews/writing-review.md"
     }
   ],
   "now": {
-    "doing": "Story editor reviewing the writing; then the contracts v0.3 pass",
-    "detail": "Next: one revision pass to contracts v0.3 (9 must-fixes, all decisions, data migration, economy numbers), re-run the model, lock, then M1.",
-    "waiting": "Writing taste sheet for you; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "doing": "Contracts v0.3 revision pass",
+    "detail": "Applies the 9 must-fixes, all 11 decisions, the data migration and the economy numbers; then re-run the model and lock.",
+    "waiting": "The innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
     "next": "Contracts v0.3 locked, then the M1 engine."
   },
   "needsYou": [
@@ -127,8 +131,8 @@
     },
     {
       "id": "review-writing",
-      "title": "Review the writing",
-      "detail": "In progress: a story editor is checking the innuendo dial and fixing the weakest lines. You get a one-glance taste sheet to judge.",
+      "title": "Writing: is the innuendo dial right, or up or down a notch?",
+      "detail": "The story editor fixed the weakest lines (now 5 too tame, 34 on target, 1 too far out of 40). The writing review has a taste sheet: the 5 spiciest and 5 tamest lines, spicy and mild side by side. Done = keep the dial; or tell me \"up\" or \"down\".",
       "unblocks": "The writing style lock"
     },
     {
@@ -691,6 +695,11 @@
       "at": "2026-12-18T14:34:16+00:00",
       "text": "Life goals grown to 30 with flavour text and family tags; model: none unreachable, none met before week 5, median winnable hand week 15",
       "who": "Writer"
+    },
+    {
+      "at": "2026-12-18T14:36:16+00:00",
+      "text": "Writing review done: weakest lines fixed, all placeholders filled; taste sheet waiting for the Director",
+      "who": "Story editor"
     }
   ]
 }
