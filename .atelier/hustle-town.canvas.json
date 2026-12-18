@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:09:14+00:00",
+  "updated": "2026-12-18T13:24:54+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -50,10 +50,10 @@
     }
   ],
   "now": {
-    "doing": "Waiting on Director reviews",
-    "detail": "Retro Diffusion's API refused the free credits for every model, so its column is still empty. Nothing was spent.",
-    "waiting": "Retro Diffusion balance decision, the contracts, the economy, the writing and the network questions.",
-    "next": "Lock the contracts, then start M1 engineering."
+    "doing": "Contract review by a reviewer agent (asked from the board)",
+    "detail": "Checking the data files against the contracts, whether the engine API can run them, fair simultaneous resolution, the visibility rule and the network fit.",
+    "waiting": "Retro Diffusion balance, the economy, the writing and the network questions.",
+    "next": "At most 4 contract decisions for you, then lock and start M1."
   },
   "needsYou": [
     {
@@ -67,7 +67,7 @@
     {
       "id": "review-contracts",
       "title": "Review the game data and engine API contracts",
-      "detail": "v0.1 plus the v0.2 amendments at the bottom of game-data.md. The visibility rule is the decision to check: plans and goals are hidden, stats are visible.",
+      "detail": "Asked the agent: a reviewer is checking the data against the contracts, engine coherence, fair simultaneous resolution and the visibility rule. You will get at most 4 decisions to make.",
       "unblocks": "Locking the contracts and starting the engine (M1)",
       "blocking": true
     },
@@ -157,13 +157,13 @@
           "items": [
             {
               "title": "Game data contract v0.2",
-              "state": "you",
-              "note": "review"
+              "state": "doing",
+              "note": "agent review in progress"
             },
             {
               "title": "Engine API contract v0.1",
-              "state": "you",
-              "note": "review"
+              "state": "doing",
+              "note": "agent review in progress"
             },
             {
               "title": "Network architecture",
@@ -458,6 +458,13 @@
       "owns": "Music, sound effects, cue list",
       "reviewer": "Director",
       "now": "Not started"
+    },
+    {
+      "role": "Reviewer",
+      "owns": "Independent technical review",
+      "reviewer": "Director",
+      "now": "Contract review",
+      "active": true
     }
   ],
   "decisions": [
@@ -565,6 +572,11 @@
       "at": "2026-12-18T13:09:14+00:00",
       "text": "RD Lite test blocked: the API won't use the free credits (cost check 'blocked'); nothing spent",
       "who": "Art"
+    },
+    {
+      "at": "2026-12-18T13:24:54+00:00",
+      "text": "First board button press arrived as a comment: 'Ask the agent' on the contract review; reviewer agent started",
+      "who": "Co-Producer"
     }
   ]
 }
