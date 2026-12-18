@@ -19,3 +19,10 @@
 | 2026-12-18 | Sabotage reaches a target anywhere (delegated) | Same place and hour would be blind guessing against hidden plans |
 | 2026-12-18 | Terminology: "goal cards" are now **life goals** and event "decks" are now **event pools** (`PoolId`, `pool`, `eventPool`, `goalOffer`, `offered`) | It isn't a card game; the old words suggested one |
 | 2026-12-18 | Life goals: each player's 5 are drawn independently, so the same life goal can appear in more than one hand (never twice in one hand); grow the list from 17 to about 30 (delegated) | 17 life goals can't offer 5 each to 6 players; more variety per game |
+| 2026-12-18 | Economy 1: one life goal per family in a hand; ladder goals get an optional `family` (wealth, education, career, clout), mixed goals have none (delegated) | Nested goals collapse a hand into one goal |
+| 2026-12-18 | Economy 2: burnout costs pay, modelled as ×2 hours per step (delegated) | A 0-vibes autopilot player lost almost nothing |
+| 2026-12-18 | Economy 3: underdog catch-up, the player lowest on goal progress gets +$150 and +10 vibes a week (delegated) | Gambling was the only comeback |
+| 2026-12-18 | Network 2: no offline/LAN in v1; hot-seat covers local play, P2P stays optional phase P5 (delegated) | Not worth WebRTC complexity now |
+| 2026-12-18 | Network 3: hide only plans and life goals; stats stay visible (delegated) | Matches the visibility decision; no server-side engine needed |
+| 2026-12-18 | Network 4: rooms persist 30 days after last activity; device-local identity plus the rejoin link, no accounts in v1 (delegated) | Zero sign-up friction; accounts can come later |
+| 2026-12-18 | Network 6: week timer 120 s for weeks 1–3, then 90 s; Host can choose untimed (delegated) | Matches the economy review; relaxed games stay possible |

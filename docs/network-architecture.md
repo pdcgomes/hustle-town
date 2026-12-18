@@ -240,3 +240,11 @@ interface Transport {
 4. How long should rooms persist: 30 days, or until the game ends? Do you want accounts or cross-device resume, or is device-local identity enough?
 5. Which Cloudflare account and domain should we use, and is that the account from the earlier project, which may already have a TURN key?
 6. Default week timer length, and should the Host be able to set "untimed" for relaxed games?
+
+### Answers (2026-12-18, delegated to the Co-Producer)
+1. Yes: the room is the source of truth for message order.
+2. No offline/LAN in v1. Hot-seat covers local play; P2P stays optional phase P5.
+3. Hide only plans and life goals. Stats stay visible.
+4. Rooms persist 30 days after last activity. Device-local identity plus the rejoin link; no accounts in v1.
+5. Open: the Director picks the Cloudflare account and domain before the first deploy. Development uses a free `workers.dev` subdomain.
+6. Week timer 120 s for weeks 1–3, then 90 s. The Host can choose untimed.
