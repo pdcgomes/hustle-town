@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T19:35:59+00:00",
+  "updated": "2026-12-18T20:10:07+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -82,10 +82,10 @@
     }
   ],
   "now": {
-    "doing": "Rule changes: catch-up gives progress; hard goals give a head start; tuned with the simulator",
-    "detail": "Greybox now has balanced numbers and real Easy/Sharp bots.",
-    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "Balance targets all green, then M2 content."
+    "doing": "M2: content depth and deals/sabotage, in parallel",
+    "detail": "Then a final balance pass across everything, including deal-heavy and sabotage-heavy play.",
+    "waiting": "Play the greybox (M1 sign-off); the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "M2 gate: simulator shows no dominant strategy."
   },
   "needsYou": [
     {
@@ -354,8 +354,8 @@
       "id": "M1",
       "name": "Playable greybox",
       "phase": "p1",
-      "status": "active",
-      "gate": "Hot-seat game playable end to end, golden replay tests pass",
+      "status": "done",
+      "gate": "Hot-seat game playable end to end, golden replay tests pass (built; your playtest is the sign-off)",
       "groups": [
         {
           "name": "Engineering",
@@ -403,17 +403,26 @@
           "name": "Content",
           "items": [
             {
-              "title": "All locations, jobs, items, events",
-              "state": "todo"
+              "title": "Content depth: ~60 events, taglines, barks, 2–3 investments",
+              "state": "doing"
+            },
+            {
+              "title": "Deals and sabotage end to end (UI, bots, simulator)",
+              "state": "doing"
             },
             {
               "title": "Balance pass with the simulator",
-              "state": "doing",
-              "note": "pass 1: 7 of 9 targets hold over ~470k games; bot re-fit running"
+              "state": "todo",
+              "note": "final pass after content + deals; fix personas (gig 29%, balanced 21%) and 17.6% of mixed games reaching week 16"
             },
             {
               "title": "Real easy/sharp bots in the greybox, take-over mid-game",
               "state": "done"
+            },
+            {
+              "title": "Catch-up gives progress; hard goals give a head start",
+              "state": "done",
+              "note": "contracts v0.3.2; ~290k games"
             }
           ]
         }
@@ -815,6 +824,11 @@
       "at": "2026-12-18T19:35:59+00:00",
       "text": "Director approved both rule changes: catch-up gives progress from week 3; hard goals grant a head start. Rule change + simulator tuning started",
       "who": "Director"
+    },
+    {
+      "at": "2026-12-18T20:10:07+00:00",
+      "text": "Catch-up + head-start rules landed (easy players 5.5–6.1%, every goal kept ≥15%). M1 closed as built; M2 started: content depth and deals/sabotage in parallel",
+      "who": "Co-Producer"
     }
   ]
 }
