@@ -127,7 +127,7 @@
    },
    {
     "stat": "experience",
-    "gte": 260
+    "gte": 320
    },
    {
     "hasItem": "power-suit"
@@ -618,7 +618,7 @@
    },
    {
     "stat": "experience",
-    "gte": 240
+    "gte": 300
    },
    {
     "stat": "clout",

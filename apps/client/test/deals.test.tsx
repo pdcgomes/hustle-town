@@ -45,9 +45,9 @@ describe('deals (UI, two humans)', () => {
       }
       fireEvent.click(screen.getByText('Lock in my goals'));
     };
-    for (let i = 0; i < 2; i++) { fireEvent.click(screen.getByText(/I'm \w+/)); pickGoals(); }
+    for (let i = 0; i < 2; i++) { fireEvent.click(document.querySelector('[data-ref="button:ready"]')!); pickGoals(); }
     // first player: offer a collab video to the other
-    fireEvent.click(screen.getByText(/I'm \w+/));
+    fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
     const first = document.querySelector('[data-ref^="screen:plan"]')!.getAttribute('data-ref')!;
     fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:deals"]')!);
     expect(document.querySelector('[data-ref="deal:none"]')).toBeTruthy();
@@ -58,7 +58,7 @@ describe('deals (UI, two humans)', () => {
     fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:plan"]')!);
     fireEvent.click(screen.getByText('Skip the week'));
     // second player sees only their offer, accepts it
-    fireEvent.click(screen.getByText(/I'm \w+/));
+    fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
     expect(document.querySelector('[data-ref^="screen:plan"]')!.getAttribute('data-ref')).not.toBe(first);
     expect(document.querySelector('[data-ref="banner:offers"]')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-ref="button:see-offers"]')!);

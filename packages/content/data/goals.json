@@ -22,12 +22,12 @@
       "spicy": "First Real Stack"
     },
     "flavor": {
-      "spicy": "Nearly six grand. Finally something to be nervous about."
+      "spicy": "Five grand. Finally something to be nervous about."
     },
     "target": [
       {
         "stat": "netWorth",
-        "gte": 5600
+        "gte": 5000
       }
     ],
     "difficulty": 2,
@@ -39,16 +39,16 @@
       "spicy": "Comfortably Numb"
     },
     "flavor": {
-      "spicy": "Six grand: a firm handshake with the future.",
-      "mild": "Six grand: a warm blanket for the future."
+      "spicy": "Nine and a half grand: a firm handshake with the future.",
+      "mild": "Nine and a half grand: a warm blanket for the future."
     },
     "target": [
       {
         "stat": "netWorth",
-        "gte": 6000
+        "gte": 9500
       }
     ],
-    "difficulty": 2,
+    "difficulty": 3,
     "family": "wealth"
   },
   {
@@ -57,12 +57,12 @@
       "spicy": "Tycoon (Self-Declared)"
     },
     "flavor": {
-      "spicy": "Eight and a half grand and a business card you printed yourself."
+      "spicy": "Twelve grand and a business card you printed yourself."
     },
     "target": [
       {
         "stat": "netWorth",
-        "gte": 8500
+        "gte": 12000
       }
     ],
     "difficulty": 3,
@@ -74,13 +74,13 @@
       "spicy": "Big Brain"
     },
     "flavor": {
-      "spicy": "Eleven courses. Your brain has never been so thoroughly stimulated.",
-      "mild": "Eleven courses. Your brain has never had a better workout."
+      "spicy": "Twelve courses. Your brain has never been so thoroughly stimulated.",
+      "mild": "Twelve courses. Your brain has never had a better workout."
     },
     "target": [
       {
         "stat": "education",
-        "gte": 11
+        "gte": 12
       }
     ],
     "difficulty": 2,
@@ -92,12 +92,12 @@
       "spicy": "Professor of Everything"
     },
     "flavor": {
-      "spicy": "Eleven courses and still no idea how taxes work."
+      "spicy": "Twelve courses and still no idea how taxes work."
     },
     "target": [
       {
         "stat": "education",
-        "gte": 11
+        "gte": 12
       }
     ],
     "difficulty": 2,
@@ -119,7 +119,7 @@
       },
       {
         "stat": "savings",
-        "gte": 4500
+        "gte": 5700
       }
     ],
     "difficulty": 2,
@@ -165,12 +165,12 @@
       "spicy": "Micro-Famous"
     },
     "flavor": {
-      "spicy": "Three thousand strangers care. Your mother is one of them."
+      "spicy": "Two thousand strangers care. Your mother is one of them."
     },
     "target": [
       {
         "stat": "clout",
-        "gte": 3000
+        "gte": 2000
       }
     ],
     "difficulty": 1,
@@ -187,7 +187,7 @@
     "target": [
       {
         "stat": "clout",
-        "gte": 4000
+        "gte": 7000
       }
     ],
     "difficulty": 3,
@@ -208,7 +208,7 @@
         "gte": 4000
       }
     ],
-    "difficulty": 3,
+    "difficulty": 2,
     "family": "clout"
   },
   {
@@ -229,10 +229,10 @@
       },
       {
         "stat": "savings",
-        "gte": 4000
+        "gte": 4400
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "out-of-the-basement",
@@ -248,10 +248,10 @@
       },
       {
         "stat": "netWorth",
-        "gte": 3500
+        "gte": 3800
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "homeowner",
@@ -288,10 +288,10 @@
       },
       {
         "stat": "clout",
-        "gte": 1500
+        "gte": 1800
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "renaissance",
@@ -312,7 +312,7 @@
       },
       {
         "stat": "clout",
-        "gte": 2200
+        "gte": 1800
       },
       {
         "stat": "vibes",
@@ -343,10 +343,10 @@
       },
       {
         "stat": "savings",
-        "gte": 3500
+        "gte": 4000
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "barista-baron",
@@ -365,7 +365,7 @@
       },
       {
         "stat": "savings",
-        "gte": 5000
+        "gte": 5400
       }
     ],
     "difficulty": 2
@@ -376,7 +376,7 @@
       "spicy": "Cheap Thrills"
     },
     "flavor": {
-      "spicy": "A rusty bike, four and a half grand, and good vibes. Don't ask about the seat."
+      "spicy": "A rusty bike, three and a half grand, and good vibes. Don't ask about the seat."
     },
     "target": [
       {
@@ -384,14 +384,14 @@
       },
       {
         "stat": "savings",
-        "gte": 4500
+        "gte": 3500
       },
       {
         "stat": "vibes",
         "gte": 70
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "well-dressed",
@@ -433,7 +433,7 @@
       },
       {
         "stat": "savings",
-        "gte": 1000
+        "gte": 2500
       }
     ],
     "difficulty": 2
@@ -474,7 +474,7 @@
       },
       {
         "stat": "clout",
-        "gte": 3000
+        "gte": 3800
       },
       {
         "hasItem": "streetwear-drip"
@@ -484,7 +484,7 @@
         "gte": 70
       }
     ],
-    "difficulty": 1
+    "difficulty": 2
   },
   {
     "id": "quant-bro",
@@ -503,7 +503,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 9000
+        "gte": 10200
       }
     ],
     "difficulty": 3
@@ -574,7 +574,7 @@
       },
       {
         "stat": "vibes",
-        "gte": 85
+        "gte": 90
       }
     ],
     "difficulty": 2

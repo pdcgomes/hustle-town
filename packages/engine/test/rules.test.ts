@@ -285,15 +285,15 @@ describe('goals, progress, winning, catch-up', () => {
   it('progress scoring: stat, course, housing tier, any/all; met first', () => {
     const s = edit(started(2), (x) => {
       goals(x, A, ['first-stack', 'out-of-the-basement', 'barista-baron']);
-      const a = player(x, A); a.stats.cash = 3600; a.housing = 'studio-flat'; a.courses['mixology'] = 1;
+      const a = player(x, A); a.stats.cash = 3900; a.housing = 'studio-flat'; a.courses['mixology'] = 1;
     });
     const sc = scores(s, C).find((r) => r.p === A)!;
-    // first-stack 5000/10000 → 5000; out-of-the-basement: tier met (10000) + nw 2500+equity?/1500 → capped 10000 → met; barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
+    // first-stack 3900/5000 → 7800; out-of-the-basement: tier met (10000) + nw 2500+equity?/1500 → capped 10000 → met; barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
     expect(sc.met).toBe(1);
-    expect(sc.points).toBe(Math.trunc(3600 * 10000 / 5600) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
-    expect(sc.netWorth).toBe(3600);
+    expect(sc.points).toBe(Math.trunc(3900 * 10000 / 5000) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
+    expect(sc.netWorth).toBe(3900);
     const t = edit(s, (x) => { player(x, A).housing = 'moms-basement'; });
-    expect(scores(t, C)[0]!.points).toBe(Math.trunc(3600 * 10000 / 5600) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
+    expect(scores(t, C)[0]!.points).toBe(Math.trunc(3900 * 10000 / 5000) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
     const z = edit(s, (x) => { goals(x, A, ['steady-paycheck', 'big-brain', 'homeowner']); });
     expect(scores(z, C)[0]).toMatchObject({ met: 0, points: 6000 });
   });

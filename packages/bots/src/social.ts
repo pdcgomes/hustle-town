@@ -3,7 +3,7 @@
 import { content as bundled } from '@hustle/content';
 import type { Content, Effect, InteractionDef } from '@hustle/content';
 import { apply, rng, validate, type Command, type GameState, type PlayerId, type PlayerState } from '@hustle/engine';
-import { bix, holdsAll, viewOf, worth, type BIx } from './util';
+import { bix, discount, holdsAll, travel, viewOf, worth, type BIx } from './util';
 import type { BotKind } from './levels';
 
 export type ProposeMode = 'none' | 'smart' | 'rare' | 'all';
@@ -158,6 +158,9 @@ export function pickSabotage(state: GameState, p: PlayerId, kind: BotKind, c: Co
   const others = state.players.filter((q) => q.id !== p).sort((a, b) => seatNet(ix, state, b) - seatNet(ix, state, a) || (a.id < b.id ? -1 : 1));
   const lead = others[0];
   if (!lead) return [];
+  const disc = discount(ix, viewOf(ix, me));
+  /** Real detour: there and back along the ring (the old flat TRIP undersold it, a far trip costs most of a day). */
+  const trip = (it: InteractionDef) => Math.max(TRIP, 2 * travel(ix, state, disc, me.location, it.location));
   const out: Sabotage[] = [];
   for (const it of c.interactions) {
     if (it.kind !== 'sabotage' || !holdsAll(ix, state, viewOf(ix, me), it.requires)) continue;
@@ -167,7 +170,7 @@ export function pickSabotage(state: GameState, p: PlayerId, kind: BotKind, c: Co
       if (it.counteredBy && t.items.some((x) => x.id === it.counteredBy)) continue;
       if (soc.sabotage === 'smart' && !(seatNet(ix, state, t) > myNet)) continue;
       const dmg = -val(it.targetEffects, GENERIC, t);
-      const value = 0.5 * dmg + val(it.selfEffects, w, me) - (it.cost ?? 0) - (it.hours + TRIP) * hv;
+      const value = 0.5 * dmg + val(it.selfEffects, w, me) - (it.cost ?? 0) - (it.hours + trip(it)) * hv;
       if (soc.sabotage === 'smart' && value < 10) continue;
       if (dmg <= 0) continue;
       out.push({ interaction: it.id, target: t.id, hours: it.hours, value });

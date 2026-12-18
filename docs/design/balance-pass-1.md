@@ -91,3 +91,87 @@ An easy bot alone does not finish three goals in 16 weeks (median never; ~5 % of
 - Win\|kept is within 0.5 pp of the cap for two goals; those goals are kept ~15–25 % of the time, so it is noisy.
 - Head starts of three difficulty-3 goals stack ($4,500, 6 classes): the sharp bot avoids that hand on purpose, a human can take it.
 - Old text: `docs/design/economy.md` and `tools/econ/model.py` still describe the pass 1 goal numbers.
+
+---
+
+# Pass 3 (M2 final): personas, mixed tables, easy seats, sabotage, deals
+
+Content 63 events, 5 assets, deals, sabotage. Data first; no engine source or rule changed.
+
+**Games run.** Final verification: 31 scenarios × 3 seeds (1, 2, 3) × 2,000 = **186,000 games**, social play on unless the row says `ns`. It includes 2p/3p/4p/5p/6p, sequential, mixed (3, 4, 5 seats), solo personas (all goals offered), saboteur and dealmaker tables. The same suite ran once before the last quant-bro/est tweak (another 186,000 that agree within ±1 pp). Tuning, sweeps and 12 `fit-est` fits took roughly 400,000 more (estimate). Total ≈ **770,000**.
+
+## Targets: before → after (seeds 1 / 2 / 3, 2,000 games each)
+| # | Target | Before (seed 1, 600–2,000 games) | After | |
+|---|---|---|---|---|
+| 1 | 4×sharp win wk p10 / p50, cap | 10 / 13 / 15, cap 6.5% | 9/12/14 each seed; cap 4.3, 3.6, 3.4% (mean wk 11.8) | ✅ |
+| 2 | 2p / 6p median; 3p / 5p | 2p 13, 6p 12 | 2p 12 (cap 10.1–10.7%), 3p 12, 5p 12, 6p 12 (all seeds) | ✅ |
+| 3 | Persona solo, goals by wk 16: gig / infl / career / bal (spread ≤ ~20 pp, each ≥ 50) | 29.5 / 99 / 99 / 17 | gig 68.1, 67.2, 67.8; infl 66.7, 66.3, 67.7; career 69.9, 71.6, 71.9; bal 54.3, 51.9, 54.0 (spread ≤ 18 pp) | ✅ |
+| 3b | Crypto 10–35%, autopilot 0% | 27.5 / 0 | 19.1, 20.2, 21.0 / 0, 0, 0 | ✅ |
+| 4 | 2 sharp + 2 easy: cap | 21.7% | 9.9, 8.9, 9.3% | ✅ (≈ 1 pp margin) |
+| 5 | 2 sharp + 2 easy: easy win per seat (≥ 8%) | 5.6% | 13.2, 13.8, 14.3% (sharp 36.8, 36.3, 35.7: still ~2.7× an easy seat) | ✅ |
+| 5b | 3 seats (2 sharp + easy) / 5 seats (3 sharp + 2 easy), easy per seat | 7.2 / 3.0 | 19.0, 16.6, 17.2 / 9.9, 9.9, 9.9 | ✅ |
+| 6 | Saboteur + 3 balanced (fair 25; no-social 24.7–26.4) | 10.0% | 21.4, 22.2, 22.3% (3 seats 28.5, 31.2, 32.7 of fair 33; 5 seats 15.6, 15.3, 17.0 of fair 20) | ✅ |
+| 6b | Sabotage vs. 3 sharp (situational, not kingmaking) | 0% | 0.6, 0.6, 0.1% (a balanced economy loses to sharp anyway). Sharp-only 4p games are *not* slowed (mean 11.8 vs 11.4 with social off) | ✅ |
+| 7 | Dealmaker (2 dealmakers + 2 balanced, fair 25) | n/a (no deal ever happened: balanced seats do not answer) | 22.0, 21.6, 21.9% per dealmaker seat (no-social 25.4); 3 dealmakers + 1 balanced 23.5, 23.8, 23.9%. ~32 deals / game: +1,020 cash, +3,590 clout per seat. Balanced among 3 dealmakers 28–30% | ✅ |
+| 8 | Every goal kept ≥ 15% when offered | 0 below | 1 below: **influencer 0.9, 1.2, 0.6%** (next lowest 18.7%) | ❌ see risks |
+| 9 | Max win\|kept ≤ 1.5× avg (avg 25.0 → 37.5) | 38.5 | quant-bro 38.7, 38.0; verified-legend 37.0 (seed 3) | ◐ ≤ 1.2 pp over on 2 seeds |
+| 10 | Families vs mean 25 (±25%) | | wealth 29.3 / 29.1 / 30.0, career 23.5 / 22.8 / 22.0, education 21.8 / 21.6 / 21.5 (−14%), clout 23.3 / 22.8 / 24.9, mixed 25.1 | ✅ |
+| 11 | Seat fairness 4p / 6p / sequential | 24–26.9; 15.5–17.8 | 4p 23.5–27.0, 6p 15.0–18.4, seq 22.8–26.5; 2p 48.8–51.2 | ✅ (±2.5 pp of 25 / 16.7) |
+| 12 | Burnout | sharp 10% of seats | sharp seats 10.3–11.4% (1.0–1.1% of seat-weeks); career-grinder 39–40%, influencer 18–20%, crypto 31%, balanced 1.1–1.5%, autopilot 100% | ✅ |
+| 13 | Steady NW growth (4×sharp, mean) | | wk1→16: 1.3k, 1.6k, 2.0k, 2.6k, 3.2k, 3.8k, 4.4k, 5.0k, 5.5k, 6.0k, 6.5k, 6.9k, 7.1k, 8.0k, 9.0k, 10.2k; 4×easy 1.4k → 9.2k, no flat week | ✅ |
+
+Not asked but watched: 4×sharp with social off has mean week 11.4 (p50 11), so deals and smart sabotage add ~0.4 week. Mixed table with social off: cap 7.9–8.6%.
+
+## Numbers changed (old → new, why)
+**Config**
+- `catchUpNudgePct` 30 → 60 and `catchUpNudges` 1 → 2: the player furthest behind (nearly always an easy seat in a mixed table) now closes real ground; mixed cap 21.7% → ~9.5% and easy seats win more. Games stay in the 12–13 band.
+
+**Goals** (persona balance, then game length)
+- first-stack NW 5,600 → 5,000: gig-hustler and balanced were stuck on it (met 48% / 60%).
+- comfortable NW 6,000 → 9,500 and difficulty 2 → 3; tycoon NW 8,500 → 12,000: career-grinder won 99%; comfortable sits just under tycoon-class money, and a difficulty-3 goal brings a head start so the threshold had to go higher. Tycoon stays above it.
+- influencer clout 4,000 → 7,000: persona won 99%; sharp's solo fit now says "never within 16 weeks" (see risks).
+- micro-famous clout 3,000 → 2,000, renaissance clout 2,200 → 1,800, cheap-thrills savings 4,500 → 3,500: balanced (17%) and gig-hustler (30%) could not finish.
+- quant-bro NW 9,000 → 10,200: win|kept was 38.9% (over the 1.5× cap).
+- Game-length restore after the persona fixes (all sit in goals sharp likes to keep): out-of-the-basement NW 3,500 → 3,800, bling-thing clout 1,500 → 1,800, gym-rat savings 3,500 → 4,000, zen-master savings 4,000 → 4,400, barista-baron savings 5,000 → 5,400, van-lifer savings 1,000 → 2,500, steady-paycheck savings 4,500 → 5,700, party-animal clout 3,000 → 3,800, hot-tub-time vibes 85 → 90, big-brain / professor 11 → 12 courses.
+- Difficulty relabelled to fitted solo weeks (≤ 8 → 1, 9–12 → 2, ≥ 13 → 3): megastar 3 → 2; zen-master, out-of-the-basement, bling-thing, gym-rat, cheap-thrills, party-animal 1 → 2; comfortable 2 → 3. The old 1s were 9–11-week goals that easy picked as "easy" and then failed (gym-rat met 1% by easy). Only micro-famous and renaissance remain difficulty 1.
+- power-suit price 650 → 1,100 and store-director experience 260 → 320, head-of-content 240 → 300: suited-booted / corner-office were the fastest hand sharp picked; this slows them a little.
+- Text fixed: first-stack "Five grand", comfortable "Nine and a half grand" (spicy and mild), tycoon "Twelve grand", micro-famous "Two thousand strangers", cheap-thrills "three and a half grand", big-brain / professor "Twelve courses" (spicy and mild). Goal names, mild lines and all other text untouched.
+
+**Sabotage** (all four were net losses for the user: ~8–14 hours of travel per trip, small gains)
+- noise-complaint: 2 h → 1 h, cost 30 → 10, target vibes −10 → −18, self +6 vibes.
+- slander-post: 3 h → 1 h, cost 40 → 10, target clout −250 → −450, self clout +25 → +300.
+- wallet-lift: 3 h → 1 h, target cash −90 → −200, self cash +60 → +150, self vibes −5 → −3.
+- cv-typo-prank: 2 h → 1 h, cost 50 → 15, target xp −25 → −50, self xp +40.
+- Counter items (padlock, verified badge, headphones, cloud backup) unchanged: sabotage still needs a trip and can be blocked for 40–300.
+
+**Deals** (both sides now gain; vibes penalties removed so a deal is never a pure time sink)
+- collab-video: cost 20 → 10, clout +130 → +200 each, vibes −2 removed.
+- rent-split: cash +45 → +80 each, vibes −3 removed.
+
+**Other**
+- items power-suit 650 → 1,100, jobs as above.
+- Wages, gigs, assets, events and courses: unchanged. (A −3 wage cut on tiers 3–5 and a video-clout / sponsor-pay nerf were tried: no measurable effect on the target personas, reverted.)
+- `est.json` refitted for the final goal numbers (`node tools/sim/bin/fit-est.mjs 300`); head-start bonus 0 / 0.57 / 2.61 weeks.
+
+## Bot changes (three; each fixes a bot that plays badly)
+1. **Easy ignored its own vibes goals** (`levels.ts`): its `vmin` was a fixed 40, so gym-rat / party-animal / hot-tub were met 1–5% even by 4× easy. Now `max(40, seeker vmin)`. Easy 4× solo cap 79% → 33%.
+2. **Easy skipped study with an education/course goal open** half the weeks: it now studies the planned hours 2 weeks in 3 when its goals need classes. Easy keeps its other randomness (random shifts, idling, silly buys).
+3. **Sabotage trip cost** (`social.ts`): `pickSabotage` priced every trip at a flat 3 hours; a ring trip is 2 hours a step each way (up to 14 h). It now uses the real round trip from the bot's position, so smart sabotage fires when it is worth a detour. Without it, the stronger sabotage numbers slowed 4×sharp games by 0.7 week and pushed the mixed cap to 14%.
+
+## Remaining risks
+- **Influencer is kept < 15%** (0.6–1.2%). The influencer persona (3 posts a week, passive clout items, sponsor loop) reaches 7,000 clout in ~14 weeks, solo sharp with the goal forced does not (fit "20 weeks"). Persona ≈ 67% and keep ≥ 15% are in conflict at any clout threshold between 4,000 (persona 99%, est 14) and 7,000. Chosen: persona in range, keep rate missed. Fix is a bot one (fit est with the persona's own play, or break draft ties by sampling); see proposals.
+- Mixed cap is 8.9–9.9% (limit 10%) and 2p/3-seat mixed caps are 10–11%: the margin is thin. Smart sabotage and deals cost ~0.4 week; with social off the mixed cap is 8%.
+- quant-bro (kept ~13% of hands) is noisy; it is 0.5–1.2 pp over 1.5× on two seeds.
+- Easy 13–14% in a 2+2 table is above the 8% floor but also above a "fair" beginner share; sharp is 36% (2.7×). Lowering the catch-up nudge to 45% gives easy ≈ 11% and mixed cap ≈ 12%.
+- Sabotage is a persona-level result: a saboteur among sharp seats still wins 0.1–0.6% (its economy is a balanced bot's). Among peers it is a fair-share seat. Sabotage self gains (300 clout for 1 h) are big for a human who targets a clout goal: watch in playtests.
+- Deals only happen between bots that answer: the `balanced` persona never answers, so balanced tables see no deals.
+- Persona and keep-rate results stay cliffy (±3 pp per 1% of income). Comfortable 9,500 sits next to tycoon 12,000: both are wealth-ladder goals; check wording in the UI.
+- Docs still describing old numbers: `docs/design/economy.md`, `tools/econ/model.py` text. Engine tests with hard-coded content numbers were updated (deal, sabotage, progress scoring); client test `deals.test.tsx` now finds the Ready button by `data-ref` (a random bark could match the old regex).
+
+## Gate: "simulator shows no dominant strategy": **YES, with one caveat**
+Four economy personas finish 52–72% of solo games (spread 18 pp); crypto 19–21% is a gamble; autopilot 0%. Seats are fair (±2.5 pp). 2 sharp + 2 easy: sharp 36%, easy 13–14%, capped games 9–10%. A saboteur among balanced seats wins 21–22% (fair 25%), a dealmaker 22–24%, neither dominates, and sharp-only tables are not slowed by sabotage (mean week 11.8). No goal exceeds 1.5× average except quant-bro by ≤ 1.2 pp. Not met: influencer goal keep rate.
+
+## Rule proposals (not implemented)
+1. **Bots, not rules**: fit `est.json` for persona-capable goals, or draft by softmax over cost, so clout ladder goals reach 15% keep without letting the influencer persona win 99%.
+2. **Sabotage rule**: sabotage hits the player already furthest ahead on `met` count at most once a week (per target), a cap that keeps a human saboteur from stacking five clout slanders in a row. Evidence: a saboteur lands ~1.1 hits a week now; slander at +300 / −450 is the strongest single action per hour in the game (video ≈ 25 clout/h). Not needed in the bot sim, may be in human play.
+3. **Deals between bots**: let `balanced` and other personas answer `smart`, so social tables are not a dealmaker-only experiment.

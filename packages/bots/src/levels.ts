@@ -140,8 +140,8 @@ function easyParams(s: GameState, me: PlayerState, c: Content): Params {
   const roll = (n: number) => r.next() % n;
   const base = seekerParams(s, me, c);
   const P: Params = {
-    ...base, prune: roll(3) !== 0, gig: roll(2) === 0, sponsor: roll(2) === 0, vmin: 40, reserve: 30 + roll(100),
-    maxShifts: 3 + roll(3), minShifts: 0, studyHrs: roll(2) === 0 ? 8 : 0, idle: roll(6) === 0 ? 8 + roll(10) : 0,
+    ...base, prune: roll(3) !== 0, gig: roll(2) === 0, sponsor: roll(2) === 0, vmin: Math.max(40, base.vmin), reserve: 30 + roll(100),
+    maxShifts: 3 + roll(3), minShifts: 0, studyHrs: base.studyHrs >= 8 && (base.study === 'edu' || base.study === 'mixed' || base.courses.length > 0) ? (roll(3) === 0 ? 0 : base.studyHrs) : roll(2) === 0 ? 8 : 0, idle: roll(6) === 0 ? 8 + roll(10) : 0,
     jobPref: roll(6) === 0 ? 'none' : 'wage', house: roll(3) === 0 ? 2 : base.house, houseForce: false,
   };
   if ((me.freeClasses ?? 0) > 0 && P.studyHrs < 8) P.studyHrs = 8; // a free class is hard to pass up

@@ -6,15 +6,20 @@
    "spicy": "File a noise complaint on their flat"
   },
   "location": "rent-a-hovel",
-  "hours": 2,
-  "cost": 30,
+  "hours": 1,
+  "cost": 10,
   "targetEffects": [
    {
     "stat": "vibes",
-    "add": -10
+    "add": -18
    }
   ],
-  "selfEffects": [],
+  "selfEffects": [
+   {
+    "stat": "vibes",
+    "add": 6
+   }
+  ],
   "counteredBy": "noise-cancelling-headphones"
  },
  {
@@ -24,18 +29,18 @@
    "spicy": "Post a \"just asking questions\" thread about them"
   },
   "location": "content-house",
-  "hours": 3,
-  "cost": 40,
+  "hours": 1,
+  "cost": 10,
   "targetEffects": [
    {
     "stat": "clout",
-    "add": -250
+    "add": -450
    }
   ],
   "selfEffects": [
    {
     "stat": "clout",
-    "add": 25
+    "add": 300
    }
   ],
   "counteredBy": "verified-badge"
@@ -47,21 +52,21 @@
    "spicy": "Lift their wallet in the crowd"
   },
   "location": "club-velvet-hangover",
-  "hours": 3,
+  "hours": 1,
   "targetEffects": [
    {
     "stat": "cash",
-    "add": -90
+    "add": -200
    }
   ],
   "selfEffects": [
    {
     "stat": "cash",
-    "add": 60
+    "add": 150
    },
    {
     "stat": "vibes",
-    "add": -5
+    "add": -3
    }
   ],
   "counteredBy": "padlock-wallet"
@@ -73,15 +78,20 @@
    "spicy": "Swap a typo into their résumé file"
   },
   "location": "gig-o-matic-hq",
-  "hours": 2,
-  "cost": 50,
+  "hours": 1,
+  "cost": 15,
   "targetEffects": [
    {
     "stat": "experience",
-    "add": -25
+    "add": -50
    }
   ],
-  "selfEffects": [],
+  "selfEffects": [
+   {
+    "stat": "experience",
+    "add": 40
+   }
+  ],
   "counteredBy": "cloud-backup"
  },
  {
@@ -92,25 +102,17 @@
   },
   "location": "content-house",
   "hours": 3,
-  "cost": 20,
+  "cost": 10,
   "targetEffects": [
    {
     "stat": "clout",
-    "add": 130
-   },
-   {
-    "stat": "vibes",
-    "add": -2
+    "add": 200
    }
   ],
   "selfEffects": [
    {
     "stat": "clout",
-    "add": 130
-   },
-   {
-    "stat": "vibes",
-    "add": -2
+    "add": 200
    }
   ]
  },
@@ -130,21 +132,13 @@
   "targetEffects": [
    {
     "stat": "cash",
-    "add": 45
-   },
-   {
-    "stat": "vibes",
-    "add": -3
+    "add": 80
    }
   ],
   "selfEffects": [
    {
     "stat": "cash",
-    "add": 45
-   },
-   {
-    "stat": "vibes",
-    "add": -3
+    "add": 80
    }
   ]
  }

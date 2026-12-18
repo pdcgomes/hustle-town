@@ -175,8 +175,8 @@ describe('deals', () => {
     expect(r.events).toMatchObject([{ e: 'deal-answered', accept: true, p: B }]);
     const w = weekC(variant((x) => { x.events = x.events.filter((e: any) => e.pool !== 'world').concat([{ id: 'q', pool: 'world', weight: 1, headline: { spicy: 'h' }, body: { spicy: 'b' }, target: 'all', effects: [] }]); }), r.state, idle(A, B, D));
     expect(evs(w.events, 'deal-settled')).toMatchObject([{ deal: 'd1', ok: true, p: A }]);
-    expect(player(w.state, A).stats).toMatchObject({ cash: 180, clout: 130 });
-    expect(player(w.state, B).stats.clout).toBe(130);
+    expect(player(w.state, A).stats).toMatchObject({ cash: 190, clout: 200 });
+    expect(player(w.state, B).stats.clout).toBe(200);
     expect(player(w.state, B).stats.cash).toBe(200);
     expect(player(w.state, A).owedHours).toBe(3);
     expect(w.state.pending.deals[0]!.status).toBe('settled');
@@ -249,8 +249,8 @@ describe('sabotage', () => {
   it('travels to the interaction location, pays hours, applies self and target effects', () => {
     const r = week(started(2), { [A]: [lift], [B]: [] });
     expect(player(r.state, A).location).toBe('club-velvet-hangover');
-    expect(player(r.state, A).stats).toMatchObject({ cash: 260, vibes: 55 - 4 });
-    expect(player(r.state, B).stats.cash).toBe(110);
+    expect(player(r.state, A).stats).toMatchObject({ cash: 350, vibes: 55 - 2 });
+    expect(player(r.state, B).stats.cash).toBe(0);
     expect(evs(r.events, 'interacted')).toMatchObject([{ p: A, interaction: 'wallet-lift', target: B, blocked: false, hour: 0 }]);
   });
   it('a counter item blocks: actor still pays hours and cost, no effects', () => {
@@ -261,7 +261,7 @@ describe('sabotage', () => {
     expect(evs(r.events, 'interacted')[0]).toMatchObject({ blocked: true });
     const noise = edit(started(2), (x) => { player(x, B).items.push({ id: 'noise-cancelling-headphones' }); });
     r = week(noise, { [A]: [{ do: 'interact', interaction: 'noise-complaint', target: B }], [B]: [] });
-    expect(player(r.state, A).stats.cash).toBe(170);
+    expect(player(r.state, A).stats.cash).toBe(190);
     expect(evs(r.events, 'interacted')[0]).toMatchObject({ blocked: true });
   });
   it('once per interaction per week per actor; self-target, unknown, deals, and money are checked', () => {
@@ -269,17 +269,17 @@ describe('sabotage', () => {
     expect(evs(r.events, 'step-failed')).toMatchObject([{ step: 1, why: 'limit' }]);
     r = week(started(2), { [A]: [{ do: 'interact', interaction: 'wallet-lift', target: A }, { do: 'interact', interaction: 'collab-video', target: B }, { do: 'interact', interaction: 'nope', target: B }, { do: 'interact', interaction: 'wallet-lift', target: 'ghost' }], [B]: [] });
     expect(evs(r.events, 'step-failed').map((e: any) => e.why)).toEqual(['invalid', 'invalid', 'invalid', 'invalid']);
-    const poor = edit(started(2), (x) => { player(x, A).stats.cash = 10; });
+    const poor = edit(started(2), (x) => { player(x, A).stats.cash = 5; });
     r = week(poor, { [A]: [{ do: 'interact', interaction: 'slander-post', target: B }], [B]: [] });
     expect(evs(r.events, 'step-failed')).toMatchObject([{ why: 'broke' }]);
   });
   it('target effects floor savings/clout/xp at 0 and can send cash negative', () => {
     const s = edit(started(2), (x) => { player(x, B).stats.cash = 10; });
     const r = week(s, { [A]: [lift], [B]: [] });
-    expect(player(r.state, B).stats.cash).toBe(-80);
+    expect(player(r.state, B).stats.cash).toBe(-190);
     const t = weekC(variant((x) => { x.events = x.events.filter((e: any) => e.pool !== 'world').concat([{ id: 'q', pool: 'world', weight: 1, headline: { spicy: 'h' }, body: { spicy: 'b' }, target: 'all', effects: [] }]); }), started(2), { [A]: [{ do: 'interact', interaction: 'slander-post', target: B }], [B]: [] });
     expect(player(t.state, B).stats.clout).toBe(0);
-    expect(player(t.state, A).stats.clout).toBe(25);
+    expect(player(t.state, A).stats.clout).toBe(300);
   });
 });
 
