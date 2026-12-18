@@ -651,6 +651,12 @@ def _hand_worker(hand):
     return win_week(sn, hand), hand
 
 
+def fam_ok(h):
+    """draft rule: at most one goal per family in a hand (goals without a family are unrestricted)"""
+    fs = [W.goals[g].get('family') for g in h if W.goals[g].get('family')]
+    return len(fs) == len(set(fs))
+
+
 def main():
     global W
     ap = argparse.ArgumentParser()
@@ -712,7 +718,7 @@ def main():
         print('\n== Every 3-goal hand, played by the goal-seeker bot (EV prices) ==')
         import concurrent.futures as cf
         with cf.ProcessPoolExecutor() as pool:
-            res = list(pool.map(_hand_worker, list(itertools.combinations(W.goals, 3)), chunksize=8))
+            res = list(pool.map(_hand_worker, [h for h in itertools.combinations(W.goals, 3) if fam_ok(h)], chunksize=8))
         wk = [w for w, _ in res if w]
         print(f"{len(res)} hands; reachable by week 20: {len(wk)}; median win week {statistics.median(wk) if wk else '-'}; "
               f"mean {statistics.mean(wk):.1f}; fastest {min(wk)}; slowest {max(wk)}")
@@ -726,7 +732,8 @@ def main():
         table = {h: (w or 99) for w, h in res}
         best = []
         for deal in itertools.combinations(W.goals, 5):
-            best.append(min(table[tuple(t)] for t in itertools.combinations(deal, 3)))
+            ts = [tuple(t) for t in itertools.combinations(deal, 3) if fam_ok(t)]
+            if ts: best.append(min(table[t] for t in ts))
         best.sort(); n = len(best)
         print(f'best-hand win week over all {n} possible 5-goal offers (player keeps the best triple): '
               f'p10 {best[n//10]}  p50 {best[n//2]}  p90 {best[9*n//10]}  worst {best[-1]}; '

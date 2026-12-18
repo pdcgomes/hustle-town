@@ -26,3 +26,4 @@
 | 2026-12-18 | Network 3: hide only plans and life goals; stats stay visible (delegated) | Matches the visibility decision; no server-side engine needed |
 | 2026-12-18 | Network 4: rooms persist 30 days after last activity; device-local identity plus the rejoin link, no accounts in v1 (delegated) | Zero sign-up friction; accounts can come later |
 | 2026-12-18 | Network 6: week timer 120 s for weeks 1–3, then 90 s; Host can choose untimed (delegated) | Matches the economy review; relaxed games stay possible |
+| 2026-12-18 | Life goals: 30 (13 new mixed goals); ladder goals carry an optional `family`; an offer of 5 must contain at least one family-legal set of 3, else redraw (v0.3 will spell this out) | About 1% of random offers had no legal hand |

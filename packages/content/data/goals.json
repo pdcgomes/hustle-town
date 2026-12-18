@@ -1,304 +1,624 @@
 [
- {
-  "id": "rainy-day-fund",
-  "name": {
-   "spicy": "Rainy Day Fund"
+  {
+    "id": "rainy-day-fund",
+    "name": {
+      "spicy": "Rainy Day Fund"
+    },
+    "flavor": {
+      "spicy": "Save 2,500 for a storm. Spend it on a very small umbrella."
+    },
+    "target": [
+      {
+        "stat": "savings",
+        "gte": 2500
+      }
+    ],
+    "difficulty": 1,
+    "family": "wealth"
   },
-  "flavor": {
-   "spicy": "TODO-writing: Rainy Day Fund flavor"
+  {
+    "id": "first-stack",
+    "name": {
+      "spicy": "First Real Stack"
+    },
+    "flavor": {
+      "spicy": "Five grand. Finally something to be nervous about."
+    },
+    "target": [
+      {
+        "stat": "netWorth",
+        "gte": 5000
+      }
+    ],
+    "difficulty": 1,
+    "family": "wealth"
   },
-  "target": [
-   {
-    "stat": "savings",
-    "gte": 2500
-   }
-  ],
-  "difficulty": 1
- },
- {
-  "id": "first-stack",
-  "name": {
-   "spicy": "First Real Stack"
+  {
+    "id": "comfortable",
+    "name": {
+      "spicy": "Comfortably Numb"
+    },
+    "flavor": {
+      "spicy": "Eight grand: a firm handshake with the future.",
+      "mild": "Eight grand: a warm blanket for the future."
+    },
+    "target": [
+      {
+        "stat": "netWorth",
+        "gte": 8000
+      }
+    ],
+    "difficulty": 2,
+    "family": "wealth"
   },
-  "flavor": {
-   "spicy": "TODO-writing: First Real Stack flavor"
+  {
+    "id": "tycoon",
+    "name": {
+      "spicy": "Tycoon (Self-Declared)"
+    },
+    "flavor": {
+      "spicy": "Fourteen grand and a business card you printed yourself."
+    },
+    "target": [
+      {
+        "stat": "netWorth",
+        "gte": 14000
+      }
+    ],
+    "difficulty": 3,
+    "family": "wealth"
   },
-  "target": [
-   {
-    "stat": "netWorth",
-    "gte": 5000
-   }
-  ],
-  "difficulty": 1
- },
- {
-  "id": "comfortable",
-  "name": {
-   "spicy": "Comfortably Numb"
+  {
+    "id": "big-brain",
+    "name": {
+      "spicy": "Big Brain"
+    },
+    "flavor": {
+      "spicy": "Eight courses. Your brain has never been so thoroughly stimulated.",
+      "mild": "Eight courses. Your brain has never had a better workout."
+    },
+    "target": [
+      {
+        "stat": "education",
+        "gte": 8
+      }
+    ],
+    "difficulty": 2,
+    "family": "education"
   },
-  "flavor": {
-   "spicy": "TODO-writing: Comfortably Numb flavor"
+  {
+    "id": "professor",
+    "name": {
+      "spicy": "Professor of Everything"
+    },
+    "flavor": {
+      "spicy": "Twelve courses and still no idea how taxes work."
+    },
+    "target": [
+      {
+        "stat": "education",
+        "gte": 12
+      }
+    ],
+    "difficulty": 3,
+    "family": "education"
   },
-  "target": [
-   {
-    "stat": "netWorth",
-    "gte": 8000
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "tycoon",
-  "name": {
-   "spicy": "Tycoon (Self-Declared)"
+  {
+    "id": "steady-paycheck",
+    "name": {
+      "spicy": "Steady Paycheck"
+    },
+    "flavor": {
+      "spicy": "A real job and a little savings. Try not to peak early.",
+      "mild": "A real job and a little savings. Slow and steady."
+    },
+    "target": [
+      {
+        "stat": "career",
+        "gte": 3
+      },
+      {
+        "stat": "savings",
+        "gte": 400
+      }
+    ],
+    "difficulty": 1,
+    "family": "career"
   },
-  "flavor": {
-   "spicy": "TODO-writing: Tycoon (Self-Declared) flavor"
+  {
+    "id": "corner-office",
+    "name": {
+      "spicy": "Corner Office"
+    },
+    "flavor": {
+      "spicy": "Tier five. Two windows and a door that locks."
+    },
+    "target": [
+      {
+        "stat": "career",
+        "gte": 5
+      }
+    ],
+    "difficulty": 2,
+    "family": "career"
   },
-  "target": [
-   {
-    "stat": "netWorth",
-    "gte": 14000
-   }
-  ],
-  "difficulty": 3
- },
- {
-  "id": "big-brain",
-  "name": {
-   "spicy": "Big Brain"
+  {
+    "id": "top-brass",
+    "name": {
+      "spicy": "Top Brass"
+    },
+    "flavor": {
+      "spicy": "Tier six: your title now needs its own business card."
+    },
+    "target": [
+      {
+        "stat": "career",
+        "gte": 6
+      }
+    ],
+    "difficulty": 3,
+    "family": "career"
   },
-  "flavor": {
-   "spicy": "TODO-writing: Big Brain flavor"
+  {
+    "id": "micro-famous",
+    "name": {
+      "spicy": "Micro-Famous"
+    },
+    "flavor": {
+      "spicy": "Two thousand strangers care. Your mother is one of them."
+    },
+    "target": [
+      {
+        "stat": "clout",
+        "gte": 2000
+      }
+    ],
+    "difficulty": 1,
+    "family": "clout"
   },
-  "target": [
-   {
-    "stat": "education",
-    "gte": 8
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "professor",
-  "name": {
-   "spicy": "Professor of Everything"
+  {
+    "id": "influencer",
+    "name": {
+      "spicy": "Actual Influencer"
+    },
+    "flavor": {
+      "spicy": "Enough followers to sell tea. Don't drink the tea."
+    },
+    "target": [
+      {
+        "stat": "clout",
+        "gte": 4500
+      }
+    ],
+    "difficulty": 2,
+    "family": "clout"
   },
-  "flavor": {
-   "spicy": "TODO-writing: Professor of Everything flavor"
+  {
+    "id": "megastar",
+    "name": {
+      "spicy": "Megastar"
+    },
+    "flavor": {
+      "spicy": "Seven thousand clout. Fans keep begging for a closer look.",
+      "mild": "Seven thousand clout. Fans keep begging for a signed napkin."
+    },
+    "target": [
+      {
+        "stat": "clout",
+        "gte": 7000
+      }
+    ],
+    "difficulty": 3,
+    "family": "clout"
   },
-  "target": [
-   {
-    "stat": "education",
-    "gte": 12
-   }
-  ],
-  "difficulty": 3
- },
- {
-  "id": "steady-paycheck",
-  "name": {
-   "spicy": "Steady Paycheck"
+  {
+    "id": "zen-master",
+    "name": {
+      "spicy": "Zen Master"
+    },
+    "flavor": {
+      "spicy": "Inner peace, certified, with savings to protect it."
+    },
+    "target": [
+      {
+        "stat": "vibes",
+        "gte": 90
+      },
+      {
+        "completedCourse": "mindfulness-cert"
+      },
+      {
+        "stat": "savings",
+        "gte": 500
+      }
+    ],
+    "difficulty": 2
   },
-  "flavor": {
-   "spicy": "TODO-writing: Steady Paycheck flavor"
+  {
+    "id": "out-of-the-basement",
+    "name": {
+      "spicy": "Out of the Basement"
+    },
+    "flavor": {
+      "spicy": "Move out. Mom's already turned your room into a spin studio."
+    },
+    "target": [
+      {
+        "housingTierGte": 3
+      },
+      {
+        "stat": "netWorth",
+        "gte": 1500
+      }
+    ],
+    "difficulty": 1
   },
-  "target": [
-   {
-    "stat": "career",
-    "gte": 3
-   },
-   {
-    "stat": "savings",
-    "gte": 400
-   }
-  ],
-  "difficulty": 1
- },
- {
-  "id": "corner-office",
-  "name": {
-   "spicy": "Corner Office"
+  {
+    "id": "homeowner",
+    "name": {
+      "spicy": "Homeowner"
+    },
+    "flavor": {
+      "spicy": "You own the walls. The walls own you."
+    },
+    "target": [
+      {
+        "housingTierGte": 5
+      }
+    ],
+    "difficulty": 3
   },
-  "flavor": {
-   "spicy": "TODO-writing: Corner Office flavor"
+  {
+    "id": "bling-thing",
+    "name": {
+      "spicy": "Bling Thing"
+    },
+    "flavor": {
+      "spicy": "Chain, shades, espresso machine. Caffeinated and blinding."
+    },
+    "target": [
+      {
+        "hasItem": "gold-chain"
+      },
+      {
+        "hasItem": "designer-sunglasses"
+      },
+      {
+        "hasItem": "espresso-machine"
+      }
+    ],
+    "difficulty": 2
   },
-  "target": [
-   {
-    "stat": "career",
-    "gte": 5
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "top-brass",
-  "name": {
-   "spicy": "Top Brass"
+  {
+    "id": "renaissance",
+    "name": {
+      "spicy": "Renaissance Slacker"
+    },
+    "flavor": {
+      "spicy": "A bit of everything, a master of nothing. Peak you."
+    },
+    "target": [
+      {
+        "stat": "education",
+        "gte": 3
+      },
+      {
+        "stat": "career",
+        "gte": 3
+      },
+      {
+        "stat": "clout",
+        "gte": 800
+      },
+      {
+        "stat": "vibes",
+        "gte": 60
+      }
+    ],
+    "difficulty": 2
   },
-  "flavor": {
-   "spicy": "TODO-writing: Top Brass flavor"
+  {
+    "id": "gym-rat",
+    "name": {
+      "spicy": "Gym Rat"
+    },
+    "flavor": {
+      "spicy": "Certified to spot you. Spotting you is the whole job.",
+      "mild": "Certified to spot you. Gains, but make it a spreadsheet."
+    },
+    "target": [
+      {
+        "hasItem": "gym-pass"
+      },
+      {
+        "completedCourse": "trainer-cert"
+      },
+      {
+        "stat": "vibes",
+        "gte": 75
+      }
+    ],
+    "difficulty": 1
   },
-  "target": [
-   {
-    "stat": "career",
-    "gte": 6
-   }
-  ],
-  "difficulty": 3
- },
- {
-  "id": "micro-famous",
-  "name": {
-   "spicy": "Micro-Famous"
+  {
+    "id": "barista-baron",
+    "name": {
+      "spicy": "Barista Baron"
+    },
+    "flavor": {
+      "spicy": "Pull your own shots. Hot, strong, and steamed at home."
+    },
+    "target": [
+      {
+        "hasItem": "espresso-machine"
+      },
+      {
+        "completedCourse": "mixology"
+      },
+      {
+        "stat": "savings",
+        "gte": 300
+      }
+    ],
+    "difficulty": 1
   },
-  "flavor": {
-   "spicy": "TODO-writing: Micro-Famous flavor"
+  {
+    "id": "cheap-thrills",
+    "name": {
+      "spicy": "Cheap Thrills"
+    },
+    "flavor": {
+      "spicy": "A rusty bike, a grand, and good vibes. Don't ask about the seat."
+    },
+    "target": [
+      {
+        "hasItem": "rusty-bike"
+      },
+      {
+        "stat": "savings",
+        "gte": 1000
+      },
+      {
+        "stat": "vibes",
+        "gte": 70
+      }
+    ],
+    "difficulty": 1
   },
-  "target": [
-   {
-    "stat": "clout",
-    "gte": 2000
-   }
-  ],
-  "difficulty": 1
- },
- {
-  "id": "influencer",
-  "name": {
-   "spicy": "Actual Influencer"
+  {
+    "id": "well-dressed",
+    "name": {
+      "spicy": "Dressed to Impress"
+    },
+    "flavor": {
+      "spicy": "Interview outfit, business admin, and a lanyard. Hired, and nobody's sure why."
+    },
+    "target": [
+      {
+        "hasItem": "interview-outfit"
+      },
+      {
+        "completedCourse": "business-admin"
+      },
+      {
+        "stat": "career",
+        "gte": 3
+      }
+    ],
+    "difficulty": 1
   },
-  "flavor": {
-   "spicy": "TODO-writing: Actual Influencer flavor"
+  {
+    "id": "van-lifer",
+    "name": {
+      "spicy": "Four Wheels, No Rent"
+    },
+    "flavor": {
+      "spicy": "Rent is 25 a week. The landlord is a river."
+    },
+    "target": [
+      {
+        "housingTierGte": 4
+      },
+      {
+        "stat": "vibes",
+        "gte": 75
+      },
+      {
+        "stat": "savings",
+        "gte": 1000
+      }
+    ],
+    "difficulty": 2
   },
-  "target": [
-   {
-    "stat": "clout",
-    "gte": 4500
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "megastar",
-  "name": {
-   "spicy": "Megastar"
+  {
+    "id": "suited-booted",
+    "name": {
+      "spicy": "Suited and Booted"
+    },
+    "flavor": {
+      "spicy": "Power suit, real title, and a firm handshake. Mind the shoulder pads."
+    },
+    "target": [
+      {
+        "hasItem": "power-suit"
+      },
+      {
+        "stat": "career",
+        "gte": 4
+      },
+      {
+        "completedCourse": "business-admin"
+      }
+    ],
+    "difficulty": 2
   },
-  "flavor": {
-   "spicy": "TODO-writing: Megastar flavor"
+  {
+    "id": "party-animal",
+    "name": {
+      "spicy": "Life of the Party"
+    },
+    "flavor": {
+      "spicy": "You make the drinks, you wear the drip, and you leave last."
+    },
+    "target": [
+      {
+        "completedCourse": "mixology"
+      },
+      {
+        "stat": "clout",
+        "gte": 1000
+      },
+      {
+        "hasItem": "streetwear-drip"
+      },
+      {
+        "stat": "vibes",
+        "gte": 70
+      }
+    ],
+    "difficulty": 2
   },
-  "target": [
-   {
-    "stat": "clout",
-    "gte": 7000
-   }
-  ],
-  "difficulty": 3
- },
- {
-  "id": "zen-master",
-  "name": {
-   "spicy": "Zen Master"
+  {
+    "id": "quant-bro",
+    "name": {
+      "spicy": "Chart Whisperer"
+    },
+    "flavor": {
+      "spicy": "Two monitors, one laptop, zero regrets. Regrets arrive Friday."
+    },
+    "target": [
+      {
+        "completedCourse": "trading-101"
+      },
+      {
+        "hasItem": "laptop"
+      },
+      {
+        "stat": "netWorth",
+        "gte": 4000
+      }
+    ],
+    "difficulty": 2
   },
-  "flavor": {
-   "spicy": "TODO-writing: Zen Master flavor"
+  {
+    "id": "verified-legend",
+    "name": {
+      "spicy": "Blue Tick Legend"
+    },
+    "flavor": {
+      "spicy": "A badge says you matter. The badge is lying, but nicely."
+    },
+    "target": [
+      {
+        "hasItem": "verified-badge"
+      },
+      {
+        "completedCourse": "marketing-cert"
+      },
+      {
+        "stat": "clout",
+        "gte": 3000
+      }
+    ],
+    "difficulty": 2
   },
-  "target": [
-   {
-    "stat": "vibes",
-    "gte": 90
-   },
-   {
-    "completedCourse": "mindfulness-cert"
-   },
-   {
-    "stat": "savings",
-    "gte": 500
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "out-of-the-basement",
-  "name": {
-   "spicy": "Out of the Basement"
+  {
+    "id": "full-stack",
+    "name": {
+      "spicy": "Full-Stack Sleaze"
+    },
+    "flavor": {
+      "spicy": "Front end, back end, and a very flexible middle.",
+      "mild": "Front end, back end, and an open-plan middle."
+    },
+    "target": [
+      {
+        "completedCourse": "coding-bootcamp"
+      },
+      {
+        "completedCourse": "data-science"
+      },
+      {
+        "hasItem": "laptop"
+      },
+      {
+        "stat": "savings",
+        "gte": 2000
+      }
+    ],
+    "difficulty": 3
   },
-  "flavor": {
-   "spicy": "TODO-writing: Out of the Basement flavor"
+  {
+    "id": "hot-tub-time",
+    "name": {
+      "spicy": "Bubble Royalty"
+    },
+    "flavor": {
+      "spicy": "Six jets, zero shame, and an alarmingly low water level.",
+      "mild": "Six jets, zero worries, and a very pruney weekend."
+    },
+    "target": [
+      {
+        "hasItem": "hot-tub"
+      },
+      {
+        "housingTierGte": 3
+      },
+      {
+        "stat": "vibes",
+        "gte": 85
+      }
+    ],
+    "difficulty": 3
   },
-  "target": [
-   {
-    "housingTierGte": 3
-   },
-   {
-    "stat": "netWorth",
-    "gte": 1500
-   }
-  ],
-  "difficulty": 1
- },
- {
-  "id": "homeowner",
-  "name": {
-   "spicy": "Homeowner"
+  {
+    "id": "landlord-lite",
+    "name": {
+      "spicy": "Landlord Lite"
+    },
+    "flavor": {
+      "spicy": "Licensed to show other people's flats. Eventually, your own."
+    },
+    "target": [
+      {
+        "completedCourse": "real-estate-license"
+      },
+      {
+        "housingTierGte": 4
+      },
+      {
+        "stat": "netWorth",
+        "gte": 9000
+      }
+    ],
+    "difficulty": 3
   },
-  "flavor": {
-   "spicy": "TODO-writing: Homeowner flavor"
-  },
-  "target": [
-   {
-    "housingTierGte": 5
-   }
-  ],
-  "difficulty": 3
- },
- {
-  "id": "bling-thing",
-  "name": {
-   "spicy": "Bling Thing"
-  },
-  "flavor": {
-   "spicy": "TODO-writing: Bling Thing flavor"
-  },
-  "target": [
-   {
-    "hasItem": "gold-chain"
-   },
-   {
-    "hasItem": "designer-sunglasses"
-   },
-   {
-    "hasItem": "espresso-machine"
-   }
-  ],
-  "difficulty": 2
- },
- {
-  "id": "renaissance",
-  "name": {
-   "spicy": "Renaissance Slacker"
-  },
-  "flavor": {
-   "spicy": "TODO-writing: Renaissance Slacker flavor"
-  },
-  "target": [
-   {
-    "stat": "education",
-    "gte": 3
-   },
-   {
-    "stat": "career",
-    "gte": 3
-   },
-   {
-    "stat": "clout",
-    "gte": 800
-   },
-   {
-    "stat": "vibes",
-    "gte": 60
-   }
-  ],
-  "difficulty": 2
- }
+  {
+    "id": "pillar",
+    "name": {
+      "spicy": "Pillar of the Community"
+    },
+    "flavor": {
+      "spicy": "Job, degrees, money, fans. Somebody name a bench after you."
+    },
+    "target": [
+      {
+        "stat": "career",
+        "gte": 4
+      },
+      {
+        "stat": "education",
+        "gte": 6
+      },
+      {
+        "stat": "netWorth",
+        "gte": 6000
+      },
+      {
+        "stat": "clout",
+        "gte": 1500
+      }
+    ],
+    "difficulty": 3
+  }
 ]
