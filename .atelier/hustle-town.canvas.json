@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T16:20:12+00:00",
+  "updated": "2026-12-18T17:50:24+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -78,10 +78,10 @@
     }
   ],
   "now": {
-    "doing": "M1 built; waiting on your playtest",
-    "detail": "Engine, client, bots and simulator are done and tested. The simulator says games end too soon (week 9) because a few cheap goals dominate.",
-    "waiting": "Play the greybox; your go on the balance pass; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "Balance pass with the simulator, and real bots in the greybox."
+    "doing": "Balance pass with the simulator + real bots in the greybox",
+    "detail": "Balance targets: 4×sharp median win week 12–13; no dominant or trap goals; families within ±25%; easy players still win sometimes; fair seats; burnout bites neglect; steady growth.",
+    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "Balanced greybox with real bots for your playtest."
   },
   "needsYou": [
     {
@@ -376,7 +376,7 @@
       "id": "M2",
       "name": "Full content and balance",
       "phase": "p2",
-      "status": "later",
+      "status": "active",
       "gate": "All 12 locations; simulator shows no dominant strategy",
       "groups": [
         {
@@ -388,8 +388,12 @@
             },
             {
               "title": "Balance pass with the simulator",
-              "state": "todo",
+              "state": "doing",
               "note": "sim says games end at week 9, not 12–16; 5 goals dominate, 7 are traps"
+            },
+            {
+              "title": "Real easy/sharp bots in the greybox, take-over mid-game",
+              "state": "doing"
             }
           ]
         }
@@ -771,6 +775,11 @@
       "at": "2026-12-18T16:20:12+00:00",
       "text": "Bots + simulator landed; 4×sharp games end at week 9 (target 12–16): cheap goals dominate, 7 goals are traps, underdog and burnout barely matter",
       "who": "AI/Tools Programmer"
+    },
+    {
+      "at": "2026-12-18T17:50:24+00:00",
+      "text": "Director: start building and simulate lots of games for balance. Balance pass (9 targets, ≥2000 games × 3 seeds per scenario) and real bots in the greybox started",
+      "who": "Director"
     }
   ]
 }
