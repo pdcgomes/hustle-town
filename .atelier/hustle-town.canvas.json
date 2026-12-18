@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T14:50:59+00:00",
+  "updated": "2026-12-18T15:44:05+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -59,13 +59,17 @@
     {
       "label": "Writing review",
       "path": "docs/reviews/writing-review.md"
+    },
+    {
+      "label": "Feedback mode",
+      "path": "docs/design/feedback-mode.md"
     }
   ],
   "now": {
-    "doing": "Contracts v0.3 ready; M1 engine next",
-    "detail": "Validator passes on all 12 data files. Model: influencer 13, balanced 14, gig 15, career 16; crypto wins by week 16 in 8% of runs; autopilot never. 10 open points go to playtest.",
-    "waiting": "Your go for M1; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "M1: monorepo, engine, text-only playable, bots and simulator."
+    "doing": "M1: monorepo, content loader and deterministic engine",
+    "detail": "Engine first (Sonnet), then the text-only playable version and bots + simulator in parallel, then an Opus engine review. The text-only version will be a private artifact you can play on the iPad.",
+    "waiting": "The innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "next": "Hot-seat game playable end to end; golden replay tests pass."
   },
   "needsYou": [
     {
@@ -311,7 +315,7 @@
       "id": "M1",
       "name": "Playable greybox",
       "phase": "p1",
-      "status": "next",
+      "status": "active",
       "gate": "Hot-seat game playable end to end, golden replay tests pass",
       "groups": [
         {
@@ -331,6 +335,14 @@
             },
             {
               "title": "Bots and headless simulator",
+              "state": "todo"
+            },
+            {
+              "title": "Semantic refs on every rendered element (feedback-mode hook)",
+              "state": "todo"
+            },
+            {
+              "title": "Engine review (Opus)",
               "state": "todo"
             }
           ]
@@ -398,6 +410,11 @@
             {
               "title": "Music and sound effects",
               "state": "todo"
+            },
+            {
+              "title": "Feedback mode: tap anywhere to comment, with state and replay",
+              "state": "todo",
+              "note": "docs/design/feedback-mode.md"
             }
           ]
         }
@@ -710,6 +727,11 @@
       "at": "2026-12-18T14:50:59+00:00",
       "text": "Contracts v0.3 locked candidate: 9 must-fixes, all decisions, data migration, 4 van-life events, content validator passes; model wins weeks 13–16 with maxWeeks 16",
       "who": "Lead Engineer"
+    },
+    {
+      "at": "2026-12-18T15:44:05+00:00",
+      "text": "Director approved M1; feedback mode added as a requirement (hooks in M1, full feature with the first real UI)",
+      "who": "Director"
     }
   ]
 }

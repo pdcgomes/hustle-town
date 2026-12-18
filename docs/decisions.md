@@ -28,3 +28,4 @@
 | 2026-12-18 | Network 6: week timer 120 s for weeks 1–3, then 90 s; Host can choose untimed (delegated) | Matches the economy review; relaxed games stay possible |
 | 2026-12-18 | Life goals: 30 (13 new mixed goals); ladder goals carry an optional `family`; an offer of 5 must contain at least one family-legal set of 3, else redraw (v0.3 will spell this out) | About 1% of random offers had no legal hand |
 | 2026-12-18 | Contracts v0.3 accepted as the locked candidate: all must-fixes, decisions and data migration in; validator passes; open points go to playtest | Unblocks M1 |
+| 2026-12-18 | Feedback mode: the Director can toggle in-game commenting anywhere; each comment carries hit-tested element refs, coordinates, full state, log and a screenshot. Client gives every element a semantic ref from M1 | Precise fix requests from the iPad without back-and-forth |
