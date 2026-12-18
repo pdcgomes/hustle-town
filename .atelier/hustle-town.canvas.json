@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:25:27+00:00",
+  "updated": "2026-12-18T13:29:44+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -47,15 +47,47 @@
     {
       "label": "Repository",
       "href": "https://github.com/pdcgomes/hustle-town"
+    },
+    {
+      "label": "Contract review",
+      "path": "docs/reviews/contracts-review.md"
     }
   ],
   "now": {
     "doing": "Two reviews asked from the board: the contracts and the economy",
-    "detail": "Checking the data files against the contracts, whether the engine API can run them, fair simultaneous resolution, the visibility rule and the network fit.",
+    "detail": "Contract review done: 4 decisions on the board. Economy balance review still running.",
     "waiting": "Retro Diffusion balance, the economy, the writing and the network questions.",
     "next": "At most 4 contract decisions for you, then lock and start M1."
   },
   "needsYou": [
+    {
+      "id": "c-visibility",
+      "title": "Contracts 1/4: keep the visibility rule, plus a secret weekly value",
+      "detail": "Recommended: keep plans and goals hidden and stats visible, and have the room add a secret value each week. Today the public seed lets anyone with devtools predict GourdCoin moves, world events and dice rolls.",
+      "unblocks": "Contract lock",
+      "blocking": true
+    },
+    {
+      "id": "c-deals",
+      "title": "Contracts 2/4: negotiate deals live during planning, resolve them at week end",
+      "detail": "Recommended: more social and no extra round. The engine and network docs currently disagree.",
+      "unblocks": "Contract lock",
+      "blocking": true
+    },
+    {
+      "id": "c-sabotage",
+      "title": "Contracts 3/4: sabotage reaches a target anywhere",
+      "detail": "Recommended. Requiring the same place and hour would be blind guessing against hidden plans.",
+      "unblocks": "Contract lock",
+      "blocking": true
+    },
+    {
+      "id": "c-goals",
+      "title": "Contracts 4/4: allow duplicate goal cards across hands; grow the deck to about 30",
+      "detail": "Recommended: 17 cards can't deal 5 each to 6 players.",
+      "unblocks": "Contract lock",
+      "blocking": true
+    },
     {
       "id": "review-art-r3",
       "title": "Review art round 3: characters",
@@ -63,13 +95,6 @@
       "unblocks": "Locking the character style and the art pipeline",
       "blocking": true,
       "done": true
-    },
-    {
-      "id": "review-contracts",
-      "title": "Review the game data and engine API contracts",
-      "detail": "Asked the agent: a reviewer is checking the data against the contracts, engine coherence, fair simultaneous resolution and the visibility rule. You will get at most 4 decisions to make.",
-      "unblocks": "Locking the contracts and starting the engine (M1)",
-      "blocking": true
     },
     {
       "id": "review-economy",
@@ -157,13 +182,13 @@
           "items": [
             {
               "title": "Game data contract v0.2",
-              "state": "doing",
-              "note": "agent review in progress"
+              "state": "you",
+              "note": "review done: 4 decisions, 9 must-fixes"
             },
             {
               "title": "Engine API contract v0.1",
-              "state": "doing",
-              "note": "agent review in progress"
+              "state": "you",
+              "note": "review done: 4 decisions, 9 must-fixes"
             },
             {
               "title": "Network architecture",
@@ -582,6 +607,11 @@
       "at": "2026-12-18T13:25:27+00:00",
       "text": "Second board button press: 'Ask the agent' on the economy; balance reviewer started",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-18T13:29:44+00:00",
+      "text": "Contract review landed: needs another pass; 4 Director decisions, 9 must-fixes (resolution loop, integer rules, weekly secret, built-ins, modifiers, decks, winning, data migration); the data check found no errors",
+      "who": "Reviewer"
     }
   ]
 }
