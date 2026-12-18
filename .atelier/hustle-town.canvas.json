@@ -90,15 +90,15 @@
     },
     {
       "id": "c-goals",
-      "title": "Contracts 4/4: allow duplicate goal cards across hands; grow the deck to about 30",
-      "detail": "Recommended: 17 cards can't deal 5 each to 6 players.",
+      "title": "Contracts 4/4: allow duplicate life goals across hands; grow the list to about 30",
+      "detail": "Recommended: 17 life goals can't offer 5 each to 6 players.",
       "unblocks": "Contract lock",
       "blocking": true
     },
     {
       "id": "e-families",
-      "title": "Economy 1/3: only one goal card per family in a hand",
-      "detail": "Recommended: nested cards (e.g. two wealth tiers) collapse a hand into one goal.",
+      "title": "Economy 1/3: only one life goal per family in a hand",
+      "detail": "Recommended: nested goals (e.g. two wealth tiers) collapse a hand into one goal.",
       "unblocks": "Balance baseline"
     },
     {
@@ -240,7 +240,7 @@
               "note": "review"
             },
             {
-              "title": "Van-life deck events",
+              "title": "Van-life event pool",
               "state": "todo"
             }
           ]
@@ -602,7 +602,7 @@
     },
     {
       "at": "2026-12-17T13:35:38+00:00",
-      "text": "Economy v1 landed: wins in weeks 12–16, 17 goal cards; contract amendments v0.2",
+      "text": "Economy v1 landed: wins in weeks 12–16, 17 life goals; contract amendments v0.2",
       "who": "Design"
     },
     {

@@ -10,7 +10,7 @@
 Each turn is one week with a budget of Hours. Walk a ring-shaped city; actions at locations cost hours and/or money. First player to meet their life goals at the end of a week wins.
 
 ## Additions
-- **Life goal cards:** draft 3 of 5 (Tycoon, Influencer, Zen Master, Big Brain, Homeowner…)
+- **Life life goals:** draft 3 of 5 (Tycoon, Influencer, Zen Master, Big Brain, Homeowner…)
 - **Clout:** post anywhere; viral or flop; unlocks sponsorships
 - **Gig app vs career:** surge-priced gigs vs salaried jobs that require education
 - **Vibes/burnout:** one meter; overwork reduces efficiency

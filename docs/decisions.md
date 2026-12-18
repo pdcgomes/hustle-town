@@ -17,3 +17,4 @@
 | 2026-12-18 | Visibility: plans and goals hidden, stats visible; room adds a per-week secret to the RNG (delegated) | Stops devtools prediction without a room-side engine |
 | 2026-12-18 | Deals negotiated live during planning, settled at week end (delegated) | More social; aligns engine and network docs |
 | 2026-12-18 | Sabotage reaches a target anywhere (delegated) | Same place and hour would be blind guessing against hidden plans |
+| 2026-12-18 | Terminology: "goal cards" are now **life goals** and event "decks" are now **event pools** (`PoolId`, `pool`, `eventPool`, `goalOffer`, `offered`) | It isn't a card game; the old words suggested one |

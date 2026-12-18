@@ -20,7 +20,7 @@
   "deposit": 150,
   "vibesPerWeek": -1,
   "homeLocation": "the-blocks",
-  "eventDeck": "roommates",
+  "eventPool": "roommates",
   "shareable": true
  },
  {
@@ -44,7 +44,7 @@
   "deposit": 1500,
   "vibesPerWeek": 3,
   "homeLocation": "megamart",
-  "eventDeck": "van-life"
+  "eventPool": "van-life"
  },
  {
   "id": "owner-condo",

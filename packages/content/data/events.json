@@ -1,7 +1,7 @@
 [
   {
     "id": "algorithm-changed",
-    "deck": "world",
+    "pool": "world",
     "weight": 3,
     "headline": { "spicy": "The Algorithm Changed Again" },
     "body": {
@@ -21,7 +21,7 @@
   },
   {
     "id": "rent-up-20",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Rent Up 20%, Landlords Cite 'Vibes'" },
     "body": { "spicy": "Landlords agree the market 'feels' expensive. No repairs were made. One called your mould 'a feature wall'. Lasts three weeks." },
@@ -34,7 +34,7 @@
   },
   {
     "id": "ai-replaced-burger-flippers",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "AI Replaced All Burger Flippers" },
     "body": { "spicy": "The robots flip faster, never sleep and have already unionised. Burger Bunker shuts for two weeks of 'restructuring'. Sergeant Gristle is taking it hard." },
@@ -46,7 +46,7 @@
   },
   {
     "id": "celebrity-dog-endorses-coin",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Celebrity Dog Endorses Meme Coin" },
     "body": { "spicy": "The dog sat on a keyboard. The internet read it as financial advice. Meme coin is up 40%. The dog remains unbothered." },
@@ -57,7 +57,7 @@
   },
   {
     "id": "crypto-founder-out-of-office",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Crypto Founder Now 'Out Of Office'" },
     "body": { "spicy": "Indefinitely. From a beach with no extradition treaty. Meme coin is down 50%. Blaze at the kiosk calls it 'a healthy correction'." },
@@ -68,7 +68,7 @@
   },
   {
     "id": "wealth-finally-trickles-down",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Wealth Finally Trickles Down" },
     "body": { "spicy": "Economists were right all along! It trickled. One single drop, onto the poorest player. $25. Please frame it." },
@@ -79,7 +79,7 @@
   },
   {
     "id": "tax-office-glitch",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Tax Office Glitch Pays Everyone $100" },
     "body": { "spicy": "A rounding error refunds the whole town. They'll want it back eventually. That's Future You's problem, and Future You never says thanks." },
@@ -90,7 +90,7 @@
   },
   {
     "id": "cold-plunges-declared-personality",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Cold Plunges Declared A Personality" },
     "body": { "spicy": "Every influencer in town is sitting in an ice bath, talking about it. Peer pressure has never been colder." },
@@ -107,7 +107,7 @@
   },
   {
     "id": "rise-and-grind-fortnight",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Rise And Grind Fortnight Declared" },
     "body": { "spicy": "Hustle bros post 4am gym selfies. Sleep is now weakness. Everyone feels worse but posts about feeling better. Lasts two weeks." },
@@ -120,7 +120,7 @@
   },
   {
     "id": "interest-rate-hike",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Bank Raises Interest By 0.01%" },
     "body": { "spicy": "The Bank of Mild Regret celebrates with a small beige cake. Everyone's savings grow by $25. Gerald calls it 'basically a yacht'." },
@@ -131,7 +131,7 @@
   },
   {
     "id": "influencer-apology-video",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Influencer Apology Video Breaks Internet" },
     "body": { "spicy": "The town's biggest star said something. Then apologised in a beige hoodie, crying near a window. The comments are split." },
@@ -147,7 +147,7 @@
   },
   {
     "id": "wealth-tax-typo",
-    "deck": "world",
+    "pool": "world",
     "weight": 1,
     "headline": { "spicy": "Wealth Tax Passes Due To Typo" },
     "body": { "spicy": "A misplaced decimal taxes exactly one person: the richest player. Lawmakers call it 'regrettable, but honestly quite funny'." },
@@ -158,7 +158,7 @@
   },
   {
     "id": "velvet-hangover-foam-party",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Club Velvet Hangover Hosts Foam Party" },
     "body": {
@@ -174,7 +174,7 @@
   },
   {
     "id": "internet-down-all-week",
-    "deck": "world",
+    "pool": "world",
     "weight": 2,
     "headline": { "spicy": "Internet Down For Entire Week" },
     "body": { "spicy": "Nobody can post. Influencers are seen weeping at bus stops. Some people try 'going outside' and report it's 'fine, actually'." },
@@ -188,7 +188,7 @@
 
   {
     "id": "found-money-in-old-jeans",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 3,
     "headline": { "spicy": "Found Money In Old Jeans" },
     "body": { "spicy": "$25 in last winter's jeans, plus a receipt for something you bought at 3am. Best not to ask." },
@@ -199,7 +199,7 @@
   },
   {
     "id": "phone-screen-shatters",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 3,
     "headline": { "spicy": "Phone Screen Shatters. Again." },
     "body": { "spicy": "Face-down onto the only rock in Hustle Town. The repair costs $100. Your dignity will be invoiced separately." },
@@ -210,7 +210,7 @@
   },
   {
     "id": "recruiter-slides-into-dms",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "A Recruiter Slid Into Your DMs" },
     "body": {
@@ -229,7 +229,7 @@
   },
   {
     "id": "neighbours-cat-goes-viral",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "Neighbour's Cat Goes Viral On Your Account" },
     "body": { "spicy": "You filmed it falling off a fridge. It has an agent now. You get the clout; the cat gets the brand deals." },
@@ -240,7 +240,7 @@
   },
   {
     "id": "mum-asks-about-real-job",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 3,
     "headline": { "spicy": "Mum Calls About Your 'Real Job'" },
     "body": { "spicy": "Twenty minutes of gentle disappointment, then she sends $25 'for vegetables'. You will not be buying vegetables." },
@@ -252,7 +252,7 @@
   },
   {
     "id": "parking-ticket-no-car",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "Parking Ticket For A Car You Don't Own" },
     "body": { "spicy": "Contesting it costs $100, so you pay the $25. The system works perfectly. For the system." },
@@ -263,7 +263,7 @@
   },
   {
     "id": "old-classmate-opportunity",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "Old Classmate Has An 'Opportunity'" },
     "body": { "spicy": "'Hey hun!! Long time!! Ever wanted to be your own boss?' You haven't spoken since school. You say yes anyway." },
@@ -279,7 +279,7 @@
   },
   {
     "id": "stranger-scratch-card",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "Stranger Hands You A Scratch Card" },
     "body": { "spicy": "A man in a trench coat says you look lucky. You're not sure it's a compliment." },
@@ -296,7 +296,7 @@
   },
   {
     "id": "silent-retreat-voucher",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "You Won A Silent Wellness Retreat" },
     "body": { "spicy": "A free weekend of silent meditation. You lasted forty minutes, then found inner peace in the gift shop. $25 well spent." },
@@ -308,7 +308,7 @@
   },
   {
     "id": "reply-all-hot-take",
-    "deck": "personal",
+    "pool": "personal",
     "weight": 2,
     "headline": { "spicy": "Accidental Reply-All With A Hot Take" },
     "body": { "spicy": "Two thousand people now know your opinion on oat milk. HR wants a word. So does a podcast." },
@@ -325,7 +325,7 @@
 
   {
     "id": "sticky-note-war",
-    "deck": "roommates",
+    "pool": "roommates",
     "weight": 3,
     "headline": { "spicy": "Roommate Declares Sticky-Note War" },
     "body": { "spicy": "'Some of us actually PAY for oat milk :)' The smiley face is a threat. The fridge is now a battlefield." },
@@ -341,7 +341,7 @@
   },
   {
     "id": "roommates-band-practice",
-    "deck": "roommates",
+    "pool": "roommates",
     "weight": 2,
     "headline": { "spicy": "Roommate's Band Rehearses In Living Room" },
     "body": { "spicy": "They're called Landlord's Tears. Their only song is nine minutes long and about a sandwich." },
@@ -357,7 +357,7 @@
   },
   {
     "id": "roommates-friend-moved-in",
-    "deck": "roommates",
+    "pool": "roommates",
     "weight": 2,
     "headline": { "spicy": "Roommate's 'Friend' Has Basically Moved In" },
     "body": {
@@ -379,7 +379,7 @@
 
   {
     "id": "bouncer-brad-needs-to-talk",
-    "deck": "nightlife",
+    "pool": "nightlife",
     "weight": 3,
     "headline": { "spicy": "Bouncer Brad Needs To Talk" },
     "body": { "spicy": "Brad takes off his sunglasses and talks about his mum for two hours. You both cry. He gives you a friendship bracelet." },
@@ -390,7 +390,7 @@
   },
   {
     "id": "accidental-vip-booth",
-    "deck": "nightlife",
+    "pool": "nightlife",
     "weight": 2,
     "headline": { "spicy": "Accidentally Seated In The VIP Booth" },
     "body": { "spicy": "Nobody asks questions. You start nodding like you own a record label. Do you? Tonight, maybe." },
@@ -406,7 +406,7 @@
   },
   {
     "id": "dance-floor-stranger",
-    "deck": "nightlife",
+    "pool": "nightlife",
     "weight": 2,
     "headline": { "spicy": "Hot Stranger On The Dance Floor" },
     "body": {

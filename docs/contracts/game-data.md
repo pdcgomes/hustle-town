@@ -43,7 +43,7 @@ type Effect =
   | { giveItem: Id } | { takeItem: Id }
   | { setFlag: Id; value?: boolean; weeks?: number }  // weeks = expires
   | { roll: Outcome[] }                           // weighted random, see below
-  | { drawEvent: DeckId }
+  | { drawEvent: PoolId }
   | { assetPrice: Id; pct: number }              // world-level: move an asset's price
   | { say: Txt };                                 // narrator/shopkeeper line
 
@@ -119,7 +119,7 @@ interface ItemDef { id: Id; name: Txt; price: number;
 interface HousingDef { id: Id; name: Txt; tier: number;
   rent: number; deposit: number;      // per week / one-off
   vibesPerWeek: number; homeLocation: Id;
-  eventDeck?: DeckId;                 // e.g. roommates deck
+  eventPool?: PoolId;                 // e.g. the roommates pool
   shareable?: boolean; }              // roommate deals between players
 ```
 ### Asset (meme coin, stonks)
@@ -128,10 +128,10 @@ interface AssetDef { id: Id; name: Txt; startPrice: number;
   weeklyMove: Outcome[];              // rolled once per week; outcomes use { assetPrice, pct }
   crashFloor: number; }
 ```
-### Event card
+### Event
 ```ts
-type DeckId = 'world' | 'personal' | 'roommates' | 'nightlife' | string;
-interface EventDef { id: Id; deck: DeckId; weight: number;
+type PoolId = 'world' | 'personal' | 'roommates' | 'nightlife' | string;
+interface EventDef { id: Id; pool: PoolId; weight: number;
   headline: Txt; body: Txt;
   requires?: Condition[];
   target: 'all' | 'drawer' | 'richest' | 'poorest' | 'most-clout';
@@ -141,13 +141,13 @@ interface EventDef { id: Id; deck: DeckId; weight: number;
 ```
 One `world` event is drawn every week. `personal` events are drawn when an effect such as `drawEvent` triggers them.
 
-### Goal card
+### Life goal
 ```ts
-interface GoalCardDef { id: Id; name: Txt; flavor: Txt;
+interface LifeGoalDef { id: Id; name: Txt; flavor: Txt;
   target: Condition[];                // all must be true at week end
   difficulty: 1|2|3; }
 ```
-Each player is dealt 5 goal cards and keeps 3. A player wins when all 3 are met at the end of a week.
+Each player is offered 5 life goals and keeps 3. A player wins when all 3 are met at the end of a week.
 
 ### Interaction (player vs player)
 ```ts
@@ -164,7 +164,7 @@ interface BarkDef { trigger: string;  // engine event type, e.g. 'burnout', 'job
   lines: Txt[]; weight?: number; }
 ```
 ### Config
-`config.json`: `hoursPerWeek` (60), `hoursPerStep` (2), `startCash`, `maxWeeks` (20), `burnoutThreshold` (25), `goalDeal` (5), `goalKeep` (3), `weekTimerSec` (120). These are balance knobs that the simulator can sweep.
+`config.json`: `hoursPerWeek` (60), `hoursPerStep` (2), `startCash`, `maxWeeks` (20), `burnoutThreshold` (25), `goalOffer` (5), `goalKeep` (3), `weekTimerSec` (120). These are balance knobs that the simulator can sweep.
 
 ## Files
 ```
@@ -207,4 +207,4 @@ packages/content/data/
 11. **Config** gains `startVibes` (60), `savingsInterestBp` (weekly interest in basis points), `assetFeePct` (fee per trade), `burnoutHoursPct` (25).
 12. **`ItemDef.passive.travelDiscount`** is a percentage off travel hours, rounded up.
 13. **Deals:** `counteredBy` is optional; declining is the counter.
-14. **Deck ids:** `van-life` added; Writing will supply its events.
+14. **Event pool ids:** `van-life` added; Writing will supply its events.

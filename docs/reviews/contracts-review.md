@@ -6,7 +6,7 @@
 1. **Visibility rule:** keep it, plus a per-week salt (must-fix 4).
 2. **Deals:** negotiate them live during planning and resolve them at week end. It's more social and needs no extra round; the engine and network docs disagree today.
 3. **Sabotage reach:** the target can be anywhere. Requiring the target at the same place and hour is blind guessing against hidden plans.
-4. **Goal cards with more than 3 players:** allow duplicates across hands. 17 cards can't deal 5 each to 6 seats, so Writing should reach about 30.
+4. **Life goals with more than 3 players:** allow duplicates across hands. 17 life goals can't offer 5 each to 6 seats, so Writing should reach about 30.
 
 ## Must-fix (ranked)
 1. **Resolution loop.** Start hours set in advance break on failed steps, mid-week vehicles and Burnout. Replace resolution steps 2–3 with an event loop. Run the next step of the player with the earliest clock; ties go by `priority[k] = seats[(week+k) mod N]`. Effects apply at the step's start hour. A failed step costs 0 hours. Burnout is fixed at week start. Cash and requirements are re-checked when the step runs.
@@ -22,16 +22,16 @@
    - Replace `world.event` with `active:{event,until}[]`; multi-week events overlap draws. Modifiers stack additively and apply from week w+1.
    - Add `blockedTags?` and `gigsOff?`. `internet-down` is impossible to express today: post actions exist at 4 other locations, and closing the two locations also shuts 6 jobs.
    - `assetPrice` effects apply **once**, not once per target.
-7. **Decks.**
-   - Draws are weighted and without replacement, and the deck reshuffles when empty.
+7. **Event pools.**
+   - Draws are weighted and without replacement, and the pool reshuffles when empty.
    - `requires` is checked per target.
    - `richest`, `poorest` and `most-clout` ties go by priority.
-   - Housing decks need a draw rule, such as `eventChancePct`.
+   - Housing pools need a draw rule, such as `eventChancePct`.
 8. **Winning.**
    - netWorth = cash + savings + Σholdings×price + Σresale + equity. Drop "− debts", which double-counts.
-   - "Progress" = cards met, then Σ`min(10000, value*10000/threshold)`, then netWorth, then seat.
+   - "Progress" = goals met, then Σ`min(10000, value*10000/threshold)`, then netWorth, then seat.
    - Missing plans use `botPlan(player.bot ?? 'autopilot')`.
-9. **Data migration** (see the summary): move the 5 flag events to `modifiers`, add the 4 config keys, and wire up the decks.
+9. **Data migration** (see the summary): move the 5 flag events to `modifiers`, add the 4 config keys, and wire up the pools.
 
 ## Should-fix
 - Say that positions carry over between weeks. One job at a time, and a new hire frees the old slot. `requires` is checked at hire. Define `fired` or drop it.
@@ -59,7 +59,7 @@ A Python check over 12 files and 171 records found:
 - **Unknown fields:** 0.
 - **Missing v0.2 fields:** `tagline` on 14 of 14 locations, and 4 config keys.
 - **Dangling ids:** 0 for locations, jobs, items, courses and assets.
-- **Decks:** `van-life` is empty. `personal` (10) and `nightlife` (3) can never be drawn, because no `drawEvent` exists.
+- **Event pools:** `van-life` is empty. `personal` (10) and `nightlife` (3) can never be drawn, because no `drawEvent` exists.
 - **Flags:** 5 set, 0 read.
 - **Non-integers:** 0 stored. 8 gig surge outcomes produce fractional pay, e.g. 22×140%.
 - **`Txt` without `spicy`:** 0. Without `mild`: 389. `TODO-writing` text: 104.

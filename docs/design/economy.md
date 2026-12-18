@@ -27,12 +27,12 @@ Courses (16): cheap certs at their own sites, $40–500, 1–3 classes of 4h. Th
 | 1 Mom's basement | 0 | 0 | −4 |
 | 2 Shared room | 90 | 150 | −1 |
 | 3 Studio | 220 | 440 | +3 |
-| 4 Van (wildcard deck) | 25 | 1500 | +3 |
+| 4 Van (wildcard pool) | 25 | 1500 | +3 |
 | 5 Condo | 160 | 6000 | +7 |
 
 Goals (17, d1–d3): wealth ($5k/$8k/$14k net worth, $2.5k savings), education (8 or 12 courses), career (tier 3, 5, 6), clout (2000/4500/7000), zen, housing (tier 3, 5), plus the odd ones: Bling Thing and Renaissance Slacker. Interactions (6): 4 sabotage, each with a purchasable counter; 2 deals, countered by declining.
 
-## Model results (expected-value prices; the bot plays its own 3 cards)
+## Model results (expected-value prices; the bot plays its own 3 life goals)
 | Strategy | Wins wk | Net worth @4/8/12/16/20 | Note |
 |---|---|---|---|
 | Gig hustler | 12 | 1.6k/3.1k/5.0k/7.0k/9.0k | fast and flat; no hard goals |
@@ -42,7 +42,7 @@ Goals (17, d1–d3): wealth ($5k/$8k/$14k net worth, $2.5k savings), education (
 | Crypto degenerate | 18 (MC: p10 11, p50 16, 58% by 20) | 1.5k/2.8k/6.0k/11.2k/17.7k | high variance |
 | Autopilot | never | 2.0k/3.7k/5.5k/7.2k/9.0k | $5k net worth at wk 11; $8k at 18; no third goal |
 
-- **Draft test:** the goal-seeker bot played all 680 three-card hands. Across all 6188 possible 5-card deals the best available hand wins at wk 13 (p10 11, p90 16, worst 20), and 96% of deals have a hand winning by wk 16. Single hands: 78% are reachable by wk 20, and nearly all failures have difficulty-sum ≥7 (three hard cards).
+- **Draft test:** the goal-seeker bot played all 680 three-goal hands. Across all 6188 possible 5-goal offers the best available hand wins at wk 13 (p10 11, p90 16, worst 20), and 96% of deals have a hand winning by wk 16. Single hands: 78% are reachable by wk 20, and nearly all failures have difficulty-sum ≥7 (three hard cards).
 - The model has no interference, events or contested jobs. Treat its times as about 2 weeks optimistic, which puts a competent human at wk 13–16.
 
 ## Known balance risks
@@ -51,7 +51,7 @@ Goals (17, d1–d3): wealth ($5k/$8k/$14k net worth, $2.5k savings), education (
 3. **Gigs have no vibes cost or weekly limit in the schema.** I assumed 3 per gig id per week. Gigs beat tier-1 jobs.
 4. **Travel is 15–26% of hours** for job and study players; the ring layout matters more than wages.
 5. **Crypto:** its expected value leads at wk 20, but only about half of runs win. Check against real variance.
-6. **Zen** (vibes ≥90) is the hardest card to combine, 63% of hands; tycoon 55%.
+6. **Zen** (vibes ≥90) is the hardest goal to combine, 63% of hands; tycoon 55%.
 7. **Homeowner** is a pure sink (deposit not in net worth).
 
 ## Only tunable with the real simulator
@@ -65,7 +65,7 @@ Contested job openings (tier 5–6 have 1–2 slots for 4 players), sabotage and
 - No home equity in `netWorth`.
 - A deal's counter is a decline, not an item.
 - Whether job `requires` are rechecked every shift. I assume hire time only.
-- New deck id `van-life` for Writing.
+- New event pool id `van-life` for Writing.
 
 ## Open questions for the Director
 1. Should burnout also cut wages or XP, since +25% hours is easy to ignore?

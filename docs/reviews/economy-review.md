@@ -1,9 +1,9 @@
 # Economy review (balance and fun)
 
-**Verdict: playtest-ready after 5 number changes and 2 rule changes.** Pace is on target and no card is broken. Three things need fixing: late wages have no counterweight, burnout does nothing, and doing nothing beats investing until about week 12.
+**Verdict: playtest-ready after 5 number changes and 2 rule changes.** Pace is on target and no life goal is broken. Three things need fixing: late wages have no counterweight, burnout does nothing, and doing nothing beats investing until about week 12.
 
 ## Decisions for the Director
-1. **One goal card per family in a hand** (net worth / education / career / clout). Recommend **yes**: nested cards collapse a hand into one goal (`first-stack + comfortable + tycoon` is just "reach $14k"). Untested; it probably adds about a week to the median win.
+1. **One life goal per family in a hand** (net worth / education / career / clout). Recommend **yes**: nested goals collapse a hand into one goal (`first-stack + comfortable + tycoon` is just "reach $14k"). Untested; it probably adds about a week to the median win.
 2. **Burnout costs pay, not just hours.** Recommend **yes**, modelled as ×2 hours (= half pay): today a 0-vibes autopilot player loses almost nothing.
 3. **Underdog catch-up:** the player lowest on goal progress gets +$150 and +10 vibes a week. Recommend **yes**: nothing but gambling lets you come back, and tier 5–6 slots lock out latecomers.
 
@@ -27,9 +27,9 @@ Model results are expected-value and path-dependent (±10%).
 - **Burnout:** income and vibes only interact through promotion gates, which a grind-only player never reaches.
 - **Travel:** the size is right. It makes routes a decision and creates meetings for sabotage. The bike ($140, −25%) pays back in about 3 weeks, so it is a day-one auto-buy; check this in playtest.
 
-**Goal cards**
+**Life goals**
 - Nothing is trivial. `out-of-the-basement` (week 8) and `micro-famous` (week 5 for an influencer) are the easiest. `bling-thing` is only a $1.7k shopping list, so call it difficulty 1.
-- Nothing is impossible. Tycoon is hardest (55% of hands reach it by week 20). `zen-master` or `homeowner` with career or clout cards fails, which is a good tension.
+- Nothing is impossible. Tycoon is hardest (55% of hands reach it by week 20). `zen-master` or `homeowner` with career or clout goals fails, which is a good tension.
 - Degenerate: the nested families (decision 1).
 
 **Fun**

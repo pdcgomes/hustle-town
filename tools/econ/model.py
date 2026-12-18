@@ -10,7 +10,7 @@ so --mc N re-runs every strategy on N sampled price paths.
 Usage:
   python3 tools/econ/model.py                # table of strategies (EV prices) + Monte Carlo on prices
   python3 tools/econ/model.py --mc 0         # skip Monte Carlo
-  python3 tools/econ/model.py --hands        # also test every 3-card hand with the goal-seeker bot
+  python3 tools/econ/model.py --hands        # also test every 3-goal hand with the goal-seeker bot
   python3 tools/econ/model.py --verbose NAME # week-by-week trace of one strategy
 """
 import argparse, itertools, json, math, os, random, statistics
@@ -664,14 +664,14 @@ def main():
     ev = price_paths(None)
     strats = strategies()
     results = {}
-    print('== Strategies on expected-value prices (hand = 3 goal cards the bot plays for) ==')
+    print('== Strategies on expected-value prices (hand = 3 life goals the bot plays for) ==')
     print(f"{'strategy':18s} {'hand':50s} win  nw@4   @8   @12   @16   @20")
     for st in strats:
         sn = run(st, ev); results[st.name] = sn
         ww = win_week(sn, st.hand)
         nws = [sn[i - 1].net_worth() for i in (4, 8, 12, 16, 20)]
         print(f"{st.name:18s} {','.join(st.hand):50s} {fmt(ww)}  " + ' '.join(f'{int(v):5d}' for v in nws))
-    print('\n== Fastest 3-card hand each strategy happens to satisfy (any hand, not just its own) ==')
+    print('\n== Fastest 3-goal hand each strategy happens to satisfy (any hand, not just its own) ==')
     for st in strategies():
         sn = results[st.name]
         best = min(((win_week(sn, h) or 99, h) for h in itertools.combinations(W.goals, 3)), key=lambda x: x[0])
@@ -682,7 +682,7 @@ def main():
     for st in strategies():
         sn = results[st.name][4:12]
         print(f"{st.name:18s} " + ' '.join(f"{sum(t.trace.get(c, 0) for t in sn)/len(sn):6.1f}" for c in cats))
-    print('\n== First week each goal card holds at a week end (all cards, per strategy) ==')
+    print('\n== First week each life goal holds at a week end (all life goals, per strategy) ==')
     gids = list(W.goals)
     print(f"{'strategy':18s} " + ' '.join(f'{g[:7]:>7s}' for g in gids))
     for st in strats:
@@ -709,7 +709,7 @@ def main():
             print(f"w{i:2d} cash {t.cash:7.0f} sav {t.savings:6.0f} nw {t.net_worth():7.0f} vib {t.vibes:3.0f} clout {t.clout:6.0f} xp {t.xp:4.0f} "
                   f"edu {t.education():2d} job {t.job_id} home {t.housing} hrs {t.trace}")
     if a.hands:
-        print('\n== Every 3-card hand, played by the goal-seeker bot (EV prices) ==')
+        print('\n== Every 3-goal hand, played by the goal-seeker bot (EV prices) ==')
         import concurrent.futures as cf
         with cf.ProcessPoolExecutor() as pool:
             res = list(pool.map(_hand_worker, list(itertools.combinations(W.goals, 3)), chunksize=8))
@@ -728,7 +728,7 @@ def main():
         for deal in itertools.combinations(W.goals, 5):
             best.append(min(table[tuple(t)] for t in itertools.combinations(deal, 3)))
         best.sort(); n = len(best)
-        print(f'best-hand win week over all {n} possible 5-card deals (player keeps the best triple): '
+        print(f'best-hand win week over all {n} possible 5-goal offers (player keeps the best triple): '
               f'p10 {best[n//10]}  p50 {best[n//2]}  p90 {best[9*n//10]}  worst {best[-1]}; '
               f'deals with a hand winning by wk16: {100*sum(b<=16 for b in best)//n}%, by wk20: {100*sum(b<=20 for b in best)//n}%')
         by = {}
