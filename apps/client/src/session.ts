@@ -2,13 +2,20 @@
 // No React in here, so tests can drive a whole game without a DOM.
 import { content } from '@hustle/content';
 import {
-  apply, createGame, hashState, replay, seatsWithoutPlan, snapshot, snapshotFromJson, snapshotToJson, validate,
+  apply, createGame, hashState, replay, seatsWithoutPlan, snapshot, snapshotFromJson, validate,
 } from '@hustle/engine';
+import { pickGoals, planWeek } from '@hustle/bots';
 import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from '@hustle/engine';
 
-export interface Seat { name: string; bot: boolean }
+/** Levels the UI offers. Personas stay out of the UI. */
+export type BotLevel = 'easy' | 'sharp';
+/** Client-side seat → bot level. Those seats are registered as HUMAN in the engine; the client plays them
+ *  with `@hustle/bots`. A seat that is a bot in the engine itself (old saves) plays the engine's autopilot. */
+export type BotLevels = Record<PlayerId, BotLevel>;
+
+export interface Seat { name: string; bot: boolean; level?: BotLevel }
 export interface Setup { seed: string; seats: Seat[] }
-export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[] }
+export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels }
 
 export type Route =
   | { kind: 'draft'; who: PlayerId }
@@ -38,25 +45,30 @@ export function optsFrom(setup: Setup): CreateOpts {
       id: `p${i + 1}`,
       name: s.name.trim().slice(0, 20) || `Player ${i + 1}`,
       avatar: `avatar-${i + 1}`,
-      ...(s.bot ? { bot: 'easy' as const } : {}),
     })),
   };
 }
 
+export const botLevelsFrom = (setup: Setup): BotLevels =>
+  Object.fromEntries(setup.seats.flatMap((s, i) => (s.bot ? [[`p${i + 1}`, s.level ?? 'sharp'] as const] : [])));
+
 export const playerOf = (s: GameState, id: PlayerId) => s.players.find((p) => p.id === id)!;
-const isBot = (s: GameState, id: PlayerId): boolean => !!playerOf(s, id).bot;
+const isEngineBot = (s: GameState, id: PlayerId): boolean => !!playerOf(s, id).bot;
+const isBot = (s: GameState, id: PlayerId, bots: BotLevels): boolean => isEngineBot(s, id) || Object.hasOwn(bots, id);
+/** Is this seat played by a machine (client bot or engine bot)? */
+export const isBotSeat = (s: GameState, id: PlayerId, bots: BotLevels): boolean => isBot(s, id, bots);
 
 /** Which screen the game is waiting on. `null` means the machine should act next (close the draft / the week). */
-export function routeOf(s: GameState): Route | null {
+export function routeOf(s: GameState, bots: BotLevels = {}): Route | null {
   switch (s.phase) {
     case 'game-over': return { kind: 'over' };
     case 'week-end': return { kind: 'weekEnd' };
     case 'goal-draft': {
-      const who = s.players.find((p) => !p.bot && p.goals.length === 0);
+      const who = s.players.find((p) => !isBot(s, p.id, bots) && p.goals.length === 0);
       return who ? { kind: 'draft', who: who.id } : null;
     }
     case 'planning': {
-      const who = seatsWithoutPlan(s).find((id) => !isBot(s, id));
+      const who = seatsWithoutPlan(s).find((id) => !isBot(s, id, bots));
       return who ? { kind: 'plan', who } : null;
     }
   }
@@ -72,14 +84,47 @@ export function run(sess: Session, cmd: Command): Session {
   return { ...sess, log: [...sess.log, cmd], state: r.state, events: [...sess.events, ...r.events] };
 }
 
-/** Do the machine's turns: close the draft or the week once every human has played. */
-export function settle(sess: Session): Session {
+/** The client's own bot turns: goals for every client-bot seat, then plans in priority order until a human is due. */
+function botTurns(sess: Session): Session {
   let s = sess;
-  for (let guard = 0; guard < 8; guard++) {
-    if (routeOf(s.state)) return s;
-    s = run(s, s.state.phase === 'goal-draft' ? { t: 'close-draft' } : { t: 'close-week' });
+  const bots = s.botLevels;
+  if (s.state.phase === 'goal-draft') {
+    for (const p of s.state.players) {
+      const lvl = bots[p.id];
+      if (lvl && !p.bot && p.goals.length === 0) s = run(s, { t: 'pick-goals', p: p.id, goals: pickGoals(s.state, p.id, lvl) });
+    }
+  } else if (s.state.phase === 'planning') {
+    for (;;) {
+      const id = seatsWithoutPlan(s.state).find((x) => !isEngineBot(s.state, x));
+      const lvl = id && bots[id];
+      if (!id || !lvl) break;
+      let plan = planWeek(s.state, id, lvl);
+      if (validate(s.state, { t: 'submit-plan', p: id, plan })) plan = [];
+      s = run(s, { t: 'submit-plan', p: id, plan });
+    }
   }
   return s;
+}
+
+/** Do the machine's turns: client bots play, then close the draft or the week once every human has played. */
+export function settle(sess: Session): Session {
+  let s = botTurns(sess);
+  for (let guard = 0; guard < 8; guard++) {
+    if (routeOf(s.state, s.botLevels)) return s;
+    s = botTurns(run(s, s.state.phase === 'goal-draft' ? { t: 'close-draft' } : { t: 'close-week' }));
+  }
+  return s;
+}
+
+/** Hand a human seat to a bot (client-side mapping only) and let it take any turn that is due. */
+export const handOver = (sess: Session, id: PlayerId, level: BotLevel): Session =>
+  settle({ ...sess, botLevels: { ...sess.botLevels, [id]: level } });
+
+/** Give a bot seat back to a human. An engine-level bot (old save) needs the engine's `set-bot`. */
+export function takeBack(sess: Session, id: PlayerId): Session {
+  const { [id]: _gone, ...rest } = sess.botLevels;
+  const s = { ...sess, botLevels: rest };
+  return isEngineBot(s.state, id) ? settle(run(s, { t: 'set-bot', p: id, bot: null })) : settle(s);
 }
 
 /** run + settle: the one entry point the UI uses. */
@@ -87,14 +132,14 @@ export const play = (sess: Session, cmd: Command): Session => settle(run(sess, c
 
 export function newSession(setup: Setup): Session {
   const opts = optsFrom(setup);
-  return settle({ opts, log: [], state: createGame(content, opts), events: [] });
+  return settle({ opts, log: [], state: createGame(content, opts), events: [], botLevels: botLevelsFrom(setup) });
 }
 
 /** Auto-play everything for bot-only tables (test helper and "skip ahead" for all-bot games). */
 export function playOn(sess: Session, maxCommands = 200): Session {
   let s = sess;
   for (let i = 0; i < maxCommands; i++) {
-    const r = routeOf(s.state);
+    const r = routeOf(s.state, s.botLevels);
     if (r?.kind === 'weekEnd') s = play(s, { t: 'next-week' });
     else return s;
   }
@@ -102,16 +147,25 @@ export function playOn(sess: Session, maxCommands = 200): Session {
 }
 
 // ------------------------------------------------------------------ persistence
-export const toJson = (s: Session): string => snapshotToJson(snapshot(s.opts, s.log, s.state));
+/** The engine snapshot plus the client's `botLevels` (extra top-level key; the engine ignores it). */
+export const toJson = (s: Session): string => JSON.stringify({ ...snapshot(s.opts, s.log, s.state), botLevels: s.botLevels });
+
+function levelsOf(json: string): BotLevels {
+  try {
+    const raw = (JSON.parse(json) as { botLevels?: Record<string, unknown> }).botLevels ?? {};
+    return Object.fromEntries(Object.entries(raw).filter(([, v]) => v === 'easy' || v === 'sharp')) as BotLevels;
+  } catch { return {}; }
+}
 
 export function fromJson(json: string): Session | null {
   try {
     const { snapshot: snap, state } = snapshotFromJson(json);
+    const botLevels = levelsOf(json); // missing in old saves: their bots stay engine bots
     try {
       const r = replay(snap.opts, snap.log);
-      if (hashState(r.state) === hashState(state)) return { opts: snap.opts, log: snap.log, state: r.state, events: r.events };
+      if (hashState(r.state) === hashState(state)) return { opts: snap.opts, log: snap.log, state: r.state, events: r.events, botLevels };
     } catch { /* content moved on: fall back to the stored state */ }
-    return { opts: snap.opts, log: snap.log, state, events: [] };
+    return { opts: snap.opts, log: snap.log, state, events: [], botLevels };
   } catch {
     return null;
   }

@@ -9,7 +9,7 @@ import { Plan } from './screens/Plan';
 import { Resolve } from './screens/Resolve';
 import { Board } from './screens/Board';
 import { Over } from './screens/Over';
-import { Rejected, fromJson, newSession, play, playerOf, routeOf, toJson, type Session, type Setup as SetupT } from './session';
+import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, routeOf, takeBack, toJson, type BotLevel, type Session, type Setup as SetupT } from './session';
 import { bark } from './story';
 import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
 import { BUILD_ID, hitTest } from './refs';
@@ -52,7 +52,7 @@ export function App({ initial }: { initial: Bundle }) {
   };
   const tryStart = (setup: SetupT) => (saved && saved.state.phase !== 'game-over' ? setReplace(setup) : startGame(setup));
 
-  const route = sess ? routeOf(sess.state) : null;
+  const route = sess ? routeOf(sess.state, sess.botLevels) : null;
   const state = sess?.state;
   const key = route ? `${route.kind}:${'who' in route ? route.who : ''}:${state!.week}` : '';
   const isUnlocked = unlocked === key;
@@ -74,20 +74,20 @@ export function App({ initial }: { initial: Bundle }) {
     body = isUnlocked
       ? <Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} />
       : <Pass who={me.name} why={`Pick your ${cfg.goalKeep} life goals. They stay secret until the end.`}
-          bark={me.id === state.players.find((p) => !p.bot)?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} />;
+          bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} />;
   } else if (route.kind === 'plan') {
     const me = playerOf(state, route.who);
     const plan = draft.key === key ? draft.plan : [];
     body = isUnlocked
-      ? <Plan state={state} me={me} plan={plan} setPlan={(p) => setPlan(p, key)} error={error}
+      ? <Plan state={state} me={me} plan={plan} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
           onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
       : <Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} />;
   } else if (route.kind === 'weekEnd') {
-    const nextHuman = priority(state, state.week + 1).find((p) => !p.bot);
+    const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'
       ? <Resolve state={state} events={sess.events} onNext={() => setStage('board')} />
       : <main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
-          <Board state={state} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })} />
+          <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })} />
           <Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read the week</Btn>
         </main>;
   } else {

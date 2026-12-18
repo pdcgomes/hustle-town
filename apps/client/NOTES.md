@@ -4,7 +4,7 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 `pnpm --filter @hustle/client build | dev | test | typecheck`. Screenshots (gitignored): `apps/client/screens/`.
 
 ## Shape
-- `src/session.ts` — the UI state layer (no React): `Session = { opts, log, state, events }`; `play(session, cmd)` = validate + `apply` + auto-close the draft/week once only bots are left; `routeOf(state)` says which screen is next. Sequential hot-seat only; bot seats are set at `createGame` (`bot: 'easy'`).
+- `src/session.ts` — the UI state layer (no React): `Session = { opts, log, state, events }`; `play(session, cmd)` = validate + `apply` + auto-close the draft/week once only bots are left; `routeOf(state)` says which screen is next. Sequential hot-seat only. Bot seats are **human seats in the engine**; `Session.botLevels` (`{ p2: 'sharp' }`) maps them to `@hustle/bots` levels (Easy/Sharp, default Sharp) and `settle` submits their `pick-goals`/`submit-plan` from `pickGoals`/`planWeek` (in priority order, until a human is due). `routeOf(state, botLevels)`. `handOver`/`takeBack` change the mapping only (a legacy engine-bot seat is freed with `set-bot null`). Saves carry `botLevels` as an extra top-level JSON key; old saves without it keep their engine bots.
 - `src/planning.ts` — plan-builder candidates from `legalSteps` annotated by `previewPlan`; goal progress per goal via `scores()` on a one-goal clone (no goal maths in the client).
 - `src/story.ts` — events → story lines (Txt in the chosen variant, host barks via `e:qualifier` → `e`, one bark per trigger per week). Goal names in `goal-met` are hidden until game over (`eventsFor`).
 - `src/refs.ts` — feedback hooks: `data-ref` everywhere, `hitTest(x, y) → string[]` (outermost first), `BUILD_ID` (git sha + UTC date, injected by Vite `define`). Also on `window.__hustle` (`hitTest`, `build`, `state()`, `log()`); the app root has `data-variant` and `data-build`. Comment UI not built.
@@ -15,8 +15,8 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 1. `legalSteps` judges against **start-of-week** cash/job, so it never offers "buy it after the shift pays" or "work after applying". The client takes a second pass with a fat wallet, flags steps that `previewPlan` says fail ("can't afford it (yet)"), and synthesises `work-shift` after an `apply-job` in the plan and `deposit` at the predicted cash. Worth an engine option (`legalSteps(..., planSoFar)`).
 2. `scores()` only gives totals, so per-goal progress is asked of the engine with a one-goal state clone.
 3. `action` events for `work-shift` carry no job id; the story says "clocks in at <place>".
-4. All bot levels play the same autopilot until `packages/bots` lands (client uses `'easy'`).
+4. Bots API: `planWeek` has no way to see the seat's partly-played week, so the client plays a bot's whole plan at its turn; no engine change was needed.
 
 ## Not done / next
-- Mixed human/bot seat switching mid-game (`set-bot`) has no UI. Deals and sabotage targets are shown (sabotage appears under "Mischief"); deal proposing/answering UI is not built (engine supports it; bots never answer).
+- Hand-over UI: "Let a bot finish for me" on the plan screen, per-seat hand over/take back under the scoreboard. "Deals" is a disabled stub (tooltip "Coming soon"). Deals and sabotage targets are shown (sabotage appears under "Mischief"); deal proposing/answering UI is not built (engine supports it; bots never answer).
 - Scoreboard is public stats only; a player's goal progress lives on their own planning screen (Me & goals tab).

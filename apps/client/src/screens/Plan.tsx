@@ -1,0 +1,136 @@
+import { useMemo, useState } from 'react';
+import { previewPlan, scores } from '@hustle/engine';
+import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
+import { Btn, Panel, Bar, Seg, useMode } from '../ui';
+import type { BotLevel } from '../session';
+import { MeTab, StatGrid, TownTab } from '../Info';
+import { GROUPS, candidates, whereAfter, type Cand } from '../planning';
+import { IX, cfg, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
+import { playerName } from '../text';
+
+type Tab = 'plan' | 'me' | 'town';
+
+export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver }: {
+  state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null; onHandOver: (l: BotLevel) => void;
+}) {
+  const [asking, setAsking] = useState(false);
+  const [lvl, setLvl] = useState<BotLevel>('sharp');
+  const mode = useMode();
+  const [tab, setTab] = useState<Tab>('plan');
+  const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
+  const cands = useMemo(() => candidates(state, me.id, plan, pv), [state, me.id, plan, pv]);
+  const names = (id: string) => playerName(state, id);
+  const at = whereAfter(state, me.id, pv);
+  const loc = IX.loc.get(at)!;
+  const nw = scores(state).find((s) => s.p === me.id)?.netWorth ?? 0;
+  const fails = pv.steps.filter((s) => s.fail).length;
+  const add = (s: PlanStep) => setPlan([...plan, s]);
+
+  return (
+    <main data-ref={`screen:plan who:${me.id}`} className="screen wide">
+      <div className="topline" data-ref="panel:status">
+        <div>
+          <h1>{me.name}'s week {state.week}</h1>
+          <p className="muted small">Week {state.week} of {cfg.maxWeeks}. {me.burnout ? 'Burnout: actions take twice the hours. ' : ''}{me.owedHours ? `${me.owedHours}h of deals hang over you. ` : ''}</p>
+        </div>
+        <StatGrid p={me} netWorth={nw} />
+      </div>
+
+      <Seg dataRef="tabs:plan" value={tab} onChange={setTab}
+        options={[{ v: 'plan', label: 'Plan' }, { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }]} />
+
+      {tab === 'me' && <MeTab state={state} me={me} />}
+      {tab === 'town' && <TownTab state={state} me={me} />}
+      {tab === 'plan' && (
+        <div className="plan-grid">
+          <Panel dataRef="panel:steps" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'warn' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
+            <Bar value={pv.hoursUsed} max={me.hours} tone={pv.hoursLeft <= 0 ? 'warn' : undefined} />
+            <p className="small muted" data-ref="line:cash-after">Cash {money(me.stats.cash)} → <b>{money(pv.cashAfter)}</b> (before dice) · {pv.hoursLeft}h left</p>
+            <ol className="steps" data-ref="list:steps">
+              <li className="start small muted" data-ref="step:start">Start: {locName(me.location, mode)}</li>
+              {plan.map((s, i) => {
+                const ps = pv.steps[i];
+                return (
+                  <li key={i} data-ref={`step:${i + 1} ${stepRef(s)}`} className={ps?.fail ? 'fail' : ''}>
+                    <div className="step-main">
+                      <b>{stepLabel(s, mode, names)}</b>
+                      <span className="small muted">{ps?.fail ? '' : `hr ${ps?.startHour}–${(ps?.startHour ?? 0) + (ps?.hours ?? 0)}${ps && ps.travel ? ` (${ps.travel}h travel)` : ''} · ${money(ps?.cashAfter ?? 0)} after`}</span>
+                      {ps?.fail && <span className="why">Will fail: {whyText(ps.fail).toLowerCase()}. Costs no time.</span>}
+                      {ps?.rolls?.map((r, k) => (
+                        <span key={k} className="small muted">Dice: {r.map((o) => `${Math.round((o.weight * 100) / o.of)}%${o.text ? ' ' + tx(o.text, mode) : ''}`).join(' / ')}</span>
+                      ))}
+                    </div>
+                    <Btn dataRef={`button:remove step:${i + 1}`} aria-label={`Remove step ${i + 1}`} onClick={() => setPlan(plan.filter((_, k) => k !== i))}>✕</Btn>
+                  </li>
+                );
+              })}
+              {plan.length === 0 && <li className="muted" data-ref="step:empty">Nothing planned. Boldly doing nothing is allowed.</li>}
+            </ol>
+            <div className="row">
+              <Btn dataRef="button:undo" disabled={plan.length === 0} onClick={() => setPlan(plan.slice(0, -1))}>Undo</Btn>
+              <Btn dataRef="button:clear" disabled={plan.length === 0} onClick={() => setPlan([])}>Clear</Btn>
+            </div>
+            {fails > 0 && <p className="why">{fails} step{fails > 1 ? 's' : ''} will fail with today's numbers. They cost no time, but they're no use either.</p>}
+            {error && <p className="why" role="alert">{error}</p>}
+            <Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{plan.length ? 'Lock in plan' : 'Skip the week'}</Btn>
+            <div className="row" data-ref="panel:extras">
+              <span title="Coming soon" data-ref="tooltip:deals"><Btn dataRef="button:deals" disabled title="Coming soon">Deals</Btn></span>
+              {asking ? (
+                <span className="row" data-ref="confirm:hand-over">
+                  <span>Let a bot play the rest of the game for {me.name}?</span>
+                  <Seg dataRef="toggle:bot-level" value={lvl} options={[{ v: 'easy', label: 'Easy' }, { v: 'sharp', label: 'Sharp' }]} onChange={setLvl} />
+                  <Btn dataRef="button:confirm-hand-over" kind="danger" onClick={() => onHandOver(lvl)}>Yes, hand over</Btn>
+                  <Btn dataRef="button:cancel" onClick={() => setAsking(false)}>Cancel</Btn>
+                </span>
+              ) : <Btn dataRef="button:hand-over" onClick={() => setAsking(true)}>Let a bot finish for me</Btn>}
+            </div>
+          </Panel>
+
+          <Panel dataRef="panel:add" title={`Add a step · at ${locName(at, mode)}`}>
+            <p className="small muted" data-ref="card:here"><b>{tx(loc.keeper.name, mode)}:</b> “{tx(loc.keeper.greeting[state.week % loc.keeper.greeting.length], mode)}”</p>
+            {GROUPS.map(([g, title]) => {
+              const list = cands.filter((c) => c.group === g);
+              if (!list.length) return null;
+              return (
+                <div key={g} className="group" data-ref={`group:${g}`}>
+                  <h3>{title}</h3>
+                  <ul className="opts">
+                    {list.map((c) => <Option key={c.key} c={c} names={names} onAdd={add} />)}
+                  </ul>
+                </div>
+              );
+            })}
+          </Panel>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
+  const mode = useMode();
+  const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
+  const s = c.step;
+  const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names);
+  const meta = [c.hours ? `${c.hours}h` : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
+  const go = () => {
+    if (c.qty && s.do === 'action') {
+      const n = Math.trunc(Number(qty));
+      if (!n || (s.action !== 'trade-asset' && n < 0)) return;
+      onAdd({ ...s, qty: n });
+    } else onAdd(s);
+  };
+  const ref = `option:${stepRef(s)}`;
+  return (
+    <li data-ref={ref} className={`opt${c.fail ? ' warnrow' : ''}`}>
+      {c.qty && (
+        <input type="number" inputMode="numeric" aria-label="Amount" className="qty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} />
+      )}
+      <button type="button" className="btn ghost opt-btn" data-ref={`button:add ${stepRef(s)}`} onClick={go}>
+        <span>{label}</span>
+        <span className="small muted">{meta}{c.fail ? ` · ${whyText(c.fail).toLowerCase()} (yet)` : ''}</span>
+      </button>
+    </li>
+  );
+}
+
