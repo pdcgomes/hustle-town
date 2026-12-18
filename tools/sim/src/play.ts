@@ -10,7 +10,7 @@ export interface SeatRec {
 export interface GameRec {
   weeks: number; won: number[]; byGoals: boolean; seats: SeatRec[];
 }
-export interface GameOpts { seed: string; seats: BotKind[]; content?: Content; mode?: 'simultaneous' | 'sequential'; config?: Record<string, number> }
+export interface GameOpts { seed: string; seats: BotKind[]; content?: Content; mode?: 'simultaneous' | 'sequential'; config?: Record<string, number>; /** force each seat's kept goals (tools only) */ goals?: string[][] }
 
 /** One headless game through the real engine, every seat played by its bot. */
 export function playGame(o: GameOpts): GameRec {
@@ -22,7 +22,7 @@ export function playGame(o: GameOpts): GameRec {
     kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, burnoutWeeks: 0, stepFails: 0, nw: [],
   }));
   for (let i = 0; i < n; i++) {
-    const goals = pickGoals(s, ids[i]!, o.seats[i]!, c);
+    const goals = o.goals?.[i] ?? pickGoals(s, ids[i]!, o.seats[i]!, c);
     rec[i]!.kept = goals;
     s = apply(s, { t: 'pick-goals', p: ids[i]!, goals }, c).state;
   }
