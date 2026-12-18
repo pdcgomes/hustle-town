@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T13:29:44+00:00",
+  "updated": "2026-12-18T13:31:12+00:00",
   "links": [
     {
       "label": "Production board (text)",
@@ -51,13 +51,17 @@
     {
       "label": "Contract review",
       "path": "docs/reviews/contracts-review.md"
+    },
+    {
+      "label": "Economy review",
+      "path": "docs/reviews/economy-review.md"
     }
   ],
   "now": {
-    "doing": "Two reviews asked from the board: the contracts and the economy",
-    "detail": "Contract review done: 4 decisions on the board. Economy balance review still running.",
-    "waiting": "Retro Diffusion balance, the economy, the writing and the network questions.",
-    "next": "At most 4 contract decisions for you, then lock and start M1."
+    "doing": "Waiting on 7 Director decisions (4 contract, 3 economy)",
+    "detail": "Both reviews are done. Once you decide, one revision pass fixes the contracts and data, then they lock and M1 starts.",
+    "waiting": "The 7 decisions, plus the writing review, the network questions and the Retro Diffusion balance.",
+    "next": "Contracts v0.3 locked, then the M1 engine."
   },
   "needsYou": [
     {
@@ -89,18 +93,30 @@
       "blocking": true
     },
     {
+      "id": "e-families",
+      "title": "Economy 1/3: only one goal card per family in a hand",
+      "detail": "Recommended: nested cards (e.g. two wealth tiers) collapse a hand into one goal.",
+      "unblocks": "Balance baseline"
+    },
+    {
+      "id": "e-burnout",
+      "title": "Economy 2/3: burnout also costs pay, not just hours",
+      "detail": "Recommended (tested as x2 hours): an autopilot player at 0 vibes currently loses almost nothing.",
+      "unblocks": "Balance baseline"
+    },
+    {
+      "id": "e-underdog",
+      "title": "Economy 3/3: underdog catch-up of +$150 and +10 vibes a week for the last-placed player",
+      "detail": "Recommended: gambling is the only comeback today.",
+      "unblocks": "Balance baseline"
+    },
+    {
       "id": "review-art-r3",
       "title": "Review art round 3: characters",
       "detail": "Done: the general direction is approved; keep refining. Character rules and pipeline are locked.",
       "unblocks": "Locking the character style and the art pipeline",
       "blocking": true,
       "done": true
-    },
-    {
-      "id": "review-economy",
-      "title": "Review the economy",
-      "detail": "Asked the agent: a balance reviewer is testing the career snowball, burnout, travel, goal cards, sabotage and deal payoff, and game length. You will get at most 3 decisions to make.",
-      "unblocks": "The balance baseline"
     },
     {
       "id": "review-writing",
@@ -202,8 +218,8 @@
           "items": [
             {
               "title": "Economy data and model",
-              "state": "doing",
-              "note": "balance review in progress"
+              "state": "you",
+              "note": "review done: 3 decisions + 5 number changes"
             },
             {
               "title": "Merge location text and event modifiers into the data",
@@ -488,8 +504,8 @@
       "role": "Reviewer",
       "owns": "Independent technical review",
       "reviewer": "Director",
-      "now": "Contract review and economy balance review",
-      "active": true
+      "now": "Done: contract and economy reviews",
+      "active": false
     }
   ],
   "decisions": [
@@ -611,6 +627,11 @@
     {
       "at": "2026-12-18T13:29:44+00:00",
       "text": "Contract review landed: needs another pass; 4 Director decisions, 9 must-fixes (resolution loop, integer rules, weekly secret, built-ins, modifiers, decks, winning, data migration); the data check found no errors",
+      "who": "Reviewer"
+    },
+    {
+      "at": "2026-12-18T13:31:12+00:00",
+      "text": "Economy review landed: ready for playtest after 5 number changes (T5/T6 wages down, T3/T4 up, maxWeeks 16, 90 s timer from week 4) and 2 rule changes; 3 Director decisions",
       "who": "Reviewer"
     }
   ]
