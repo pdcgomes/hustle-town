@@ -1,0 +1,140 @@
+{
+ "note": "Art reset generator test (PixelLab). Geometry comes from tools/art/blockout.py; the generator only renders surface and detail. Short prompts (PixelLab drops the tail of long ones). Palette forced with docs/art/explorations/r3/refs/palette_swatch.png. Results: art/reset/raw + art/reset/snapped. Strength ladder and verdict: docs/art/art-direction.md 'Reset test'. The scr* jobs ran on the scripted plate before the gig-o-matic roof prop moved inside the 8 px cap (cloud; the old plate had a box there).",
+ "prompts": {
+  "board": "pixel art night town, small shop and house facades in flat front elevation like theatre flats, no side walls, no perspective, glowing gold windows, shop sign boards, purple night sky, streets and plaza seen from above, late-80s VGA adventure game, chunky pixels, dark plum outlines",
+  "room": "pixel art interior of a fortified fast-food joint, one-point perspective stage view, flat frontal back wall with three menu boards, deep fryer and grill on the back counter, steel service counter on the right, sandbags, tiled floor, ceiling pipes, late-80s VGA adventure game, chunky pixels, plum shadows"
+ },
+ "params": {
+  "text_guidance_scale": 8.0,
+  "outline": "single color outline",
+  "shading": "detailed shading",
+  "detail": "highly detailed",
+  "view": "side",
+  "no_background": false,
+  "seed": 11
+ },
+ "jobs": {
+  "board_pf_col300": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-init-colour.png",
+   "params": {
+    "init_image_strength": 300
+   }
+  },
+  "board_pf_col120": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-init-colour.png",
+   "params": {
+    "init_image_strength": 120
+   }
+  },
+  "board_pf_col60": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-init-colour.png",
+   "params": {
+    "init_image_strength": 60
+   }
+  },
+  "board_pf_col90": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-init-colour.png",
+   "params": {
+    "init_image_strength": 90
+   }
+  },
+  "board_pf_scr100": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-scripted.png",
+   "params": {
+    "init_image_strength": 100
+   }
+  },
+  "board_pf_scr180": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-scripted.png",
+   "params": {
+    "init_image_strength": 180
+   }
+  },
+  "board_pf_scr240": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "board",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/board-b-scripted.png",
+   "params": {
+    "init_image_strength": 240
+   }
+  },
+  "room_pf_200": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "room",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/bunker-grey.png",
+   "params": {
+    "init_image_strength": 200
+   }
+  },
+  "room_pf_120": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "room",
+   "size": [
+    384,
+    216
+   ],
+   "init": "art/reset/bunker-grey.png",
+   "params": {
+    "init_image_strength": 120
+   }
+  },
+  "board_bf_tl240": {
+   "endpoint": "create-image-bitforge",
+   "prompt": "board",
+   "size": [
+    192,
+    108
+   ],
+   "init": "art/reset/refs/board-b-scripted-tl.png",
+   "style": "art/reset/refs/club-style-192x108.png",
+   "params": {
+    "init_image_strength": 240,
+    "style_strength": 30
+   }
+  }
+ }
+}

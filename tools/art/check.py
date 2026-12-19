@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """check.py: the ship gate for Hustle Town pixel art.
 
-  python tools/art/check.py art/            # every *.png under art/, skipping @Nx previews and sheets/
+  python tools/art/check.py art/            # every *.png under art/, skipping @Nx previews, sheets/ and reset/ (review drafts)
   python tools/art/check.py a.png b.png --ramps
 
 Per file:
@@ -132,7 +132,7 @@ def collect(paths: list[Path]) -> list[Path]:
     out = []
     for p in paths:
         if p.is_dir():
-            out += [q for q in sorted(p.rglob("*.png")) if "@" not in q.name and "sheets" not in q.parts]
+            out += [q for q in sorted(p.rglob("*.png")) if "@" not in q.name and "sheets" not in q.parts and "reset" not in q.parts]
         else:
             out.append(p)
     return out

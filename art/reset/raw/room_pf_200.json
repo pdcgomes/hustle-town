@@ -1,0 +1,27 @@
+{
+ "tool": "pixellab",
+ "endpoint": "POST /v2/create-image-pixflux",
+ "params": {
+  "description": "pixel art interior of a fortified fast-food joint, one-point perspective stage view, flat frontal back wall with three menu boards, deep fryer and grill on the back counter, steel service counter on the right, sandbags, tiled floor, ceiling pipes, late-80s VGA adventure game, chunky pixels, plum shadows",
+  "text_guidance_scale": 8.0,
+  "outline": "single color outline",
+  "shading": "detailed shading",
+  "detail": "highly detailed",
+  "view": "side",
+  "no_background": false,
+  "seed": 11,
+  "init_image_strength": 200,
+  "image_size": {
+   "width": 384,
+   "height": 216
+  },
+  "init_image": "art/reset/bunker-grey.png",
+  "color_image": "docs/art/explorations/r3/refs/palette_swatch.png"
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  }
+ }
+}

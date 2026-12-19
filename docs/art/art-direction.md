@@ -18,6 +18,46 @@ See `explorations/pixel-club.png`, `pixel-sprites.png` and `palette.png`; `pixel
 - Layout: 11 px HUD, full-frame scene, dialogue panel over y 158–214.
 - Render to an indexed buffer, nearest-neighbour blit. No rotation, no non-integer scaling, no sub-pixel positions.
 
+## Camera and perspective (reset, 2026-12-19)
+Batch 1 mixed projections inside one image (frontal walls, an oblique staircase, a 3/4 bed, floor grids the furniture ignored; flat and slanted facades on one board). From now on there is **one camera per screen type**, and geometry comes from `tools/art/blockout.py`, never from a generator. Blockouts and guides: `art/reset/`.
+
+**Rooms: one stage camera for all 12 interiors** (constants `CAM` in `blockout.py`)
+- One-point perspective. **VP (192, 88)**, horizon y 88. The camera sits 68 stage px above the floor, just over a 60 px adult's crown, so the horizon never cuts a face.
+- **Stage line y 156** = floor at scale 1.0. Every character's feet sit in the band y 148–160, at full scale: no depth scaling. Keepers stand on the stage line as well, behind a counter whose front face sits on it.
+- **Back wall:** a frontal plane at scale 0.53, with its floor line at y 124. It spans the full frame width; rooms are wider than the frame, so side walls never show. The wall top is at y 18 (ceiling 200 stage px), so the ceiling shows only as a soffit sliver.
+- **Floor:** a grid of 32 stage px tiles. Orthogonals converge on the VP; transversals are horizontal. The floor continues below the stage line to y 215, under the dialogue band.
+- **Furniture and props:** axis-aligned boxes parallel to the back wall.
+  - Front faces are true rectangles, and depth edges run to the VP.
+  - Tops show only below the horizon (counters, tables); undersides show only above it (shelves, lamps).
+  - A side face shows only on the VP side: left of x 192 you see the right face, right of it the left face.
+  - No rotated or 3/4 objects, no oblique stairs, no second VP. Stairs run parallel to the back wall. Round things are horizontal ellipses.
+- **Maths:** `s(z) = 288 / (288 + z)`, `x = 192 + X·s`, `y = 88 + (68 − Y)·s`. X, Y and Z are in stage px.
+
+**Town board: flats on a plan** (`MODULE`, `BUILDINGS`, `layout_*` in `blockout.py`)
+- **Ground** (streets, pavements, plaza, grass) is drawn in plan as flat bands, with no perspective.
+- **Every building is a strict front elevation** standing on its ground line: no side faces, no roof tops, no VP. Depth comes only from overlap and value. Roofs are elevation silhouettes: gable, parapet, pediment, sawtooth, mono-pitch.
+- **Module:**
+  - Plot 48 px: a 44 px facade plus 2 px gaps (38 px in layout C).
+  - Ground floor 18 px: a 7 px sign band over a 7×11 door, and 6 px shop windows either side.
+  - Upper storey 10 px: windows 5×6 on a regular grid, at least 2 per storey. 1–3 storeys.
+  - Roof cap ≤ 8 px. One landmark prop of ≤ 20 px is allowed only where there is free sky (top row, side columns).
+- **Stops:** each building has one brass plate on the road in front of its door, in clockwise ring order (`board-*-stops.json`).
+- **Variety comes from silhouette, roof form and colour** (one facade ramp and one trim ramp per building), never from projection, scale or line weight.
+
+**Finish rules (rooms and board)**
+| Rule | Spec |
+|---|---|
+| Outline | Always 1 px, never 2. Characters and hero props (interactive, ≤ 5 per room): ink0. Room architecture: no outline; separate it from neighbours by ≥ 2 ramp steps. Board buildings: a 1 px ink0 silhouette including roof props, so they read as pieces. Interior lines use the darkest local step. |
+| Sign text | Only the in-house fonts, at native size. **Sign 5** for every in-world sign: one per building, on its sign band, ≤ 9 characters. **Velvet 7** for the HUD, UI and at most one hero neon per room. Text goes only on frontal faces. Never scaled, never hand-lettered, never generated. |
+| Detail per 16×16 px | Background planes (wall, floor, sky): 1–2 placed features over one texture 1 ramp step deep, ≤ 6 colours. Facades and furniture: 3–6 features, ≤ 12 colours. Hero props and signs: up to 10 features, ≤ 16 colours. Review proxy: the club mockup, batch 1 and the reset board all measure a median of 9–10 colours per tile (p90 14–15). |
+| Light | One gold key from the upper left. Tops +1/+2 steps, left-facing faces +1, front faces at base, right-facing faces −1, undersides −2. Every box and building gets a 1 px lit top edge and a 1 px shaded right edge. Cast shadows fall down-right, one step, solid (no dither). Neons and windows are emissive and never move the key. |
+| UI zones | HUD y 0–10 everywhere. Room dialogue band y 158–214. The board panel depends on the layout (below). |
+
+**Board layout options** (greybox in `art/reset/board-{a,b,c}-guides@3x.png`; all show 14 buildings, the loop, 14 stops, tokens, HUD and panel):
+- **A. Two streets, 7 + 7, permanent plan band** (y 158–214, the same band as the room dialogue). Biggest buildings; the plan reads as a row of chips.
+- **B. Board ring, 5 top / 2 right / 5 bottom / 2 left, plaza panel in the middle** (x 78–306, y 80–146): week, hours timer, turn order, headline and Chip's line. Reads instantly as a board game, and the board is never covered. **Recommended**, rendered in `board-b-staged@3x.png`.
+- **C. Docked plan panel** (x 289–381, full height) with two streets of 7 narrow 3–4 storey townhouses. Best for long plan lists; smallest plots (38 px).
+
 ## Palette (54 colours, 10 ramps, dark → light)
 | Ramp | Use | Hex |
 |---|---|---|
@@ -54,6 +94,7 @@ See `explorations/pixel-club.png`, `pixel-sprites.png` and `palette.png`; `pixel
   - downscaled high-resolution art
 
 ## Outlines
+Line weight per element is fixed in **Camera and perspective → Finish rules**. Details:
 - **Characters:** ink0 silhouette; interior lines use the darkest local step. On lit edges the inner pixel becomes the room's rim light (Brad: magenta and cyan). Black clothing may merge with its outline.
 - **Props:** hero props outlined; architecture separated by value.
 - **UI:** ink0 plus a gold bevel, with corner studs.
@@ -139,7 +180,8 @@ Expect 30–50% savings on sets and props. Characters stay hand-finished.
 
 **Negative:** `anti-aliased, blurry, smooth gradient, 3D render, photo, noise, text, watermark, nudity`
 
-1. **Location:** `{S}. Interior of {location}, 384x216, side view, clear floor band, hero prop {prop}, gags {g1}, {g2}, {g3}, {neon} rim light.`
+1. **Location:** `{S}. Interior of {location}, 384x216, one-point perspective stage view, flat frontal back wall, floor lines converging on one central vanishing point, hero prop {prop}, {neon} rim light.` Always send the room's colour blockout as the init image. Gags and text are added by script.
+1b. **Board:** `pixel art night town, small shop and house facades in flat front elevation like theatre flats, no side walls, no perspective, glowing gold windows, shop sign boards, purple night sky, streets and plaza seen from above, late-80s VGA adventure game, chunky pixels, dark plum outlines`, with the scripted plate as the init (`prompts/reset-pixellab.json`).
 2. **Character:** `{S}. Full-body caricature, {h}px tall, 3.5 heads, {archetype}, {props}, expression {expr}, 3/4 facing right, selective dark outline, transparent background.`
 3. **Prop:** `{S}. Single prop {w}x{h}px, {object}, dark outline, light from upper left.`
 4. **Animation (PixelLab):** `{action}, {n} frames, same palette and proportions.`
@@ -170,3 +212,47 @@ Expect 30–50% savings on sets and props. Characters stay hand-finished.
 3. Stop plates: are brass plates on the kerb the right token target, or should they be painted road squares?
 4. Keepers: Mum and Sergeant Gristle aren't drawn yet. Should keepers live in the plate or as sprites? (Batch 1 keeps rooms empty.)
 5. Board scale: buildings are about 40 px tall. Is that enough detail at iPad 3×, or do we want a zoomed district view later?
+
+*Superseded in part by the reset below: the batch-1 plates keep their gags and copy, but their geometry is redone on the stage camera and the board module.*
+
+## Reset test (2026-12-19)
+**Made.**
+- `tools/art/blockout.py`: greybox for board layouts A, B and C, the bunker on the stage camera, colour blocks and stops JSON.
+- `tools/art/board_reset.py`: layout B rendered with one shared building kit, the generator composite and the staged copy.
+- `tools/art/gen_reset.py`: PixelLab runs, Retro Diffusion and Gemini request files, and the free RD cost check.
+- Sheet: `art/sheets/reset-compare@3x.png`.
+
+**Credits.**
+- **PixelLab:** 10 of the 23 trial generations used (13 left, $0). Breakdown:
+  - 7 pixflux on the board: a flat colour block at init 300, 120, 90 and 60, and the scripted plate at 100, 180 and 240.
+  - 2 pixflux on the room: greybox at 200 and 120.
+  - 1 bitforge.
+- **Retro Diffusion:** dry run only. $0.12 per request (2 images, RD Plus), and it is blocked at a $0 balance.
+- **Gemini:** not called; there is no key yet.
+- **Request files:** `prompts/reset-rd-{board,room}.json` and `prompts/reset-gemini-{board,room}.json`. Run them with `jq .body FILE | curl ... -d @-`; the command is in `gen_reset.py`.
+
+**What worked**
+- **Perspective held** in every pixflux result that kept the layout. The board stayed in strict elevation, and the room ceiling beams and floor converged on the VP. A locked blockout is the right control.
+- **Strength is a cliff, not a dial.**
+  - ≤ 120: reinvents. You get one tidy but generic awning-shop town, made-up text everywhere, lost roads and lost silhouettes (burger, kiosk, clock).
+  - 300 on a flat block: returns the block.
+  - **200–240 on a detailed scripted plate:** holds footprints, heights, windows and most colours, and adds hand-made brick and plank texture. Every gag prop still turns into fake text.
+- **A greybox init stays grey** (8–9 colours, almost no material). Rooms need a colour-blocked init (`bunker-colour.png`).
+- **Bitforge fails for plates.** It caps at 200 px (half our resolution), ignored the init layout, and the club style image only brought teal noise.
+- **Consistency between rooms and street comes from the bible and kit, not the generator.** Generator looks change with seed and strength.
+
+**Recommendation**
+- **Board:** layout B with the reset pipeline. The generator is optional: it adds texture only, and the scripted plate already passes the consistency brief. Next, add the gag layer back (batch-1 copy and jokes) inside the module.
+- **Remaining 11 rooms:** PixelLab pixflux, palette forced, at init 200–240 on each room's colour blockout. Budget 1–2 generations per room; 13 are left, enough for about 8 rooms before the Director decides on paid credit.
+- **When enabled, try the ready files:** Retro Diffusion **RD Core** (up to 9 reference images, so the club mockup can be the style ref; $0.10 per image) and Gemini. Gemini output is not pixel-native, so it is a paint-over reference until it returns a clean grid.
+
+**Cleanup workflow**
+1. Run `blockout.py` to lock the camera, footprints, rooflines, sign bands, stops and UI.
+2. Make a colour block or scripted plate with the kit.
+3. Generate with pixflux at init 200–240, palette forced.
+4. Run `snap.py`.
+5. Composite through locks: keep generated pixels only inside facade or furniture bodies, and re-stamp the outline, ground floor, signs, roof props, roads and UI. Then apply the identity re-tint into the building's own ramp (`board_reset.composite`).
+6. Run `deorphan` and `check.py`.
+7. Finish by hand: gags, faces, and any leftover fake text.
+
+The board took 0 hand pixels; all cleanup was scripted.

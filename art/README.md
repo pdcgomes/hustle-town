@@ -28,3 +28,11 @@ The output is deterministic, with no randomness beyond fixed hashes. The basemen
 - Renders run `archkit.deorphan()` as the final pass, so text shadows and dither seams can't leave orphans.
 
 Library: `scene.py` (indexed canvas, ramp shift/tint, neon, text), `fonts.py` (Velvet 7 / Sign 5 glyphs), `archkit.py` (bricks, windows, signs, lamps, deorphan), `export.py` (plates, sign diffs, loop frames, previews).
+
+## Art reset (review only, not shipped)
+```sh
+python3 tools/art/blockout.py         # art/reset/: board A/B/C + bunker greybox, guides@3x, colour blocks, stops
+python3 tools/art/board_reset.py --base art/reset/snapped/board_pf_scr240.png   # board B final + staged@3x
+python3 tools/art/reset_sheet.py      # art/sheets/reset-compare@3x.png
+```
+`art/reset/raw` and `snapped` hold the PixelLab test results (`tools/art/gen_reset.py`, jobs in `docs/art/prompts/reset-pixellab.json`); rebuilding never calls a generator. The rules are in `docs/art/art-direction.md`, "Camera and perspective".

@@ -1,0 +1,107 @@
+{
+ "note": "Layout A stops in clockwise ring order; x,y = token foot point.",
+ "stops": [
+  {
+   "ring": 0,
+   "id": "moms-basement",
+   "x": 34,
+   "y": 88
+  },
+  {
+   "ring": 1,
+   "id": "burger-bunker",
+   "x": 95,
+   "y": 88
+  },
+  {
+   "ring": 2,
+   "id": "megamart",
+   "x": 143,
+   "y": 88
+  },
+  {
+   "ring": 3,
+   "id": "pawn-and-prosper",
+   "x": 191,
+   "y": 88
+  },
+  {
+   "ring": 4,
+   "id": "crypto-kiosk",
+   "x": 233,
+   "y": 88
+  },
+  {
+   "ring": 5,
+   "id": "bank-of-mild-regret",
+   "x": 287,
+   "y": 88
+  },
+  {
+   "ring": 6,
+   "id": "polytechnic",
+   "x": 335,
+   "y": 88
+  },
+  {
+   "ring": 7,
+   "id": "gig-o-matic-hq",
+   "x": 335,
+   "y": 152
+  },
+  {
+   "ring": 8,
+   "id": "the-blocks",
+   "x": 287,
+   "y": 152
+  },
+  {
+   "ring": 9,
+   "id": "rent-a-hovel",
+   "x": 226,
+   "y": 152
+  },
+  {
+   "ring": 10,
+   "id": "kombucha-loft",
+   "x": 191,
+   "y": 152
+  },
+  {
+   "ring": 11,
+   "id": "swole-gym",
+   "x": 143,
+   "y": 152
+  },
+  {
+   "ring": 12,
+   "id": "club-velvet-hangover",
+   "x": 95,
+   "y": 152
+  },
+  {
+   "ring": 13,
+   "id": "content-house",
+   "x": 47,
+   "y": 152
+  }
+ ],
+ "corners": [
+  {
+   "x": 11,
+   "y": 88
+  },
+  {
+   "x": 371,
+   "y": 88
+  },
+  {
+   "x": 371,
+   "y": 152
+  },
+  {
+   "x": 11,
+   "y": 152
+  }
+ ]
+}

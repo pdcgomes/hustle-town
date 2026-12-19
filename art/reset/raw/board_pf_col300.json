@@ -1,0 +1,27 @@
+{
+ "tool": "pixellab",
+ "endpoint": "POST /v2/create-image-pixflux",
+ "params": {
+  "description": "pixel art night town, small shop and house facades in flat front elevation like theatre flats, no side walls, no perspective, glowing gold windows, shop sign boards, purple night sky, streets and plaza seen from above, late-80s VGA adventure game, chunky pixels, dark plum outlines",
+  "text_guidance_scale": 8.0,
+  "outline": "single color outline",
+  "shading": "detailed shading",
+  "detail": "highly detailed",
+  "view": "side",
+  "no_background": false,
+  "seed": 11,
+  "init_image_strength": 300,
+  "image_size": {
+   "width": 384,
+   "height": 216
+  },
+  "init_image": "art/reset/board-b-init-colour.png",
+  "color_image": "docs/art/explorations/r3/refs/palette_swatch.png"
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  }
+ }
+}

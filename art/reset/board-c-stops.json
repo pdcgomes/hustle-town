@@ -1,0 +1,107 @@
+{
+ "note": "Layout C stops in clockwise ring order; x,y = token foot point.",
+ "stops": [
+  {
+   "ring": 0,
+   "id": "moms-basement",
+   "x": 22,
+   "y": 103
+  },
+  {
+   "ring": 1,
+   "id": "burger-bunker",
+   "x": 68,
+   "y": 103
+  },
+  {
+   "ring": 2,
+   "id": "megamart",
+   "x": 106,
+   "y": 103
+  },
+  {
+   "ring": 3,
+   "id": "pawn-and-prosper",
+   "x": 144,
+   "y": 103
+  },
+  {
+   "ring": 4,
+   "id": "crypto-kiosk",
+   "x": 176,
+   "y": 103
+  },
+  {
+   "ring": 5,
+   "id": "bank-of-mild-regret",
+   "x": 220,
+   "y": 103
+  },
+  {
+   "ring": 6,
+   "id": "polytechnic",
+   "x": 258,
+   "y": 103
+  },
+  {
+   "ring": 7,
+   "id": "gig-o-matic-hq",
+   "x": 258,
+   "y": 197
+  },
+  {
+   "ring": 8,
+   "id": "the-blocks",
+   "x": 220,
+   "y": 197
+  },
+  {
+   "ring": 9,
+   "id": "rent-a-hovel",
+   "x": 174,
+   "y": 197
+  },
+  {
+   "ring": 10,
+   "id": "kombucha-loft",
+   "x": 144,
+   "y": 197
+  },
+  {
+   "ring": 11,
+   "id": "swole-gym",
+   "x": 106,
+   "y": 197
+  },
+  {
+   "ring": 12,
+   "id": "club-velvet-hangover",
+   "x": 68,
+   "y": 197
+  },
+  {
+   "ring": 13,
+   "id": "content-house",
+   "x": 30,
+   "y": 197
+  }
+ ],
+ "corners": [
+  {
+   "x": 4,
+   "y": 103
+  },
+  {
+   "x": 281,
+   "y": 103
+  },
+  {
+   "x": 281,
+   "y": 197
+  },
+  {
+   "x": 4,
+   "y": 197
+  }
+ ]
+}
