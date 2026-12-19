@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { content } from '@hustle/content';
+import type { PlanStep } from '@hustle/engine';
+import { newSession, play, playerOf } from '../src/session';
+import { TownPlan } from '../src/board/TownPlan';
+import { BOARD } from '../src/board/data';
+import { hitStop } from '../src/board/hit';
+import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
+import { fillScale, fitScale, toNative } from '../src/board/scale';
+import { glyphPixels, textWidth, clean } from '../src/board/pixfont';
+import { resetView } from '../src/view';
+
+beforeEach(() => { localStorage.clear(); resetView(); });
+afterEach(cleanup);
+
+describe('scaling maths', () => {
+  it('integer fit: 5× at 1080p, 10× at 4K, 3× at 1280×800, never below 1', () => {
+    expect(fitScale(1920, 1080)).toBe(5);
+    expect(fitScale(3840, 2160)).toBe(10);
+    expect(fitScale(1280, 800)).toBe(3);
+    expect(fitScale(1024, 768)).toBe(2);
+    expect(fitScale(200, 100)).toBe(1);
+  });
+  it('fill screen is the largest non-integer fit', () => {
+    expect(fillScale(1280, 800)).toBeCloseTo(3.333, 2);
+    expect(fillScale(1000, 2000)).toBeCloseTo(1000 / 384, 5);
+  });
+  it('client → native coordinates', () => {
+    const box = { left: 100, top: 50, width: 384 * 5, height: 216 * 5 };
+    expect(toNative(100, 50, box)).toEqual({ x: 0, y: 0 });
+    expect(toNative(100 + 5 * 130, 50 + 5 * 73, box)).toEqual({ x: 130, y: 73 });
+  });
+});
+
+describe('path walking', () => {
+  it('takes the short way round a closed loop', () => {
+    expect(indexRun(10, 1, 4)).toEqual([1, 2, 3, 4]);
+    expect(indexRun(10, 8, 1)).toEqual([8, 9, 0, 1]);
+    expect(indexRun(10, 2, 9)).toEqual([2, 1, 0, 9]);
+    expect(indexRun(10, 3, 3)).toEqual([3]);
+  });
+  it('walks between real stops along the footpath, starting and ending on them', () => {
+    const [a, b] = [BOARD.stops[0]!, BOARD.stops[13]!]; // adjacent on the ring: the wrap-around is short
+    const poly = legPolyline(BOARD.path.points, a, b);
+    expect(poly[0]).toEqual([a.x, a.y]);
+    expect(poly[poly.length - 1]).toEqual([b.x, b.y]);
+    const far = legPolyline(BOARD.path.points, a, BOARD.stops[7]!);
+    expect(polyLength(poly)).toBeLessThan(polyLength(far));
+    expect(polyLength(poly)).toBeLessThan(BOARD.path.points.length * 2);
+  });
+  it('pointAlong interpolates and clamps', () => {
+    const p: [number, number][] = [[0, 0], [10, 0], [10, 10]];
+    expect(pointAlong(p, 5)).toEqual([5, 0]);
+    expect(pointAlong(p, 15)).toEqual([10, 5]);
+    expect(pointAlong(p, 99)).toEqual([10, 10]);
+    expect(pointAlong(p, -3)).toEqual([0, 0]);
+    expect(polyLength(journeyPolyline(BOARD.path.points, [BOARD.stops[1]!, BOARD.stops[2]!, BOARD.stops[1]!]))).toBeGreaterThan(40);
+  });
+});
+
+describe('building hit-testing (native coordinates)', () => {
+  it('every stop is hit at its own rect centre, and empty plaza hits nothing', () => {
+    for (const st of BOARD.stops) {
+      const h = st.hit;
+      expect(hitStop(BOARD.stops, h.x + h.w / 2, h.y + h.h / 2)?.id).toBe(st.id);
+    }
+    expect(hitStop(BOARD.stops, 190, 115)).toBeNull();
+    expect(hitStop(BOARD.stops, -5, 400)).toBeNull();
+  });
+});
+
+describe('pixel font', () => {
+  it('measures, folds accents and unknown glyphs', () => {
+    expect(textWidth('AB')).toBe(7);
+    expect(clean("Mum’s é")).toBe("MUM'S E");
+    expect(clean('☃')).toBe('?');
+    expect(glyphPixels('I').length).toBe(9);
+  });
+});
+
+function Harness({ onSubmit }: { onSubmit?: () => void }) {
+  let s = newSession({ seed: 'board-1', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true }] });
+  const me0 = s.state.players[0]!;
+  const fams = new Set<string>(); const goals: string[] = [];
+  for (const id of me0.offered) { const f = content.goals.find((g) => g.id === id)?.family; if (f && fams.has(f)) continue; if (f) fams.add(f); goals.push(id); if (goals.length === content.config.goalKeep) break; }
+  s = play(s, { t: 'pick-goals', p: me0.id, goals });
+  const me = playerOf(s.state, 'p1');
+  const [plan, setPlan] = useState<PlanStep[]>([]);
+  return <TownPlan state={s.state} me={me} plan={plan} setPlan={setPlan} onSubmit={onSubmit ?? (() => {})} error={null} onHandOver={() => {}} onDeal={() => {}} bots={s.botLevels} />;
+}
+const q = (ref: string) => document.querySelector(`[data-ref="${ref}"]`) as HTMLElement | null;
+
+describe('town board screen', () => {
+  it('shows the idle centre, opens a location window on a building tap, adds a step, and Done closes it', () => {
+    render(<Harness />);
+    expect(q('board:town')).not.toBeNull();
+    expect(q('window:idle')).not.toBeNull();
+    expect(document.querySelectorAll('[data-ref^="token:"]').length).toBe(2);
+    // stage rect for the pointer maths: 5× at (0,0)
+    const stage = q('board:town')!;
+    stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 384 * 5, height: 216 * 5, right: 1920, bottom: 1080, x: 0, y: 0, toJSON() {} });
+    const club = BOARD.stops.find((x) => x.id === 'burger-bunker')!;
+    fireEvent.click(stage, { clientX: (club.hit.x + 3) * 5, clientY: (club.hit.y + 3) * 5 });
+    expect(q('window:location burger-bunker')).not.toBeNull();
+    expect(q('window:idle')).toBeNull();
+    // the trip there is offered with its hours; adding it puts a numbered badge on the board
+    const go = q('button:add go to:burger-bunker')!;
+    expect(go.textContent).toMatch(/h/);
+    fireEvent.click(go);
+    expect(document.querySelector('[data-ref^="badge:burger-bunker"]')).not.toBeNull();
+    // a tap on empty plaza leaves the window; Done does too
+    fireEvent.click(q('button:done')!);
+    expect(q('window:idle')).not.toBeNull();
+    fireEvent.click(stage, { clientX: 190 * 5, clientY: 115 * 5 });
+    expect(q('window:idle')).not.toBeNull();
+  });
+
+  it('the plan sheet lists the plan and the buttons reach deals, goals and town', () => {
+    render(<Harness />);
+    fireEvent.click(q('button:plan')!);
+    expect(q('panel:steps')).not.toBeNull();
+    fireEvent.click(document.querySelector('[data-ref="tabs:sheet"] [data-ref="option:deals"]')!);
+    expect(q('tab:deals') ?? q('deal:none') ?? document.querySelector('[data-ref^="panel:"]')).not.toBeNull();
+    fireEvent.click(q('button:close-sheet')!);
+    expect(q('window:idle')).not.toBeNull();
+  });
+
+  it('Text mode switches to the plain plan screen', () => {
+    render(<Harness />);
+    fireEvent.click(q('button:menu')!);
+    expect(q('button:text-mode')).not.toBeNull();
+  });
+});

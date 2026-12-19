@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { resetView, setView } from '../src/view';
 import { App } from '../src/App';
 import { hitTest, refChainOf } from '../src/refs';
 import { fromJson, newSession, play, playOn, routeOf, toJson } from '../src/session';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); resetView(); setView({ text: true }); });
 afterEach(cleanup);
 
 describe('UI state layer', () => {

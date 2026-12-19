@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priority } from '@hustle/engine';
 import type { PlanStep } from '@hustle/engine';
-import { Btn, Dialog, ModeCtx, Seg } from './ui';
+import { Btn, Dialog, MenuCtx, ModeCtx, Seg } from './ui';
 import { Setup, type ResumeInfo } from './screens/Setup';
 import { Pass } from './screens/Pass';
 import { Draft } from './screens/Draft';
-import { Plan } from './screens/Plan';
-import { Resolve } from './screens/Resolve';
+import { PlanScreen as Plan, ResolveScreen as Resolve } from './screens/PlanScreen';
 import { Board } from './screens/Board';
 import { Over } from './screens/Over';
 import { Online } from './screens/Online';
@@ -104,8 +103,18 @@ export function App({ initial }: { initial: Bundle }) {
       : <Over state={state} events={sess.events} onStory={() => setStage('story')} onNew={() => setSess(null)} />;
   }
 
+  const menuApi = useMemo(() => ({
+    setMode,
+    actions: [
+      { ref: 'button:menu-online', label: online ? 'Back to hot-seat' : 'Play online', run: () => setOnline(online ? null : { code: null }) },
+      ...(sess && !online ? [{ ref: 'button:menu-new-game', label: 'New game', run: () => setSess(null) }] : []),
+    ],
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [online, sess]);
+
   return (
     <ModeCtx.Provider value={mode}>
+      <MenuCtx.Provider value={menuApi}>
       <div className="app" data-ref="app" data-variant={mode} data-build={BUILD_ID}>
         <header className="bar-top" data-ref="header">
           <b className="logo" data-ref="logo">Hustle Town</b>
@@ -126,6 +135,7 @@ export function App({ initial }: { initial: Bundle }) {
           </Dialog>
         )}
       </div>
+      </MenuCtx.Provider>
     </ModeCtx.Provider>
   );
 }

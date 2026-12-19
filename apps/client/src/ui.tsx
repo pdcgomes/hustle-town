@@ -43,3 +43,7 @@ export function Dialog({ dataRef, title, children }: { dataRef: string; title: s
     </div>
   );
 }
+
+/** Lets the board's menu reach the app-level controls (spicy/mild, new game, online) that live in the header of the text screens. */
+export interface MenuApi { setMode?: (m: Mode) => void; actions: { ref: string; label: string; run: () => void }[] }
+export const MenuCtx = createContext<MenuApi>({ actions: [] });

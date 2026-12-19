@@ -102,3 +102,28 @@ export function mischief(state: GameState, who: string, plan: PlanStep[], pv: Pl
   }
   return out;
 }
+
+export interface PlaceMenu {
+  /** The player already stands here after the plan so far. */
+  here: boolean;
+  /** Trip to add first when they don't. */
+  go: Cand | null;
+  /** Everything doable at the place (travel and mischief excluded); adding one when `!here` adds the trip first. */
+  cands: Cand[];
+}
+
+/** What the board's location window offers: the trip there and the actions available once there, previewed as plan steps. */
+export function placeMenu(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview, loc: string): PlaceMenu {
+  const at = whereAfter(state, who, pv);
+  if (at === loc) return { here: true, go: null, cands: candidates(state, who, plan, pv).filter((c) => c.group !== 'go') };
+  const goStep: PlanStep = { do: 'go', to: loc };
+  const withGo = [...plan, goStep];
+  const pv2 = previewPlan(state, who, withGo);
+  const last = pv2.steps[pv2.steps.length - 1];
+  const go: Cand = {
+    key: JSON.stringify(goStep), step: goStep, group: 'go', hours: (last?.hours ?? 0) + (last?.travel ?? 0),
+    spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter), ...(last?.fail ? { fail: last.fail } : {}),
+  };
+  const cands = last?.fail ? [] : candidates(state, who, withGo, pv2).filter((c) => c.group !== 'go');
+  return { here: false, go: last?.fail === 'invalid' ? null : go, cands };
+}

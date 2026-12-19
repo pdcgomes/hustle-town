@@ -2,10 +2,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { content } from '@hustle/content';
+import { resetView, setView } from '../src/view';
 import { App } from '../src/App';
 import { newSession, play, routeOf } from '../src/session';
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); resetView(); setView({ text: true }); });
 afterEach(cleanup);
 
 const legal = (offered: string[]): string[] => {

@@ -8,8 +8,7 @@ import type { Command, PlanStep } from '@hustle/engine';
 import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
-import { Plan } from './Plan';
-import { Resolve } from './Resolve';
+import { PlanScreen as Plan, ResolveScreen } from './PlanScreen';
 import { Board } from './Board';
 import { Over } from './Over';
 import { Deals } from './Deals';
@@ -332,7 +331,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       main = (
         <>
           <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>
-          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online bots={{}} onDeal={sendDeal} onHandOver={() => {}}
+          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
             submitLabel={editing ? 'Lock in the new plan' : undefined}
             onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
         </>
@@ -347,11 +346,11 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
           <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read the week</Btn>
         </main>
       )
-      : <Resolve state={s} events={c.replica.events} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} onNext={() => setStory({ week: s.week, shown: true })} />;
   } else {
     main = story.week === -1 || story.shown
       ? <Over state={s} events={c.replica.events} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
-      : <Resolve state={s} events={c.replica.events} over onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} over onNext={() => setStory({ week: s.week, shown: true })} />;
   }
   return (
     <div className="stack" data-ref="screen:online-game">
