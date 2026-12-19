@@ -82,10 +82,10 @@
     }
   ],
   "now": {
-    "doing": "M2 closed; choosing what's next",
-    "detail": "Final balance pass: no dominant strategy. Four play styles win 52–72% solo, seats fair, mixed games stuck at week 16 under 10%, easy seats 13–14%, saboteur and dealmaker near fair share.",
-    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
-    "next": "M3 online play, with bot clean-ups (influencer goal draft, bots answering deals) alongside."
+    "doing": "M3 online play and M4 art, in parallel",
+    "detail": "Online: rooms, lobby, join by code or link, reconnect, week timer, tested locally against a simulated bad network. Art: town map and the first three rooms in final pixel art.",
+    "waiting": "Play the greybox; the innuendo dial; Cloudflare account (needed before the first online deploy); Gemini key; Retro Diffusion balance.",
+    "next": "Review art batch 1 with you; then host migration, deals and chat online (M3 P3)."
   },
   "needsYou": [
     {
@@ -442,7 +442,7 @@
       "id": "M3",
       "name": "Online play",
       "phase": "p2",
-      "status": "later",
+      "status": "active",
       "gate": "6 friends finish a game online, with a host drop",
       "groups": [
         {
@@ -450,11 +450,13 @@
           "items": [
             {
               "title": "Durable Object room, lobby, codes and links",
-              "state": "todo"
+              "state": "doing",
+              "note": "P0–P2: transport + sequencer, simulated-network chaos tests, local Worker room, lobby, codes/links, timer. No deploy until the Cloudflare account is picked"
             },
             {
               "title": "Simultaneous weeks, reconnect, host migration",
-              "state": "todo"
+              "state": "todo",
+              "note": "reconnect in P2; host migration in P3"
             }
           ]
         }
@@ -464,7 +466,7 @@
       "id": "M4",
       "name": "Art and audio",
       "phase": "p2",
-      "status": "later",
+      "status": "active",
       "gate": "Every location and character in final pixel art; music and sound effects in",
       "groups": [
         {
@@ -472,7 +474,8 @@
           "items": [
             {
               "title": "Locations and characters",
-              "state": "todo"
+              "state": "doing",
+              "note": "batch 1: town map with all 14 buildings + 3 rooms (basement, burger job, club) at final finish"
             },
             {
               "title": "Music and sound effects",
@@ -853,6 +856,11 @@
     {
       "at": "2026-12-19T09:00:00+00:00",
       "text": "Director: yes to the sabotage cap. Built: one sabotage per rival per week (contracts v0.3.4); simulator balance unchanged; greybox updated",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T09:20:00+00:00",
+      "text": "Director: start M3 with the artwork in parallel. Online play P0–P2 and art batch 1 (town map + 3 rooms) started",
       "who": "Co-Producer"
     }
   ]
