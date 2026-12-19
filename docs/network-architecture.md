@@ -247,5 +247,5 @@ interface Transport {
 2. No offline/LAN in v1. Hot-seat covers local play; P2P stays optional phase P5.
 3. Hide only plans and life goals. Stats stay visible.
 4. Rooms persist 30 days after last activity. Device-local identity plus the rejoin link; no accounts in v1.
-5. Open: the Director picks the Cloudflare account and domain before the first deploy. Development uses a free `workers.dev` subdomain.
+5. Existing Cloudflare account, free plan, Worker `hustle-rooms` on `pdcgomes-uk.workers.dev` (Director, 2026-12-19). Custom domain later.
 6. Week timer 120 s for weeks 1–3, then 90 s. The Host can choose untimed.

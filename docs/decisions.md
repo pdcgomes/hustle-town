@@ -34,3 +34,4 @@
 | 2026-12-18 | Hard life goals grant a one-time head start when kept (medium and hard tiers; e.g. cash and a free class), tuned by simulator | All goals count the same, so the slowest five were never kept |
 | 2026-12-18 | M2 closed: balance pass 3 meets 'no dominant strategy' (influencer goal keep rate is a bot issue, fixed later) | ~770k simulated games; see docs/design/balance-pass-1.md |
 | 2026-12-19 | Sabotage cap: each player may sabotage a given rival at most once a week (blocked attempts count); contracts v0.3.4 | Slander is the best clout per hour in the game; stops a human stacking every prank on the leader. Sim unchanged (bots already spread hits) |
+| 2026-12-19 | Cloudflare: existing account (pdcgomes-uk.workers.dev), free plan, separate Worker `hustle-rooms`; revisit the $5 plan when Alfama launches | Alfama is not live yet, so the shared 100k requests/day is plenty; Hustle Town uses ~360 requests a game |
