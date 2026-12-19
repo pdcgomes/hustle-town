@@ -1,0 +1,14 @@
+{
+ "plate": "art/locations/moms-basement/bg.png",
+ "base": "spicy",
+ "regions": [
+  {
+   "x": 119,
+   "y": 48,
+   "w": 28,
+   "h": 25,
+   "spicy": "art/locations/moms-basement/signs/0-spicy.png",
+   "mild": "art/locations/moms-basement/signs/0-mild.png"
+  }
+ ]
+}

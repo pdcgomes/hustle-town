@@ -93,6 +93,12 @@
   },
   "needsYou": [
     {
+      "id": "art-batch1",
+      "title": "Review art batch 1",
+      "detail": "Town board plus three rooms in final pixel art, spicy and mild. Open: art/sheets/batch1@3x.png. Five taste questions: bunker too gloomy? does the fallen W in HUSTLE TOWN read? brass stop plates or painted road squares? shopkeepers painted into the room or as separate sprites? is a 40 px building enough detail or do we want a zoomed district view?",
+      "unblocks": "Art batches 2+ (the other 11 rooms)"
+    },
+    {
       "id": "play-greybox",
       "title": "Play the text greybox (hot-seat, iPad)",
       "detail": "Try a 2-player game against a bot. Note anything confusing, dull or broken: leave a comment on the game page, or tell me here. Deals UI is not in yet.",
@@ -479,8 +485,8 @@
           "items": [
             {
               "title": "Locations and characters",
-              "state": "doing",
-              "note": "batch 1: town map with all 14 buildings + 3 rooms (basement, burger job, club) at final finish"
+              "state": "you",
+              "note": "batch 1 ready for your review: town board (14 buildings), basement, burger bunker, club; art/sheets/batch1@3x.png. 3 PixelLab images used, $0"
             },
             {
               "title": "Music and sound effects",
@@ -876,6 +882,11 @@
     {
       "at": "2026-12-19T13:45:00+00:00",
       "text": "Director: use the existing Cloudflare account on the free plan (Alfama not launched yet); separate Worker hustle-rooms",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T14:30:00+00:00",
+      "text": "Art batch 1 done: town board with all 14 buildings, the basement, burger bunker and club at final finish, spicy/mild sign swaps, 110 palette checks passing. 3 PixelLab images, $0. Waiting on Director review",
       "who": "Co-Producer"
     }
   ]

@@ -1,0 +1,107 @@
+{
+ "note": "Board spaces in ring order (clockwise). Tokens walk the street between them: top street y=98, bottom street y=194, side streets x=8 and x=376.",
+ "stops": [
+  {
+   "ring": 0,
+   "id": "moms-basement",
+   "x": 51,
+   "y": 98
+  },
+  {
+   "ring": 1,
+   "id": "burger-bunker",
+   "x": 95,
+   "y": 98
+  },
+  {
+   "ring": 2,
+   "id": "megamart",
+   "x": 151,
+   "y": 98
+  },
+  {
+   "ring": 3,
+   "id": "pawn-and-prosper",
+   "x": 216,
+   "y": 98
+  },
+  {
+   "ring": 4,
+   "id": "crypto-kiosk",
+   "x": 241,
+   "y": 98
+  },
+  {
+   "ring": 5,
+   "id": "bank-of-mild-regret",
+   "x": 284,
+   "y": 98
+  },
+  {
+   "ring": 6,
+   "id": "polytechnic",
+   "x": 339,
+   "y": 98
+  },
+  {
+   "ring": 7,
+   "id": "gig-o-matic-hq",
+   "x": 342,
+   "y": 194
+  },
+  {
+   "ring": 8,
+   "id": "the-blocks",
+   "x": 279,
+   "y": 194
+  },
+  {
+   "ring": 9,
+   "id": "rent-a-hovel",
+   "x": 257,
+   "y": 194
+  },
+  {
+   "ring": 10,
+   "id": "kombucha-loft",
+   "x": 199,
+   "y": 194
+  },
+  {
+   "ring": 11,
+   "id": "swole-gym",
+   "x": 131,
+   "y": 194
+  },
+  {
+   "ring": 12,
+   "id": "club-velvet-hangover",
+   "x": 95,
+   "y": 194
+  },
+  {
+   "ring": 13,
+   "id": "content-house",
+   "x": 27,
+   "y": 194
+  }
+ ],
+ "corners": [
+  {
+   "x": 8,
+   "y": 98
+  },
+  {
+   "x": 376,
+   "y": 98
+  },
+  {
+   "x": 376,
+   "y": 194
+  },
+  {
+   "x": 8,
+   "y": 194
+  }
+ ]
+}

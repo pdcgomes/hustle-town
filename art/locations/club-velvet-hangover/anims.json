@@ -1,0 +1,41 @@
+{
+ "plate": "art/locations/club-velvet-hangover/bg.png",
+ "loops": {
+  "neon": {
+   "x": 20,
+   "y": 29,
+   "w": 16,
+   "h": 11,
+   "fps": 6,
+   "frames": [
+    "art/locations/club-velvet-hangover/anim/neon_0.png",
+    "art/locations/club-velvet-hangover/anim/neon_1.png",
+    "art/locations/club-velvet-hangover/anim/neon_2.png",
+    "art/locations/club-velvet-hangover/anim/neon_3.png"
+   ]
+  },
+  "disco": {
+   "x": 205,
+   "y": 33,
+   "w": 15,
+   "h": 14,
+   "fps": 8,
+   "frames": [
+    "art/locations/club-velvet-hangover/anim/disco_0.png",
+    "art/locations/club-velvet-hangover/anim/disco_1.png",
+    "art/locations/club-velvet-hangover/anim/disco_2.png"
+   ]
+  },
+  "dance": {
+   "x": 172,
+   "y": 96,
+   "w": 94,
+   "h": 32,
+   "fps": 4,
+   "frames": [
+    "art/locations/club-velvet-hangover/anim/dance_0.png",
+    "art/locations/club-velvet-hangover/anim/dance_1.png"
+   ]
+  }
+ }
+}

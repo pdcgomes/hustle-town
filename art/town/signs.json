@@ -1,0 +1,38 @@
+{
+ "plate": "art/town/board.png",
+ "base": "spicy",
+ "regions": [
+  {
+   "x": 80,
+   "y": 53,
+   "w": 11,
+   "h": 5,
+   "spicy": "art/town/signs/0-spicy.png",
+   "mild": "art/town/signs/0-mild.png"
+  },
+  {
+   "x": 100,
+   "y": 53,
+   "w": 11,
+   "h": 5,
+   "spicy": "art/town/signs/1-spicy.png",
+   "mild": "art/town/signs/1-mild.png"
+  },
+  {
+   "x": 19,
+   "y": 58,
+   "w": 14,
+   "h": 6,
+   "spicy": "art/town/signs/2-spicy.png",
+   "mild": "art/town/signs/2-mild.png"
+  },
+  {
+   "x": 71,
+   "y": 150,
+   "w": 48,
+   "h": 5,
+   "spicy": "art/town/signs/3-spicy.png",
+   "mild": "art/town/signs/3-mild.png"
+  }
+ ]
+}

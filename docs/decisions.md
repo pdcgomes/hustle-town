@@ -35,3 +35,7 @@
 | 2026-12-18 | M2 closed: balance pass 3 meets 'no dominant strategy' (influencer goal keep rate is a bot issue, fixed later) | ~770k simulated games; see docs/design/balance-pass-1.md |
 | 2026-12-19 | Sabotage cap: each player may sabotage a given rival at most once a week (blocked attempts count); contracts v0.3.4 | Slander is the best clout per hour in the game; stops a human stacking every prank on the leader. Sim unchanged (bots already spread hits) |
 | 2026-12-19 | Cloudflare: existing account (pdcgomes-uk.workers.dev), free plan, separate Worker `hustle-rooms`; revisit the $5 plan when Alfama launches | Alfama is not live yet, so the shared 100k requests/day is plenty; Hustle Town uses ~360 requests a game |
+| 2026-12-19 | Art: native resolution 384×216 is locked (integer scaling only) | Settled by the Director; 16:9 with room for HUD and gags |
+| 2026-12-19 | Art: fonts are our own in-house glyphs (Velvet 7, Sign 5), extended as needed | No licence questions; matches the mockup |
+| 2026-12-19 | Art: mild mode swaps risqué signage through a per-location sign variant (`signs.json` patches over the plate) | One plate per location; mild costs only small patches |
+| 2026-12-19 | Art: phone portrait is not a v1 target; landscape, iPad first | 384×216 layout is landscape; portrait would need a second layout |

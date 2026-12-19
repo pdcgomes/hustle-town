@@ -1,0 +1,14 @@
+{
+ "plate": "art/locations/burger-bunker/bg.png",
+ "base": "spicy",
+ "regions": [
+  {
+   "x": 355,
+   "y": 94,
+   "w": 24,
+   "h": 5,
+   "spicy": "art/locations/burger-bunker/signs/0-spicy.png",
+   "mild": "art/locations/burger-bunker/signs/0-mild.png"
+  }
+ ]
+}

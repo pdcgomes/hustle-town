@@ -1,0 +1,41 @@
+{
+ "plate": "art/town/board.png",
+ "loops": {
+  "rain": {
+   "x": 332,
+   "y": 116,
+   "w": 25,
+   "h": 14,
+   "fps": 8,
+   "frames": [
+    "art/town/anim/rain_0.png",
+    "art/town/anim/rain_1.png",
+    "art/town/anim/rain_2.png"
+   ]
+  },
+  "vane": {
+   "x": 210,
+   "y": 109,
+   "w": 13,
+   "h": 5,
+   "fps": 4,
+   "frames": [
+    "art/town/anim/vane_0.png",
+    "art/town/anim/vane_1.png",
+    "art/town/anim/vane_2.png",
+    "art/town/anim/vane_3.png"
+   ]
+  },
+  "live": {
+   "x": 24,
+   "y": 117,
+   "w": 4,
+   "h": 4,
+   "fps": 2,
+   "frames": [
+    "art/town/anim/live_0.png",
+    "art/town/anim/live_1.png"
+   ]
+  }
+ }
+}

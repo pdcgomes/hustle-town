@@ -1,0 +1,18 @@
+{
+ "note": "Art batch 1 prop block-ins (PixelLab pixflux, palette forced). Short prompts: PixelLab drops the tail of long ones. Results are drafts: snap.py, then hand finish in the room scripts.",
+ "style": "{subject}, pixel art prop, late-80s VGA adventure game, chunky pixels, dark plum outline, light from upper left, hue-shifted shading",
+ "params": {
+  "outline": "single color outline",
+  "shading": "detailed shading",
+  "detail": "highly detailed",
+  "view": "side",
+  "direction": "south",
+  "no_background": true
+ },
+ "props": {
+  "beanbag": {"subject": "slumped magenta vinyl beanbag chair with a deep body-shaped dent, side view", "size": [64, 48]},
+  "racecar_bed": {"subject": "child's red race-car shaped single bed with white racing stripes, painted wheels, rumpled duvet and pillow, side view", "size": [128, 64]},
+  "deep_fryer": {"subject": "stainless steel commercial deep fryer with two baskets of golden fries, bubbling oil, side view", "size": [64, 64]},
+  "garden_gnome": {"subject": "grumpy garden gnome face pressed against a window, red pointed hat, white beard", "size": [48, 48]}
+ }
+}

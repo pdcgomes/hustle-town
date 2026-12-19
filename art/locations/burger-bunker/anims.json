@@ -1,0 +1,41 @@
+{
+ "plate": "art/locations/burger-bunker/bg.png",
+ "loops": {
+  "fryer": {
+   "x": 106,
+   "y": 78,
+   "w": 39,
+   "h": 11,
+   "fps": 8,
+   "frames": [
+    "art/locations/burger-bunker/anim/fryer_0.png",
+    "art/locations/burger-bunker/anim/fryer_1.png",
+    "art/locations/burger-bunker/anim/fryer_2.png"
+   ]
+  },
+  "smoke": {
+   "x": 168,
+   "y": 53,
+   "w": 16,
+   "h": 31,
+   "fps": 6,
+   "frames": [
+    "art/locations/burger-bunker/anim/smoke_0.png",
+    "art/locations/burger-bunker/anim/smoke_1.png",
+    "art/locations/burger-bunker/anim/smoke_2.png"
+   ]
+  },
+  "fan": {
+   "x": 241,
+   "y": 35,
+   "w": 30,
+   "h": 6,
+   "fps": 10,
+   "frames": [
+    "art/locations/burger-bunker/anim/fan_0.png",
+    "art/locations/burger-bunker/anim/fan_1.png",
+    "art/locations/burger-bunker/anim/fan_2.png"
+   ]
+  }
+ }
+}

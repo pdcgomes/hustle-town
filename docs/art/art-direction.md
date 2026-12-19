@@ -86,9 +86,7 @@ Round 3 closes the Brad gap: see `explorations/r3/lineup.png`.
 
 ## Fonts (open licence only)
 - The mockup uses in-house glyphs: **Velvet 7** (proportional, cap 7, 10 px leading) and **Sign 5** (3×5 caps).
-- **Option A:** extend our own glyphs.
-- **Option B:** Pixel Operator, CC0 1.0 (https://notabug.org/HarvettFox96/ttf-pixeloperator). Confirm the readme, because some mirrors mislabel it.
-- **Option C:** Silkscreen or Pixelify Sans (SIL OFL) for HUD caps.
+- **Decided 2026-12-19:** we extend our own glyphs (`tools/art/fonts.py`). Third-party pixel fonts are not used.
 - Text is always native, with a 1 px ink0 shadow. Pink marks stakes; cyan marks costs.
 
 ## Animation budgets
@@ -148,9 +146,27 @@ Expect 30–50% savings on sets and props. Characters stay hand-finished.
 5. **Character, short form (r3):** `full-body standing {subject}, {frame}`, under ~60 words, because PixelLab drops the tail of long prompts. Fields live in `prompts/r3-characters.json`.
 
 ## Open questions
-1. Lock 384×216, or go chunkier with 320×180 (6× = 1080p)?
-2. Fonts: our own glyphs or Pixel Operator?
+1. ~~Lock 384×216, or go chunkier with 320×180?~~ Locked 384×216 (2026-12-19).
+2. ~~Fonts: our own glyphs or Pixel Operator?~~ Our own glyphs (2026-12-19).
 3. Approve a paid generator (Retro Diffusion about $0.03–0.06 per image; PixelLab is a subscription)?
-4. Mild mode: swap gag signage?
+4. ~~Mild mode: swap gag signage?~~ Yes, per-location sign variants (2026-12-19).
 5. ~~Talking portraits for every shopkeeper, or Chip only?~~ Every archetype and shopkeeper (r3, see **Characters**).
-6. Is mobile portrait a target?
+6. ~~Is mobile portrait a target?~~ Not in v1; landscape, iPad first (2026-12-19).
+
+## Batch 1 (M4, 2026-12-19)
+**Made** (all under `art/`, how to rebuild in `art/README.md`):
+- **Town board** 384×216: 14 building fronts on a clockwise loop of two roads with 14 stop plates and 4 corners in ring order (`stops.json`), a clear 11 px HUD strip, at least one gag per building, and 3 loops (gig rain cloud, kombucha vane, LIVE blink).
+- **Interiors** at production finish: moms-basement (gold ramp), burger-bunker (stone ramp), club-velvet-hangover (ink ramp, the mockup redone). Each has 3 loops, 5 or more gags and a clear dialogue band.
+- **Spicy/mild sign swaps:** board laundry and two marquees; the club loo sign; the basement calendar; the bunker shift sign.
+- A contact sheet (`art/sheets/batch1.png`) and staged @3x previews with HUD, dialogue and r3 characters.
+
+**Generator.** PixelLab pixflux with the palette forced: 3 generations (racecar bed, deep fryer, beanbag) out of the 26 trial generations left, so 23 remain and $0 was spent. The bed and the fryer were usable block-ins after snapping and repainting. The beanbag came back pillow-shaded and was redrawn by hand. Everything else is scripted. Retro Diffusion was not used. Agent time was one long session.
+
+**Checks.** `tools/art/check.py art` passes 110 checks: zero off-palette pixels, zero orphans, and loop frames and sign patches judged in place on their plates. Every render goes through `deorphan()`.
+
+**Open taste questions**
+1. The bunker is the darkest room. Is it too gloomy next to the warm basement?
+2. Does the fallen "W" on the HUSTLE TOWN hill read at 1×?
+3. Stop plates: are brass plates on the kerb the right token target, or should they be painted road squares?
+4. Keepers: Mum and Sergeant Gristle aren't drawn yet. Should keepers live in the plate or as sprites? (Batch 1 keeps rooms empty.)
+5. Board scale: buildings are about 40 px tall. Is that enough detail at iPad 3×, or do we want a zoomed district view later?

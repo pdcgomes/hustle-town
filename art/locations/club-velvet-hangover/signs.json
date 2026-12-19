@@ -1,0 +1,14 @@
+{
+ "plate": "art/locations/club-velvet-hangover/bg.png",
+ "base": "spicy",
+ "regions": [
+  {
+   "x": 157,
+   "y": 59,
+   "w": 38,
+   "h": 6,
+   "spicy": "art/locations/club-velvet-hangover/signs/0-spicy.png",
+   "mild": "art/locations/club-velvet-hangover/signs/0-mild.png"
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "tool": "pixellab",
+ "endpoint": "POST /v2/create-image-pixflux",
+ "params": {
+  "description": "slumped magenta vinyl beanbag chair with a deep body-shaped dent, side view, pixel art prop, late-80s VGA adventure game, chunky pixels, dark plum outline, light from upper left, hue-shifted shading",
+  "image_size": {
+   "width": 64,
+   "height": 48
+  },
+  "text_guidance_scale": 8.0,
+  "seed": 11,
+  "outline": "single color outline",
+  "shading": "detailed shading",
+  "detail": "highly detailed",
+  "view": "side",
+  "direction": "south",
+  "no_background": true,
+  "color_image": "docs/art/explorations/r3/refs/palette_swatch.png (forced 54-colour palette)"
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  }
+ }
+}

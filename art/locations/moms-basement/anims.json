@@ -1,0 +1,41 @@
+{
+ "plate": "art/locations/moms-basement/bg.png",
+ "loops": {
+  "tv": {
+   "x": 193,
+   "y": 81,
+   "w": 30,
+   "h": 17,
+   "fps": 6,
+   "frames": [
+    "art/locations/moms-basement/anim/tv_0.png",
+    "art/locations/moms-basement/anim/tv_1.png",
+    "art/locations/moms-basement/anim/tv_2.png"
+   ]
+  },
+  "lava": {
+   "x": 240,
+   "y": 88,
+   "w": 6,
+   "h": 15,
+   "fps": 4,
+   "frames": [
+    "art/locations/moms-basement/anim/lava_0.png",
+    "art/locations/moms-basement/anim/lava_1.png",
+    "art/locations/moms-basement/anim/lava_2.png",
+    "art/locations/moms-basement/anim/lava_3.png"
+   ]
+  },
+  "dryer": {
+   "x": 148,
+   "y": 91,
+   "w": 30,
+   "h": 32,
+   "fps": 8,
+   "frames": [
+    "art/locations/moms-basement/anim/dryer_0.png",
+    "art/locations/moms-basement/anim/dryer_1.png"
+   ]
+  }
+ }
+}
