@@ -39,5 +39,11 @@ Do this from the Director's machine, not from an agent session.
 - One alarm is set, and only when the deadline moves (week deadline, host grace, ping window, 30-day expiry). Expiry wipes the room (`deleteAll`).
 - Limits in the code: 16 KB a message (close 4008), a token bucket per socket (close 4009), at most 12 members and 6 seats a room.
 
-## Known gaps (P3–P4)
-No deals or chat online yet, no spectators, no snapshots or "re-host this game", no per-IP rate limit on room creation, Durable Objects are not pinned to a jurisdiction.
+## P3/P4 additions
+- `POST /api/room {timing?, rehost?, code?}`: `rehost` is a device's verified snapshot (the room starts at that week's close, on `code` if free). Limited to 10 rooms an hour per address by the `Limiter` Durable Object (`CREATE_LIMIT` var to change; 429 + `retry-after`). Body capped at 100 KB.
+- Rooms hold deals, chat (last 40 lines), the Host's snapshot (stored under its own key; the log before the previous snapshot is deleted) and a banned list.
+- **Deploy note:** `wrangler.toml` has a second migration, `v2` (`new_sqlite_classes = ["Limiter"]`), and a `LIMITER` binding. Both are new since the first design; deploy as is.
+- Snapshot uploads may be up to ~66 KB (the usual cap is 16 KB).
+
+## Known gaps
+Durable Objects are not pinned to a jurisdiction. The room's `heldDeals` and chat are persisted with the room meta row (small).

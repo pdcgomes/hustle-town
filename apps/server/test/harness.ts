@@ -1,7 +1,7 @@
 import { SELF } from 'cloudflare:test';
 import { content } from '@hustle/content';
 import { rulesetHash } from '@hustle/engine';
-import { RoomClient, WsTransport, autoplay, defaultBuild, type SocketLike, type Timing } from '@hustle/net';
+import { RoomClient, WsTransport, autoplay, defaultBuild, driveBots, type SocketLike, type Timing } from '@hustle/net';
 
 export const RULESET = rulesetHash(content);
 export const FAST: Partial<Timing> = { pingMs: 800, deadMs: 4_000, hostGraceMs: 500, hashWaitMs: 1_500, weekSec: 4, weekLateSec: 4 };
@@ -31,20 +31,22 @@ export function workerSocket(url: string, origin = 'http://localhost'): SocketLi
   return s;
 }
 
-export async function createRoom(timing: Partial<Timing> = FAST): Promise<string> {
-  const r = await SELF.fetch('http://localhost/api/room', { method: 'POST', headers: { Origin: 'http://localhost' }, body: JSON.stringify({ timing }) });
+export async function createRoom(timing: Partial<Timing> = FAST, extra: Record<string, unknown> = {}): Promise<string> {
+  const r = await SELF.fetch('http://localhost/api/room', { method: 'POST', headers: { Origin: 'http://localhost', 'x-test-ip': `ip-${Math.random()}` }, body: JSON.stringify({ timing, ...extra }) });
   if (r.status !== 200) throw new Error(`create failed ${r.status}`);
   return ((await r.json()) as { code: string }).code;
 }
 
 export const pid = (i: number): string => `dev${i}_serverx`;
 export interface Player { client: RoomClient; transport: WsTransport; stop: () => void }
-export function join(code: string, i: number, o: { afk?: () => boolean; timing?: Partial<Timing> } = {}): Player {
+export function join(code: string, i: number, o: { afk?: () => boolean; timing?: Partial<Timing>; spectate?: boolean; deals?: boolean | 'ring'; known?: { week: number; hash: string } } = {}): Player {
   const transport = new WsTransport({ url: `ws://localhost/ws/${code}?p=1`, socket: (u) => workerSocket(u) });
   const client = new RoomClient({
     transport, identity: { pid: pid(i), token: `token-${i}-secretsecret`, name: `P${i + 1}` },
-    build: defaultBuild(RULESET), timing: o.timing ?? FAST,
+    build: defaultBuild(RULESET), timing: o.timing ?? FAST, spectate: o.spectate, known: o.known,
   });
-  const stop = autoplay(client, { level: 'easy', thinkMs: [0, 120], timers: { now: () => Date.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); } }, afk: o.afk });
+  const timers = { now: () => Date.now(), later: (f: () => void, ms: number) => { const t = setTimeout(f, ms); return () => clearTimeout(t); } };
+  const offs = [autoplay(client, { level: 'easy', thinkMs: [0, 120], timers, afk: o.afk, deals: o.deals }), driveBots(client, { thinkMs: [0, 120], timers })];
+  const stop = () => offs.forEach((f) => f());
   return { client, transport, stop };
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hashState } from '@hustle/engine';
 import { NASTY_LINK, prng, type LogEntry, type RoomState, type ServerMsg } from '../src';
-import { makeTable, pidOf, playOut, reference, restart, type Table } from './harness';
+import { fullLog, makeTable, pidOf, playOut, reference, restart, type Table } from './harness';
 
 const SLACK_MS = 4_000;   // the longest room outage the chaos below schedules
 
@@ -25,21 +25,21 @@ function assertProperties(t: Table, seen: { epochs: Map<string, number[]>; leaks
   expect(seen.leaks).toEqual([]);
   // 3. every week closes by its deadline
   const opened = new Map<number, LogEntry & { t: 'WeekOpened' }>();
-  for (const e of room.log) {
+  for (const e of fullLog(t)) {
     if (e.t === 'WeekOpened') opened.set(e.body.week, e);
     if (e.t === 'WeekClosed' && opened.get(e.body.week)?.body.deadline) {
       expect(e.ts, `week ${e.body.week}`).toBeLessThanOrEqual((opened.get(e.body.week)!.body.deadline as number) + SLACK_MS);
     }
   }
   // 4. host epoch only increases, in the log and in what each device saw
-  const log = room.log.filter((e) => e.t === 'HostChanged');
+  const log = fullLog(t).filter((e) => e.t === 'HostChanged');
   log.forEach((e, i) => expect(e.epoch).toBe(i + 1));
   let last = 0;
-  for (const e of room.log) { expect(e.epoch).toBeGreaterThanOrEqual(last); last = e.epoch; }
+  for (const e of fullLog(t)) { expect(e.epoch).toBeGreaterThanOrEqual(last); last = e.epoch; }
   for (const [, es] of seen.epochs) for (let i = 1; i < es.length; i++) expect(es[i]!).toBeGreaterThanOrEqual(es[i - 1]!);
   // 5. an AFK seat is always botted and never submitted
   for (const i of afkIdx) {
-    for (const e of room.log) if (e.t === 'WeekClosed') {
+    for (const e of fullLog(t)) if (e.t === 'WeekClosed') {
       expect(e.body.botted).toContain(pidOf(i));
       expect(e.body.submitted).not.toContain(pidOf(i));
     }
@@ -105,8 +105,8 @@ function chaosRun(seed: number): void {
   playOut(t, 8 * 3600_000);
   assertProperties(t, w.seen, afk);
   cover.games++;
-  cover.hostChanges += t.net.room.log.filter((e) => e.t === 'HostChanged').length - 1;
-  cover.botted += t.net.room.log.filter((e) => e.t === 'WeekClosed').reduce((n, e) => n + (e.t === 'WeekClosed' ? e.body.botted.length : 0), 0);
+  cover.hostChanges += fullLog(t).filter((e) => e.t === 'HostChanged').length - 1;
+  cover.botted += fullLog(t).filter((e) => e.t === 'WeekClosed').reduce((n, e) => n + (e.t === 'WeekClosed' ? e.body.botted.length : 0), 0);
 }
 
 describe('SimNet chaos: loss, duplication, reordering, partitions, kills, host drops, room crashes', () => {

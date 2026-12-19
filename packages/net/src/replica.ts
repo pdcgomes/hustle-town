@@ -1,9 +1,9 @@
 // A client's copy of the game: the room's log, applied to the engine in sequence order.
 // Gaps are buffered, duplicates ignored, so a lossy link can only delay it, never fork it.
 import { content } from '@hustle/content';
-import { apply, createGame, hashState } from '@hustle/engine';
+import { apply, createGame, deserialize, hashState, serialize } from '@hustle/engine';
 import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from '@hustle/engine';
-import type { LogEntry, StartedBody } from './protocol';
+import type { LogEntry, Snapshot, StartedBody } from './protocol';
 
 export interface ClosedWeek { week: number; hash: string; phase: string }
 
@@ -20,6 +20,10 @@ export class Replica {
   /** hash after each close-week, by week */
   hashes: Record<number, string> = {};
   ended = false;
+  /** The newest verified week close, ready to upload as a snapshot or keep as a local copy. */
+  lastClose: Snapshot | null = null;
+  /** False once the replica started from a snapshot: `opts`/`commands` cannot rebuild the early game. */
+  replayable = true;
   private buffer = new Map<number, LogEntry>();
 
   /** Feed entries in any order; returns the weeks that closed while applying them. */
@@ -35,6 +39,22 @@ export class Replica {
     }
     return closed;
   }
+  /** Start from the room's snapshot (a device that is further behind than the log reaches, or a re-hosted room). */
+  loadSnapshot(snap: Snapshot): ClosedWeek | null {
+    if (snap.seq <= this.lastSeq) return null;
+    this.state = deserialize(snap.state);
+    this.started = snap.started;
+    this.controllers = { ...snap.controllers };
+    this.opts = null; this.commands = []; this.events = []; this.entries = [];
+    this.replayable = false;
+    this.lastSeq = snap.seq;
+    this.hashes[snap.week] = snap.hash;
+    this.ended = false;
+    this.lastClose = snap;
+    for (const k of [...this.buffer.keys()]) if (k <= snap.seq) this.buffer.delete(k);
+    return { week: snap.week, hash: snap.hash, phase: this.state.phase };
+  }
+
   /** Is a later entry waiting on a missing one? */
   get gap(): boolean { return this.buffer.size > 0; }
 
@@ -47,6 +67,7 @@ export class Replica {
   }
 
   private applyEntry(e: LogEntry): ClosedWeek | null {
+    if (!this.state && e.t !== 'GameStarted') return null;   // a log fragment with no start (or snapshot) yet
     switch (e.t) {
       case 'GameStarted': {
         this.started = e.body;
@@ -61,10 +82,16 @@ export class Replica {
         if (this.state?.phase === 'week-end') this.cmd({ t: 'next-week' });
         return null;
       case 'PlanSubmitted': this.cmd({ t: 'submit-plan', p: e.body.p, plan: e.body.plan }); return null;
+      case 'DealProposed': case 'DealAnswered': this.cmd(e.body.cmd); return null;
       case 'WeekClosed': {
         this.cmd({ t: 'close-week', salt: e.body.salt });
         const hash = hashState(this.state as GameState);
         this.hashes[e.body.week] = hash;
+        const st = this.state as GameState;
+        this.lastClose = {
+          week: e.body.week, hash, seq: e.seq, state: serialize(st), started: this.started as StartedBody, controllers: { ...this.controllers },
+          seats: st.players.map((p) => ({ id: p.id, name: p.name, bot: p.bot ?? null, pid: this.controllers[p.id] ?? null })),
+        };
         return { week: e.body.week, hash, phase: (this.state as GameState).phase };
       }
       case 'SeatChanged':
@@ -72,7 +99,7 @@ export class Replica {
         if (e.body.controller) this.controllers[e.body.p] = e.body.controller; else delete this.controllers[e.body.p];
         return null;
       case 'GameEnded': this.ended = true; return null;
-      case 'HostChanged': return null;
+      case 'HostChanged': case 'Kicked': case 'Paused': case 'EndRequested': return null;
       case 'Cmd': this.cmd(e.body.cmd); return null;
     }
   }

@@ -43,7 +43,33 @@ export interface SeatInfo {
   ready: boolean;
 }
 
-export interface Member { name: string; token: string; joinedAt: number; lastSeen: number }
+export interface Member { name: string; token: string; joinedAt: number; lastSeen: number; spectator?: boolean; chatAt?: number[] }
+
+/** A chat line. The room keeps the last CHAT_KEEP of them (and they die with the room, 30 days after the last activity). */
+export interface ChatLine { n: number; ts: number; pid: string; name: string; text: string; spectator?: boolean }
+export const CHAT_MAX = 200;
+export const CHAT_KEEP = 40;
+/** At most CHAT_BURST lines in any CHAT_WINDOW_MS per person. */
+export const CHAT_BURST = 4;
+export const CHAT_WINDOW_MS = 10_000;
+/** The most deal commands the room will hold for one week. */
+export const MAX_HELD_DEALS = 40;
+
+/** A deal command held by the room until the week closes (the two parties see it at once, nobody else). */
+export type DealCmd = Extract<Command, { t: 'propose-deal' | 'answer-deal' }>;
+
+/**
+ * The room's picture of a game at a verified week close: enough for a latecomer or a re-hosted room to carry on
+ * without the log before `seq`. `hash` is the majority hash for `week` (the engine's `hashState`).
+ */
+export interface Snapshot {
+  week: number; hash: string; seq: number;
+  state: string;                       // engine `serialize` text
+  started: StartedBody;
+  controllers: Record<PlayerId, string>;
+  /** Who sits where at that moment (a bot seat has `bot`; a human seat has the device `pid`). */
+  seats: { id: PlayerId; name: string; bot: BotLevel | null; pid: string | null }[];
+}
 
 /** Everything the Sequencer keeps. JSON-serialisable; `conns` is volatile and cleared on rehydrate. */
 export interface RoomState {
@@ -70,11 +96,25 @@ export interface RoomState {
   heldGoals: Record<string, string[]>;      // seat id → picks, until the draft closes
   heldPlans: Record<string, { week: number; plan: PlanStep[] }>;   // seat id → plan, until the week closes
   hashes: Record<string, { week: number; hash: string; phase: string }>;   // seat id → report for `game.week`
+  heldDeals: DealCmd[];                      // this week's propose/answer commands, in arrival order, until the week closes
+  chat: ChatLine[];
+  chatN: number;
+  banned: string[];                          // kicked devices (pids)
+  paused: boolean;
+  pausedLeft: number | null;                 // ms left on the clock when it was paused
+  endAfter: boolean;                         // the Host ended the game: it finishes when the open week closes
+  /** Last week whose hash the room has confirmed by majority, and where its WeekClosed sits in the log. */
+  verified: { week: number; hash: string; seq: number } | null;
+  /** First seq still in `log` (everything before it was compacted into `snapshot`). 1 = nothing compacted. */
+  logFrom: number;
+  /** Kept apart from the rest of the room when stored (it is big). */
+  snapshot: Snapshot | null;
   conns: Record<string, string>;             // volatile: connection id → pid
   expired: boolean;
 }
 export interface GameInfo {
   maxWeeks: number; week: number; deadline: number | null; betweenAt: number | null; closedWeeks: number;
+  closeSeq: number;     // seq of the latest WeekClosed
 }
 
 export type Entry<T extends string, B> = { seq: number; ts: number; epoch: number; week: number; t: T; body: B };
@@ -90,9 +130,14 @@ export type LogEntry =
   | Entry<'DraftClosed', Record<string, never>>
   | Entry<'WeekOpened', { week: number; deadline: number | null }>
   | Entry<'PlanSubmitted', { week: number; p: PlayerId; plan: PlanStep[] }>
+  | Entry<'DealProposed', { week: number; cmd: DealCmd }>
+  | Entry<'DealAnswered', { week: number; cmd: DealCmd }>
   | Entry<'WeekClosed', { week: number; salt: string; submitted: PlayerId[]; botted: PlayerId[] }>
   | Entry<'SeatChanged', { p: PlayerId; bot: BotLevel | null; controller: string | null }>
   | Entry<'HostChanged', { host: string }>
+  | Entry<'Kicked', { pid: string; name: string }>
+  | Entry<'Paused', { paused: boolean }>
+  | Entry<'EndRequested', Record<string, never>>
   | Entry<'GameEnded', { week: number }>
   | Entry<'Cmd', { cmd: Command }>;
 export type EntryType = LogEntry['t'];
@@ -102,7 +147,10 @@ export interface RoomView {
   code: string; stage: Stage; host: string | null; epoch: number; timed: boolean; seq: number;
   week: number; deadline: number | null;
   seats: { kind: SeatInfo['kind']; id: string; pid: string | null; name: string; bot: BotLevel | null; ready: boolean; online: boolean }[];
-  members: { pid: string; name: string; online: boolean; seated: boolean }[];
+  members: { pid: string; name: string; online: boolean; seated: boolean; spectator: boolean }[];
+  paused: boolean; ending: boolean;
+  /** The week the room last verified, and the week its stored snapshot is for (the Host uploads when the first is newer). */
+  verifiedWeek: number; snapshotWeek: number;
   takeRequests: Record<string, number>;
   /** Seats (engine ids) with a plan / goals / hash on file: the fact, never the content. */
   planned: string[]; picked: string[]; hashed: string[];
@@ -110,8 +158,8 @@ export interface RoomView {
 
 // ---------------------------------------------------------------- client → room
 export type ClientMsg =
-  | { t: 'hello'; v: number; pid: string; token: string; name: string; build: Build; lastSeq: number }
-  | { t: 'ping'; lastSeq: number }
+  | { t: 'hello'; v: number; pid: string; token: string; name: string; build: Build; lastSeq: number; spectate?: boolean }
+  | { t: 'ping'; lastSeq: number; deals?: number }
   | { t: 'claimSeat'; seat: number }
   | { t: 'leaveSeat' }
   | { t: 'ready'; ready: boolean }
@@ -127,12 +175,26 @@ export type ClientMsg =
   | { t: 'takeOver'; seat: number }
   | { t: 'answerTake'; epoch: number; pid: string; yes: boolean }
   | { t: 'transferHost'; epoch: number; pid: string }
+  | { t: 'kick'; epoch: number; pid: string }
+  | { t: 'pause'; epoch: number; paused: boolean }
+  | { t: 'endGame'; epoch: number }
+  | { t: 'chat'; text: string }
+  /** A deal command for the open week. `as` = a bot seat the Host plays for (otherwise it is your own seat's). */
+  | { t: 'deal'; cmd: DealCmd; as?: string }
+  | { t: 'snapshot'; epoch: number; snap: Snapshot }
   | { t: 'cmd'; cmd: Command };   // local (hot-seat) rooms only
 
 // ---------------------------------------------------------------- room → client
-export type DenyReason = 'version' | 'token' | 'full' | 'no-room' | 'expired' | 'bad-hello';
+export type DenyReason = 'version' | 'token' | 'full' | 'no-room' | 'expired' | 'bad-hello' | 'kicked';
 export type ServerMsg =
-  | { t: 'welcome'; you: string; view: RoomView; entries: LogEntry[]; now: number; mine: { goals?: string[]; plan?: { week: number; plan: PlanStep[] } } }
+  | { t: 'welcome'; you: string; view: RoomView; entries: LogEntry[]; now: number; snapshot?: Snapshot;
+      mine: { goals?: string[]; plan?: { week: number; plan: PlanStep[] }; deals?: DealCmd[]; chat?: ChatLine[] } }
+  /** A client that is further behind than the log reaches: start from this, then the entries. */
+  | { t: 'resync'; snapshot: Snapshot; entries: LogEntry[] }
+  /** Every held deal command this device may see for `week` (its seat's, and a bot seat's if it is the Host). */
+  | { t: 'deals'; week: number; deals: DealCmd[] }
+  | { t: 'deal'; week: number; cmd: DealCmd }
+  | { t: 'chat'; line: ChatLine }
   | { t: 'denied'; reason: DenyReason }
   | { t: 'log'; entries: LogEntry[] }
   | { t: 'view'; view: RoomView; now: number }
@@ -142,8 +204,8 @@ export type ServerMsg =
 /** `to` = a connection id, or 'all' live connections. `close` = also close that connection with this code. */
 export interface Out { to: string | 'all'; msg?: ServerMsg; close?: number }
 /** Final close codes: the client must not reconnect (after Alfama's 4001–4009 convention). */
-export const CLOSE = { version: 4001, replaced: 4002, denied: 4003, expired: 4004, tooBig: 4008, rate: 4009 } as const;
-export const FINAL_CODES: number[] = [4001, 4002, 4003, 4004, 4008, 4009];
+export const CLOSE = { version: 4001, replaced: 4002, denied: 4003, expired: 4004, kicked: 4005, tooBig: 4008, rate: 4009 } as const;
+export const FINAL_CODES: number[] = [4001, 4002, 4003, 4004, 4005, 4008, 4009];
 export type Input =
   | { kind: 'msg'; conn: string; msg: ClientMsg }
   | { kind: 'close'; conn: string }

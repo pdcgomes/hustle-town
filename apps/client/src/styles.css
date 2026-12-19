@@ -117,3 +117,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .banner { background: var(--soft); border: 2px solid var(--line); padding: 8px 12px; margin: 8px 0 0; }
 .banner.warn { background: var(--bad); color: #fff; }
 @media (min-width: 1700px) { .app { max-width: 80rem; } .plan-grid { grid-template-columns: 1fr 1.2fr; } .cards { grid-template-columns: repeat(3, 1fr); } }
+
+/* online table chat */
+.chat { max-height: 12em; overflow-y: auto; margin: 0 0 0.5em; padding: 0; }
+.chat li { padding: 0.15em 0; overflow-wrap: anywhere; }

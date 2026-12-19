@@ -4,15 +4,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { content } from '@hustle/content';
 import { rulesetHash } from '@hustle/engine';
-import type { PlanStep } from '@hustle/engine';
-import { RoomClient, WsTransport, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
+import type { Command, PlanStep } from '@hustle/engine';
+import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
 import { Plan } from './Plan';
 import { Resolve } from './Resolve';
 import { Board } from './Board';
 import { Over } from './Over';
-import { createRoomOnServer, loadDevice, lastRoom, probeRoom, rememberRoom, saveName, serverBase } from '../online/device';
+import { Deals } from './Deals';
+import { Chat, HostTools, Watching } from './OnlineSocial';
+import { createRoomOnServer, loadCopy, loadDevice, lastRoom, probeRoom, rememberRoom, saveCopy, saveName, serverBase, ServerSaid } from '../online/device';
 import { cfg, t } from '../text';
 
 const RULESET = rulesetHash(content);
@@ -32,6 +34,8 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
   const [typed, setTyped] = useState(initialCode ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [watch, setWatch] = useState(false);
+  const [gone, setGone] = useState<string | null>(null);   // a room that is gone, which this device has a copy of
   const base = useMemo(() => serverBase(), []);
 
   const need = (): string | null => (name.trim() ? null : t(mode, 'Give yourself a name first. Fame needs a label.', 'Please enter a name first.'));
@@ -40,17 +44,32 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
     saveName(name.trim()); setBusy(true); setErr(null);
     try {
       const r = await (createRoom ?? (() => createRoomOnServer(base)))();
-      rememberRoom(r.code); setCode(r.code);
-    } catch { setErr(t(mode, "Couldn't reach the room server. Is it awake?", "Couldn't reach the room server. Please try again.")); }
+      rememberRoom(r.code); setWatch(false); setCode(r.code);
+    } catch (e) { setErr(e instanceof ServerSaid && e.status === 429 ? t(mode, 'You are making rooms faster than the town can build them. Try again in a while.', 'Too many rooms from this connection. Please try again later.') : t(mode, "Couldn't reach the room server. Is it awake?", "Couldn't reach the room server. Please try again.")); }
     setBusy(false);
   };
-  const join = async (c: string) => {
+  /** "Re-host this game": the room is gone but this device kept the last verified week. Make a new room from it. */
+  const rehost = async (c: string) => {
+    const copy = loadCopy(c);
+    if (!copy) return;
+    setBusy(true); setErr(null);
+    try {
+      const r = await createRoomOnServer(base, undefined, { rehost: copy, code: c });
+      saveCopy(r.code, copy); rememberRoom(r.code); setGone(null); setWatch(false); setCode(r.code);
+    } catch (e) { setErr(e instanceof ServerSaid && e.status === 429 ? t(mode, 'You are making rooms faster than the town can build them. Try again in a while.', 'Too many rooms from this connection. Please try again later.') : t(mode, "Couldn't re-host. The copy on this device may be damaged, or the server is asleep.", "Couldn't re-host the game from this device's copy.")); }
+    setBusy(false);
+  };
+  const join = async (c: string, spectate = false) => {
     const e = need(); if (e) { setErr(e); return; }
     if (!isCode(c)) { setErr(t(mode, 'Room codes are five letters or numbers. Check the group chat.', 'A room code has five letters or numbers.')); return; }
     saveName(name.trim()); setBusy(true); setErr(null);
     try {
-      if (!transportFor && !(await probeRoom(base, c))) { setErr(t(mode, "No such room. Either it's a typo or it's gone to the great lobby in the sky.", 'No room with that code. It may have expired.')); setBusy(false); return; }
-      rememberRoom(c); setCode(c);
+      if (!transportFor && !(await probeRoom(base, c))) {
+        setErr(t(mode, "No such room. Either it's a typo or it's gone to the great lobby in the sky.", 'No room with that code. It may have expired.'));
+        setGone(loadCopy(c) ? c : null);
+        setBusy(false); return;
+      }
+      setGone(null); rememberRoom(c); setWatch(spectate); setCode(c);
     } catch { setErr(t(mode, "Couldn't reach the room server. Is it awake?", "Couldn't reach the room server. Please try again.")); }
     setBusy(false);
   };
@@ -59,7 +78,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
   useEffect(() => { if (initialCode && !auto.current && name.trim()) { auto.current = true; void join(initialCode); } /* eslint-disable-next-line */ }, []);
 
   if (code) {
-    return <RoomScreen code={code} name={name.trim() || 'Player'} base={base} transportFor={transportFor}
+    return <RoomScreen code={code} name={name.trim() || 'Player'} base={base} transportFor={transportFor} spectate={watch}
       onLeave={() => { rememberRoom(null); setCode(null); history.replaceState(null, '', location.pathname + location.search); }} />;
   }
   const rejoin = lastRoom();
@@ -80,9 +99,16 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
           <input id="room-code" className="mono" value={typed} maxLength={9} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
             onChange={(e) => setTyped(cleanCode(e.target.value))} placeholder="K7Q2M" />
           <Btn dataRef="button:join-room" disabled={busy || typed.length !== 5} onClick={() => void join(typed)}>Join</Btn>
+          <Btn dataRef="button:watch-room" disabled={busy || typed.length !== 5} onClick={() => void join(typed, true)}>{t(mode, 'Just watch', 'Watch only')}</Btn>
         </div>
         {rejoin && <Btn dataRef="button:rejoin" onClick={() => void join(rejoin)}>Rejoin room {rejoin}</Btn>}
         {err && <p className="why" role="alert" data-ref="error:online">{err}</p>}
+        {gone && (
+          <div className="stack" data-ref="panel:rehost">
+            <p className="small">{t(mode, 'The room is gone, but this device kept the game as it stood after its last finished week. Start a fresh room from it: same seats, same town, and everyone else checks their own copy against yours.', 'The room is gone, but this device has a saved copy of the game from its last finished week. You can start a new room from it.')}</p>
+            <Btn dataRef="button:rehost-game" kind="primary" disabled={busy} onClick={() => void rehost(gone)}>Re-host this game</Btn>
+          </div>
+        )}
         <p className="muted small">Up to 6 players. Bots can fill empty seats. Your name and a private key stay on this device: no accounts.</p>
         <Btn dataRef="button:online-back" onClick={onExit}>Back to hot-seat</Btn>
       </Panel>
@@ -91,25 +117,31 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
 }
 
 // ------------------------------------------------------------------ one room
-function useClient(code: string, name: string, base: string, transportFor?: (c: string) => Transport) {
+function useClient(code: string, name: string, base: string, spectate: boolean, transportFor?: (c: string) => Transport) {
   const [client, setClient] = useState<RoomClient | null>(null);
   const [, bump] = useState(0);
   useEffect(() => {
     const d = loadDevice();
     const transport = transportFor ? transportFor(code) : new WsTransport({ url: wsUrl(base, code) });
-    const c = new RoomClient({ transport, identity: { pid: d.pid, token: d.token, name }, build: defaultBuild(RULESET) });
+    const kept = loadCopy(code);
+    const c = new RoomClient({
+      transport, identity: { pid: d.pid, token: d.token, name }, build: defaultBuild(RULESET), spectate,
+      known: kept ? { week: kept.week, hash: kept.hash } : null, onCopy: (snap) => saveCopy(code, snap),
+    });
+    // the Host plays the bots' side of every deal
+    const stopBots = driveBots(c, { timers: realTimers });
     const off = c.onChange(() => bump((n) => n + 1));
     setClient(c);
-    return () => { off(); c.close(); };
-  }, [code, name, base, transportFor]);
+    return () => { off(); stopBots(); c.close(); };
+  }, [code, name, base, spectate, transportFor]);
   // a second a tick, for the countdown
   useEffect(() => { const i = setInterval(() => bump((n) => n + 1), 1000); return () => clearInterval(i); }, []);
   return client;
 }
 
-function RoomScreen({ code, name, base, transportFor, onLeave }: { code: string; name: string; base: string; transportFor?: (c: string) => Transport; onLeave: () => void }) {
+function RoomScreen({ code, name, base, transportFor, spectate, onLeave }: { code: string; name: string; base: string; transportFor?: (c: string) => Transport; spectate: boolean; onLeave: () => void }) {
   const mode = useMode();
-  const c = useClient(code, name, base, transportFor);
+  const c = useClient(code, name, base, spectate, transportFor);
   const down = c && c.link !== 'live';
   let body;
   if (!c) body = <p className="muted">…</p>;
@@ -125,6 +157,7 @@ function RoomScreen({ code, name, base, transportFor, onLeave }: { code: string;
           {c.replica.state ? t(mode, 'Your seat and your plan are safe in the room.', 'Your seat and plan are saved in the room.') : ''}
         </p>
       )}
+      {c?.mismatch && <p className="banner warn" role="alert" data-ref="banner:rehost-mismatch">{t(mode, "This re-hosted game doesn't match the copy on your device. Somebody's copy is off. Check with the host before you play on.", "This re-hosted game does not match your device's copy. Check with the host before you play on.")}</p>}
       {body}
     </div>
   );
@@ -138,8 +171,9 @@ function Refused({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
     full: ['The room is packed. Even the lobby has a fire marshal.', 'The room is full.'],
     expired: ['That room has expired. Make a new one.', 'That room has expired. Please make a new one.'],
     'no-room': ['No such room.', 'No such room.'],
+    kicked: ['The host showed you the door. It stays shut.', 'The host removed you from this room.'],
   };
-  const key = c.denied ?? (c.finalCode === 4004 ? 'no-room' : c.finalCode === 4002 ? 'replaced' : 'other');
+  const key = c.denied ?? (c.finalCode === 4004 ? 'no-room' : c.finalCode === 4005 ? 'kicked' : c.finalCode === 4002 ? 'replaced' : 'other');
   const [s, m] = why[key] ?? (key === 'replaced'
     ? ['You opened this room somewhere else, so this window stepped aside.', 'You opened this room in another window, so this one stopped.']
     : ["The room closed the door on you. Try again in a moment.", 'The room closed the connection. Please try again.']);
@@ -176,7 +210,7 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
               <span className={`dot ${s.kind === 'human' ? (s.online ? 'on' : 'off') : ''}`} aria-hidden="true" />
               {s.kind === 'empty' && <>
                 <span className="muted">Open seat</span>
-                {mine < 0 && <Btn dataRef={`button:take-seat seat:${i + 1}`} onClick={() => c.claimSeat(i)}>Take this seat</Btn>}
+                {mine < 0 && !c.isSpectator && <Btn dataRef={`button:take-seat seat:${i + 1}`} onClick={() => c.claimSeat(i)}>Take this seat</Btn>}
                 {c.isHost && <>
                   <Btn dataRef={`button:add-bot easy seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>+ Easy bot</Btn>
                   <Btn dataRef={`button:add-bot sharp seat:${i + 1}`} onClick={() => c.setBot(i, 'sharp')}>+ Sharp bot</Btn>
@@ -209,7 +243,20 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
             {seated.length < 2 ? 'Need at least two seats' : 'Start the game'}
           </Btn>
         : <p className="muted" data-ref="line:waiting-host">{t(mode, `Waiting for ${hostName} to press the big button.`, `Waiting for ${hostName} to start.`)}</p>}
-      {c.lastError && <p className="why small" role="alert" data-ref="error:room">{c.lastError}</p>}
+      {c.lastError && !c.lastError.startsWith('chat-') && <p className="why small" role="alert" data-ref="error:room">{c.lastError}</p>}
+      <Chat c={c} />
+      {c.isHost && v.members.some((m) => m.pid !== c.pid) && (
+        <Panel dataRef="panel:lobby-people" title="People in the room">
+          <ul className="plain" data-ref="list:members">
+            {v.members.filter((m) => m.pid !== c.pid).map((m) => (
+              <li key={m.pid} className="row" data-ref={`member:${m.pid}`}>
+                <span>{m.name}{m.spectator ? ' (watching)' : ''}{!m.online ? ' · offline' : ''}</span>
+                <Btn dataRef={`button:kick member:${m.pid}`} onClick={() => c.kick(m.pid)}>Kick</Btn>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       <Btn dataRef="button:leave-room" onClick={onLeave}>Leave room</Btn>
     </main>
   );
@@ -218,7 +265,7 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
 // ------------------------------------------------------------------ the game
 function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const mode = useMode();
-  const s = c.replica.state;
+  const s = c.planningState();   // the room's game, plus this device's own deals for the open week
   const v = c.view!;
   const seatId = c.seatId;
   const me = s?.players.find((p) => p.id === seatId);
@@ -229,20 +276,11 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   if (!s) return <Panel dataRef="panel:starting" title="Starting"><p className="muted">{t(mode, 'Shuffling the town…', 'Setting up the game…')}</p></Panel>;
   const names = (ids: string[]) => ids.map((id) => s.players.find((p) => p.id === id)?.name ?? id).join(', ');
   const left = c.secondsLeft;
-  const clock = left === null ? 'No timer' : `${left}s left`;
+  const clock = v.paused ? 'Paused' : left === null ? 'No timer' : `${left}s left`;
+  const sendDeal = (cmd: Command) => { if (cmd.t === 'propose-deal' || cmd.t === 'answer-deal') c.sendDeal(cmd as DealCmd); };
   const waitingOn = (done: string[]) => s.players.filter((p) => !p.bot && !done.includes(p.id)).map((p) => p.id);
 
-  const hostBar = c.isHost && (s.phase === 'planning' || s.phase === 'goal-draft') && (
-    <Panel dataRef="panel:host-tools" title="Host tools">
-      <div className="row">
-        <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
-        <Btn dataRef="button:close-now" onClick={() => (s.phase === 'planning' ? c.closeWeek() : c.closeDraft())}>{s.phase === 'planning' ? 'Close the week now' : 'Close the draft now'}</Btn>
-      </div>
-      {v.seats.map((seat, i) => seat.kind === 'human' && seat.pid !== c.pid && !seat.online && (
-        <Btn key={i} dataRef={`button:bot-takes seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>{t(mode, `Let a bot cover for ${seat.name}`, `Let a bot play ${seat.name}'s seat`)}</Btn>
-      ))}
-    </Panel>
-  );
+  const hostBar = c.isHost && <HostTools c={c} phase={s.phase} />;
   const requests = Object.entries(v.takeRequests);
   const asks = c.isHost && requests.length > 0 && (
     <Panel dataRef="panel:take-requests" title="Seat requests">
@@ -255,7 +293,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       ))}
     </Panel>
   );
-  const spectator = !me && (
+  const spectator = !me && !c.isSpectator && (
     <Panel dataRef="panel:spectating" title="Watching">
       <p>{t(mode, 'No seat for you yet. Grab a bot’s chair if the host allows it.', 'You are watching. You can ask to take over a bot seat.')}</p>
       {v.seats.map((seat, i) => seat.kind === 'bot' && <Btn key={i} dataRef={`button:take-over seat:${i + 1}`} onClick={() => c.takeOver(i)}>Take over {seat.name}</Btn>)}
@@ -267,13 +305,26 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       <Panel dataRef="panel:waiting" title={`Week ${s.week || 1} · ${clock}`} aside={<span className="muted">{c.link === 'live' ? '● live' : '○ reconnecting'}</span>}>
         <p>{t(mode, `Locked in. Now we wait on ${names(waitingOn(done)) || 'the clock'}.`, `Done. Waiting for ${names(waitingOn(done)) || 'the timer'}.`)}</p>
         {what === 'plans' && <Btn dataRef="button:edit-plan" onClick={() => { setPlan({ week: s.week, plan: [] }); setEditing(true); }}>Change my plan</Btn>}
+        {v.paused && <p className="banner warn" role="status" data-ref="banner:paused">{t(mode, 'The host froze the clock. Take your time.', 'The host paused the timer.')}</p>}
         <p className="muted small">{t(mode, "Nobody sees anyone's plan until the week closes. Not even the host.", "Plans stay hidden until the week closes. That includes the host.")}</p>
       </Panel>
+      {what === 'plans' && me && s.phase === 'planning' && <Deals state={s} me={me} bots={{}} onDeal={sendDeal} error={c.lastError?.startsWith('deal') || c.lastError === 'no-deal' ? c.lastError : null} />}
     </main>
   );
 
   let main;
-  if (s.phase === 'goal-draft') {
+  if (c.isSpectator && (s.phase === 'goal-draft' || s.phase === 'planning')) {
+    main = <Watching c={c} state={s} />;
+  } else if (c.replica.ended && s.phase !== 'game-over') {
+    main = (
+      <main className="screen" data-ref="screen:ended-early">
+        <Panel dataRef="panel:ended-early" title="Game over, early">
+          <p>{t(mode, `The host called it after week ${s.week}. Nobody argues with the money.`, `The host ended the game after week ${s.week}. Here are the final scores.`)}</p>
+        </Panel>
+        <Board state={s} />
+      </main>
+    );
+  } else if (s.phase === 'goal-draft') {
     main = me && !c.goalsSent ? <Draft state={s} me={me} onPick={(g) => c.pickGoals(g)} /> : wait('picks', v.picked);
   } else if (s.phase === 'planning') {
     if (me && (!c.planSent || editing)) {
@@ -281,7 +332,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       main = (
         <>
           <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>
-          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={null} online bots={{}} onDeal={() => {}} onHandOver={() => {}}
+          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online bots={{}} onDeal={sendDeal} onHandOver={() => {}}
             submitLabel={editing ? 'Lock in the new plan' : undefined}
             onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
         </>
@@ -305,7 +356,9 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   return (
     <div className="stack" data-ref="screen:online-game">
       {c.desynced && <p className="banner warn" role="alert" data-ref="banner:desync">{t(mode, "Your game disagrees with the room's. Reload the page to rejoin from the log.", 'Your game is out of step with the room. Please reload to resync.')}</p>}
+      {v.paused && !(me && c.planSent) && <p className="banner warn" role="status" data-ref="banner:paused-game">{t(mode, 'The host froze the clock.', 'The host paused the timer.')}</p>}
       {spectator}{asks}{main}{hostBar}
+      <Chat c={c} />
       <Btn dataRef="button:leave-room" onClick={onLeave}>Leave room</Btn>
     </div>
   );

@@ -5,9 +5,9 @@
 import { content } from '@hustle/content';
 import type { BotLevel, Command } from '@hustle/engine';
 import {
-  CLOSE, CODE_RE, DEFAULT_TIMING, MAX_MEMBERS, MAX_SEATS, MIN_SEATS, PID_RE, PROTOCOL_V, isObj,
-  type ClientMsg, type GameInfo, type Input, type LogEntry, type Out, type RoomState, type RoomView, type SeatInfo,
-  type ServerMsg, type StepResult, type Timing,
+  CHAT_BURST, CHAT_KEEP, CHAT_MAX, CHAT_WINDOW_MS, CLOSE, CODE_RE, DEFAULT_TIMING, MAX_HELD_DEALS, MAX_MEMBERS, MAX_SEATS, MIN_SEATS, PID_RE, PROTOCOL_V, isObj,
+  type ClientMsg, type DealCmd, type GameInfo, type Input, type LogEntry, type Out, type RoomState, type RoomView, type SeatInfo,
+  type ServerMsg, type Snapshot, type StepResult, type Timing,
 } from './protocol';
 
 export type Rnd = () => string;
@@ -24,8 +24,38 @@ export function createRoom(code: string, now: number, timing: Partial<Timing> = 
     v: 1, kind: 'online', code, createdAt: now, lastActivity: now, stage: 'lobby', build: null,
     timing: { ...DEFAULT_TIMING, ...timing }, timed: true, host: null, epoch: 0, hostGoneAt: null,
     members: {}, order: [], seats: Array.from({ length: MAX_SEATS }, emptySeat), takeRequests: {},
-    seq: 0, log: [], game: null, heldGoals: {}, heldPlans: {}, hashes: {}, conns: {}, expired: false,
+    seq: 0, log: [], game: null, heldGoals: {}, heldPlans: {}, hashes: {}, heldDeals: [], chat: [], chatN: 0, banned: [],
+    paused: false, pausedLeft: null, endAfter: false, verified: null, logFrom: 1, snapshot: null, conns: {}, expired: false,
   };
+}
+
+const okSnapshot = (x: unknown): x is Snapshot => {
+  if (!isObj(x) || !isObj(x.started) || !isObj(x.controllers)) return false;
+  const st = x.started as Record<string, unknown>;
+  return Number.isInteger(x.week) && (x.week as number) >= 1 && Number.isInteger(x.seq) && (x.seq as number) >= 1
+    && typeof x.hash === 'string' && x.hash.length > 0 && x.hash.length <= 64 && typeof x.state === 'string' && x.state.length <= SNAP_MAX
+    && typeof st.engine === 'string' && typeof st.ruleset === 'string' && Number.isInteger(st.maxWeeks)
+    && Array.isArray(x.seats) && x.seats.length >= MIN_SEATS && x.seats.length <= MAX_SEATS
+    && x.seats.every((q) => isObj(q) && typeof q.id === 'string' && typeof q.name === 'string' && (q.pid === null || (typeof q.pid === 'string' && PID_RE.test(q.pid))) && (q.bot === null || LEVELS.includes(q.bot as BotLevel)));
+};
+export const SNAP_MAX = 60_000;
+/** The Host uploads a snapshot every this many weeks (and at the end). */
+export const SNAP_EVERY = 4;
+
+/**
+ * "Re-host this game": a room made on a verified snapshot a device kept (docs/network-architecture.md §7).
+ * It opens in the `between` stage of that week; the devices report their hashes and the next week opens.
+ */
+export function createRehosted(code: string, now: number, snap: unknown, timing: Partial<Timing> = {}): RoomState | null {
+  if (!okSnapshot(snap)) return null;
+  const r = createRoom(code, now, timing);
+  r.build = { engine: snap.started.engine, ruleset: snap.started.ruleset };
+  r.seats = snap.seats.map((q): SeatInfo => ({ id: q.id, kind: q.bot ? 'bot' : 'human', pid: q.bot ? null : q.pid, owner: q.pid, name: q.name.slice(0, 20), bot: q.bot, ready: false }));
+  while (r.seats.length < MAX_SEATS) r.seats.push(emptySeat());
+  r.stage = 'between';
+  r.game = { maxWeeks: snap.started.maxWeeks, week: snap.week, deadline: null, betweenAt: now, closedWeeks: snap.week, closeSeq: snap.seq };
+  r.seq = snap.seq; r.logFrom = snap.seq + 1; r.snapshot = snap;
+  return r;
 }
 
 /** A hot-seat table's room: one device, already connected. `localSend` appends its commands to the log. */
@@ -44,10 +74,10 @@ export function localSend(room: RoomState, cmd: Command): { room: RoomState; ent
 
 /** A room loaded from storage: nobody is connected until they say hello again. */
 export function rehydrate(room: RoomState): RoomState {
-  return { ...structuredClone({ ...room, log: [] }), log: room.log, conns: {} };
+  return { ...structuredClone({ ...room, log: [], snapshot: null }), log: room.log, snapshot: room.snapshot, conns: {} };
 }
 
-const copy = (r: RoomState): RoomState => ({ ...structuredClone({ ...r, log: [] }), log: r.log.slice() });
+const copy = (r: RoomState): RoomState => ({ ...structuredClone({ ...r, log: [], snapshot: null }), log: r.log.slice(), snapshot: r.snapshot });
 
 // ---------------------------------------------------------------- presence
 const hasConn = (r: RoomState, pid: string): boolean => Object.values(r.conns).includes(pid);
@@ -65,7 +95,8 @@ export function viewOf(r: RoomState, now: number): RoomView {
     code: r.code, stage: r.stage, host: r.host, epoch: r.epoch, timed: r.timed, seq: r.seq,
     week: r.game?.week ?? 0, deadline: r.game?.deadline ?? null,
     seats: r.seats.map((s) => ({ kind: s.kind, id: s.id, pid: s.pid, name: s.name, bot: s.bot, ready: s.ready, online: !!s.pid && isOnline(r, s.pid, now) })),
-    members: r.order.map((pid) => ({ pid, name: r.members[pid]!.name, online: isOnline(r, pid, now), seated: !!seatOf(r, pid) })),
+    members: r.order.map((pid) => ({ pid, name: r.members[pid]!.name, online: isOnline(r, pid, now), seated: !!seatOf(r, pid), spectator: !!r.members[pid]!.spectator })),
+    paused: r.paused, ending: r.endAfter, verifiedWeek: r.verified?.week ?? 0, snapshotWeek: r.snapshot?.week ?? 0,
     takeRequests: { ...r.takeRequests },
     planned: Object.keys(r.heldPlans), picked: Object.keys(r.heldGoals), hashed: Object.keys(r.hashes),
   };
@@ -95,8 +126,8 @@ function startGame(r: RoomState, now: number, rnd: Rnd): void {
     return { ...s, id: s.kind === 'human' ? (s.pid as string) : `bot-${i + 1}`, name, ready: false };
   });
   r.stage = 'draft';
-  r.game = { maxWeeks: content.config.maxWeeks, week: 0, deadline: deadlineFor(r, now, 1), betweenAt: null, closedWeeks: 0 };
-  r.heldGoals = {}; r.heldPlans = {}; r.hashes = {}; r.takeRequests = {};
+  r.game = { maxWeeks: content.config.maxWeeks, week: 0, deadline: deadlineFor(r, now, 1), betweenAt: null, closedWeeks: 0, closeSeq: 0 };
+  r.heldGoals = {}; r.heldPlans = {}; r.hashes = {}; r.takeRequests = {}; r.heldDeals = []; r.verified = null;
   const build = r.build ?? { engine: '', ruleset: '' };
   append(r, now, {
     t: 'GameStarted',
@@ -125,6 +156,9 @@ function closeDraft(r: RoomState, now: number): void {
 function closeWeek(r: RoomState, now: number, rnd: Rnd): void {
   const g = r.game as GameInfo;
   const submitted: string[] = [], botted: string[] = [];
+  // deals first (the engine takes them in the order the room received them), then the plans
+  for (const cmd of r.heldDeals) append(r, now, cmd.t === 'propose-deal' ? { t: 'DealProposed', body: { week: g.week, cmd } } : { t: 'DealAnswered', body: { week: g.week, cmd } });
+  r.heldDeals = [];
   for (const s of r.seats) {
     const held = r.heldPlans[s.id];
     if (held && held.week === g.week) {
@@ -134,6 +168,7 @@ function closeWeek(r: RoomState, now: number, rnd: Rnd): void {
   }
   append(r, now, { t: 'WeekClosed', body: { week: g.week, salt: rnd(), submitted, botted } });
   r.heldPlans = {}; r.hashes = {};
+  g.closeSeq = r.seq; r.paused = false; r.pausedLeft = null;
   g.betweenAt = now; g.deadline = null; g.closedWeeks += 1; r.stage = 'between';
 }
 
@@ -153,7 +188,8 @@ function resolveBetween(r: RoomState, now: number, out: Out[]): boolean {
   const odd = reports.filter((s) => r.hashes[s.id]!.hash !== best).map((s) => s.id);
   if (odd.length) out.push({ to: 'all', msg: { t: 'desync', week: g.week, players: odd } });
   const phases = reports.map((s) => r.hashes[s.id]!.phase);
-  const over = g.week >= g.maxWeeks || phases.filter((x) => x === 'game-over').length * 2 > phases.length;
+  if (reports.length > 0) r.verified = { week: g.week, hash: best, seq: g.closeSeq };
+  const over = r.endAfter || g.week >= g.maxWeeks || phases.filter((x) => x === 'game-over').length * 2 > phases.length;
   if (over) {
     append(r, now, { t: 'GameEnded', body: { week: g.week } });
     r.stage = 'over'; g.betweenAt = null;
@@ -166,7 +202,7 @@ function resolveBetween(r: RoomState, now: number, out: Out[]): boolean {
 }
 
 function electHost(r: RoomState, now: number, exclude?: string): string | null {
-  const online = (pid: string) => pid !== exclude && isOnline(r, pid, now);
+  const online = (pid: string) => pid !== exclude && !r.members[pid]?.spectator && isOnline(r, pid, now);
   const seated = r.seats.filter((s) => s.kind === 'human' && s.pid && online(s.pid));
   if (seated.length) return seated[0]!.pid;
   return r.order.find(online) ?? null;
@@ -174,6 +210,17 @@ function electHost(r: RoomState, now: number, exclude?: string): string | null {
 function setHost(r: RoomState, now: number, pid: string): void {
   r.host = pid; r.epoch += 1; r.hostGoneAt = null;
   append(r, now, { t: 'HostChanged', body: { host: pid } });
+  if (r.paused) resume(r, now);   // a pause the old Host started does not outlive them
+}
+
+function resume(r: RoomState, now: number): void {
+  const g = r.game;
+  r.paused = false;
+  if (g && (r.stage === 'draft' || r.stage === 'planning')) {
+    g.deadline = r.timed && r.pausedLeft !== null ? now + r.pausedLeft : deadlineFor(r, now, Math.max(1, g.week));
+  }
+  r.pausedLeft = null;
+  append(r, now, { t: 'Paused', body: { paused: false } });
 }
 
 /** Everything that follows from the clock or from the last message. Runs to a fixed point. */
@@ -196,10 +243,10 @@ function settle(r: RoomState, now: number, rnd: Rnd, out: Out[]): void {
     const g = r.game;
     if (r.stage === 'draft' && g) {
       const waiting = humanSeats(r).some((s) => !r.heldGoals[s.id]);
-      if (!waiting || (g.deadline !== null && now >= g.deadline)) { closeDraft(r, now); continue; }
+      if (!r.paused && (!waiting || (g.deadline !== null && now >= g.deadline))) { closeDraft(r, now); continue; }
     } else if (r.stage === 'planning' && g) {
       const waiting = humanSeats(r).some((s) => !(r.heldPlans[s.id]?.week === g.week));
-      if (!waiting || (g.deadline !== null && now >= g.deadline)) { closeWeek(r, now, rnd); continue; }
+      if (!r.paused && (!waiting || (g.deadline !== null && now >= g.deadline))) { closeWeek(r, now, rnd); continue; }
     } else if (r.stage === 'between' && g) {
       if (resolveBetween(r, now, out)) continue;
     }
@@ -222,9 +269,24 @@ export function nextAlarm(r: RoomState, now: number): number | null {
 }
 
 // ---------------------------------------------------------------- messages
+/** The seats a held deal command is between. */
+function parties(r: RoomState, cmd: DealCmd): string[] {
+  if (cmd.t === 'propose-deal') return [cmd.p, cmd.target];
+  const proposal = r.heldDeals.find((d) => d.t === 'propose-deal' && d.deal === cmd.deal);
+  return proposal ? [cmd.p, proposal.p] : [cmd.p];
+}
+/** Does this device see anything between these seats? Its own seat's deals, and (the Host only) a bot seat's, since the Host plays the bots. */
+function mayWatch(r: RoomState, pid: string, ids: string[]): boolean {
+  const seat = seatOf(r, pid);
+  return ids.some((id) => (seat && seat.id === id) || (pid === r.host && r.seats.some((s) => s.id === id && s.kind === 'bot')));
+}
+export function visibleDeals(r: RoomState, pid: string): DealCmd[] { return r.heldDeals.filter((d) => mayWatch(r, pid, parties(r, d))); }
+
 const trimName = (x: unknown, fallback: string): string => (typeof x === 'string' && x.trim() ? x.trim().slice(0, 20) : fallback);
 // seq numbers are 1-based and dense, so the entries after `seq` start at index `seq`
-const entriesAfter = (r: RoomState, seq: number): LogEntry[] => r.log.slice(Math.max(0, Math.min(seq, r.log.length)));
+const entriesAfter = (r: RoomState, seq: number): LogEntry[] => r.log.slice(Math.max(0, Math.min(seq - (r.logFrom - 1), r.log.length)));
+/** A device whose last seq is older than what is left of the log must start from the snapshot. */
+const behindLog = (r: RoomState, seq: number): boolean => !!r.snapshot && seq + 1 < r.logFrom;
 
 function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rnd, out: Out[]): boolean {
   const reply = (m: ServerMsg) => out.push({ to: conn, msg: m });
@@ -233,29 +295,37 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
 
   if (msg.t === 'hello') {
     const m = msg as Extract<ClientMsg, { t: 'hello' }>;
-    const deny = (reason: 'version' | 'token' | 'full' | 'bad-hello') => {
-      out.push({ to: conn, msg: { t: 'denied', reason }, close: reason === 'version' ? CLOSE.version : CLOSE.denied });
+    const deny = (reason: 'version' | 'token' | 'full' | 'bad-hello' | 'kicked') => {
+      out.push({ to: conn, msg: { t: 'denied', reason }, close: reason === 'version' ? CLOSE.version : reason === 'kicked' ? CLOSE.kicked : CLOSE.denied });
       return false;
     };
     if (m.v !== PROTOCOL_V) return deny('version');
     if (typeof m.pid !== 'string' || !PID_RE.test(m.pid) || typeof m.token !== 'string' || m.token.length < 8 || m.token.length > 128
       || !isObj(m.build) || typeof m.build.engine !== 'string' || typeof m.build.ruleset !== 'string') return deny('bad-hello');
     if (r.build && (r.build.engine !== m.build.engine || r.build.ruleset !== m.build.ruleset)) return deny('version');
+    if (r.banned.includes(m.pid)) return deny('kicked');
     const known = r.members[m.pid];
     if (known && known.token !== m.token) return deny('token');
     if (!known && r.order.length >= MAX_MEMBERS) return deny('full');
     r.build ??= { engine: m.build.engine, ruleset: m.build.ruleset };
-    if (!known) { r.members[m.pid] = { name: trimName(m.name, 'Player'), token: m.token, joinedAt: now, lastSeen: now }; r.order.push(m.pid); }
+    if (!known) { r.members[m.pid] = { name: trimName(m.name, 'Player'), token: m.token, joinedAt: now, lastSeen: now, ...(m.spectate === true ? { spectator: true } : {}) }; r.order.push(m.pid); }
     r.members[m.pid]!.lastSeen = now;
     // one live socket a device: the newest wins, the older one is told for good (it must not reconnect)
     for (const [c, p] of Object.entries(r.conns)) if (p === m.pid && c !== conn) { out.push({ to: c, close: CLOSE.replaced }); delete r.conns[c]; }
     r.conns[conn] = m.pid;
     const seat = seatOf(r, m.pid);
     const held = seat ? r.heldPlans[seat.id] : undefined;
+    const last = typeof m.lastSeq === 'number' ? m.lastSeq : 0;
+    const snap = behindLog(r, last) ? (r.snapshot as Snapshot) : undefined;
+    const deals = r.stage === 'planning' ? visibleDeals(r, m.pid) : [];
     reply({
       t: 'welcome', you: m.pid, view: viewOf(r, now), now,
-      entries: entriesAfter(r, typeof m.lastSeq === 'number' ? m.lastSeq : 0),
-      mine: { ...(seat && r.heldGoals[seat.id] ? { goals: r.heldGoals[seat.id] } : {}), ...(held ? { plan: held } : {}) },
+      entries: entriesAfter(r, snap ? snap.seq : last),
+      ...(snap ? { snapshot: snap } : {}),
+      mine: {
+        ...(seat && r.heldGoals[seat.id] ? { goals: r.heldGoals[seat.id] } : {}), ...(held ? { plan: held } : {}),
+        ...(deals.length ? { deals } : {}), ...(r.chat.length ? { chat: r.chat } : {}),
+      },
     });
     if (r.stage === 'between' && r.game) r.game.betweenAt = now;   // give a returning player time to report
     return true;
@@ -268,8 +338,16 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
   if (msg.t === 'ping') {
     const m = msg as Extract<ClientMsg, { t: 'ping' }>;
     reply({ t: 'view', view: viewOf(r, now), now });
-    const missing = entriesAfter(r, typeof m.lastSeq === 'number' ? m.lastSeq : 0);
-    if (missing.length) reply({ t: 'log', entries: missing });
+    const last = typeof m.lastSeq === 'number' ? m.lastSeq : 0;
+    if (behindLog(r, last)) reply({ t: 'resync', snapshot: r.snapshot as Snapshot, entries: entriesAfter(r, (r.snapshot as Snapshot).seq) });
+    else {
+      const missing = entriesAfter(r, last);
+      if (missing.length) reply({ t: 'log', entries: missing });
+    }
+    if (r.stage === 'planning' && typeof m.deals === 'number') {
+      const mine = visibleDeals(r, pid);
+      if (mine.length !== m.deals) reply({ t: 'deals', week: r.game?.week ?? 0, deals: mine });
+    }
     return false;   // a ping is not activity
   }
 
@@ -289,6 +367,7 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
   switch (msg.t) {
     case 'claimSeat': {
       if (!lobby()) return false;
+      if (me.spectator) { err('spectator'); return false; }
       const i = (msg as { seat: number }).seat;
       if (!Number.isInteger(i) || i < 0 || i >= MAX_SEATS) { err('seat'); return false; }
       if (r.seats[i]!.kind !== 'empty' && r.seats[i]!.pid !== pid) { err('seat-taken'); return false; }
@@ -321,7 +400,7 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
       if (r.stage !== 'lobby' && r.stage !== 'draft' && r.stage !== 'planning') { err('phase'); return false; }
       r.timed = !!m.timed;
       // a running clock follows the Host's choice at once
-      if (r.game && (r.stage === 'draft' || r.stage === 'planning')) r.game.deadline = deadlineFor(r, now, Math.max(1, r.game.week));
+      if (r.game && !r.paused && (r.stage === 'draft' || r.stage === 'planning')) r.game.deadline = deadlineFor(r, now, Math.max(1, r.game.week));
       return true;
     }
     case 'setBot': {
@@ -387,7 +466,7 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
     case 'takeOver': {
       const i = (msg as { seat: number }).seat;
       if (r.stage === 'lobby' || r.stage === 'over' || !Number.isInteger(i) || !r.seats[i] || r.seats[i]!.kind !== 'bot') { err('seat'); return false; }
-      if (seatOf(r, pid)) { err('already-seated'); return false; }
+      if (seatOf(r, pid) || me.spectator) { err('already-seated'); return false; }
       const s = r.seats[i]!;
       if (s.owner === pid || pid === r.host) takeSeat(r, s, pid, now);
       else r.takeRequests[pid] = i;
@@ -408,6 +487,110 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
       if (!adminOnly(m)) return false;
       if (!r.members[m.pid] || m.pid === r.host || !isOnline(r, m.pid, now)) { err('no-such-member'); return false; }
       setHost(r, now, m.pid);
+      return true;
+    }
+    case 'kick': {
+      const m = msg as Extract<ClientMsg, { t: 'kick' }>;
+      if (!adminOnly(m)) return false;
+      const target = r.members[m.pid];
+      if (!target || m.pid === pid) { err('no-such-member'); return false; }
+      const seat = seatOf(r, m.pid);
+      if (seat && r.stage === 'lobby') r.seats[r.seats.indexOf(seat)] = emptySeat();
+      else if (seat) {
+        // mid-game the seat goes to a bot; its owner is gone for good
+        seat.kind = 'bot'; seat.bot = 'easy'; seat.pid = null; seat.owner = null; seat.ready = false;
+        delete r.heldGoals[seat.id]; delete r.heldPlans[seat.id];
+        append(r, now, { t: 'SeatChanged', body: { p: seat.id, bot: 'easy', controller: null } });
+      }
+      for (const s of r.seats) if (s.owner === m.pid) s.owner = null;
+      delete r.takeRequests[m.pid];
+      for (const [c, p] of Object.entries(r.conns)) if (p === m.pid) { out.push({ to: c, msg: { t: 'denied', reason: 'kicked' }, close: CLOSE.kicked }); delete r.conns[c]; }
+      delete r.members[m.pid];
+      r.order = r.order.filter((x) => x !== m.pid);
+      r.banned.push(m.pid);
+      append(r, now, { t: 'Kicked', body: { pid: m.pid, name: target.name } });
+      return true;
+    }
+    case 'pause': {
+      const m = msg as Extract<ClientMsg, { t: 'pause' }>;
+      if (!adminOnly(m)) return false;
+      const g = r.game;
+      if (!g || (r.stage !== 'draft' && r.stage !== 'planning')) { err('phase'); return false; }
+      if (!!m.paused === r.paused) return false;
+      if (m.paused) {
+        r.paused = true; r.pausedLeft = g.deadline === null ? null : Math.max(0, g.deadline - now); g.deadline = null;
+        append(r, now, { t: 'Paused', body: { paused: true } });
+      } else resume(r, now);
+      return true;
+    }
+    case 'endGame': {
+      if (!adminOnly(msg as { epoch: number })) return false;
+      if (r.stage === 'lobby' || r.stage === 'over' || r.endAfter) { err('phase'); return false; }
+      if (r.paused) resume(r, now);
+      r.endAfter = true;
+      append(r, now, { t: 'EndRequested', body: {} });
+      if (r.stage === 'draft') closeDraft(r, now);
+      if (r.stage === 'planning') closeWeek(r, now, rnd);
+      return true;
+    }
+    case 'chat': {
+      const text = typeof (msg as { text: unknown }).text === 'string' ? (msg as { text: string }).text.replace(/[\u0000-\u001f\u007f]/g, ' ').trim() : '';
+      if (!text) return false;
+      if (text.length > CHAT_MAX) { err('chat-long'); return false; }
+      const recent = (me.chatAt ?? []).filter((x) => now - x < CHAT_WINDOW_MS);
+      me.chatAt = recent;
+      if (recent.length >= CHAT_BURST) { err('chat-slow'); return false; }
+      recent.push(now);
+      const line = { n: ++r.chatN, ts: now, pid, name: me.name, text, ...(me.spectator ? { spectator: true } : {}) };
+      r.chat.push(line);
+      while (r.chat.length > CHAT_KEEP) r.chat.shift();
+      out.push({ to: 'all', msg: { t: 'chat', line } });
+      return true;
+    }
+    case 'deal': {
+      const m = msg as Extract<ClientMsg, { t: 'deal' }>;
+      const g = r.game;
+      if (r.stage !== 'planning' || !g) { err('phase'); return false; }
+      const cmd = m.cmd;
+      const str = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 64;
+      // whose seat speaks: your own, or (the Host) a bot's
+      let seatId: string | undefined;
+      if (m.as !== undefined) {
+        if (pid !== r.host || !r.seats.some((s) => s.id === m.as && s.kind === 'bot')) { err('not-host'); return false; }
+        seatId = m.as;
+      } else seatId = seatOf(r, pid)?.id;
+      if (!seatId || !isObj(cmd) || cmd.p !== seatId || !str(cmd.deal)) { err('shape'); return false; }
+      if (cmd.t === 'propose-deal') {
+        if (!str(cmd.interaction) || !str(cmd.target) || cmd.target === seatId || !r.seats.some((s) => s.id === cmd.target)) { err('shape'); return false; }
+      } else if (cmd.t === 'answer-deal') {
+        if (typeof cmd.accept !== 'boolean') { err('shape'); return false; }
+        const prop = r.heldDeals.find((d) => d.t === 'propose-deal' && d.deal === cmd.deal);
+        if (!prop || prop.t !== 'propose-deal' || prop.target !== seatId) { err('no-deal'); return false; }
+      } else { err('shape'); return false; }
+      const clean: DealCmd = cmd.t === 'propose-deal'
+        ? { t: 'propose-deal', p: cmd.p, deal: cmd.deal, interaction: cmd.interaction, target: cmd.target }
+        : { t: 'answer-deal', p: cmd.p, deal: cmd.deal, accept: cmd.accept };
+      const dup = r.heldDeals.some((d) => d.t === clean.t && d.p === clean.p && d.deal === clean.deal);
+      if (!dup) {
+        if (r.heldDeals.length >= MAX_HELD_DEALS) { err('deal-limit'); return false; }
+        r.heldDeals.push(clean);
+      }
+      // the two parties (and the Host, for a bot party) are told; nobody else
+      const ids = parties(r, clean);
+      for (const [c, p] of Object.entries(r.conns)) if (c === conn ? true : mayWatch(r, p, ids)) out.push({ to: c, msg: { t: 'deal', week: g.week, cmd: dup ? (r.heldDeals.find((d) => d.t === clean.t && d.p === clean.p && d.deal === clean.deal) as DealCmd) : clean } });
+      return !dup;
+    }
+    case 'snapshot': {
+      const m = msg as Extract<ClientMsg, { t: 'snapshot' }>;
+      if (!adminOnly(m)) return false;
+      const v = r.verified, sn = m.snap;
+      if (!okSnapshot(sn) || !v || sn.week !== v.week || sn.hash !== v.hash || sn.seq !== v.seq) { err('snapshot'); return false; }
+      if ((r.snapshot?.week ?? 0) >= sn.week) return false;
+      if (sn.week % SNAP_EVERY !== 0 && r.stage !== 'over') { err('snapshot'); return false; }
+      // keep one snapshot interval of log behind the new snapshot, so a device that is only a little behind resumes from the log
+      const prev = r.snapshot;
+      r.snapshot = sn; r.logFrom = prev ? prev.seq + 1 : 1;
+      r.log = r.log.filter((e) => e.seq >= r.logFrom);
       return true;
     }
     default:
@@ -442,7 +625,7 @@ export function step(room: RoomState, input: Input, now: number, rnd: Rnd): Step
   if (r.expired) return { room: r, out: [{ to: 'all', msg: { t: 'denied', reason: 'expired' }, close: CLOSE.expired }], alarm: null, wipe: true };
   if (r.seq > before) {
     r.lastActivity = now;
-    out.push({ to: 'all', msg: { t: 'log', entries: r.log.slice(before) } });
+    out.push({ to: 'all', msg: { t: 'log', entries: r.log.slice(r.log.length - (r.seq - before)) } });
   }
   if (r.seq > before || viewKey() !== was) out.push({ to: 'all', msg: { t: 'view', view: viewOf(r, now), now } });
   return { room: r, out, alarm: nextAlarm(r, now), wipe: false };

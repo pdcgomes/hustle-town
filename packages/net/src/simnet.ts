@@ -95,7 +95,8 @@ export class SimNet {
           this.o.tap?.(t.device, o.msg, this.room);
           this.toClient(t, c, o.msg);
         }
-        if (o.close) this.at(this.now + this.latency(), () => t.closedByRoom(c, o.close as number));
+        // a socket delivers in order: the close lands after anything sent before it
+        if (o.close) this.at(this.now + this.latency() + this.link.maxMs + this.link.spikeMs + 1, () => t.closedByRoom(c, o.close as number));
       }
     }
     this.setAlarm(r.alarm);

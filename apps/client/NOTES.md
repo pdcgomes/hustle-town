@@ -24,3 +24,4 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 ## Not done / next
 - Hand-over UI: "Let a bot finish for me" on the plan screen, per-seat hand over/take back under the scoreboard.
 - Scoreboard is public stats only; a player's goal progress lives on their own planning screen (Me & goals tab).
+- M3 P3 online social (`screens/OnlineSocial.tsx`, `Online.tsx`): Deals tab online (state = `RoomClient.planningState()`, the room's game plus this device's own held deals; offers also show while you wait), table chat (`panel:chat`), Host tools (pause/resume, swap a seat for a bot, make host, kick, end the game after this week, each destructive step behind a confirm), spectator view (`screen:watching`, "Just watch" on the landing), ended-early scoreboard, and "Re-host this game" (`button:rehost-game`, shown when a room is gone but `hustle-town.copy.CODE.v1` holds this device's last verified week). Test: `test/online-social.test.tsx`.

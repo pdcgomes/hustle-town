@@ -15,7 +15,7 @@ type Tab = 'plan' | 'deals' | 'me' | 'town';
 export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel }: {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null; onHandOver: (l: BotLevel) => void;
   onDeal: (c: Command) => void; bots: BotLevels;
-  /** Online rooms (M3 P2): no deals tab yet (P3), no hand-over button (the Host does that from the room). */
+  /** Online rooms: deals go through the room (the state passed in already holds this device's own deals); no hand-over button (the Host does that from the room). */
   online?: boolean; submitLabel?: string;
 }) {
   const [asking, setAsking] = useState(false);
@@ -44,7 +44,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
       </div>
 
       <Seg dataRef="tabs:plan" value={tab} onChange={setTab}
-        options={[{ v: 'plan' as Tab, label: 'Plan' }, ...(online ? [] : [{ v: 'deals' as Tab, label: offers ? `Deals (${offers})` : 'Deals' }]), { v: 'me' as Tab, label: 'Me & goals' }, { v: 'town' as Tab, label: 'Town' }]} />
+        options={[{ v: 'plan' as Tab, label: 'Plan' }, { v: 'deals' as Tab, label: offers ? `Deals (${offers})` : 'Deals' }, { v: 'me' as Tab, label: 'Me & goals' }, { v: 'town' as Tab, label: 'Town' }]} />
       {offers > 0 && tab !== 'deals' && <p className="small" data-ref="banner:offers"><b>{offers} deal offer{offers > 1 ? 's' : ''} waiting.</b> <Btn dataRef="button:see-offers" onClick={() => setTab('deals')}>Have a look</Btn></p>}
 
       {tab === 'deals' && <Deals state={state} me={me} bots={bots} onDeal={onDeal} error={error} />}

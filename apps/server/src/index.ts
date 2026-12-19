@@ -7,12 +7,17 @@
 // The Origin header is checked here, before any object is woken (pattern from Alfama Fighter's cup.js).
 import { DurableObject } from 'cloudflare:workers';
 import { CODE_RE, CLOSE, isCode, newCode } from '@hustle/net';
-import { RoomHost, type Meta, type Sock, type Store } from './roomhost';
-import type { LogEntry } from '@hustle/net';
+import { RoomHost, type Extras, type Meta, type Sock, type Store } from './roomhost';
+import type { LogEntry, Snapshot } from '@hustle/net';
+import { windowHit, type Window } from './limiter';
+export { windowHit } from './limiter';
 
 export interface Env {
   ROOMS: DurableObjectNamespace<Room>;
+  LIMITER: DurableObjectNamespace<Limiter>;
   ASSETS?: Fetcher;
+  /** room creations one address may make per hour (default 10) */
+  CREATE_LIMIT?: string;
   /** comma-separated extra origins allowed to talk to the Worker (the client's own host is always allowed) */
   ALLOWED_ORIGINS?: string;
   /** "1" in tests and local dev only: lets a create request shrink the room's timers */
@@ -33,6 +38,9 @@ export function originAllowed(origin: string | null, selfUrl: string, extra?: st
   return (extra ?? '').split(',').map((s) => s.trim()).filter(Boolean).includes(host.origin);
 }
 
+const MAX_CREATE_BODY = 100_000;
+const DEFAULT_CREATE_LIMIT = 10;
+const CREATE_WINDOW_MS = 3600_000;
 const stubOf = (env: Env, code: string) => env.ROOMS.get(env.ROOMS.idFromName(code));
 const cors = (origin: string | null): Record<string, string> => (origin ? { 'access-control-allow-origin': origin, vary: 'origin', 'access-control-allow-headers': 'content-type' } : {});
 
@@ -48,12 +56,23 @@ export default {
     if (p === '/api/room') {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors(origin), 'access-control-allow-methods': 'POST' } });
       if (request.method !== 'POST') return text(405, 'method');
-      let body: { timing?: unknown } = {};
-      try { body = (await request.json()) as typeof body; } catch { /* no body is fine */ }
+      const raw = await request.text();
+      if (raw.length > MAX_CREATE_BODY) return json(413, { error: 'too-big' }, cors(origin));
+      let body: { timing?: unknown; rehost?: unknown; code?: unknown } = {};
+      try { body = JSON.parse(raw || '{}') as typeof body; } catch { /* no body is fine */ }
+      // per-address limit: a small Durable Object per IP counts creations in a window (best effort, friends-and-family scale)
+      const testing = env.ALLOW_TEST_TIMING === '1';
+      const ip = (testing && request.headers.get('x-test-ip')) || request.headers.get('cf-connecting-ip') || 'unknown';
+      const limit = Number((testing && request.headers.get('x-test-limit')) || env.CREATE_LIMIT || DEFAULT_CREATE_LIMIT);
+      const hit = await env.LIMITER.get(env.LIMITER.idFromName(ip)).hit(limit, CREATE_WINDOW_MS);
+      if (!hit.ok) return json(429, { error: 'slow-down', retryAfter: Math.ceil(hit.retryMs / 1000) }, { ...cors(origin), 'retry-after': String(Math.ceil(hit.retryMs / 1000)) });
+      // "Re-host this game" may ask for its old code back, if nobody holds it now
+      const wanted = typeof body.code === 'string' && body.rehost !== undefined && CODE_RE.test(body.code) ? [body.code] : [];
       for (let i = 0; i < 6; i++) {
-        const code = newCode((n) => crypto.getRandomValues(new Uint32Array(n)));
-        const r = await stubOf(env, code).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, timing: body.timing ?? {} }) });
+        const code = wanted.shift() ?? newCode((n) => crypto.getRandomValues(new Uint32Array(n)));
+        const r = await stubOf(env, code).fetch('https://room/init', { method: 'POST', body: JSON.stringify({ code, timing: body.timing ?? {}, ...(body.rehost !== undefined ? { rehost: body.rehost } : {}) }) });
         if (r.status === 200) return json(200, { code, link: `${url.origin}/#/r/${code}` }, cors(origin));
+        if (r.status === 400) return json(400, { error: 'bad-snapshot' }, cors(origin));
         if (r.status !== 409) return json(500, { error: 'room' }, cors(origin));
       }
       return json(503, { error: 'busy' }, cors(origin));
@@ -87,13 +106,19 @@ export class Room extends DurableObject<Env> {
         const meta = await storage.get<Meta>('meta');
         if (!meta) return null;
         const rows = await storage.list<LogEntry>({ prefix: 'log:' });
-        return { meta, log: [...rows.values()] };
+        return { meta, log: [...rows.values()], snapshot: (await storage.get<Snapshot>('snap')) ?? null };
       },
-      async write(meta, entries) {
+      async write(meta, entries, extras?: Extras) {
         const batch: Record<string, unknown> = {};
         if (meta) batch.meta = meta;
+        if (extras?.snapshot) batch.snap = extras.snapshot;
         for (const e of entries) batch[`log:${String(e.seq).padStart(7, '0')}`] = e;
         await storage.put(batch);
+        if (extras?.dropBelow) {
+          const old = await storage.list({ prefix: 'log:', end: `log:${String(extras.dropBelow).padStart(7, '0')}` });
+          const keys = [...old.keys()];
+          for (let k = 0; k < keys.length; k += 128) await storage.delete(keys.slice(k, k + 128));
+        }
       },
       async wipe() { await storage.deleteAll(); },
       getAlarm: () => storage.getAlarm(),
@@ -123,9 +148,10 @@ export class Room extends DurableObject<Env> {
   override async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/init') {
-      const { code, timing } = (await request.json()) as { code: string; timing?: Record<string, number> };
+      const { code, timing, rehost } = (await request.json()) as { code: string; timing?: Record<string, number>; rehost?: unknown };
       if (!isCode(code)) return text(400, 'bad code');
-      return (await this.host.make(code, timing ?? {})) ? text(200, 'made') : text(409, 'exists');
+      const made = await this.host.make(code, timing ?? {}, rehost);
+      return made === 'bad' ? text(400, 'bad snapshot') : made ? text(200, 'made') : text(409, 'exists');
     }
     const summary = this.host.summary();
     if (!summary) return json(404, { error: 'no-such-room' }, cors(request.headers.get('origin')));   // writes nothing
@@ -146,3 +172,16 @@ export class Room extends DurableObject<Env> {
 }
 
 export { CODE_RE };
+
+/** One per address: counts room creations in a window. Rows: one (the window), wiped by its own alarm. */
+export class Limiter extends DurableObject<Env> {
+  async hit(limit: number, windowMs: number): Promise<{ ok: boolean; retryMs: number }> {
+    const now = Date.now();
+    const w = (await this.ctx.storage.get<Window>('w')) ?? null;
+    const r = windowHit(w, now, limit, windowMs);
+    await this.ctx.storage.put('w', r.window);
+    if (!w || w.at !== r.window.at) await this.ctx.storage.setAlarm(r.window.at + windowMs);
+    return { ok: r.ok, retryMs: r.retryMs };
+  }
+  override async alarm(): Promise<void> { await this.ctx.storage.deleteAll(); }
+}

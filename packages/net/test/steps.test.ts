@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hashState } from '@hustle/engine';
 import { CLEAN_LINK, NASTY_LINK, WsTransport, type SocketLike, type Stage, type Timers } from '../src';
-import { makeTable, pidOf, playOut, reference } from './harness';
+import { fullLog, makeTable, pidOf, playOut, reference } from './harness';
 
 describe('kill the Host at every protocol step', () => {
   for (const stage of ['draft', 'planning', 'between'] as Stage[]) {
@@ -14,7 +14,7 @@ describe('kill the Host at every protocol step', () => {
       expect(t.net.room.stage).toBe(stage);
       t.net.kill(pidOf(host), false);                                       // silently: no goodbye
       expect(playOut(t, 8 * 3600_000)).toBe(true);
-      const changes = t.net.room.log.filter((e) => e.t === 'HostChanged');
+      const changes = fullLog(t).filter((e) => e.t === 'HostChanged');
       expect(changes.length).toBeGreaterThanOrEqual(2);
       expect(t.net.room.host).not.toBe(pidOf(host));
       // the dead host's client is behind; revive it and it catches up from the log
@@ -41,7 +41,7 @@ describe('kill the Host at every protocol step', () => {
   it('6 humans with an AFK seat: bots fill the missing plan at every deadline; the game still ends', () => {
     const t = makeTable({ seed: 78, humans: 6, afk: [5], link: CLEAN_LINK });
     expect(playOut(t)).toBe(true);
-    const closes = t.net.room.log.filter((e) => e.t === 'WeekClosed');
+    const closes = fullLog(t).filter((e) => e.t === 'WeekClosed');
     expect(closes.length).toBeGreaterThan(3);
     for (const e of closes) if (e.t === 'WeekClosed') expect(e.body.botted).toEqual([pidOf(5)]);
   });
