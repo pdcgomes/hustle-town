@@ -73,6 +73,10 @@
       "path": "docs/reviews/engine-review.md"
     },
     {
+      "label": "Alfama netcode review",
+      "path": "docs/reviews/alfama-net-review.md"
+    },
+    {
       "label": "Sim report M1",
       "path": "docs/design/sim-report-m1.md"
     },
@@ -196,7 +200,7 @@
     {
       "id": "cloudflare-account",
       "title": "Pick the Cloudflare account and domain",
-      "detail": "Needed before the first online deploy (M3). Development uses a free workers.dev subdomain until then. Is it the account from the earlier project?",
+      "detail": "Your Alfama Fighter Cloudflare account (pdcgomes-uk.workers.dev) can host it as a separate Worker, hustle-rooms. Hustle Town's own traffic is tiny (about 360 requests a game), but the free plan's 100k requests/day is shared across the account and Alfama's relay can use a lot. Choose: same account on the free plan; same account on the $5/month plan; or a new account.",
       "unblocks": "Online deploy",
       "blocking": false
     },
@@ -861,6 +865,11 @@
     {
       "at": "2026-12-19T09:20:00+00:00",
       "text": "Director: start M3 with the artwork in parallel. Online play P0–P2 and art batch 1 (town map + 3 rooms) started",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T13:30:00+00:00",
+      "text": "Reviewed Alfama Fighter's netcode (docs/reviews/alfama-net-review.md): room, reconnect, room codes, device identity and test harness patterns passed to the M3 engineer; peer-to-peer, relay and TURN skipped",
       "who": "Co-Producer"
     }
   ]
