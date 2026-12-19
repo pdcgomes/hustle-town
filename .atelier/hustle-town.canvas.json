@@ -86,10 +86,10 @@
     }
   ],
   "now": {
-    "doing": "Waiting on your art review; M3 P3 next",
-    "detail": "Online play works locally end to end: rooms, codes and links, lobby, bots, take-over, week timer, reconnect. Art batch 1 is ready for review.",
-    "waiting": "Review art batch 1; play the greybox; the innuendo dial; Gemini key; Retro Diffusion balance; a Cloudflare API token when we first deploy.",
-    "next": "M3 P3 (host leaves mid-game, deals and chat online), then a first deploy to hustle-rooms for a real game with friends."
+    "doing": "M3 built; waiting to deploy",
+    "detail": "Online play is complete and tested locally, including 6 players with the host dropping mid-game. Next is putting it on hustle-rooms and a real game with friends.",
+    "waiting": "Cloudflare API token; review art batch 1; play the greybox; the innuendo dial; Gemini key.",
+    "next": "Deploy and play; then art batch 2 after your review, and the pixel-art UI."
   },
   "needsYou": [
     {
@@ -97,6 +97,12 @@
       "title": "Review art batch 1",
       "detail": "Town board plus three rooms in final pixel art, spicy and mild. Open: art/sheets/batch1@3x.png. Five taste questions: bunker too gloomy? does the fallen W in HUSTLE TOWN read? brass stop plates or painted road squares? shopkeepers painted into the room or as separate sprites? is a 40 px building enough detail or do we want a zoomed district view?",
       "unblocks": "Art batches 2+ (the other 11 rooms)"
+    },
+    {
+      "id": "cf-token",
+      "title": "Cloudflare API token for the first deploy",
+      "detail": "When you're at a computer: I'll show the secure form for an API token scoped to Workers on your account (no Alfama changes; the Worker is hustle-rooms). Then I deploy and send you a link to start a room.",
+      "unblocks": "Playing online with friends (M3 gate)"
     },
     {
       "id": "play-greybox",
@@ -466,8 +472,13 @@
             },
             {
               "title": "Simultaneous weeks, reconnect, host migration",
-              "state": "todo",
-              "note": "reconnect done; P3 next: host migration, deals and chat online, spectators; P4: snapshots, re-host, rate limits"
+              "state": "done",
+              "note": "host migration, kick/pause/end, deals and chat online, spectators, snapshots, re-host, create limit; 6-player host-drop test passes locally"
+            },
+            {
+              "title": "First deploy to hustle-rooms and a real game with friends",
+              "state": "you",
+              "note": "needs a Cloudflare API token from you (secure form)"
             }
           ]
         }
@@ -892,6 +903,11 @@
     {
       "at": "2026-12-19T15:10:00+00:00",
       "text": "M3 P0–P2 done: transport and sequencer, simulated bad-network tests, Cloudflare Worker room (codes, links, lobby, timer, reconnect), Online screen. All 247 tests pass; hot-seat checked in a browser. Not deployed",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T16:00:00+00:00",
+      "text": "M3 P3/P4 done: host leaves mid-game safely, host controls, deals and chat online, spectators, snapshots and re-host. 6-client host-drop test passes; 270 tests green. Waiting on a Cloudflare token to deploy",
       "who": "Co-Producer"
     }
   ]
