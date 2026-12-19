@@ -178,7 +178,8 @@ export function pickSabotage(state: GameState, p: PlayerId, kind: BotKind, c: Co
   }
   out.sort((a, b) => b.value - a.value || (a.interaction < b.interaction ? -1 : 1));
   const seen = new Set<string>(), best: Sabotage[] = [];
-  for (const x of out) if (!seen.has(x.interaction)) { seen.add(x.interaction); best.push(x); }
+  const hit = new Set<string>(); // one sabotage per target per week (engine rule)
+  for (const x of out) if (!seen.has(x.interaction) && !hit.has(x.target)) { seen.add(x.interaction); hit.add(x.target); best.push(x); }
   if (soc.sabotage === 'always') {
     // rotate so every mischief gets tried, up to two a week
     const k = best.length ? (state.week + p.length) % best.length : 0;

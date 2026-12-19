@@ -33,3 +33,4 @@
 | 2026-12-18 | Catch-up gives progress, not cash: from week 3 the player furthest behind gets a free class credit (fee waived) plus a small boost toward an unmet goal; amounts tuned by simulator | Cash didn't help beginners (easy 2.5–4.7%); steering toward goals does |
 | 2026-12-18 | Hard life goals grant a one-time head start when kept (medium and hard tiers; e.g. cash and a free class), tuned by simulator | All goals count the same, so the slowest five were never kept |
 | 2026-12-18 | M2 closed: balance pass 3 meets 'no dominant strategy' (influencer goal keep rate is a bot issue, fixed later) | ~770k simulated games; see docs/design/balance-pass-1.md |
+| 2026-12-19 | Sabotage cap: each player may sabotage a given rival at most once a week (blocked attempts count); contracts v0.3.4 | Slander is the best clout per hour in the game; stops a human stacking every prank on the leader. Sim unchanged (bots already spread hits) |

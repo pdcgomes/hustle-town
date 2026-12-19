@@ -273,6 +273,19 @@ describe('sabotage', () => {
     r = week(poor, { [A]: [{ do: 'interact', interaction: 'slander-post', target: B }], [B]: [] });
     expect(evs(r.events, 'step-failed')).toMatchObject([{ why: 'broke' }]);
   });
+  it('one sabotage per target per week per actor (blocked attempts count); other targets stay open; resets next week', () => {
+    const rich = edit(started(3), (x) => { player(x, A).stats.cash = 2000; });
+    const slander = (t: string) => ({ do: 'interact', interaction: 'slander-post', target: t }) as const;
+    let r = week(rich, { [A]: [lift, slander(B), slander(D)], [B]: [], [D]: [] });
+    expect(evs(r.events, 'step-failed')).toMatchObject([{ step: 1, why: 'limit' }]);
+    expect(evs(r.events, 'interacted').map((e: any) => e.target)).toEqual([B, D]);
+    const guarded = edit(rich, (x) => { player(x, B).items.push({ id: 'padlock-wallet' }); });
+    r = week(guarded, { [A]: [lift, slander(B)], [B]: [], [D]: [] });
+    expect(evs(r.events, 'interacted')).toMatchObject([{ blocked: true }]);
+    expect(evs(r.events, 'step-failed')).toMatchObject([{ step: 1, why: 'limit' }]);
+    r = week(r.state, { [A]: [slander(B)], [B]: [], [D]: [] });
+    expect(evs(r.events, 'step-failed')).toEqual([]);
+  });
   it('target effects floor savings/clout/xp at 0 and can send cash negative', () => {
     const s = edit(started(2), (x) => { player(x, B).stats.cash = 10; });
     const r = week(s, { [A]: [lift], [B]: [] });

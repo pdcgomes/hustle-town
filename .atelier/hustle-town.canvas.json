@@ -84,7 +84,7 @@
   "now": {
     "doing": "M2 closed; choosing what's next",
     "detail": "Final balance pass: no dominant strategy. Four play styles win 52–72% solo, seats fair, mixed games stuck at week 16 under 10%, easy seats 13–14%, saboteur and dealmaker near fair share.",
-    "waiting": "Play the greybox; the sabotage-cap rule; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
+    "waiting": "Play the greybox; the innuendo dial; Cloudflare account; Gemini key; Retro Diffusion balance.",
     "next": "M3 online play, with bot clean-ups (influencer goal draft, bots answering deals) alongside."
   },
   "needsYou": [
@@ -98,9 +98,10 @@
     {
       "id": "sabotage-cap",
       "title": "Rule call: cap sabotage at one hit per target per week?",
-      "detail": "Slander now gives the saboteur +300 clout for 1 hour, the best clout per hour in the game. Bots don't abuse it, but a human could slander the same leader five times a week. Recommendation: yes, one hit per target per week.",
+      "detail": "Done (Director: yes). One sabotage per rival per week; blocked attempts count. Contracts v0.3.4; balance unchanged in the simulator.",
       "unblocks": "Sabotage rules lock before online playtests",
-      "blocking": false
+      "blocking": false,
+      "done": true
     },
     {
       "id": "beginner-help",
@@ -847,6 +848,11 @@
     {
       "at": "2026-12-18T22:35:00+00:00",
       "text": "Balance pass 3 (~770k games): no dominant strategy. Personas 52–72%, mixed cap ≤10%, easy 13–14%, saboteur 21–22%, dealmaker 22–24%. M2 closed. One rule call for the Director: sabotage cap",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T09:00:00+00:00",
+      "text": "Director: yes to the sabotage cap. Built: one sabotage per rival per week (contracts v0.3.4); simulator balance unchanged; greybox updated",
       "who": "Co-Producer"
     }
   ]

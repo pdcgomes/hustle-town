@@ -164,7 +164,7 @@ function Pranks({ list, names, onAdd }: { list: Mischief[]; names: (id: string) 
                 {rows.map((m) => (
                   <button key={m.target} type="button" className={`btn ghost${m.fail ? ' warnrow' : ''}`} data-ref={`button:add ${stepRefOf(m)}`} onClick={() => onAdd(m.step)}
                     title={m.blockedBy ? `${names(m.target)} owns ${itemName(m.blockedBy, mode)}: it will be blocked` : undefined}>
-                    {names(m.target)} <span className="small muted">{m.hours + m.travel}h{m.travel ? ` (${m.travel} travel)` : ''}{m.spend > 0 ? ` · −${money(m.spend)}` : ''}{m.blockedBy ? ' · will be blocked' : ' · lands'}{m.fail ? ` · ${whyText(m.fail).toLowerCase()} (yet)` : ''}</span>
+                    {names(m.target)} <span className="small muted">{m.hours + m.travel}h{m.travel ? ` (${m.travel} travel)` : ''}{m.spend > 0 ? ` · −${money(m.spend)}` : ''}{m.blockedBy ? ' · will be blocked' : ' · lands'}{m.already ? ' · one prank per player a week' : m.fail ? ` · ${whyText(m.fail).toLowerCase()} (yet)` : ''}</span>
                   </button>
                 ))}
               </div>

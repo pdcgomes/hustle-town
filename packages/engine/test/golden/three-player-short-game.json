@@ -1113,15 +1113,15 @@
  ],
  "hashes": [
   "51ac7e0a0c64ab82",
-  "af2db0d3e68093c9",
-  "4c7feb7115f7ea69",
+  "fc66f0c1e2fa3b1d",
+  "6c8bc1b7e5a80aeb",
   "926e2d402b19347d",
-  "6ebc400a65d305cd",
-  "a261820ea6538471"
+  "439ec8924516af63",
+  "df1ab9480ae1f7ff"
  ],
  "winners": [
   "bob-id1"
  ],
- "finalHash": "a261820ea6538471",
+ "finalHash": "df1ab9480ae1f7ff",
  "weeks": 6
 }

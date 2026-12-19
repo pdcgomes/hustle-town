@@ -10,7 +10,7 @@ export type StepOut = { ok: true; hours: number; travel: number; at: string; rol
 
 interface Prep {
   loc: string; work: number;
-  closedX?: boolean; limitKey?: string; limit?: number;
+  closedX?: boolean; limitKey?: string; limit?: number; onceKey?: string;
   unq?: boolean; full?: boolean; broke?: boolean; free?: boolean;
   rolls?: Odds[][]; act?: { action: string; arg?: string };
   run: (r: Rng, hour: number) => void;
@@ -38,13 +38,14 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
     const target = s.players.find((x) => x.id === step.target);
     if (!it || it.kind !== 'sabotage' || !target || target.id === p.id) return INVALID;
     return {
-      loc: it.location, work: it.hours, limitKey: it.id, limit: 1, unq: !holdsAll(ix, s, p, it.requires),
+      loc: it.location, work: it.hours, limitKey: it.id, limit: 1, onceKey: `@hit:${target.id}`, unq: !holdsAll(ix, s, p, it.requires),
       broke: p.stats.cash < (it.cost ?? 0),
       run(r, hour) {
         if (it.cost) changeStat(ctx, p, 'cash', -it.cost, it.id, hour);
         const blockedByItem = !!it.counteredBy && hasItem(target, it.counteredBy);
         emit(ctx, { e: 'interacted', interaction: it.id, target: target.id, blocked: blockedByItem }, p.id, hour);
         use(p, it.id);
+        use(p, `@hit:${target.id}`);
         if (!blockedByItem) {
           applyEffects(ctx, p, it.selfEffects, it.id, r, hour);
           applyEffects(ctx, target, it.targetEffects, it.id, r, hour);
@@ -228,6 +229,7 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
   if ('fail' in pr) return fail(pr.fail);
   if (closedSet(ix, s).has(pr.loc) || pr.closedX) return fail('closed');
   if (pr.limitKey !== undefined && pr.limit !== undefined && (p.used[pr.limitKey] ?? 0) >= pr.limit) return fail('limit');
+  if (pr.onceKey !== undefined && (p.used[pr.onceKey] ?? 0) >= 1) return fail('limit');
   if (pr.unq) return fail('unqualified');
   if (pr.full) return fail('job-full');
   if (pr.broke) return fail('broke');

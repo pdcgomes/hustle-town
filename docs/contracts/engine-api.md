@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3.3 — locked candidate
+# Contract: Engine API — v0.3.4 — locked candidate
+
+> **v0.3.4 (rule, `docs/decisions.md` 2026-12-19):** sabotage is capped at **one per target per week per actor** (blocked attempts count). A second sabotage step against the same target that week fails with `limit`; other targets stay open. Tracked in `PlayerState.used` under the reserved key `@hit:<target>` (cleared at week start like the rest of `used`). Changelog: v0.3.4 added the per-target cap.
 
 > **v0.3.3 (wording only, no engine change):** bot seats take part in deals. `propose-deal` / `answer-deal` are ordinary commands for any seated `p`, bot seats included; the **driver** (client, room host, simulator) sends them on a bot's behalf, using `dealMoves`/`dealPass` from `@hustle/bots`, before the week closes. Deal settlement rules are unchanged. Open point 2 reworded. Changelog: v0.3.3 removed "deals to bot seats lapse".
 
@@ -111,7 +113,7 @@ type PlanStep =
 | `move-in` | `lettings` | 2 | housing | – | Not current; `cash ≥ deposit`. Old home's `equity` is paid out |
 | `gig` | where you are | `hours` | gig | gig `limitPerWeek` | `requires`; not `gigsOff`. Pay `pct(basePay, surge)`, + `pct(pay, Σ gigPayPct)`; + `vibes`, `xp` |
 
-Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked by `blockedTags`. **Sabotage** (`interact`): at the interaction's location; once per interaction per week per actor; target is any other player, wherever they are; if the target then holds `counteredBy`, it is blocked (actor still pays hours and cost; no effects).
+Content actions: at their location; `cost`, `requires`, `limitPerWeek`, blocked by `blockedTags`. **Sabotage** (`interact`): at the interaction's location; once per interaction per week per actor, and at most one sabotage per target per week per actor (a blocked one counts; a second fails with `limit`); target is any other player, wherever they are; if the target then holds `counteredBy`, it is blocked (actor still pays hours and cost; no effects).
 
 ## Week resolution
 **Week start** (`createGame` → week 1, and `next-week`): for each player, `hours = hoursPerWeek + Σ hoursDelta − owedHours` (min 0), `owedHours = 0`, `burnout = vibes < burnoutThreshold`, `used = {}`; deals cleared.

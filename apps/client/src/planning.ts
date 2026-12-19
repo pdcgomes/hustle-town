@@ -82,6 +82,8 @@ export interface Mischief {
   hours: number; travel: number; spend: number; fail?: Why;
   /** the target holds the item that stops it: the hours and the fee are still spent */
   blockedBy?: string;
+  /** this plan already targets them: one sabotage per player a week */
+  already?: boolean;
 }
 /** Every sabotage × every other seat, previewed as the next step of the plan. */
 export function mischief(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Mischief[] {
@@ -95,7 +97,7 @@ export function mischief(state: GameState, who: string, plan: PlanStep[], pv: Pl
       const last = next.steps[next.steps.length - 1];
       if (!last || last.fail === 'invalid') continue;
       const blockedBy = it.counteredBy && t.items.some((i) => i.id === it.counteredBy) ? it.counteredBy : undefined;
-      out.push({ it, target: t.id, step, hours: last.hours, travel: last.travel, spend: pv.cashAfter - last.cashAfter, ...(last.fail ? { fail: last.fail } : {}), ...(blockedBy ? { blockedBy } : {}) });
+      out.push({ it, target: t.id, step, hours: last.hours, travel: last.travel, spend: pv.cashAfter - last.cashAfter, ...(last.fail ? { fail: last.fail } : {}), ...(blockedBy ? { blockedBy } : {}), ...(plan.some((x) => x.do === 'interact' && x.target === t.id) ? { already: true } : {}) });
     }
   }
   return out;
