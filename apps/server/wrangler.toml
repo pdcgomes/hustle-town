@@ -1,0 +1,20 @@
+# Hustle Town online rooms. Dev: `pnpm --filter @hustle/server dev`. Deploy steps: README.md (not deployed yet).
+name = "hustle-rooms"
+main = "src/index.ts"
+compatibility_date = "2026-03-01"
+
+[assets]
+directory = "../client/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/ws/*", "/r/*", "/health"]
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[vars]
+ALLOWED_ORIGINS = ""

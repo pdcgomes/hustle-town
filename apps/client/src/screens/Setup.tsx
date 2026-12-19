@@ -5,8 +5,8 @@ import { cfg, t, type Mode } from '../text';
 
 export interface ResumeInfo { week: number; phase: string; names: string[]; over: boolean }
 
-export function Setup({ onStart, onResume, resume, onMode }: {
-  onStart: (s: SetupT) => void; onResume: () => void; resume: ResumeInfo | null; onMode: (m: Mode) => void;
+export function Setup({ onStart, onResume, resume, onMode, onOnline }: {
+  onStart: (s: SetupT) => void; onResume: () => void; resume: ResumeInfo | null; onMode: (m: Mode) => void; onOnline?: () => void;
 }) {
   const mode = useMode();
   const [seats, setSeats] = useState<Seat[]>([
@@ -70,6 +70,12 @@ export function Setup({ onStart, onResume, resume, onMode }: {
           {humans === 0 ? 'Watch the bots' : 'Start game'}
         </Btn>
       </Panel>
+      {onOnline && (
+        <Panel dataRef="panel:online" title="Different devices?">
+          <p className="muted small">{t(mode, 'Everyone on their own phone, plans hidden by the room, bots for the empty chairs.', 'Everyone on their own device. Plans stay hidden until the week closes.')}</p>
+          <Btn dataRef="button:play-online" wide onClick={onOnline}>Play online</Btn>
+        </Panel>
+      )}
     </main>
   );
 }

@@ -12,9 +12,11 @@ import { playerName } from '../text';
 
 type Tab = 'plan' | 'deals' | 'me' | 'town';
 
-export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots }: {
+export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel }: {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null; onHandOver: (l: BotLevel) => void;
   onDeal: (c: Command) => void; bots: BotLevels;
+  /** Online rooms (M3 P2): no deals tab yet (P3), no hand-over button (the Host does that from the room). */
+  online?: boolean; submitLabel?: string;
 }) {
   const [asking, setAsking] = useState(false);
   const [lvl, setLvl] = useState<BotLevel>('sharp');
@@ -42,7 +44,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
       </div>
 
       <Seg dataRef="tabs:plan" value={tab} onChange={setTab}
-        options={[{ v: 'plan', label: 'Plan' }, { v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' }, { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }]} />
+        options={[{ v: 'plan' as Tab, label: 'Plan' }, ...(online ? [] : [{ v: 'deals' as Tab, label: offers ? `Deals (${offers})` : 'Deals' }]), { v: 'me' as Tab, label: 'Me & goals' }, { v: 'town' as Tab, label: 'Town' }]} />
       {offers > 0 && tab !== 'deals' && <p className="small" data-ref="banner:offers"><b>{offers} deal offer{offers > 1 ? 's' : ''} waiting.</b> <Btn dataRef="button:see-offers" onClick={() => setTab('deals')}>Have a look</Btn></p>}
 
       {tab === 'deals' && <Deals state={state} me={me} bots={bots} onDeal={onDeal} error={error} />}
@@ -81,8 +83,8 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
             </div>
             {fails > 0 && <p className="why">{fails} step{fails > 1 ? 's' : ''} will fail with today's numbers. They cost no time, but they're no use either.</p>}
             {error && <p className="why" role="alert">{error}</p>}
-            <Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{plan.length ? 'Lock in plan' : 'Skip the week'}</Btn>
-            <div className="row" data-ref="panel:extras">
+            <Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{submitLabel ?? (plan.length ? 'Lock in plan' : 'Skip the week')}</Btn>
+            {!online && <div className="row" data-ref="panel:extras">
               {asking ? (
                 <span className="row" data-ref="confirm:hand-over">
                   <span>Let a bot play the rest of the game for {me.name}?</span>
@@ -91,7 +93,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
                   <Btn dataRef="button:cancel" onClick={() => setAsking(false)}>Cancel</Btn>
                 </span>
               ) : <Btn dataRef="button:hand-over" onClick={() => setAsking(true)}>Let a bot finish for me</Btn>}
-            </div>
+            </div>}
           </Panel>
 
           <Panel dataRef="panel:add" title={`Add a step · at ${locName(at, mode)}`}>

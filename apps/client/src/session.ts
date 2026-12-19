@@ -5,6 +5,7 @@ import {
   apply, createGame, hashState, replay, seatsWithoutPlan, snapshot, snapshotFromJson, validate,
 } from '@hustle/engine';
 import { dealPass, pickGoals, planWeek } from '@hustle/bots';
+import { createLocalRoom, localSend, type RoomState } from '@hustle/net';
 import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from '@hustle/engine';
 
 /** Levels the UI offers. Personas stay out of the UI. */
@@ -15,7 +16,8 @@ export type BotLevels = Record<PlayerId, BotLevel>;
 
 export interface Seat { name: string; bot: boolean; level?: BotLevel }
 export interface Setup { seed: string; seats: Seat[] }
-export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels }
+/** `room` is the hot-seat table's local room (`@hustle/net` Sequencer): every command is ordered through it before the engine sees it. */
+export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels; room?: RoomState }
 
 export type Route =
   | { kind: 'draft'; who: PlayerId }
@@ -80,8 +82,9 @@ export class Rejected extends Error {}
 export function run(sess: Session, cmd: Command): Session {
   const err = validate(sess.state, cmd);
   if (err) throw new Rejected(`${err.why}: ${err.detail}`);
-  const r = apply(sess.state, cmd);
-  return { ...sess, log: [...sess.log, cmd], state: r.state, events: [...sess.events, ...r.events] };
+  const sent = localSend(sess.room ?? createLocalRoom(), cmd);
+  const r = apply(sess.state, sent.entry.body.cmd);
+  return { ...sess, room: sent.room, log: [...sess.log, sent.entry.body.cmd], state: r.state, events: [...sess.events, ...r.events] };
 }
 
 /** Bots answer any offer made to them, and (before anyone has played) make their own. Humans who haven't played can be asked. */
@@ -146,7 +149,7 @@ export const play = (sess: Session, cmd: Command): Session => settle(run(sess, c
 
 export function newSession(setup: Setup): Session {
   const opts = optsFrom(setup);
-  return settle({ opts, log: [], state: createGame(content, opts), events: [], botLevels: botLevelsFrom(setup) });
+  return settle({ opts, log: [], state: createGame(content, opts), events: [], botLevels: botLevelsFrom(setup), room: createLocalRoom() });
 }
 
 /** Auto-play everything for bot-only tables (test helper and "skip ahead" for all-bot games). */
@@ -164,6 +167,11 @@ export function playOn(sess: Session, maxCommands = 200): Session {
 /** The engine snapshot plus the client's `botLevels` (extra top-level key; the engine ignores it). */
 export const toJson = (s: Session): string => JSON.stringify({ ...snapshot(s.opts, s.log, s.state), botLevels: s.botLevels });
 
+/** Rebuild the local room's log from a saved command log. */
+function roomOf(log: Command[]): RoomState {
+  return log.reduce((r, cmd) => localSend(r, cmd).room, createLocalRoom());
+}
+
 function levelsOf(json: string): BotLevels {
   try {
     const raw = (JSON.parse(json) as { botLevels?: Record<string, unknown> }).botLevels ?? {};
@@ -177,9 +185,9 @@ export function fromJson(json: string): Session | null {
     const botLevels = levelsOf(json); // missing in old saves: their bots stay engine bots
     try {
       const r = replay(snap.opts, snap.log);
-      if (hashState(r.state) === hashState(state)) return { opts: snap.opts, log: snap.log, state: r.state, events: r.events, botLevels };
+      if (hashState(r.state) === hashState(state)) return { opts: snap.opts, log: snap.log, state: r.state, events: r.events, botLevels, room: roomOf(snap.log) };
     } catch { /* content moved on: fall back to the stored state */ }
-    return { opts: snap.opts, log: snap.log, state, events: [], botLevels };
+    return { opts: snap.opts, log: snap.log, state, events: [], botLevels, room: roomOf(snap.log) };
   } catch {
     return null;
   }

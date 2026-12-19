@@ -9,6 +9,9 @@ import { Plan } from './screens/Plan';
 import { Resolve } from './screens/Resolve';
 import { Board } from './screens/Board';
 import { Over } from './screens/Over';
+import { Online } from './screens/Online';
+import { lastRoom, lastSurface, rememberSurface } from './online/device';
+import { codeFromLocation } from '@hustle/net';
 import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, routeOf, takeBack, toJson, type BotLevel, type Session, type Setup as SetupT } from './session';
 import { bark } from './story';
 import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
@@ -31,6 +34,9 @@ export function App({ initial }: { initial: Bundle }) {
   const [draft, setDraft] = useState<{ key: string; plan: PlanStep[] }>(initial.draft ?? loadDraft() ?? { key: '', plan: [] });
   const [error, setError] = useState<string | null>(null);
   const [replace, setReplace] = useState<SetupT | null>(null);
+  // online play: a join link (`#/r/CODE`) opens it straight away
+  const [online, setOnline] = useState<{ code: string | null } | null>(() => { const c = codeFromLocation(location.hash, location.pathname, location.search); if (c) return { code: c }; const last = lastRoom(); return lastSurface() === 'online' && last ? { code: last } : null; });
+  useEffect(() => { rememberSurface(online ? 'online' : 'hotseat'); }, [online]);
 
   // hot-republish snapshot always reads the latest values
   const latest = useRef<Bundle>({});
@@ -66,8 +72,10 @@ export function App({ initial }: { initial: Bundle }) {
   };
 
   let body;
-  if (!sess || !state || !route) {
-    body = <Setup onStart={tryStart} resume={resumeInfo} onMode={setMode}
+  if (online) {
+    body = <Online initialCode={online.code} onExit={() => setOnline(null)} />;
+  } else if (!sess || !state || !route) {
+    body = <Setup onStart={tryStart} resume={resumeInfo} onMode={setMode} onOnline={() => setOnline({ code: null })}
       onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
   } else if (route.kind === 'draft') {
     const me = playerOf(state, route.who);
@@ -103,7 +111,8 @@ export function App({ initial }: { initial: Bundle }) {
           <b className="logo" data-ref="logo">Hustle Town</b>
           <div className="spacer" />
           <Seg dataRef="toggle:text-mode-header" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={setMode} />
-          {sess && <Btn dataRef="button:menu-new-game" onClick={() => setSess(null)}>New game</Btn>}
+          <Btn dataRef="button:menu-online" onClick={() => setOnline(online ? null : { code: null })}>{online ? 'Hot-seat' : 'Online'}</Btn>
+          {sess && !online && <Btn dataRef="button:menu-new-game" onClick={() => setSess(null)}>New game</Btn>}
         </header>
         {body}
         <footer className="foot" data-ref="footer">build {BUILD_ID}</footer>

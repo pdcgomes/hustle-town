@@ -13,6 +13,7 @@
     "@hustle/bots": "workspace:*",
     "@hustle/content": "workspace:*",
     "@hustle/engine": "workspace:*",
+    "@hustle/net": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

@@ -1,0 +1,312 @@
+// Online play (M3 P2): landing (create / join), lobby, the game on a RoomClient, and the reconnect state.
+// The game screens are the hot-seat ones; only the plumbing differs. Plans and goals leave the device only as
+// messages to the room, which holds them until the week closes (docs/network-architecture.md §5).
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { content } from '@hustle/content';
+import { rulesetHash } from '@hustle/engine';
+import type { PlanStep } from '@hustle/engine';
+import { RoomClient, WsTransport, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
+import { Btn, Panel, Seg, useMode } from '../ui';
+import { Draft } from './Draft';
+import { Plan } from './Plan';
+import { Resolve } from './Resolve';
+import { Board } from './Board';
+import { Over } from './Over';
+import { createRoomOnServer, loadDevice, lastRoom, probeRoom, rememberRoom, saveName, serverBase } from '../online/device';
+import { cfg, t } from '../text';
+
+const RULESET = rulesetHash(content);
+
+export interface OnlineProps {
+  initialCode?: string | null;
+  onExit: () => void;
+  /** tests and dev tools can supply their own channel */
+  transportFor?: (code: string) => Transport;
+  createRoom?: () => Promise<{ code: string }>;
+}
+
+export function Online({ initialCode, onExit, transportFor, createRoom }: OnlineProps) {
+  const mode = useMode();
+  const [code, setCode] = useState<string | null>(null);
+  const [name, setName] = useState(() => loadDevice().name);
+  const [typed, setTyped] = useState(initialCode ?? '');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const base = useMemo(() => serverBase(), []);
+
+  const need = (): string | null => (name.trim() ? null : t(mode, 'Give yourself a name first. Fame needs a label.', 'Please enter a name first.'));
+  const create = async () => {
+    const e = need(); if (e) { setErr(e); return; }
+    saveName(name.trim()); setBusy(true); setErr(null);
+    try {
+      const r = await (createRoom ?? (() => createRoomOnServer(base)))();
+      rememberRoom(r.code); setCode(r.code);
+    } catch { setErr(t(mode, "Couldn't reach the room server. Is it awake?", "Couldn't reach the room server. Please try again.")); }
+    setBusy(false);
+  };
+  const join = async (c: string) => {
+    const e = need(); if (e) { setErr(e); return; }
+    if (!isCode(c)) { setErr(t(mode, 'Room codes are five letters or numbers. Check the group chat.', 'A room code has five letters or numbers.')); return; }
+    saveName(name.trim()); setBusy(true); setErr(null);
+    try {
+      if (!transportFor && !(await probeRoom(base, c))) { setErr(t(mode, "No such room. Either it's a typo or it's gone to the great lobby in the sky.", 'No room with that code. It may have expired.')); setBusy(false); return; }
+      rememberRoom(c); setCode(c);
+    } catch { setErr(t(mode, "Couldn't reach the room server. Is it awake?", "Couldn't reach the room server. Please try again.")); }
+    setBusy(false);
+  };
+  // a join link opened the page: go straight in once there is a name
+  const auto = useRef(false);
+  useEffect(() => { if (initialCode && !auto.current && name.trim()) { auto.current = true; void join(initialCode); } /* eslint-disable-next-line */ }, []);
+
+  if (code) {
+    return <RoomScreen code={code} name={name.trim() || 'Player'} base={base} transportFor={transportFor}
+      onLeave={() => { rememberRoom(null); setCode(null); history.replaceState(null, '', location.pathname + location.search); }} />;
+  }
+  const rejoin = lastRoom();
+  return (
+    <main className="screen" data-ref="screen:online">
+      <div className="hero" data-ref="panel:hero">
+        <h1>{t(mode, 'Hustle together', 'Play together')}</h1>
+        <p>{t(mode, 'Everyone plans in secret. The week closes. The town sorts out who was bluffing.', 'Everyone plans in secret. The week closes. Then everyone finds out how it went.')}</p>
+      </div>
+      <Panel dataRef="panel:online-start" title="Play online">
+        <div className="row" data-ref="field:your-name">
+          <label className="label" htmlFor="online-name">Your name</label>
+          <input id="online-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
+        </div>
+        <Btn dataRef="button:create-room" kind="primary" wide disabled={busy} onClick={() => void create()}>Create a room</Btn>
+        <div className="row" data-ref="field:room-code">
+          <label className="label" htmlFor="room-code">Room code</label>
+          <input id="room-code" className="mono" value={typed} maxLength={9} autoCapitalize="characters" autoCorrect="off" spellCheck={false}
+            onChange={(e) => setTyped(cleanCode(e.target.value))} placeholder="K7Q2M" />
+          <Btn dataRef="button:join-room" disabled={busy || typed.length !== 5} onClick={() => void join(typed)}>Join</Btn>
+        </div>
+        {rejoin && <Btn dataRef="button:rejoin" onClick={() => void join(rejoin)}>Rejoin room {rejoin}</Btn>}
+        {err && <p className="why" role="alert" data-ref="error:online">{err}</p>}
+        <p className="muted small">Up to 6 players. Bots can fill empty seats. Your name and a private key stay on this device: no accounts.</p>
+        <Btn dataRef="button:online-back" onClick={onExit}>Back to hot-seat</Btn>
+      </Panel>
+    </main>
+  );
+}
+
+// ------------------------------------------------------------------ one room
+function useClient(code: string, name: string, base: string, transportFor?: (c: string) => Transport) {
+  const [client, setClient] = useState<RoomClient | null>(null);
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const d = loadDevice();
+    const transport = transportFor ? transportFor(code) : new WsTransport({ url: wsUrl(base, code) });
+    const c = new RoomClient({ transport, identity: { pid: d.pid, token: d.token, name }, build: defaultBuild(RULESET) });
+    const off = c.onChange(() => bump((n) => n + 1));
+    setClient(c);
+    return () => { off(); c.close(); };
+  }, [code, name, base, transportFor]);
+  // a second a tick, for the countdown
+  useEffect(() => { const i = setInterval(() => bump((n) => n + 1), 1000); return () => clearInterval(i); }, []);
+  return client;
+}
+
+function RoomScreen({ code, name, base, transportFor, onLeave }: { code: string; name: string; base: string; transportFor?: (c: string) => Transport; onLeave: () => void }) {
+  const mode = useMode();
+  const c = useClient(code, name, base, transportFor);
+  const down = c && c.link !== 'live';
+  let body;
+  if (!c) body = <p className="muted">…</p>;
+  else if (c.link === 'denied' || (c.link === 'closed' && c.finalCode !== null)) body = <Refused c={c} onLeave={onLeave} />;
+  else if (!c.view) body = <Panel dataRef="panel:connecting" title="Connecting"><p className="muted">{t(mode, 'Knocking on the room’s door…', 'Connecting to the room…')}</p></Panel>;
+  else if (c.view.stage === 'lobby') body = <Lobby c={c} onLeave={onLeave} />;
+  else body = <Game c={c} onLeave={onLeave} />;
+  return (
+    <div data-ref={`screen:room code:${code}`} className="stack">
+      {down && c && c.link !== 'denied' && c.finalCode === null && (
+        <p className="banner" role="status" data-ref="banner:link">
+          <b>{c.link === 'connecting' ? t(mode, 'Dialling in…', 'Connecting…') : t(mode, 'Lost the signal. Redialling…', 'Connection lost. Trying again…')}</b>{' '}
+          {c.replica.state ? t(mode, 'Your seat and your plan are safe in the room.', 'Your seat and plan are saved in the room.') : ''}
+        </p>
+      )}
+      {body}
+    </div>
+  );
+}
+
+function Refused({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
+  const mode = useMode();
+  const why: Record<string, [string, string]> = {
+    version: ['This room runs a different version of the game. Refresh the page and try again.', 'This room runs a different version of the game. Please refresh the page.'],
+    token: ["That device name is already taken by someone else's key. Clear this site's data to start fresh.", 'This device id is bound to another key. Clear this site\'s data and try again.'],
+    full: ['The room is packed. Even the lobby has a fire marshal.', 'The room is full.'],
+    expired: ['That room has expired. Make a new one.', 'That room has expired. Please make a new one.'],
+    'no-room': ['No such room.', 'No such room.'],
+  };
+  const key = c.denied ?? (c.finalCode === 4004 ? 'no-room' : c.finalCode === 4002 ? 'replaced' : 'other');
+  const [s, m] = why[key] ?? (key === 'replaced'
+    ? ['You opened this room somewhere else, so this window stepped aside.', 'You opened this room in another window, so this one stopped.']
+    : ["The room closed the door on you. Try again in a moment.", 'The room closed the connection. Please try again.']);
+  return (
+    <Panel dataRef="panel:refused" title="Can't join">
+      <p>{t(mode, s, m)}</p>
+      <Btn dataRef="button:leave-room" kind="primary" onClick={onLeave}>Back</Btn>
+    </Panel>
+  );
+}
+
+// ------------------------------------------------------------------ lobby
+function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
+  const mode = useMode();
+  const v = c.view!;
+  const link = joinLink(typeof location !== 'undefined' ? location.origin + location.pathname.replace(/\/[^/]*$/, '') : '', v.code);
+  const [copied, setCopied] = useState(false);
+  const mine = v.seats.findIndex((s) => s.kind === 'human' && s.pid === c.pid);
+  const seated = v.seats.filter((s) => s.kind !== 'empty');
+  const hostName = v.members.find((m) => m.pid === v.host)?.name ?? '…';
+  const copy = async () => { try { await navigator.clipboard.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard blocked: the link is shown anyway */ } };
+  return (
+    <main className="screen" data-ref="screen:lobby">
+      <Panel dataRef="panel:room-code" title="Room">
+        <p className="roomcode mono" data-ref="text:room-code" aria-label={`Room code ${v.code}`}>{v.code}</p>
+        <div className="row"><input readOnly className="mono" aria-label="Join link" data-ref="field:join-link" value={link} onFocus={(e) => e.currentTarget.select()} />
+          <Btn dataRef="button:copy-link" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy link'}</Btn></div>
+        <p className="muted small">{t(mode, 'Send it to your people. Whoever opens it lands right here.', 'Share the link. Anyone who opens it joins this lobby.')}</p>
+      </Panel>
+      <Panel dataRef="panel:seats" title={`Seats · ${seated.length}/6`}>
+        <ul className="seats" data-ref="list:seats">
+          {v.seats.map((s, i) => (
+            <li key={i} className="seat" data-ref={`seat:${i + 1} kind:${s.kind}`}>
+              <span className={`dot ${s.kind === 'human' ? (s.online ? 'on' : 'off') : ''}`} aria-hidden="true" />
+              {s.kind === 'empty' && <>
+                <span className="muted">Open seat</span>
+                {mine < 0 && <Btn dataRef={`button:take-seat seat:${i + 1}`} onClick={() => c.claimSeat(i)}>Take this seat</Btn>}
+                {c.isHost && <>
+                  <Btn dataRef={`button:add-bot easy seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>+ Easy bot</Btn>
+                  <Btn dataRef={`button:add-bot sharp seat:${i + 1}`} onClick={() => c.setBot(i, 'sharp')}>+ Sharp bot</Btn>
+                </>}
+              </>}
+              {s.kind === 'human' && <>
+                <b>{s.name}</b>{s.pid === c.pid && <span className="tag">you</span>}{s.pid === v.host && <span className="tag">host</span>}
+                {!s.online && <span className="muted small">offline</span>}
+                {s.pid === c.pid && <Btn dataRef="button:leave-seat" onClick={() => c.leaveSeat()}>Stand up</Btn>}
+              </>}
+              {s.kind === 'bot' && <>
+                <b>{s.name}</b><span className="tag">{s.bot} bot</span>
+                {c.isHost && <Btn dataRef={`button:remove-bot seat:${i + 1}`} onClick={() => c.setBot(i, null)}>Remove</Btn>}
+              </>}
+            </li>
+          ))}
+        </ul>
+        {v.members.some((m) => !m.seated) && (
+          <p className="muted small" data-ref="line:watching">In the lobby, no seat yet: {v.members.filter((m) => !m.seated).map((m) => m.name).join(', ')}</p>
+        )}
+      </Panel>
+      <Panel dataRef="panel:room-rules" title="Week timer">
+        {c.isHost
+          ? <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed (120 s, then 90 s)' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
+          : <p data-ref="line:timer-rule">{v.timed ? 'Timed: 120 seconds a week for the first three, then 90.' : 'Untimed: the week closes when everyone has played, or the host says so.'}</p>}
+        <p className="muted small">{t(mode, "Anyone who dawdles past the buzzer gets an autopilot Jones plan: careful, modest, a bit dull.", 'Anyone who runs out of time gets a careful autopilot plan.')}</p>
+      </Panel>
+      {c.isHost
+        ? <Btn dataRef="button:start-online" kind="primary" wide disabled={seated.length < 2 || !seated.some((s) => s.kind === 'human')} onClick={() => c.start()}>
+            {seated.length < 2 ? 'Need at least two seats' : 'Start the game'}
+          </Btn>
+        : <p className="muted" data-ref="line:waiting-host">{t(mode, `Waiting for ${hostName} to press the big button.`, `Waiting for ${hostName} to start.`)}</p>}
+      {c.lastError && <p className="why small" role="alert" data-ref="error:room">{c.lastError}</p>}
+      <Btn dataRef="button:leave-room" onClick={onLeave}>Leave room</Btn>
+    </main>
+  );
+}
+
+// ------------------------------------------------------------------ the game
+function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
+  const mode = useMode();
+  const s = c.replica.state;
+  const v = c.view!;
+  const seatId = c.seatId;
+  const me = s?.players.find((p) => p.id === seatId);
+  const [plan, setPlan] = useState<{ week: number; plan: PlanStep[] }>({ week: 0, plan: [] });
+  const [editing, setEditing] = useState(false);
+  const [story, setStory] = useState<{ week: number; shown: boolean }>({ week: 0, shown: false });
+  useEffect(() => { setEditing(false); }, [s?.week]);
+  if (!s) return <Panel dataRef="panel:starting" title="Starting"><p className="muted">{t(mode, 'Shuffling the town…', 'Setting up the game…')}</p></Panel>;
+  const names = (ids: string[]) => ids.map((id) => s.players.find((p) => p.id === id)?.name ?? id).join(', ');
+  const left = c.secondsLeft;
+  const clock = left === null ? 'No timer' : `${left}s left`;
+  const waitingOn = (done: string[]) => s.players.filter((p) => !p.bot && !done.includes(p.id)).map((p) => p.id);
+
+  const hostBar = c.isHost && (s.phase === 'planning' || s.phase === 'goal-draft') && (
+    <Panel dataRef="panel:host-tools" title="Host tools">
+      <div className="row">
+        <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
+        <Btn dataRef="button:close-now" onClick={() => (s.phase === 'planning' ? c.closeWeek() : c.closeDraft())}>{s.phase === 'planning' ? 'Close the week now' : 'Close the draft now'}</Btn>
+      </div>
+      {v.seats.map((seat, i) => seat.kind === 'human' && seat.pid !== c.pid && !seat.online && (
+        <Btn key={i} dataRef={`button:bot-takes seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>{t(mode, `Let a bot cover for ${seat.name}`, `Let a bot play ${seat.name}'s seat`)}</Btn>
+      ))}
+    </Panel>
+  );
+  const requests = Object.entries(v.takeRequests);
+  const asks = c.isHost && requests.length > 0 && (
+    <Panel dataRef="panel:take-requests" title="Seat requests">
+      {requests.map(([pid, seat]) => (
+        <div key={pid} className="row" data-ref={`request:${pid}`}>
+          <span>{v.members.find((m) => m.pid === pid)?.name ?? 'Someone'} wants {v.seats[seat]?.name}'s seat</span>
+          <Btn dataRef="button:approve-take" kind="primary" onClick={() => c.answerTake(pid, true)}>Yes</Btn>
+          <Btn dataRef="button:deny-take" onClick={() => c.answerTake(pid, false)}>No</Btn>
+        </div>
+      ))}
+    </Panel>
+  );
+  const spectator = !me && (
+    <Panel dataRef="panel:spectating" title="Watching">
+      <p>{t(mode, 'No seat for you yet. Grab a bot’s chair if the host allows it.', 'You are watching. You can ask to take over a bot seat.')}</p>
+      {v.seats.map((seat, i) => seat.kind === 'bot' && <Btn key={i} dataRef={`button:take-over seat:${i + 1}`} onClick={() => c.takeOver(i)}>Take over {seat.name}</Btn>)}
+      {v.takeRequests[c.pid] !== undefined && <p className="muted small">Asked. Waiting for the host.</p>}
+    </Panel>
+  );
+  const wait = (what: string, done: string[]) => (
+    <main className="screen" data-ref={`screen:waiting what:${what}`}>
+      <Panel dataRef="panel:waiting" title={`Week ${s.week || 1} · ${clock}`} aside={<span className="muted">{c.link === 'live' ? '● live' : '○ reconnecting'}</span>}>
+        <p>{t(mode, `Locked in. Now we wait on ${names(waitingOn(done)) || 'the clock'}.`, `Done. Waiting for ${names(waitingOn(done)) || 'the timer'}.`)}</p>
+        {what === 'plans' && <Btn dataRef="button:edit-plan" onClick={() => { setPlan({ week: s.week, plan: [] }); setEditing(true); }}>Change my plan</Btn>}
+        <p className="muted small">{t(mode, "Nobody sees anyone's plan until the week closes. Not even the host.", "Plans stay hidden until the week closes. That includes the host.")}</p>
+      </Panel>
+    </main>
+  );
+
+  let main;
+  if (s.phase === 'goal-draft') {
+    main = me && !c.goalsSent ? <Draft state={s} me={me} onPick={(g) => c.pickGoals(g)} /> : wait('picks', v.picked);
+  } else if (s.phase === 'planning') {
+    if (me && (!c.planSent || editing)) {
+      const cur = plan.week === s.week ? plan.plan : [];
+      main = (
+        <>
+          <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>
+          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={null} online bots={{}} onDeal={() => {}} onHandOver={() => {}}
+            submitLabel={editing ? 'Lock in the new plan' : undefined}
+            onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
+        </>
+      );
+    } else main = wait('plans', v.planned);
+  } else if (s.phase === 'week-end') {
+    main = story.week === s.week && story.shown
+      ? (
+        <main className="screen" data-ref={`screen:scoreboard week:${s.week}`}>
+          <Board state={s} />
+          <p className="muted" data-ref="line:next-week">{t(mode, 'The next week opens when the room says so. Stretch your thumbs.', 'The next week opens automatically.')}</p>
+          <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read the week</Btn>
+        </main>
+      )
+      : <Resolve state={s} events={c.replica.events} onNext={() => setStory({ week: s.week, shown: true })} />;
+  } else {
+    main = story.week === -1 || story.shown
+      ? <Over state={s} events={c.replica.events} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
+      : <Resolve state={s} events={c.replica.events} over onNext={() => setStory({ week: s.week, shown: true })} />;
+  }
+  return (
+    <div className="stack" data-ref="screen:online-game">
+      {c.desynced && <p className="banner warn" role="alert" data-ref="banner:desync">{t(mode, "Your game disagrees with the room's. Reload the page to rejoin from the log.", 'Your game is out of step with the room. Please reload to resync.')}</p>}
+      {spectator}{asks}{main}{hostBar}
+      <Btn dataRef="button:leave-room" onClick={onLeave}>Leave room</Btn>
+    </div>
+  );
+}
