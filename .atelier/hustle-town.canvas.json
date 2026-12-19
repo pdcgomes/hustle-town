@@ -86,10 +86,10 @@
     }
   ],
   "now": {
-    "doing": "M3 built; waiting to deploy",
-    "detail": "Online play is complete and tested locally, including 6 players with the host dropping mid-game. Next is putting it on hustle-rooms and a real game with friends.",
-    "waiting": "Cloudflare API token; review art batch 1; play the greybox; the innuendo dial; Gemini key.",
-    "next": "Deploy and play; then art batch 2 after your review, and the pixel-art UI."
+    "doing": "Pixel board and location window",
+    "detail": "Art: tighter organic board, the centre location window and a burger-bunker visit mockup. Client: the board becomes the real main screen, scaling cleanly up to 4K.",
+    "waiting": "Cloudflare API token (deploy); play the greybox; the innuendo dial; Gemini key or Retro Diffusion balance (final paint).",
+    "next": "Review the board and the visit mockup in the playable build; then the other 13 locations' vignettes and keepers."
   },
   "needsYou": [
     {
@@ -496,9 +496,13 @@
           "name": "Production",
           "items": [
             {
+              "title": "Pixel board as the real main screen (scaled to any screen size, tokens walk the path, tap a building to open its window)",
+              "state": "doing"
+            },
+            {
               "title": "Locations and characters",
               "state": "doing",
-              "note": "art reset: one fixed camera and perspective rules, greybox layouts we control, generator renders the detail. PixelLab test running (free credits); Retro Diffusion and Gemini prepared"
+              "note": "direction set: organic ring board, locations open in a centre window. Now: tightened board, the window design and a burger-bunker visit mockup"
             },
             {
               "title": "Music and sound effects",
@@ -914,6 +918,11 @@
     {
       "at": "2026-12-19T16:30:00+00:00",
       "text": "Director on art batch 1: nice direction, but consistency and perspective problems; wants a cleaner approach via an external generator. Art reset started: camera/perspective rules, locked greybox layouts, PixelLab test",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T18:00:00+00:00",
+      "text": "Director: organic board-map ring is the board; locations open as a window in the centre of the board (reference: the genre classic). Art for the window and burger-bunker visit, and the client board screen, started",
       "who": "Co-Producer"
     }
   ]
