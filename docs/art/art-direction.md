@@ -256,3 +256,18 @@ Expect 30–50% savings on sets and props. Characters stay hand-finished.
 7. Finish by hand: gags, faces, and any leftover fake text.
 
 The board took 0 hand pixels; all cleanup was scripted.
+
+## Board ring (2026-12-19)
+Decision: the board is the genre's classic ring (layout B). Two projections of the same ring are up for the Director: `art/sheets/board-ring@3x.png` (singles: `art/reset/board-b2-staged@3x.png`, `board-q-staged@3x.png`). Both use the same plots, road loop, 14 stops (`board-{b2,q}-stops.json`), 6 tokens, HUD and plaza panel ("WEEK 3 OF 16"). Scripted only (`tools/art/board_ring.py`, `board_ring_q.py`): 0 generator credits.
+
+- **B2, front elevation (board B refined).** Each building has its own silhouette, roofline, window pattern and signature prop, with at least one batch-1 gag (list below). The side buildings stand on kerbed lots that run to the side road, with a cast shadow and hedges.
+  - Module changes: facade width may vary inside the 48 px plot (26–44 px).
+  - A building's one sign may sit on a top band (Megamart, the Bank entablature) or over the roof edge (Hovels).
+  - Gag text on props is allowed (Sign 5, at most 6 characters: 25 HRS, -99%, 0.01%, FREE, TOILET, LIVE).
+- **Q, board map (3/4 top-down).** One high camera for the whole board. Every building is a box facing south: its roof at full plan depth plus a squashed facade sliver (15 px ground storey with sign band and door, 6 px per upper storey). There are no side walls and no vanishing point.
+  - Geometry: `QMOD`, `QSHAPE`, `q_box`, `layout_q` in `blockout.py`; greybox `board-q-grey.png`, `board-q-guides@3x.png`.
+  - Props use the same angle (a top plus a front sliver; round things are ellipses). Signs stay frontal. Shadows fall 3 px down-right.
+  - Roofs carry the gags: the helmet burger, the dumbbell in the sag, the rain cloud, the tarp with bricks, facing satellite dishes, the rooftop pool.
+- **Gags per building:** CEO card, heart boxers on the line and Mum waiting up (home); helmet burger and sandbags; 25 HRS and the runaway trolley; three balls and a $ guitar; -99% and the chart crashing into a bin; 0.01% and a frowning coin; POLYTECH* and the fallen clock hands; Gig-O-Matic's rain cloud and its one-star rating; the FREE sofa and the dishes; TOILET; PIVOT vane and a wheel-less fixie; SW0LE plate and the sagging roof; the rope to nowhere and Brad; LIVE and the ring light.
+  - Town-wide: the fallen W, BUS NEVER, the cat, the RENT water tower, and the moon TO LET (B2 only; Q has no sky).
+- **Trade-off.** B2 reads as a street of shopfronts: signs are big and the board looks the same as the room camera's frontal language. Q reads as one place: roofs fill the ring, every building sits on its plot and shares one light and one angle, at the cost of shorter facades (signs stay legible, upper floors are one window row). Mild mode: only the laundry needs a swap (socks) on either board.

@@ -8,6 +8,7 @@ so a generator only renders surface and detail on top of them.
   python3 tools/art/blockout.py            # everything into art/reset/
   python3 tools/art/blockout.py board      # board layouts A/B/C (+ colour block for the chosen one)
   python3 tools/art/blockout.py room       # burger-bunker room camera blockout
+  python3 tools/art/blockout.py q          # board layout Q (ring in the board-map 3/4 projection)
 
 Outputs per subject (art/reset/):
   <name>-grey.png         native 384x216 greybox, no text (generator init image)
@@ -597,11 +598,11 @@ def board_guides(img: Image.Image, L, stops) -> Image.Image:
             q = order[i + 1]
             if L["key"] in ("a", "c") and i == 6:
                 path += [c[1], c[2]]
-            if L["key"] == "b" and i == 4:
+            if L["key"] in ("b", "q") and i == 4:
                 path += [c[1]]
-            if L["key"] == "b" and i == 6:
+            if L["key"] in ("b", "q") and i == 6:
                 path += [c[2]]
-            if L["key"] == "b" and i == 11:
+            if L["key"] in ("b", "q") and i == 11:
                 path += [c[3]]
     path += [c[3], c[0]] if L["key"] in ("a", "c") else [c[0]]
     path.append(order[0])
@@ -618,12 +619,120 @@ def board_guides(img: Image.Image, L, stops) -> Image.Image:
     x0, y0, x1, y1 = L["panel"]
     label = {"a": ["PLAN / DIALOGUE BAND", "WEEK  HOURS  TURN  PLAN CHIPS"],
              "b": ["PLAZA PANEL", "WEEK  TIMER  TURN ORDER", "HEADLINE  CHIP SAYS"],
+             "q": ["PLAZA PANEL", "WEEK  TIMER  TURN ORDER", "HEADLINE  CHIP SAYS", "",
+                   "ROOF = TOP VALUE, FACADE SLIVER = FRONT VALUE", "ALL BUILDINGS FACE SOUTH, ONE ANGLE"],
              "c": ["PLAN", "PANEL", "", "WEEK", "HOURS", "TURN", "STEPS"]}[L["key"]]
     for i, s in enumerate(label):
         text(t, s, x0 + 5, y0 + 5 + 8 * i, P("gold6") + (255,), "F5", (0, 0, 0, 255))
     tb = t.resize((W * k, H * k), Image.NEAREST)
     big.paste(tb, (0, 0), tb)
     return big
+
+
+# ======================================================================= BOARD MAP (3/4, layout Q)
+# Projection: "board map". Plan ground (roads, pavements, plaza, grass) exactly as layout B, drawn 1:1.
+# Every building is an axis-aligned box seen from one fixed high camera: the roof shows at full plan
+# depth, the south facade below it is squashed to a sliver, and nothing else shows (no side walls, no
+# vanishing point). Every building faces south at the same angle, whatever side of the ring it is on.
+# A building's screen box is: roof y [g-face-depth, g-face), facade y [g-face, g), ground line g.
+QMOD = {"ground": 15, "storey": 6, "sign_h": 7, "door": (5, 7), "win": (4, 4), "eave": 1,
+        "shadow": 3}   # cast shadow: 3 px down-right on the ground, one step darker, solid
+# id -> (left inset in the 48 px plot, facade width, storeys, roof depth, roof form). Faces <= 44 px.
+QSHAPE = {
+    "moms-basement":        (6, 36, 2, 22, "gable"),
+    "burger-bunker":        (3, 42, 1, 24, "slab"),
+    "megamart":             (2, 44, 2, 24, "flat"),
+    "pawn-and-prosper":     (6, 34, 3, 18, "parapet"),
+    "crypto-kiosk":         (11, 26, 1, 14, "awning"),
+    "bank-of-mild-regret":  (4, 40, 2, 22, "temple"),
+    "polytechnic":          (2, 44, 2, 20, "hip"),
+    "gig-o-matic-hq":       (3, 42, 2, 22, "glass"),
+    "the-blocks":           (5, 38, 3, 18, "flat"),
+    "rent-a-hovel":         (4, 30, 1, 20, "lean"),
+    "kombucha-loft":        (2, 44, 2, 24, "sawtooth"),
+    "swole-gym":            (3, 42, 2, 22, "sag"),
+    "club-velvet-hangover": (4, 40, 2, 22, "flat"),
+    "content-house":        (4, 40, 2, 22, "flat"),
+}
+
+
+def q_face(storeys: int) -> int:
+    return QMOD["ground"] + QMOD["storey"] * (storeys - 1)
+
+
+def q_box(bid: str, x: int, g: int) -> dict:
+    """Screen geometry of one board-map building in plot x with ground line g."""
+    inset, w, st, depth, roof = QSHAPE[bid]
+    x0 = x + inset
+    face = q_face(st)
+    return {"x0": x0, "x1": x0 + w - 1, "g": g, "face_top": g - face, "roof_top": g - face - depth,
+            "storeys": st, "depth": depth, "roof": roof, "door_x": x0 + w // 2}
+
+
+def layout_q():
+    """Q: the ring of layout B (same plots, roads, stops, plaza panel) in the board-map projection."""
+    L = layout_b()
+    L.update(key="q", title="Q  RING, BOARD-MAP 3/4")
+    return L
+
+
+def render_q(mode="grey", label=False, ui=True, tokens=6):
+    """Greybox of layout Q: ground in plan, roofs (top value), facade slivers (front value), cast shadows."""
+    L = layout_q()
+    img = Image.new("RGB", (W, H), G(64))
+    d = ImageDraw.Draw(img)
+    col = (lambda g_, c: G(g_)) if mode == "grey" else (lambda g_, c: P(c))
+    d.rectangle([0, HUD_H, W - 1, H - 1], fill=col(64, "green0"))
+    d.rectangle([70, 76, 313, 199], fill=col(100, "ink3"))
+    for name, (y0, y1) in L["roads"].items():
+        d.rectangle([L["side"][0][0], y0 - 4, L["side"][1][1], y0 - 1], fill=col(124, "ink4"))
+        d.rectangle([L["side"][0][0], y0, L["side"][1][1], y1], fill=col(78, "ink2"))
+    for (x0, x1) in L["side"]:
+        d.rectangle([x0, L["roads"]["top"][0], x1, L["roads"]["bottom"][1]], fill=col(78, "ink2"))
+        px0 = x0 - 4 if x0 < W // 2 else x1 + 1
+        d.rectangle([px0, 76, px0 + 3, 199], fill=col(124, "ink4"))
+    stops = []
+    for ring, (x, g, side) in enumerate(L["slots"]):
+        bid, *_r, sgn, name = BUILDINGS[ring]
+        b = q_box(bid, x, g)
+        if side in ("left", "right"):   # forecourt: paved lot from the facade to the side road
+            fx0, fx1 = (b["x0"] - 3, 57) if side == "left" else (326, b["x1"] + 3)
+            d.rectangle([fx0, g, fx1, g + 7], fill=col(124, "ink4"))
+        sh = QMOD["shadow"]
+        d.rectangle([b["x0"] + sh, b["roof_top"] + sh, b["x1"] + sh, g - 1 + sh], fill=col(40, "ink1"))
+        d.rectangle([b["x0"] - 1, b["roof_top"] - 1, b["x1"] + 1, g - 1], fill=G(16) if mode == "grey" else P("ink0"))
+        d.rectangle([b["x0"], b["roof_top"], b["x1"], b["face_top"] - 1], fill=col(196, "stone2"))
+        d.rectangle([b["x0"], b["face_top"], b["x1"], g - 1], fill=col(150, "stone1"))
+        d.line([(b["x0"], b["face_top"]), (b["x1"], b["face_top"])], fill=G(16) if mode == "grey" else P("ink0"))
+        sy = g - QMOD["door"][1] - QMOD["sign_h"] - 1   # sign band sits on the door; storeys stack above
+        sw = min(b["x1"] - b["x0"] - 3, fonts.text_width(name, "F5", 1) + 4)
+        d.rectangle([b["door_x"] - sw // 2, sy + 1, b["door_x"] - sw // 2 + sw - 1, sy + QMOD["sign_h"]],
+                    fill=col(222, sgn[0]))
+        if label:
+            text_c(img, name, b["door_x"], sy + 2, col(20, sgn[1]), "F5", None)
+        dw, dh = QMOD["door"]
+        d.rectangle([b["door_x"] - dw // 2, g - dh, b["door_x"] - dw // 2 + dw - 1, g - 1], fill=col(40, "gold1"))
+        ww, wh = QMOD["win"]
+        for k in range(b["storeys"] - 1):   # one window row per upper storey, above the sign band
+            wy = b["face_top"] + QMOD["eave"] + 1 + QMOD["storey"] * k
+            for wx in range(b["x0"] + 3, b["x1"] - ww, 8):
+                d.rectangle([wx, wy, wx + ww - 1, wy + wh - 1], fill=col(66, "gold6"))
+        if side in ("top", "bottom"):
+            sx, sy_ = b["door_x"], L["stop_y"][side]
+        else:
+            sx = (L["side"][0][0] + L["side"][0][1]) // 2 if side == "left" else (L["side"][1][0] + L["side"][1][1]) // 2
+            sy_ = g + 2
+        stops.append({"ring": ring, "id": bid, "x": sx, "y": sy_})
+    if not ui:
+        return img, stops, L
+    for s in stops:
+        plate(img, s["x"], s["y"], mode)
+    hud(img, mode)
+    panel(img, L["panel"], mode)
+    for k, r in enumerate([0, 3, 3, 9, 12, 6][:tokens]):
+        s = stops[r]
+        token(img, s["x"] - 3 + 6 * (k == 2), s["y"] + 1, TOKENS[k], mode, k)
+    return img, stops, L
 
 
 def main(which=("board", "room")):
@@ -648,6 +757,16 @@ def main(which=("board", "room")):
         room_colour(g).save(OUT / "bunker-colour.png")
         guides_room(g, "burger bunker").save(OUT / "bunker-guides@3x.png")
         print("room ok")
+    if "q" in which or "board" in which:
+        g, stops, L = render_q("grey")
+        g.save(OUT / "board-q-grey.png")
+        gl, _, _ = render_q("grey", label=True)
+        board_guides(gl, L, stops).save(OUT / "board-q-guides@3x.png")
+        render_q("colour", ui=False)[0].save(OUT / "board-q-init-colour.png")
+        (OUT / "board-q-stops.json").write_text(json.dumps(
+            {"note": "Layout Q (board map 3/4) stops in clockwise ring order; x,y = token foot point.",
+             "stops": stops, "corners": [{"x": x, "y": y} for x, y in L["corners"]]}, indent=1) + "\n")
+        print("board q ok")
 
 
 if __name__ == "__main__":
