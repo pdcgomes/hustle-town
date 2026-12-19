@@ -86,10 +86,10 @@
     }
   ],
   "now": {
-    "doing": "M3 online play and M4 art, in parallel",
-    "detail": "Online: rooms, lobby, join by code or link, reconnect, week timer, tested locally against a simulated bad network. Art: town map and the first three rooms in final pixel art.",
-    "waiting": "Play the greybox; the innuendo dial; Gemini key; Retro Diffusion balance.",
-    "next": "Review art batch 1 with you; then host migration, deals and chat online (M3 P3)."
+    "doing": "Waiting on your art review; M3 P3 next",
+    "detail": "Online play works locally end to end: rooms, codes and links, lobby, bots, take-over, week timer, reconnect. Art batch 1 is ready for review.",
+    "waiting": "Review art batch 1; play the greybox; the innuendo dial; Gemini key; Retro Diffusion balance; a Cloudflare API token when we first deploy.",
+    "next": "M3 P3 (host leaves mid-game, deals and chat online), then a first deploy to hustle-rooms for a real game with friends."
   },
   "needsYou": [
     {
@@ -461,13 +461,13 @@
           "items": [
             {
               "title": "Durable Object room, lobby, codes and links",
-              "state": "doing",
-              "note": "P0–P2: transport + sequencer, simulated-network chaos tests, local Worker room, lobby, codes/links, timer. No deploy until the Cloudflare account is picked"
+              "state": "done",
+              "note": "P0–P2 built and tested locally (net 34 + server 9 tests, incl. host drop, reconnect, room eviction). Not deployed yet"
             },
             {
               "title": "Simultaneous weeks, reconnect, host migration",
               "state": "todo",
-              "note": "reconnect in P2; host migration in P3"
+              "note": "reconnect done; P3 next: host migration, deals and chat online, spectators; P4: snapshots, re-host, rate limits"
             }
           ]
         }
@@ -887,6 +887,11 @@
     {
       "at": "2026-12-19T14:30:00+00:00",
       "text": "Art batch 1 done: town board with all 14 buildings, the basement, burger bunker and club at final finish, spicy/mild sign swaps, 110 palette checks passing. 3 PixelLab images, $0. Waiting on Director review",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-19T15:10:00+00:00",
+      "text": "M3 P0–P2 done: transport and sequencer, simulated bad-network tests, Cloudflare Worker room (codes, links, lobby, timer, reconnect), Online screen. All 247 tests pass; hot-seat checked in a browser. Not deployed",
       "who": "Co-Producer"
     }
   ]
