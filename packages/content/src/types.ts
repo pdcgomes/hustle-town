@@ -85,6 +85,8 @@ export interface InteractionDef {
 export interface BarkDef { trigger: string; lines: Txt[]; weight?: number }
 export interface HeadStart { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number }
 export interface Config {
+  /** Location id of the central job centre: `apply-job` for any job is also valid here (and still at the job's own workplace). */
+  jobCentre: string;
   hoursPerWeek: number; hoursPerStep: number; startCash: number; startVibes: number; maxWeeks: number;
   burnoutThreshold: number; burnoutHoursPct: number; goalOffer: number; goalKeep: number;
   savingsInterestBp: number; assetFeePct: number; personalEventPct: number;

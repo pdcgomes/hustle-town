@@ -44,8 +44,9 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
   const add = (s: PlanStep) => { const k = JSON.stringify(s); if (!seen.has(k)) { seen.add(k); out.push(s); } };
   // mischief has its own picker (`mischief`): an interact step works from anywhere, the engine adds the trip
   const plain = (s: PlanStep) => s.do !== 'interact' && !(s.do === 'action' && (s.action === 'deposit' || s.action === 'withdraw'));
-  for (const s of legalSteps(state, who, at, used)) if (plain(s)) add(s);
-  for (const s of legalSteps(rich, who, at, used)) if (plain(s)) add(s);
+  const board = (s: PlanStep) => s.do === 'action' && s.action === 'apply-job' && s.at !== undefined; // job-centre applications live on the Job board, not in the menu
+  for (const s of legalSteps(state, who, at, used)) if (plain(s) && !board(s)) add(s);
+  for (const s of legalSteps(rich, who, at, used)) if (plain(s) && !board(s)) add(s);
 
   const loc = IX.loc.get(at);
   const me = state.players.find((p) => p.id === who)!;

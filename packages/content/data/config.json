@@ -1,5 +1,6 @@
 {
  "hoursPerWeek": 60,
+ "jobCentre": "gig-o-matic-hq",
  "hoursPerStep": 2,
  "startCash": 200,
  "startVibes": 60,

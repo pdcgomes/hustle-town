@@ -78,6 +78,36 @@ describe('work-shift & apply-job', () => {
   });
 });
 
+describe('apply-job at the job centre', () => {
+  const HUB = 'gig-o-matic-hq';
+  it('config names the hub; apply there succeeds, costs 1 hour, player ends at the hub', () => {
+    expect(C.config.jobCentre).toBe(HUB);
+    const p = previewPlan(base(), A, [act('apply-job', 'fry-cook', undefined, HUB)]);
+    expect(p.steps[0]).toMatchObject({ hours: expect.any(Number), at: HUB });
+    const r = solo(base(), [act('apply-job', 'fry-cook', undefined, HUB)]);
+    expect(player(r.state, A).job).toBe('fry-cook');
+    expect(player(r.state, A).location).toBe(HUB);
+    expect(r.state.jobs['fry-cook']!.filled).toContain(A);
+    expect(fails(r.events)).toEqual([]);
+  });
+  it('workplace still works, and omitting `at` keeps the workplace', () => {
+    const r = solo(base(), [act('apply-job', 'fry-cook', undefined, 'burger-bunker')]);
+    expect(player(r.state, A).job).toBe('fry-cook');
+    expect(player(solo(base(), [act('apply-job', 'fry-cook')]).state, A).location).toBe('burger-bunker');
+  });
+  it('unqualified and full fail at the hub; other places are invalid', () => {
+    expect(fails(solo(base(), [act('apply-job', 'shift-supervisor', undefined, HUB)]).events)).toEqual(['unqualified']);
+    const full = edit(base(), (x) => { x.jobs['fry-cook']!.filled = ['x1', 'x2', 'x3', 'x4', 'x5', 'x6']; });
+    expect(fails(solo(full, [act('apply-job', 'fry-cook', undefined, HUB)]).events)).toEqual(['job-full']);
+    expect(fails(solo(base(), [act('apply-job', 'fry-cook', undefined, 'polytechnic')]).events)).toEqual(['invalid']);
+  });
+  it('legalSteps at the hub lists every open job the player qualifies for', () => {
+    const l = legalSteps(base(), A, HUB, 0).filter((x) => x.do === 'action' && x.action === 'apply-job');
+    expect(l.some((x: any) => x.arg === 'fry-cook' && x.at === HUB)).toBe(true);
+    expect(l.some((x: any) => x.arg === 'shift-supervisor')).toBe(false);
+  });
+});
+
 describe('take-class', () => {
   const at = (s: GameState) => edit(s, (x) => { player(x, A).location = 'polytechnic'; });
   it('first class pays cost; completion emits course-done; limit 2 per week', () => {

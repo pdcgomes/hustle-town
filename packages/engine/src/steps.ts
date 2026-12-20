@@ -77,9 +77,12 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
     }
     case 'apply-job': {
       const job = arg ? ix.job.get(arg) : undefined;
-      if (!job || p.job === job.id || !atOk(job.location)) return INVALID;
+      if (!job || p.job === job.id) return INVALID;
+      // valid at the job's own workplace or at the job centre; no `at` keeps the workplace
+      const hub = ix.loc.has(ctx.c.config.jobCentre) ? ctx.c.config.jobCentre : undefined;
+      if (!(step.at === undefined || step.at === job.location || step.at === hub)) return INVALID;
       return {
-        loc: job.location, work: 1, act: { action: 'apply-job', arg: job.id },
+        loc: step.at ?? job.location, work: 1, act: { action: 'apply-job', arg: job.id },
         unq: !holdsAll(ix, s, p, job.requires),
         full: (s.jobs[job.id]?.filled.length ?? 0) >= job.openings,
         run(_r, hour) {

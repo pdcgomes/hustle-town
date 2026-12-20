@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3.4 — locked candidate
+# Contract: Engine API — v0.3.5 — locked candidate
+
+> **v0.3.5 (rule, `docs/decisions.md` 2026-12-20):** `apply-job` is valid at the job's own location **or** at the job centre (`config.jobCentre`, a location id: `gig-o-matic-hq`). `at` selects the place; omitted keeps the job's location (existing plans unchanged). Same 1 hour, qualification and opening checks; the player ends at the chosen place. `legalSteps` at the job centre also lists every other job as `{do:'action', action:'apply-job', at, arg}`. `config.jobCentre` is the one non-integer config key besides `headStart`. Changelog: v0.3.5 added the job centre.
 
 > **v0.3.4 (rule, `docs/decisions.md` 2026-12-19):** sabotage is capped at **one per target per week per actor** (blocked attempts count). A second sabotage step against the same target that week fails with `limit`; other targets stay open. Tracked in `PlayerState.used` under the reserved key `@hit:<target>` (cleared at week start like the rest of `used`). Changelog: v0.3.4 added the per-target cap.
 
@@ -104,7 +106,7 @@ type PlanStep =
 | Action | Where | Hours | arg / qty | Limit / week | Rule |
 |---|---|---|---|---|---|
 | `work-shift` | your job's location | `shiftHours` | – | – | Needs a job. Pay `wage × shiftHours`, + `pct(pay, Σ wagePct)`; + `xpPerShift`, `vibesPerShift` |
-| `apply-job` | the job's location | 1 | job | – | `requires` met, a free opening, not already in it. Frees your old slot |
+| `apply-job` | the job's location, or the job centre (`config.jobCentre`) when `at` names it | 1 | job | – | `requires` met, a free opening, not already in it. Frees your old slot |
 | `take-class` | the course's location | `classHours` | course | `limitPerWeek` ?? 2 | `requires` met, not complete. First class pays `cost`, unless a free class credit pays it (`freeClasses − 1`, event `free-class-used`; a credit is spent only on a first class with `cost > 0`; hours still apply) |
 | `buy-item` | where it's sold | 0 | item | – | `cash ≥ price`; not already held. Consumables apply now |
 | `sell-item` | `pawn` | 0 | item | – | Held; + `resale` |

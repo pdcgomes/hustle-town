@@ -9,6 +9,7 @@ import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Sto
 import { COL, PixelText, canvasOk, useScale } from './Pix';
 import { PButton, rectStyle } from './Scene';
 import { Token } from './Token';
+import { JobBoard } from './JobBoard';
 import { prefersReducedMotion } from './hooks';
 import { pagesFor } from './bubble';
 import { fitText, textWidth } from './pixfont';
@@ -140,6 +141,13 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const [talk, setTalk] = useState(0);
   const title = fitText(name, W.title.w - 8 - (keeper ? textWidth(keeper, 'F5') + 6 : 0));
   const kname = keeper.replace(/^Sergeant\b/i, 'Sgt.');
+  // the job centre: a list of every job, opened from a menu row
+  const hub = stop.id === cfg.jobCentre;
+  const [board, setBoard] = useState(false);
+  useEffect(() => { setBoard(false); }, [stop.id]);
+  const showBoard = hub && board;
+  const recruiter = useMemo(() => (showBoard ? bark('job-board', state, `${me.id}:${stop.id}`, mode) ?? '' : ''), [showBoard, state, me.id, stop.id, mode]);
+  const applyAt = (jobId: string) => { add({ do: 'action', action: 'apply-job', at: stop.id, arg: jobId }); setBoard(false); };
 
   return (
     <div className="bwin" data-ref={`window:location ${stop.id}`} role="dialog" aria-label={name} style={abs(W, s)} onClick={(e) => e.stopPropagation()}>
@@ -151,8 +159,12 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
         </div>
         <Vignette stop={stop} rect={W.vignette} />
         <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}:${talk}`} rect={W.portrait} />
-        <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />
-        <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
+        {!showBoard && <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />}
+        {showBoard && <>
+          <JobBoard state={state} me={me} hub={stop.id} rect={{ x: W.x + 4, y: W.vignette.y, w: W.w - 8, h: 56 }} onApply={applyAt} />
+          <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 4) * s, top: 135 * s, width: 112 * s, height: 28 * s, fontSize: 7 * s, lineHeight: `${9 * s}px` }}>{recruiter}</div>
+        </>}
+        {!showBoard && <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
           {menu.go && (
             <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={{ height: 10 * s }}>
               <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
@@ -161,15 +173,20 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
               <span className="meta" style={{ paddingRight: 2 * s }}><b className="mc hrs">{menu.go.hours}h</b>{menu.go.fail ? <b className="mc bad">{whyText(menu.go.fail)}</b> : null}</span>
             </div>
           )}
+          {hub && !closed && (
+            <div className="mrow" data-ref="option:job-board" style={{ height: 10 * s }}>
+              <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={{ paddingLeft: 7 * s }}><span className="lab">{'Job board'}</span></button>
+            </div>
+          )}
           {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} names={names} onAdd={add} />)}
           {!menu.cands.length && !menu.go && <div className="mrow" style={{ height: 10 * s }}><span className="lab muted" data-ref="line:nothing-here" style={{ paddingLeft: 7 * s }}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
           <div className="mrow" data-ref="option:mischief" style={{ height: 10 * s }}>
             <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={{ paddingLeft: 7 * s }}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
           </div>
-        </div>
-        <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={onClose}
+        </div>}
+        <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={showBoard ? () => setBoard(false) : onClose}
           style={{ ...abs(W.done, s), ['--up' as string]: `url(${winArt('done')})`, ['--down' as string]: `url(${winArt('done-down')})` }}>
-          <PixelText text="DONE" color={COL.gold8} style={{ marginTop: -1 * s }} />
+          <PixelText text={showBoard ? 'BACK' : 'DONE'} color={COL.gold8} style={{ marginTop: -1 * s }} />
         </button>
       </div>
     </div>

@@ -1,8 +1,8 @@
 import { content as bundled } from '@hustle/content';
-import type { Content } from '@hustle/content';
+import type { Condition, Content } from '@hustle/content';
 import { botGoals, botPlan } from './bots';
 import { canonical, clone, hashOf } from './canon';
-import { holdsAll, netWorth, priority, progress } from './core';
+import { holds, holdsAll, netWorth, priority, progress } from './core';
 import type { Ctx } from './effects';
 import { emit } from './effects';
 import { ixOf, type Ix } from './ix';
@@ -51,7 +51,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (opts.mode !== 'simultaneous' && opts.mode !== 'sequential') throw new Error('bad mode');
   if (opts.players.length < 1 || opts.players.length > 6) throw new Error('1–6 players');
   const config = { ...c.config, ...(opts.config ?? {}) };
-  for (const [k, v] of Object.entries(config)) if (k !== 'headStart' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [k, v] of Object.entries(config)) if (k !== 'headStart' && k !== 'jobCentre' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
   for (const [d, grant] of Object.entries(config.headStart ?? {})) {
     if (!['1', '2', '3'].includes(d) || !isObj(grant) || Object.entries(grant).some(([k, v]) => !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0)) throw new Error(`config.headStart.${d} is not a valid grant`);
   }
@@ -289,6 +289,13 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
   return { valid: true, steps, hoursUsed: clock, hoursLeft: me.hours - clock, cashAfter: me.stats.cash, gigPay: 'base' };
 }
 
+/** Does player `p` meet one condition right now (for requirement ticks in the UI)? */
+export function meets(state: GameState, p: string, cond: Condition, c: Content = bundled): boolean {
+  const me = state.players.find((q) => q.id === p);
+  if (!me) throw new Error(`unknown player ${p}`);
+  return holds(ixOf(c), state, me, cond);
+}
+
 /** Steps that would succeed for p standing at `at` with `hourUsed` hours spent (state as it is now). */
 export function legalSteps(state: GameState, p: string, at: Id, hourUsed: number, c: Content = bundled): PlanStep[] {
   const ix = ixOf(c);
@@ -305,6 +312,7 @@ export function legalSteps(state: GameState, p: string, at: Id, hourUsed: number
   if (loc) {
     if (me.job && ix.job.get(me.job)?.location === at) act('work-shift');
     for (const j of loc.jobs ?? []) act('apply-job', j);
+    if (at === c.config.jobCentre) for (const j of c.jobs) if (j.location !== at) cands.push({ do: 'action', action: 'apply-job', at, arg: j.id });
     for (const k of loc.courses ?? []) act('take-class', k);
     for (const i of loc.shop ?? []) act('buy-item', i);
     if (loc.services?.includes('pawn')) for (const i of me.items) act('sell-item', i.id);

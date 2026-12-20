@@ -1884,26 +1884,26 @@
   }
  ],
  "hashes": [
-  "73c05e17d414e745",
-  "0186d281509c97bc",
-  "a2f1537aa9186dab",
-  "95605e527b7c5bac",
-  "5257c69fcf8f5a6f",
-  "a0f92c12730d9789",
-  "7f569b8ed6eae3d7",
-  "58ecf4cb31b65021",
-  "0ac3a5e66c29c7c5",
-  "318bfcfb1a8ccdb5",
-  "0b54a1b13f207fd6",
-  "d4f2c33f79b2e6bb",
-  "71547d87febd132a",
-  "ec68c7c5e5873980",
-  "a2a7d0824bee085c",
-  "f0d026b09672f4db"
+  "b15fb0e7fb423947",
+  "e1c004de753670b2",
+  "e06e57fc2c4b4bb1",
+  "c0cbd40ac6dba3e4",
+  "8f507384972b9725",
+  "cd1c746d848f5aa9",
+  "6f3690861f1773a1",
+  "10424a4dd11ce7d9",
+  "51b96201fa026017",
+  "eca05d2ce6ad1cbd",
+  "3d77142115126260",
+  "33a2e9039c1c0ba3",
+  "44924931acff6c0a",
+  "a604b9a41eaefb1e",
+  "93b08ca1075143ec",
+  "d3be470eab3c15d3"
  ],
  "winners": [
   "ann-id1"
  ],
- "finalHash": "f0d026b09672f4db",
+ "finalHash": "d3be470eab3c15d3",
  "weeks": 16
 }

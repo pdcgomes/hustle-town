@@ -17,7 +17,7 @@ const QUALIFIERS: Record<string, string[]> = {
   'asset-moved': ['moon', 'crash'], interacted: ['landed', 'blocked'], 'deal-answered': ['accepted', 'declined'],
   'step-failed': ['broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'],
 };
-const CLIENT_TRIGGERS = new Set(['game-start', 'player-last']);
+const CLIENT_TRIGGERS = new Set(['game-start', 'player-last', 'job-board']);
 
 /** Freeze a whole value tree so clients handed content (event text, previews) cannot mutate it. */
 function deepFreeze<T>(x: T): T {
@@ -95,6 +95,7 @@ export function loadContent(raw: unknown): Content {
   };
   const effs = (w: string, l: Effect[]) => l.forEach((x, i) => eff(`${w}[${i}]`, x));
 
+  if (!LOC.has(c.config.jobCentre)) err('config.jobCentre', `unknown location ${c.config.jobCentre}`);
   if (c.config.goalKeep > c.config.goalOffer) err('config', 'goalKeep > goalOffer');
   if (c.config.personalEventPct > 0) { poolsDrawn.add('personal'); poolsReferenced.add('personal'); }
 

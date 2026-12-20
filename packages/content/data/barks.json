@@ -477,5 +477,29 @@
     "spicy": "Zero dollars for knowledge. That's the price my exes put on me."
    }
   ]
+ },
+ {
+  "trigger": "job-board",
+  "lines": [
+   {
+    "spicy": "Browse all you like! Everyone here is hiring, and nobody here is gentle.",
+    "mild": "Browse all you like! Everyone here is hiring, and everyone here is very busy."
+   },
+   {
+    "spicy": "Pick a position and I'll make the introductions. Firm handshakes only!",
+    "mild": "Pick a role and I'll make the introductions. Firm handshakes only!"
+   },
+   {
+    "spicy": "Greyed out means you're not quite ready. Go get qualified, then come back and rise to the occasion!",
+    "mild": "Greyed out means you're not quite ready. Go get qualified, then come back and shine!"
+   },
+   {
+    "spicy": "One screen, thirty jobs, zero shame. Swipe right on your future!",
+    "mild": "One screen, thirty jobs, zero fuss. Swipe right on your future!"
+   },
+   {
+    "spicy": "Fancy a step up? Qualify first. Nobody gets promoted here for just lying around."
+   }
+  ]
  }
 ]

@@ -52,7 +52,7 @@ function staticOf(c: Content): Static {
 }
 
 interface Task { loc: string; pri: number; steps: PlanStep[]; hours: number }
-const act = (action: string, arg?: string, qty?: number): PlanStep => ({ do: 'action', action, ...(arg ? { arg } : {}), ...(qty !== undefined ? { qty } : {}) });
+const act = (action: string, arg?: string, qty?: number, at?: string): PlanStep => ({ do: 'action', action, ...(at ? { at } : {}), ...(arg ? { arg } : {}), ...(qty !== undefined ? { qty } : {}) });
 
 /** Visit locations nearest-first (ring distance), tasks at a location by priority. */
 function sweep(ix: BIx, s: GameState, disc: number, from: string, tasks: Task[]): Task[] {
@@ -244,6 +244,14 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
     const rests = pickRests(al.rests);
     for (const r of rests) tasks.push({ loc: r.loc, pri: 7, steps: [act(r.id)], hours: r.hours });
     tasks.push(...fixed);
+    // Apply at the job centre instead of the workplace when we are already there or going there anyway (and not going to the workplace).
+    const hub = c.config.jobCentre;
+    if (applyTask && applyTask.loc !== hub && job) {
+      const going = (l: string) => tasks.some((t) => t !== applyTask && t.loc === l);
+      if ((me.location === hub || going(hub)) && me.location !== applyTask.loc && !going(applyTask.loc)) {
+        tasks[tasks.indexOf(applyTask)] = { ...applyTask, loc: hub, steps: [act('apply-job', job.id, undefined, hub)] };
+      }
+    }
     const pre = sweep(ix, s, disc, me.location, tasks.filter((t) => t.pri <= 1));
     const ordered = [...pre, ...sweep(ix, s, disc, pre.length ? pre[pre.length - 1]!.loc : me.location, tasks.filter((t) => t.pri > 1))];
     // hours

@@ -1112,16 +1112,16 @@
   }
  ],
  "hashes": [
-  "51ac7e0a0c64ab82",
-  "fc66f0c1e2fa3b1d",
-  "6c8bc1b7e5a80aeb",
-  "926e2d402b19347d",
-  "439ec8924516af63",
-  "df1ab9480ae1f7ff"
+  "5f153dbd78895a68",
+  "9df8d92cb821687d",
+  "db9a984c0d363b0b",
+  "92f39c4817603f15",
+  "4be84e95cd2372e1",
+  "823e64818e83fe77"
  ],
  "winners": [
   "bob-id1"
  ],
- "finalHash": "df1ab9480ae1f7ff",
+ "finalHash": "823e64818e83fe77",
  "weeks": 6
 }

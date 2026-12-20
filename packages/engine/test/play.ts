@@ -17,7 +17,7 @@ export function randomPlan(s: GameState, p: string, rnd: () => number, maxSteps 
   let used = 0;
   const hours = s.players.find((x) => x.id === p)!.hours;
   for (let i = 0; i < maxSteps && used < hours; i++) {
-    const cands = legalSteps(s, p, at, used, content);
+    const cands = legalSteps(s, p, at, used, content).filter((x) => !(x.do === 'action' && x.at !== undefined)); // job-centre applications are tested directly; keep the goldens' strategy stable
     if (cands.length === 0) break;
     const w = cands.map((c) => (c.do === 'go' ? 2 : c.do === 'interact' ? 1 : (WEIGHT[c.action] ?? 1.5)));
     let r = rnd() * w.reduce((a, b) => a + b, 0), k = 0;

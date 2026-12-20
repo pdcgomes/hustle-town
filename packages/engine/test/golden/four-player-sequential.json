@@ -1858,20 +1858,20 @@
   }
  ],
  "hashes": [
-  "59bef74be2eef0bd",
-  "db3eb14fdb97a3a6",
-  "1ccbae01ac44ecbd",
-  "0bb363a9cf85ae46",
-  "8650ae5e1031f4fb",
-  "baec79b256f02585",
-  "54d09f2a0425cfe9",
-  "d4433177aa94c857",
-  "dc821ed50c8cc3a4",
-  "48a70beef8b251d0"
+  "40fdaf272d7caefb",
+  "60c65b498b82bbf8",
+  "45541eaee412faad",
+  "987d6b1fb538f55c",
+  "55e74fa53f45d531",
+  "85964a677e672e4d",
+  "17e009edfa485b39",
+  "8cb7b9e594da2a07",
+  "3cea1a93a845ae2c",
+  "2b18431dcc5ed9ba"
  ],
  "winners": [
   "bob-id1"
  ],
- "finalHash": "48a70beef8b251d0",
+ "finalHash": "2b18431dcc5ed9ba",
  "weeks": 10
 }

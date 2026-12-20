@@ -243,3 +243,14 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .app:has(.boardscreen) .scrim .dialog { background: #24102f; color: #f4e9c8; border-color: #c9962c; font-family: 'Pixelify Sans', system-ui, sans-serif; --ink: #f4e9c8; --card: #3a1a55; --line: #c9962c; --paper: #24102f; }
 .app:has(.boardscreen) .scrim .dialog .btn { background: #3a1a55; color: #f4e9c8; box-shadow: none; }
 .app:has(.boardscreen) .scrim .dialog .btn.danger { background: #b8186e; }
+.jobboard { display: block; }
+.jb-head { display: flex; align-items: center; background: #2a1240; box-sizing: border-box; }
+.jb-row { all: unset; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; cursor: pointer; border-bottom: 1px solid #3a1c52; }
+.jb-row.locked { cursor: default; }
+.jb-row:not(.locked):hover { background: #3a1c52; }
+.jb-row.mine { background: #2d2412; }
+.jb-row:focus-visible { outline: 2px solid #7ae8f0; outline-offset: -2px; }
+.jb-l1 { display: flex; align-items: center; } .jb-fill { flex: 1; }
+.jb-l2 { display: flex; flex-wrap: wrap; align-items: center; }
+.jb-req { display: inline-flex; align-items: center; }
+.jb-bark { color: #FFF1D6; font-family: 'Pixelify Sans', ui-monospace, monospace; text-shadow: 0 calc(var(--s) * 1px) 0 #0B0716; overflow: hidden; pointer-events: none; }
