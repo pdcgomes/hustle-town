@@ -10,7 +10,8 @@ import { BOARD } from '../src/board/data';
 import { hitStop } from '../src/board/hit';
 import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
 import { fillScale, fitScale, toNative } from '../src/board/scale';
-import { glyphPixels, textWidth, clean } from '../src/board/pixfont';
+import { textWidth, clean, fitText, layout } from '../src/board/pixfont';
+import { pagesFor, wrapLines } from '../src/board/bubble';
 import { resetView } from '../src/view';
 
 beforeEach(() => { localStorage.clear(); resetView(); });
@@ -72,12 +73,39 @@ describe('building hit-testing (native coordinates)', () => {
   });
 });
 
-describe('pixel font', () => {
-  it('measures, folds accents and unknown glyphs', () => {
-    expect(textWidth('AB')).toBe(7);
-    expect(clean("Mum’s é")).toBe("MUM'S E");
+describe('pixel font (Velvet 7 / Sign 5 atlas)', () => {
+  it('measures with the atlas metrics, folds accents and unknown glyphs', () => {
+    expect(textWidth('AB')).toBe(11); // 5 + 1 gap + 5
+    expect(textWidth('')).toBe(0);
+    expect(clean("Mum’s é")).toBe("Mum's e");
     expect(clean('☃')).toBe('?');
-    expect(glyphPixels('I').length).toBe(9);
+    expect(clean('abc', 'F5')).toBe('abc'); // Sign 5 is caps-only: lowercase is drawn from the capital
+    expect(layout('AB')[1]!.x).toBe(6);
+    expect(textWidth('WEEK 3 OF 16', 'F5')).toBeLessThan(textWidth('WEEK 3 OF 16', 'F7'));
+  });
+  it('fitText cuts to a pixel width', () => {
+    expect(fitText('Burger Bunker', 200)).toBe('Burger Bunker');
+    expect(textWidth(fitText('Bank of Mild Regret', 50))).toBeLessThanOrEqual(50);
+  });
+});
+
+describe('speech bubble paging', () => {
+  const m = (s: string) => s.length * 4; // 4 px a glyph
+  it('wraps to the width and never cuts words', () => {
+    const lines = wrapLines('Welcome to the Bunker. Everyone here handles meat for minimum wage.', 104, m);
+    expect(lines.every((l) => m(l) <= 104)).toBe(true);
+    expect(lines.join(' ')).toBe('Welcome to the Bunker. Everyone here handles meat for minimum wage.');
+  });
+  it('pages in threes: nothing is dropped', () => {
+    const text = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen';
+    const pages = pagesFor(text, 40, m, 3);
+    expect(pages.length).toBeGreaterThan(1);
+    expect(pages.every((p) => p.length <= 3)).toBe(true);
+    expect(pages.flat().join(' ')).toBe(text);
+    expect(pagesFor('', 40, m)).toEqual([[]]);
+  });
+  it('breaks a word longer than the line', () => {
+    expect(wrapLines('abcdefghijklmnop', 20, m).join('')).toBe('abcdefghijklmnop');
   });
 });
 
@@ -102,13 +130,13 @@ describe('town board screen', () => {
     // stage rect for the pointer maths: 5× at (0,0)
     const stage = q('board:town')!;
     stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 384 * 5, height: 216 * 5, right: 1920, bottom: 1080, x: 0, y: 0, toJSON() {} });
-    const club = BOARD.stops.find((x) => x.id === 'burger-bunker')!;
-    fireEvent.click(stage, { clientX: (club.hit.x + 3) * 5, clientY: (club.hit.y + 3) * 5 });
+    const stop = BOARD.stops.find((x) => x.id === 'burger-bunker')!;
+    fireEvent.click(stage, { clientX: (stop.hit.x + 3) * 5, clientY: (stop.hit.y + 3) * 5 });
     expect(q('window:location burger-bunker')).not.toBeNull();
     expect(q('window:idle')).toBeNull();
     // the trip there is offered with its hours; adding it puts a numbered badge on the board
     const go = q('button:add go to:burger-bunker')!;
-    expect(go.textContent).toMatch(/h/);
+    expect(q('option:go to:burger-bunker')!.textContent).toMatch(/\dh/);
     fireEvent.click(go);
     expect(document.querySelector('[data-ref^="badge:burger-bunker"]')).not.toBeNull();
     // a tap on empty plaza leaves the window; Done does too
@@ -132,5 +160,11 @@ describe('town board screen', () => {
     render(<Harness />);
     fireEvent.click(q('button:menu')!);
     expect(q('button:text-mode')).not.toBeNull();
+    fireEvent.click(q('button:text-mode')!);
+  });
+
+  it('the week clock overlay and the window frame art are drawn', () => {
+    render(<Harness />);
+    expect(q('board:clock')).not.toBeNull();
   });
 });

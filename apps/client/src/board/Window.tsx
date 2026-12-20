@@ -1,38 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { content as C } from '@hustle/content';
-import { Option } from '../screens/Plan';
-import { placeMenu, GROUPS, type Cand } from '../planning';
-import { IX, cfg, locName, money, playerName, stepLabel, tx, whyText, t } from '../text';
+import { placeMenu, type Cand } from '../planning';
+import { IX, cfg, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
 import { bark } from '../story';
 import { useMode } from '../ui';
-import { BOARD, boardImage, keeperFrame, vignetteOf, type Rect, type Stop } from './data';
-import { PixelText, useScale } from './Pix';
+import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Stop } from './data';
+import { COL, PixelText, canvasOk, useScale } from './Pix';
 import { PButton, rectStyle } from './Scene';
-import { PLAYER_COLOURS, Token } from './Token';
+import { Token } from './Token';
 import { prefersReducedMotion } from './hooks';
+import { pagesFor } from './bubble';
+import { fitText, textWidth } from './pixfont';
 
-const sub = (parent: Rect, r: Rect): Rect => ({ x: r.x - parent.x, y: r.y - parent.y, w: r.w, h: r.h });
+const abs = (r: Rect, s: number) => rectStyle(r, s);
 
-/** Keeper portrait: still, talking (mouth1/mouth2) for a moment after it opens, and blinking now and then. Missing frames fall back to the still, or to an initial. */
+/** Keeper portrait: still, talking (mouth1/mouth2) for a moment after it opens or turns a page, and blinking now and then. Missing art falls back to a silhouette. */
 function Portrait({ loc, name, talkKey, rect }: { loc: string; name: string; talkKey: string; rect: Rect }) {
   const s = useScale();
   const [frame, setFrame] = useState<'portrait' | 'mouth1' | 'mouth2' | 'blink'>('portrait');
   useEffect(() => {
     if (prefersReducedMotion() || !keeperFrame(loc, 'mouth1')) { setFrame('portrait'); return; }
     let n = 0;
-    const talk = setInterval(() => { n++; setFrame(n > 14 ? 'portrait' : n % 2 ? 'mouth1' : 'mouth2'); if (n > 14) clearInterval(talk); }, 150);
+    const talk = setInterval(() => { n++; setFrame(n > 14 ? 'portrait' : n % 2 ? 'mouth1' : 'mouth2'); if (n > 14) clearInterval(talk); }, 110);
     return () => clearInterval(talk);
   }, [loc, talkKey]);
   useEffect(() => {
     if (prefersReducedMotion() || !keeperFrame(loc, 'blink')) return;
-    const b = setInterval(() => { setFrame((f) => (f === 'portrait' ? 'blink' : f)); setTimeout(() => setFrame((f) => (f === 'blink' ? 'portrait' : f)), 140); }, 3200);
-    return () => clearInterval(b);
+    let off: ReturnType<typeof setTimeout>;
+    const b = setInterval(() => { setFrame((f) => (f === 'portrait' ? 'blink' : f)); off = setTimeout(() => setFrame((f) => (f === 'blink' ? 'portrait' : f)), 120); }, 3400);
+    return () => { clearInterval(b); clearTimeout(off); };
   }, [loc]);
   const src = keeperFrame(loc, frame) ?? keeperFrame(loc, 'portrait');
   return (
-    <div className="portrait" data-ref={`portrait:${loc}`} style={rectStyle(rect, s)}>
+    <div className="portrait" data-ref={`portrait:${loc}`} style={abs(rect, s)}>
       {src ? <img src={src} alt={name} draggable={false} /> : <div className="noportrait" data-ref="portrait:placeholder"><Token index={2} x={4.5} y={10} dataRef="token:keeper" label={name} /></div>}
     </div>
   );
@@ -46,8 +47,70 @@ function Vignette({ stop, rect }: { stop: Stop; rect: Rect }) {
   // no vignette yet: a crop of the building from the board itself
   const cx = h.x + h.w / 2 - rect.w / 2, cy = h.y + h.h / 2 - rect.h / 2;
   return (
-    <div className="vignette" data-ref={`vignette:${stop.id}`} style={{ ...rectStyle(rect, s), ...(src ? {} : { backgroundImage: `url(${boardImage(BOARD, mild)})`, backgroundSize: `${BOARD.size[0] * s}px ${BOARD.size[1] * s}px`, backgroundPosition: `${-cx * s}px ${-cy * s}px` }) }}>
+    <div className="vignette" data-ref={`vignette:${stop.id}`} style={{ ...abs(rect, s), ...(src ? {} : { backgroundImage: `url(${boardImage(BOARD, mild)})`, backgroundSize: `${BOARD.size[0] * s}px ${BOARD.size[1] * s}px`, backgroundPosition: `${-cx * s}px ${-cy * s}px` }) }}>
       {src && <img src={src} alt="" draggable={false} />}
+    </div>
+  );
+}
+
+const BUBBLE_FONT = 8; // native px; the line pitch is 10
+let ctx2d: CanvasRenderingContext2D | null | undefined;
+/** Width in CSS px of a string in the bubble font. */
+function measureFor(px: number): (s: string) => number {
+  if (ctx2d === undefined) ctx2d = canvasOk() ? document.createElement('canvas').getContext('2d') : null;
+  const c = ctx2d;
+  if (!c) return (s) => s.length * px * 0.5;
+  c.font = `${px}px "Pixelify Sans", ui-monospace, monospace`;
+  return (s) => c.measureText(s).width;
+}
+
+/** The speech bubble: wrapped to the rect, three lines a page; tap for the next page (and the next line of patter after the last). */
+function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rect; stopId: string; onPage: (p: number) => void; onEnd: () => void }) {
+  const s = useScale();
+  const [page, setPage] = useState(0);
+  const [fontsTick, setTick] = useState(0);
+  useEffect(() => { void document.fonts?.ready?.then(() => setTick((n) => n + 1)); }, []);
+  useEffect(() => { setPage(0); }, [text]);
+  const px = BUBBLE_FONT * s;
+  const pages = useMemo(() => pagesFor(text, 104 * s, measureFor(px)), [text, s, px, fontsTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cur = pages[Math.min(page, pages.length - 1)] ?? [];
+  const more = page < pages.length - 1;
+  const advance = () => { if (more) { setPage(page + 1); onPage(page + 1); } else onEnd(); };
+  return (
+    <div className="bubble" data-ref={`bubble:${stopId}`} data-page={`${page + 1}/${pages.length}`} style={{ ...abs(rect, s), backgroundImage: `url(${winArt('bubble')})` }} onClick={advance}>
+      <div className="bubble-text" style={{ left: 4 * s, top: 5 * s, width: 104 * s, fontSize: px, lineHeight: `${10 * s}px` }}>
+        {cur.map((l, i) => <div key={i} className="bl">{l}</div>)}
+      </div>
+      {(more || pages.length > 1) && <i className="more" style={{ right: 4 * s, bottom: 2 * s, width: 3 * s, height: 3 * s }} aria-hidden />}
+    </div>
+  );
+}
+
+/** One menu row: label left, cost / pay / hours right (10 native px tall). */
+function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
+  const s = useScale();
+  const mode = useMode();
+  const st = c.step;
+  const [qty, setQty] = useState(st.do === 'action' ? String(st.qty ?? 1) : '1');
+  const label = stepLabel(c.qty && st.do === 'action' ? { ...st, qty: Number(qty) || 0 } : st, mode, names);
+  const go = () => {
+    if (c.qty && st.do === 'action') {
+      const n = Math.trunc(Number(qty));
+      if (!n || (st.action !== 'trade-asset' && n < 0)) return;
+      onAdd({ ...st, qty: n });
+    } else onAdd(st);
+  };
+  const ref = `option:${stepRefSafe(st)}`;
+  return (
+    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ height: 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
+      <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
+        <span className="lab">{label}</span>
+      </button>
+      {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 22 * s }} />}
+      <span className="meta" style={{ paddingRight: 2 * s }}>
+        {c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
+        {c.hours ? <b className="mc hrs">{c.hours}h</b> : null}
+      </span>
     </div>
   );
 }
@@ -57,7 +120,7 @@ export interface PlaceProps {
   setPlan: (p: PlanStep[]) => void; onClose: () => void; onSheet: (tab: 'mischief') => void;
 }
 
-/** The location window in the centre of the board: title, vignette, keeper, speech bubble and the actions here. */
+/** The location window in the centre of the board: frame, title, vignette, keeper, speech bubble, the rows you can add, Done. */
 export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, onSheet }: PlaceProps) {
   const s = useScale();
   const mode = useMode();
@@ -68,105 +131,112 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const [line, setLine] = useState(0);
   useEffect(() => { setLine(0); }, [stop.id]);
   const greetings = loc?.keeper.greeting ?? [];
-  const greet = greetings.length ? tx(greetings[(state.week + line) % greetings.length], mode) : '';
+  const greet = (greetings.length ? tx(greetings[(state.week + line) % greetings.length], mode) : '') || (loc ? tx(loc.blurb, mode) : '');
   const name = locName(stop.id, mode);
   const keeper = loc ? tx(loc.keeper.name, mode) : '';
-  const add = (c: Cand) => (st: PlanStep) => setPlan(menu.here ? [...plan, st] : [...plan, { do: 'go', to: stop.id }, st]);
-  const groups = GROUPS.filter(([g]) => g !== 'go' && g !== 'mischief');
+  const add = (st: PlanStep) => setPlan(menu.here ? [...plan, st] : [...plan, { do: 'go', to: stop.id }, st]);
   const closed = !!menu.go?.fail;
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [talk, setTalk] = useState(0);
+  const title = fitText(name, W.title.w - 8 - (keeper ? textWidth(keeper, 'F5') + 6 : 0));
+  const kname = keeper.replace(/^Sergeant\b/i, 'Sgt.');
 
   return (
-    <div className="bwin" data-ref={`window:location ${stop.id}`} role="dialog" aria-label={name} style={rectStyle(W, s)} onClick={(e) => e.stopPropagation()}>
-      <div className="bwin-title" data-ref="panel:title" style={rectStyle(sub(W, W.title), s)}>
-        <PixelText text={name} color="#ffe27a" />
-        {loc?.tagline && <span className="tag-line">{tx(loc.tagline, mode)}</span>}
-      </div>
+    <div className="bwin" data-ref={`window:location ${stop.id}`} role="dialog" aria-label={name} style={abs(W, s)} onClick={(e) => e.stopPropagation()}>
       <div style={{ position: 'absolute', left: -W.x * s, top: -W.y * s }}>
+        <img className="frame" alt="" draggable={false} src={winArt('frame')} style={abs(W, s)} />
+        <div data-ref="panel:title" style={{ ...abs(W.title, s), pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: 4 * s, top: 1 * s }}><PixelText text={title} color={COL.gold6} /></div>
+          {keeper && <div style={{ position: 'absolute', right: 4 * s, top: 3 * s }}><PixelText text={fitText(kname, 90, 'F5')} font="F5" color={COL.stone2} /></div>}
+        </div>
         <Vignette stop={stop} rect={W.vignette} />
-        <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}`} rect={W.portrait} />
-      </div>
-      <div className="bubble" data-ref={`bubble:${stop.id}`} style={rectStyle(sub(W, W.bubble), s)} onClick={() => setLine((l) => l + 1)}>
-        {keeper && <b>{keeper}: </b>}{greet || (loc ? tx(loc.blurb, mode) : '')}
-      </div>
-      <div className="bmenu" data-ref="panel:actions" style={rectStyle(sub(W, W.menu), s)}>
-        {menu.go && (
-          <div className={`opt${menu.go.fail ? ' warnrow' : ''}`} data-ref={`option:go to:${stop.id}`}>
-            <button type="button" className="btn ghost opt-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])}>
-              <span>{stepLabel(menu.go.step, mode, names)}</span>
-              <span className="small muted">{menu.go.hours}h{menu.go.fail ? ` · ${whyText(menu.go.fail).toLowerCase()}` : ''}</span>
-            </button>
-          </div>
-        )}
-        {menu.here && <p className="small muted" data-ref="line:you-are-here">{t(mode, 'You end the plan here.', 'Your plan ends here.')}</p>}
-        {!closed && groups.map(([g, title]) => {
-          const list = menu.cands.filter((c) => c.group === g);
-          if (!list.length) return null;
-          return (
-            <div key={g} className="group" data-ref={`group:${g}`}>
-              <h3>{title}</h3>
-              <ul className="opts">{list.map((c) => <Option key={c.key} c={c} names={names} onAdd={add(c)} />)}</ul>
+        <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}:${talk}`} rect={W.portrait} />
+        <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />
+        <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
+          {menu.go && (
+            <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={{ height: 10 * s }}>
+              <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
+                <span className="lab">{stepLabel(menu.go.step, mode, names)}</span>
+              </button>
+              <span className="meta" style={{ paddingRight: 2 * s }}><b className="mc hrs">{menu.go.hours}h</b>{menu.go.fail ? <b className="mc bad">{whyText(menu.go.fail)}</b> : null}</span>
             </div>
-          );
-        })}
-        {!menu.cands.length && !menu.go && <p className="small muted" data-ref="line:nothing-here">{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</p>}
-        <button type="button" className="btn ghost" data-ref="button:mischief" onClick={() => onSheet('mischief')}>{t(mode, 'Mischief…', 'Pranks…')}</button>
+          )}
+          {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} names={names} onAdd={add} />)}
+          {!menu.cands.length && !menu.go && <div className="mrow" style={{ height: 10 * s }}><span className="lab muted" data-ref="line:nothing-here" style={{ paddingLeft: 7 * s }}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
+          <div className="mrow" data-ref="option:mischief" style={{ height: 10 * s }}>
+            <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={{ paddingLeft: 7 * s }}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
+          </div>
+        </div>
+        <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={onClose}
+          style={{ ...abs(W.done, s), ['--up' as string]: `url(${winArt('done')})`, ['--down' as string]: `url(${winArt('done-down')})` }}>
+          <PixelText text="DONE" color={COL.gold8} style={{ marginTop: -1 * s }} />
+        </button>
       </div>
-      <PButton label="DONE" dataRef="button:done" rect={sub(W, W.done)} onClick={onClose} />
     </div>
   );
 }
 
-/** The centre of the board when no building is open: week, hours, turn order, headline, Chip's line, and the plan buttons. */
+const nameFit = (label: string, max: number): string => fitText(label, max);
+
+/** The centre of the board when no building is open (the art's idle panel), plus the plan buttons just below it. */
 export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPreview, previewing, submitLabel }: {
   state: GameState; me: PlayerState; pv: PlanPreview; plan: PlanStep[]; offers: number;
   onTab: (t: 'plan' | 'deals' | 'me' | 'town') => void; onSubmit: () => void; onPreview: () => void; previewing: boolean; submitLabel?: string;
 }) {
   const s = useScale();
   const mode = useMode();
-  const W = BOARD.window;
   const I = BOARD.idle;
   const order = priority(state, state.week);
   const ev = state.world.active.map((a) => IX.event.get(a.event)).find(Boolean);
   const headline = ev ? tx(ev.headline, mode) : t(mode, 'Nothing is on fire. Yet.', 'A calm week in town. So far.');
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
   const used = pv.hoursUsed, total = me.hours;
-  const R = (r: Rect | undefined, d: Rect): Rect => r ?? d;
-  const bw = 34, bh = 9, gap = 2;
-  const row = W.y + W.h - bh - 2;
-  const btn = (i: number): Rect => ({ x: W.x + 3 + i * (bw + gap), y: row, w: bw, h: bh });
+  const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
+  const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
+  const who = nameFit(`${me.name.toUpperCase()} PLANS`, I.player.w);
+  const lab = (r: Rect, w: number) => ({ left: (r.x + w) * s, top: r.y * s, width: (r.w - w) * s, height: r.h * s });
+  // plan buttons: two groups in the plaza strip under the panel, either side of the fountain
+  const by = I.y + I.h + 1;
+  const B = (x: number, w: number): Rect => ({ x, y: by, w, h: 10 });
+  const left0 = I.x + 4;
+  const right0 = I.x + I.w - 4;
   return (
-    <div className="bwin idle" data-ref="window:idle" style={rectStyle(W, s)} onClick={(e) => e.stopPropagation()}>
-      <div style={{ position: 'absolute', left: -W.x * s, top: -W.y * s }}>
-        <div className="idle-row" style={rectStyle(R(I.week, { x: W.x + 3, y: W.y + 3, w: 100, h: 8 }), s)}>
-          <PixelText text={`WEEK ${state.week} OF ${cfg.maxWeeks}`} color="#ffe27a" />
-          <PixelText text={`${me.name} PLANS`.slice(0, 22)} color={PLAYER_COLOURS[state.players.findIndex((p) => p.id === me.id) % 6]} style={{ marginLeft: 8 * s }} />
+    <>
+      <div className="bwin idle" data-ref="window:idle" style={abs(I, s)} onClick={(e) => e.stopPropagation()}>
+        <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
+          <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
+          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 0, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${cfg.maxWeeks}`} color={COL.gold6} /></div></div>
+          <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 0, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-plan" /></div></div>
+          <div style={{ position: 'absolute', left: (I.x + 4) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
+          <div className="hbar" data-ref="meter:hours" style={{ ...abs(I.hours, s), background: 'transparent', boxShadow: 'none' }}>
+            <i style={{ width: `${fill * 100}%`, background: used > total ? COL.coral3 : COL.cyan2, boxShadow: `inset 0 ${s}px 0 ${used > total ? COL.coral2 : COL.cyan4}` }} />
+          </div>
+          <div style={{ position: 'absolute', left: (I.hours.x + I.hours.w + 4) * s, top: (I.hours.y - 1) * s }}><PixelText text={`${used}/${total}`} color={COL.cyan4} dataRef="text:hours" /></div>
+          <div data-ref="list:turn-order">
+            {order.slice(0, 6).map((p, k) => {
+              const i = state.players.findIndex((q) => q.id === p.id);
+              const r = slotRect(k);
+              const me_ = p.id === me.id;
+              return (
+                <span key={p.id} className={`turn${me_ ? ' me' : ''}`} data-ref={`turn:${p.id}`} style={{ ...abs(r, s), backgroundImage: `url(${winArt(me_ ? 'turn-slot-active' : 'turn-slot')})` }}>
+                  <Token index={i} x={6.5} y={11} dataRef={`turn-token:${p.id}`} label={p.name} />
+                </span>
+              );
+            })}
+          </div>
+          <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
+          <div style={{ position: 'absolute', left: I.headline.x * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
+          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 25)}>{headline}</div>
+          <div style={{ position: 'absolute', left: I.chip.x * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
+          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 25)}>{chip}</div>
         </div>
-        <div className="idle-row" data-ref="meter:hours" style={rectStyle(R(I.hours, { x: W.x + 3, y: W.y + 14, w: 200, h: 8 }), s)}>
-          <PixelText text="HOURS" />
-          <div className="hbar" style={{ width: 120 * s, height: 5 * s, margin: `0 ${3 * s}px` }}><i className={pv.hoursLeft <= 0 ? 'full' : ''} style={{ width: `${Math.min(100, (used * 100) / Math.max(1, total))}%` }} /></div>
-          <PixelText text={`${used}/${total}`} color="#7ae8f0" />
-          <PixelText text={`CASH ${money(pv.cashAfter)}`.replace('-', '-')} color={pv.cashAfter < 0 ? '#ff8a80' : '#7ae8f0'} style={{ marginLeft: 8 * s }} />
-        </div>
-        <div className="idle-row" data-ref="list:turn-order" style={rectStyle(R(I.turn, { x: W.x + 3, y: W.y + 24, w: 200, h: 12 }), s)}>
-          <PixelText text="TURN" />
-          {order.map((p) => {
-            const i = state.players.findIndex((q) => q.id === p.id);
-            return (
-              <span key={p.id} className={`turn${p.id === me.id ? ' me' : ''}`} data-ref={`turn:${p.id}`} style={{ width: 11 * s, height: 12 * s, marginLeft: 3 * s, position: 'relative' }}>
-                <Token index={i} x={5.5} y={11} dataRef={`turn-token:${p.id}`} label={p.name} />
-              </span>
-            );
-          })}
-        </div>
-        <div className="idle-text" data-ref="line:headline" style={rectStyle(R(I.headline, { x: W.x + 3, y: W.y + 36, w: 200, h: 10 }), s)}><b>{t(mode, 'HEADLINE', 'NEWS')}</b> {headline}</div>
-        <div className="idle-text" data-ref="bark:chip" style={rectStyle(R(I.chip, { x: W.x + 3, y: W.y + 46, w: 200, h: 10 }), s)}><b>CHIP</b> {chip}</div>
-        <PButton label={`PLAN ${plan.length}`} dataRef="button:plan" rect={btn(0)} onClick={() => onTab('plan')} />
-        <PButton label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={btn(1)} onClick={() => onTab('deals')} />
-        <PButton label="ME" dataRef="button:me" rect={btn(2)} onClick={() => onTab('me')} />
-        <PButton label="TOWN" dataRef="button:town" rect={btn(3)} onClick={() => onTab('town')} />
-        <PButton label="WALK" dataRef="button:preview-walk" rect={btn(4)} on={previewing} disabled={plan.length === 0} onClick={onPreview} />
-        <PButton label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" rect={{ ...btn(5), w: bw }} onClick={onSubmit} />
       </div>
-    </div>
+      <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />
+      <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />
+      <PButton font="F5" label="ME" dataRef="button:me" rect={B(left0 + 62, 20)} onClick={() => onTab('me')} />
+      <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 83, 24)} onClick={() => onTab('town')} />
+      <PButton font="F5" label="WALK" dataRef="button:preview-walk" rect={B(right0 - 58, 24)} on={previewing} disabled={plan.length === 0} onClick={onPreview} />
+      <PButton font="F5" label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" rect={B(right0 - 33, 33)} onClick={onSubmit} />
+    </>
   );
 }

@@ -21,7 +21,18 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 3. `action` events for `work-shift` carry no job id; the story says "clocks in at <place>".
 4. Bots API: `planWeek` has no way to see the seat's partly-played week, so the client plays a bot's whole plan at its turn; no engine change was needed.
 
+## Town board (main screen, `src/board/`)
+- Planning and the week report render as the pixel-art board by default (`screens/PlanScreen.tsx` picks board vs text; MENU → "Text mode" is the accessible fallback; `src/view.ts` stores text/fill prefs). Data-driven from `art/board/board.json` (rects in native px) + `window/*`, `clock/*`, `art/keepers/<id>/`, `art/locations/<id>/vignette.png` (all inlined via `import.meta.glob`; missing assets fall back to a board crop / silhouette).
+- Native 384×216, integer nearest-neighbour fit (`scale.ts`), optional Fill screen; hit-testing in native coords (`hit.ts`); pawns walk `path.points` (`path.ts`, `hooks.ts`, reduced-motion = jump).
+- HUD/title text is Velvet 7 / Sign 5 from `art/fonts/*.{png,json}` (exported by `tools/art/export_fonts.py`; `pixfont.ts`, `Pix.tsx`). Long text (bubble, menu rows, headline, sheets) is Pixelify Sans. The bubble wraps to its rect and pages three lines at a time (tap).
+- Location window = frame art + vignette + portrait (talk/blink) + bubble + menu rows from `placeMenu` (planning.ts) + Done. Plan list, Deals, Me, Town, Mischief (and online "Table": chat, seat requests, host tools, Leave) are tabs of a big sheet; online also reaches the Table from MENU.
+- Plan buttons (PLAN/DEALS/ME/TOWN/WALK/LOCK IN) sit in the plaza strip under the idle panel: not in the art schema.
+
 ## Not done / next
-- Hand-over UI: "Let a bot finish for me" on the plan screen, per-seat hand over/take back under the scoreboard.
+- Hand-over UI: "Let a bot finish for me" lives in the plan sheet (Plan tab); per-seat hand over/take back is still under the text scoreboard.
+- Scoreboard, goal draft, setup and online lobby are still text screens (not on the board).
+- Menu rows use Pixelify Sans, not Velvet 7, so long labels ellipsise instead of wrapping.
+- No touch-specific hover handling beyond tap; no feedback-mode UI yet (data-refs are in place).
+- Bundle ≈ 1 MB (two board plates, fonts); mild plate and 16 clock frames are inlined.
 - Scoreboard is public stats only; a player's goal progress lives on their own planning screen (Me & goals tab).
 - M3 P3 online social (`screens/OnlineSocial.tsx`, `Online.tsx`): Deals tab online (state = `RoomClient.planningState()`, the room's game plus this device's own held deals; offers also show while you wait), table chat (`panel:chat`), Host tools (pause/resume, swap a seat for a bot, make host, kick, end the game after this week, each destructive step behind a confirm), spectator view (`screen:watching`, "Just watch" on the landing), ended-early scoreboard, and "Re-host this game" (`button:rehost-game`, shown when a room is gone but `hustle-town.copy.CODE.v1` holds this device's last verified week). Test: `test/online-social.test.tsx`.

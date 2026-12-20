@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { GameState } from '@hustle/engine';
 import { useMode, MenuCtx } from '../ui';
 import { setView, useView } from '../view';
-import { BOARD, boardImage, type Rect, type Stop } from './data';
+import { BOARD, boardImage, clockImage, type Rect, type Stop } from './data';
 import { hitStop } from './hit';
-import { PixelText, ScaleCtx, useScale } from './Pix';
+import { COL, PixelText, ScaleCtx, useScale } from './Pix';
+import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
 import { useStageScale, useWalkers } from './hooks';
 import { NATIVE_H, NATIVE_W, toNative } from './scale';
@@ -14,6 +15,7 @@ import type { Pt } from './path';
 export const rectStyle = (r: Rect, s: number): CSSProperties => ({ position: 'absolute', left: r.x * s, top: r.y * s, width: r.w * s, height: r.h * s });
 
 export interface HudItem { text: string; color?: string }
+export interface MenuItem { ref: string; label: string; run: () => void }
 
 export interface SceneProps {
   state: GameState;
@@ -33,6 +35,8 @@ export interface SceneProps {
   onBackground?: () => void;
   children?: ReactNode;
   onWalkEnd?: () => void;
+  /** Extra entries for the MENU popover (e.g. the room's chat and host tools online). */
+  menuItems?: MenuItem[];
 }
 
 /** The scaled stage: backdrop, board art, tokens, HUD, and whatever overlays the screen puts on top. */
@@ -83,6 +87,7 @@ export function Scene(p: SceneProps) {
       <div className="backdrop" data-ref="board:backdrop" style={{ ['--s' as string]: s }}>
         <div ref={ref} className="stage" data-ref="board:town" data-scale={s} style={{ width: NATIVE_W * s, height: NATIVE_H * s }} onClick={click} onPointerMove={move} onPointerLeave={() => setHover(null)}>
           <img className="art" data-ref="board:art" alt="" draggable={false} src={boardImage(BOARD, mild)} />
+          {BOARD.clock && clockImage(p.state.week) && <img className="art clockart" data-ref="board:clock" alt={`Week ${p.state.week}`} draggable={false} src={clockImage(p.state.week)} style={rectStyle(BOARD.clock, s)} />}
           {p.route && p.route.length > 1 && (
             <svg className="route" data-ref="board:route" viewBox={`0 0 ${NATIVE_W} ${NATIVE_H}`} shapeRendering="crispEdges">
               <polyline points={p.route.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#14081c" strokeWidth="3" strokeLinejoin="round" opacity=".5" />
@@ -107,7 +112,7 @@ export function Scene(p: SceneProps) {
             {stops.map((st) => <li key={st.id}><button type="button" data-ref={`button:building ${st.id}`} data-hit="ui" onClick={(e) => { e.stopPropagation(); p.onStop(st); }}>{st.id}</button></li>)}
           </ul>
         </div>
-        {menu && <MenuPop onClose={() => setMenu(false)} />}
+        {menu && <MenuPop onClose={() => setMenu(false)} items={p.menuItems ?? []} />}
       </div>
     </ScaleCtx.Provider>
   );
@@ -116,21 +121,24 @@ export function Scene(p: SceneProps) {
 function Hud({ hud, onMenu }: { hud: HudItem[]; onMenu: () => void }) {
   const s = useScale();
   const r = BOARD.hud;
-  const mw = 25;
+  const mw = 27, rightEdge = r.w - mw - 6;
+  // first item at the left, the rest right-aligned before the MENU button
+  const [first, ...rest] = hud;
+  let x = rightEdge;
+  const placed = [...rest].reverse().map((h) => { x -= textWidth(h.text); const at = x; x -= 8; return { h, at }; }).reverse();
   return (
-    <div className="hud" data-ref="hud" style={rectStyle(r, s)}>
-      <div className="hud-row" style={{ paddingLeft: 3 * s, gap: 6 * s, height: r.h * s }}>
-        {hud.map((h, i) => <PixelText key={i} text={h.text} color={h.color} dataRef={`hud:${h.text.split(/[ :$]/)[0]?.toLowerCase() || i}`} />)}
-      </div>
+    <div className="hud" data-ref="hud" style={{ ...rectStyle(r, s), overflow: 'hidden' }}>
+      {first && <div style={{ position: 'absolute', left: 3 * s, top: 2 * s }}><PixelText text={first.text} color={first.color ?? COL.neon4} dataRef="hud:player" /></div>}
+      {placed.map(({ h, at }, i) => <div key={i} style={{ position: 'absolute', left: at * s, top: 2 * s }}><PixelText text={h.text} color={h.color ?? COL.stone3} dataRef={`hud:${h.text.split(/[ :$]/)[0]?.toLowerCase() || i}`} /></div>)}
       <button type="button" data-hit="ui" data-ref="button:menu" className="pbtn" aria-label="Menu" onClick={(e) => { e.stopPropagation(); onMenu(); }}
-        style={{ position: 'absolute', left: (r.w - mw - 1) * s, top: 1 * s, width: mw * s, height: (r.h - 2) * s }}>
-        <PixelText text="MENU" />
+        style={{ position: 'absolute', left: (r.w - mw - 2) * s, top: 1 * s, width: mw * s, height: (r.h - 3) * s }}>
+        <PixelText text="MENU" font="F5" color={COL.gold6} />
       </button>
     </div>
   );
 }
 
-function MenuPop({ onClose }: { onClose: () => void }) {
+function MenuPop({ onClose, items }: { onClose: () => void; items: MenuItem[] }) {
   const view = useView();
   const mode = useMode();
   const api = useContext(MenuCtx);
@@ -143,6 +151,7 @@ function MenuPop({ onClose }: { onClose: () => void }) {
       )}
       <button type="button" className="btn ghost" data-ref="button:text-mode" aria-pressed={view.text} onClick={() => { setView({ text: !view.text }); onClose(); }}>Text mode (plain screens)</button>
       <button type="button" className="btn ghost" data-ref="button:fill-screen" aria-pressed={view.fill} onClick={() => setView({ fill: !view.fill })}>Fill screen: {view.fill ? 'on' : 'off'}</button>
+      {items.map((a) => <button key={a.ref} type="button" className="btn ghost" data-ref={a.ref} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
       {api.actions.map((a) => <button key={a.ref} type="button" className="btn ghost" data-ref={a.ref} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
       <button type="button" className="btn ghost" data-ref="button:close-menu" onClick={onClose}>Close</button>
     </div>
@@ -150,12 +159,12 @@ function MenuPop({ onClose }: { onClose: () => void }) {
 }
 
 /** A pixel-styled button: gold bevel, short pixel text. */
-export function PButton({ label, dataRef, onClick, rect, disabled, on, kind }: { label: string; dataRef: string; onClick: () => void; rect: Rect; disabled?: boolean; on?: boolean; kind?: 'go' }) {
+export function PButton({ label, dataRef, onClick, rect, disabled, on, kind, font = 'F7' }: { label: string; dataRef: string; onClick: () => void; rect: Rect; disabled?: boolean; on?: boolean; kind?: 'go'; font?: FontId }) {
   const s = useScale();
   return (
     <button type="button" data-hit="ui" data-ref={dataRef} className={`pbtn${on ? ' on' : ''}${kind ? ' ' + kind : ''}`} disabled={disabled} aria-label={label}
       onClick={(e) => { e.stopPropagation(); onClick(); }} style={rectStyle(rect, s)}>
-      <PixelText text={label} />
+      <PixelText text={label} font={font} color={kind === 'go' ? COL.neon5 : COL.gold7} />
     </button>
   );
 }

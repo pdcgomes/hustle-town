@@ -16,14 +16,17 @@ import { journeyPolyline, type Pt } from './path';
 import { rectStyle } from './Scene';
 import { useScale } from './Pix';
 import { PLAYER_COLOURS } from './Token';
+import { COL } from './Pix';
 
-export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief';
+export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
 
 export interface TownPlanProps {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null;
   onHandOver: (l: BotLevel) => void; onDeal: (c: Command) => void; bots: BotLevels; online?: boolean; submitLabel?: string;
   /** A line shown above the HUD's stat row, e.g. the room clock online. */
   note?: string;
+  /** Online: the table's chat, host tools and Leave button, shown as a sheet and reachable from MENU. */
+  room?: React.ReactNode;
 }
 
 const stopById = (id: string): Stop | undefined => BOARD.stops.find((s) => s.id === id);
@@ -46,7 +49,7 @@ export function Sheet({ children, onClose, tabs, tab, onTab, title }: { children
 }
 
 /** The planning screen as the town board (spec: the main screen). Same props and behaviour as the text `Plan`. */
-export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note }: TownPlanProps) {
+export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note, room }: TownPlanProps) {
   const mode = useMode();
   const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
   const [open, setOpen] = useState<string | null>(null);
@@ -79,18 +82,18 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
 
   const idx = state.players.findIndex((p) => p.id === me.id);
   const hud: HudItem[] = [
-    { text: me.name.slice(0, 10), color: PLAYER_COLOURS[idx % 6] },
-    { text: money(pv.cashAfter), color: pv.cashAfter < 0 ? '#ff8a80' : '#7ae8f0' },
-    { text: `${pv.hoursLeft}H LEFT`, color: pv.hoursLeft <= 0 ? '#ff8a80' : '#f4e9c8' },
-    { text: `WK ${state.week}` },
-    { text: `VIBES ${me.stats.vibes}`, color: me.stats.vibes < 0 ? '#ff8a80' : '#f4e9c8' },
-    ...(note ? [{ text: note }] : []),
+    { text: me.name.toUpperCase().slice(0, 14), color: PLAYER_COLOURS[idx % 6] },
+    ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
+    { text: money(pv.cashAfter), color: pv.cashAfter < 0 ? COL.coral3 : COL.cyan4 },
+    { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.coral3 : COL.cyan4 },
+    { text: `VIBES ${me.stats.vibes}`, color: me.stats.vibes < 0 ? COL.coral3 : COL.stone3 },
   ];
   const stop = open ? stopById(open) : undefined;
   const pvAll = pv;
   const tabs = [
     { v: 'plan', label: `Plan (${plan.length})` }, { v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' },
     { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }, { v: 'mischief', label: t(mode, 'Mischief', 'Pranks') },
+    ...(room ? [{ v: 'room', label: 'Table' }] : []),
   ];
   const pranks = useMemo(() => mischief(state, me.id, plan, pv), [state, me.id, plan, pv]);
 
@@ -98,6 +101,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
     <div className="boardscreen" data-ref={`screen:plan who:${me.id}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} activePlayer={me.id}
         route={plan.length ? full : undefined} badges={badges} selected={open}
+        menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>
         {!sheet && (stop
           ? <LocationWindow state={state} me={me} plan={plan} pv={pvAll} stop={stop} setPlan={setPlan} onClose={() => setOpen(null)} onSheet={(x) => setSheet(x)} />
@@ -110,6 +114,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
             {sheet === 'deals' && <Deals state={state} me={me} bots={bots} onDeal={onDeal} error={error} />}
             {sheet === 'me' && <MeTab state={state} me={me} />}
             {sheet === 'town' && <TownTab state={state} me={me} />}
+            {sheet === 'room' && room}
             {sheet === 'mischief' && <div className="panel"><Pranks list={pranks} names={names} onAdd={(s) => { setPlan([...plan, s]); setSheet('plan'); }} /></div>}
           </Sheet>
         )}

@@ -9,6 +9,7 @@ import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
 import { PlanScreen as Plan, ResolveScreen } from './PlanScreen';
+import { useView } from '../view';
 import { Board } from './Board';
 import { Over } from './Over';
 import { Deals } from './Deals';
@@ -272,6 +273,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const [editing, setEditing] = useState(false);
   const [story, setStory] = useState<{ week: number; shown: boolean }>({ week: 0, shown: false });
   useEffect(() => { setEditing(false); }, [s?.week]);
+  const textView = useView().text;
   if (!s) return <Panel dataRef="panel:starting" title="Starting"><p className="muted">{t(mode, 'Shuffling the town…', 'Setting up the game…')}</p></Panel>;
   const names = (ids: string[]) => ids.map((id) => s.players.find((p) => p.id === id)?.name ?? id).join(', ');
   const left = c.secondsLeft;
@@ -311,7 +313,9 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
     </main>
   );
 
+  const room = <>{asks}{hostBar}<Chat c={c} /><Btn dataRef="button:leave-room" onClick={onLeave}>Leave room</Btn></>;
   let main;
+  let boardUp = false; // the board overlay is showing: chat and host tools move into its Table sheet
   if (c.isSpectator && (s.phase === 'goal-draft' || s.phase === 'planning')) {
     main = <Watching c={c} state={s} />;
   } else if (c.replica.ended && s.phase !== 'game-over') {
@@ -330,12 +334,13 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       const cur = plan.week === s.week ? plan.plan : [];
       main = (
         <>
-          <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>
-          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
+          {textView && <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>}
+          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} room={room} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
             submitLabel={editing ? 'Lock in the new plan' : undefined}
             onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
         </>
       );
+      boardUp = !textView;
     } else main = wait('plans', v.planned);
   } else if (s.phase === 'week-end') {
     main = story.week === s.week && story.shown
@@ -346,12 +351,15 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
           <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read the week</Btn>
         </main>
       )
-      : <ResolveScreen state={s} events={c.replica.events} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+    boardUp = !textView && !(story.week === s.week && story.shown);
   } else {
     main = story.week === -1 || story.shown
       ? <Over state={s} events={c.replica.events} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
-      : <ResolveScreen state={s} events={c.replica.events} over onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} over room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+    boardUp = !textView && !(story.week === -1 || story.shown);
   }
+  if (boardUp) return <div data-ref="screen:online-game">{main}</div>;
   return (
     <div className="stack" data-ref="screen:online-game">
       {c.desynced && <p className="banner warn" role="alert" data-ref="banner:desync">{t(mode, "Your game disagrees with the room's. Reload the page to rejoin from the log.", 'Your game is out of step with the room. Please reload to resync.')}</p>}

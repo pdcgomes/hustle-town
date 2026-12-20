@@ -1,33 +1,51 @@
-// A 3×5 bitmap font for short HUD text (our own glyphs; the art bible's Velvet 7 / Sign 5 will replace it).
-// Each glyph is 5 rows of 3 bits, written as one 15-char string.
-const G: Record<string, string> = {
-  A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', F: '111100110100100',
-  G: '011100101101011', H: '101101111101101', I: '111010010010111', J: '001001001101010', K: '101101110101101', L: '100100100100111',
-  M: '101111111101101', N: '110101101101101', O: '010101101101010', P: '110101110100100', Q: '010101101111011', R: '110101110101101',
-  S: '011100010001110', T: '111010010010010', U: '101101101101111', V: '101101101101010', W: '101101111111101', X: '101101010101101',
-  Y: '101101010010010', Z: '111001010100111',
-  '0': '111101101101111', '1': '010110010010111', '2': '110001010100111', '3': '110001010001110', '4': '101101111001001',
-  '5': '111100110001110', '6': '011100111101111', '7': '111001010010010', '8': '111101111101111', '9': '111101111001110',
-  '.': '000000000000010', ',': '000000000010100', ':': '000010000010000', '/': '001001010100100', '-': '000000111000000',
-  '+': '000010111010000', $: '011110010011110', '%': '101001010100101', '!': '010010010000010', '?': '110001010000010',
-  "'": '010010000000000', '(': '001010010010001', ')': '100010010010100', '#': '101111101111101', '*': '101010111010101',
-  '>': '100010001010100', '<': '001010100010001', '=': '000111000111000', '&': '010101010101011', ' ': '000000000000000',
+// Bitmap fonts from the art bible: Velvet 7 (F7) and Sign 5 (F5), exported by tools/art/export_fonts.py to art/fonts/.
+import velvet from '../../../../art/fonts/velvet7.json';
+import sign from '../../../../art/fonts/sign5.json';
+
+export type FontId = 'F7' | 'F5';
+export interface FontMeta { h: number; cap: number; leading: number; spacing: number; fallback: string; glyphs: Record<string, { x: number; w: number }> }
+
+const urls = import.meta.glob('../../../../art/fonts/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const urlOf = (name: string): string => Object.entries(urls).find(([k]) => k.endsWith(`/${name}.png`))?.[1] ?? '';
+
+export const FONTS: Record<FontId, { meta: FontMeta; url: string }> = {
+  F7: { meta: velvet as unknown as FontMeta, url: urlOf('velvet7') },
+  F5: { meta: sign as unknown as FontMeta, url: urlOf('sign5') },
 };
-const FOLD: Record<string, string> = { '’': "'", '‘': "'", '–': '-', '—': '-', '“': "'", '”': "'", '…': '.', '×': 'X', '·': '.', '−': '-' };
 
-export const GLYPH_W = 3, GLYPH_H = 5, GAP = 1;
-export const clean = (t: string): string =>
-  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().split('').map((c) => (G[c] ? c : FOLD[c] ?? '?')).join('');
+const FOLD: Record<string, string> = { '’': "'", '‘': "'", '–': '-', '—': '-', '“': '"', '”': '"', '…': '.', '×': 'x', '·': '.', '−': '-', '\u00a0': ' ' };
 
-/** Width in native pixels of a string (no trailing gap). */
-export const textWidth = (t: string): number => { const n = clean(t).length; return n ? n * (GLYPH_W + GAP) - GAP : 0; };
+/** Characters the font can draw (accents stripped, typographic marks folded, the rest becomes the fallback glyph). */
+export function clean(text: string, font: FontId = 'F7'): string {
+  const g = FONTS[font].meta.glyphs;
+  const has = (c: string) => !!(g[c] ?? g[c.toUpperCase()]);
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').split('').map((c) => (has(c) ? c : has(FOLD[c] ?? '') ? FOLD[c]! : FONTS[font].meta.fallback)).join('');
+}
 
-/** Set pixels of a string, relative to its top-left. */
-export function glyphPixels(t: string): [number, number][] {
-  const out: [number, number][] = [];
-  [...clean(t)].forEach((c, i) => {
-    const g = G[c]!;
-    for (let k = 0; k < 15; k++) if (g[k] === '1') out.push([i * (GLYPH_W + GAP) + (k % 3), Math.floor(k / 3)]);
+export interface Placed { ch: string; x: number; sx: number; w: number }
+/** Glyph placement for a (cleaned) string: dest x, source x in the atlas, width. */
+export function layout(text: string, font: FontId = 'F7'): Placed[] {
+  const { glyphs, spacing } = FONTS[font].meta;
+  let x = 0;
+  return clean(text, font).split('').map((ch) => {
+    const gl = glyphs[ch] ?? glyphs[ch.toUpperCase()] ?? glyphs[FONTS[font].meta.fallback]!;
+    const p = { ch, x, sx: gl.x, w: gl.w };
+    x += gl.w + spacing;
+    return p;
   });
-  return out;
+}
+
+/** Width in native pixels (no trailing gap). */
+export function textWidth(text: string, font: FontId = 'F7'): number {
+  const l = layout(text, font);
+  const last = l[l.length - 1];
+  return last ? last.x + last.w : 0;
+}
+
+/** Longest prefix of `text` (ending in "." if cut) that fits `max` native px. */
+export function fitText(text: string, max: number, font: FontId = 'F7'): string {
+  if (textWidth(text, font) <= max) return text;
+  let s = text;
+  while (s.length > 1 && textWidth(s + '.', font) > max) s = s.slice(0, -1);
+  return s.trimEnd() + '.';
 }

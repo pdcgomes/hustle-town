@@ -21,8 +21,9 @@ export function weekJourneys(events: GameEvent[], week: number): Record<string, 
 }
 
 /** Week report on the board: tokens walk their week while the story sits in a sheet you can put away. */
-export function TownResolve({ state, events, onNext, over }: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean }) {
-  const [sheet, setSheet] = useState(true);
+export function TownResolve({ state, events, onNext, over, room }: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean; room?: React.ReactNode }) {
+  const [panel, setPanel] = useState<'report' | 'room' | null>('report');
+  const sheet = panel === 'report';
   const [run, setRun] = useState(1);
   const s = useScale();
   void s;
@@ -39,14 +40,16 @@ export function TownResolve({ state, events, onNext, over }: { state: GameState;
   const hud: HudItem[] = [{ text: `WEEK ${state.week} OF ${cfg.maxWeeks}`, color: '#ffe27a' }, { text: over ? 'GAME OVER' : 'WHAT HAPPENED' }];
   return (
     <div className="boardscreen" data-ref={`screen:resolve week:${state.week}`}>
-      <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate onStop={() => {}}>
-        {sheet ? (
-          <Sheet title="Week report" onClose={() => setSheet(false)}>
+      <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate onStop={() => {}}
+        menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => setPanel('room') }] : []}>
+        {panel === 'room' && <Sheet title="Table" onClose={() => setPanel(null)}>{room}</Sheet>}
+        {panel === 'room' ? null : sheet ? (
+          <Sheet title="Week report" onClose={() => setPanel(null)}>
             <Resolve state={state} events={events} over={over} onNext={onNext} />
           </Sheet>
         ) : (
           <>
-            <PButton label="REPORT" dataRef="button:show-report" rect={{ x: 140, y: 96, w: 50, h: 12 }} onClick={() => setSheet(true)} />
+            <PButton label="REPORT" dataRef="button:show-report" rect={{ x: 140, y: 96, w: 50, h: 12 }} onClick={() => setPanel('report')} />
             <PButton label="REPLAY" dataRef="button:replay-walk" rect={{ x: 194, y: 96, w: 50, h: 12 }} onClick={() => setRun((r) => r + 1)} />
             <PButton label={over ? 'WINNER' : 'SCORES'} dataRef="button:next-from-board" kind="go" rect={{ x: 168, y: 112, w: 50, h: 12 }} onClick={onNext} />
           </>
