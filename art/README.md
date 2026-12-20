@@ -29,6 +29,22 @@ The output is deterministic, with no randomness beyond fixed hashes. The basemen
 
 Library: `scene.py` (indexed canvas, ramp shift/tint, neon, text), `fonts.py` (Velvet 7 / Sign 5 glyphs), `archkit.py` (bricks, windows, signs, lamps, deorphan), `export.py` (plates, sign diffs, loop frames, previews).
 
+## Board v1 (shipping): `art/board/`
+```sh
+python3 tools/art/board_town.py       # board.png, board-mild.png, board.json, clock/, window/, keepers, bunker vignette, staged@3x
+python3 tools/art/check.py art        # must say "0 failing"
+```
+- `board.json`: every rect is `{x,y,w,h}` in **absolute native board px** (384×216); image paths are relative to `art/board/`. `window.*` and `idle.*` sub-rects are absolute too. `stops[]` are in clockwise ring order: `x,y` = token foot point on the path (the plate), `door` = the doorstep the fork leads to, `hit` = the clickable building (roof + facade). `path.points` is the closed loop, clockwise from stop 0, a vertex every ~4 px; each stop is one of its vertices. Walk tokens along it the short way round; travel cost stays ring distance.
+- `board.png` / `board-mild.png`: full plates, HUD strip blank (ink0 with a gold2 bottom row). Mild differs only in Mum's washing line.
+- `clock/week-NN.png` (01–16): the week clock's hand + number, transparent, pasted at `clock.x, clock.y`.
+- `window/frame.png` (270×106, at `window.x,y`): frame, title plate, vignette and menu wells. Draw in order: frame, `vignette`, keeper portrait at `window.portrait` (inside the vignette), `window/bubble.png` at `window.bubble` (tail on top), bubble text, menu rows, `window/done.png` (`done-down.png` while pressed) at `window.done`.
+  - Title: Velvet 7 gold6 at title.x+4, title.y+1 (ink0 shadow); keeper name optional, Sign 5 stone2, right-aligned.
+  - Bubble text: Velvet 7 ink1, **no shadow**, at bubble.x+4, bubble.y+5, wrapped to 104 px, max 3 lines at 10 px leading.
+  - Menu: row k at menu.y + 10k (6 rows), `window/row-hover.png` under the hovered/selected row; label at x+7, y+1 (stone3, hovered stone4, locked ink5); right-aligned metas, 5 px apart, ending at menu.x+w−2: cost cyan4, pay green2, hours stone3. All with an ink0 shadow.
+- `window/idle.png` (200×76, at `idle.x,y`): title plate, hours track, 6 empty turn slots, divider. `idle.week` (gold6) and `idle.player` (neon4) sit on the title plate; `idle.hours` is the bar interior (fill cyan2, top row cyan4; label "HOURS" Sign 5 at idle.x+4); `idle.turns` = 6 slots of 13×13 at a 15 px pitch (`turn-slot.png`, `turn-slot-active.png`, token inside); `goals` Sign 5 green2; `headline` and `chip`: a Sign 5 label (NEWS coral3 / CHIP neon4) then Velvet 7 at +25 px (stone4 / neon5).
+- `window/nine.png`: 24×24 9-slice of the frame (8 px corners) for any other panel.
+- Keepers: `art/keepers/<location>/{portrait,mouth1,mouth2,blink}.png`, whole 48×51 frames (transparent): talk = cycle mouth1/mouth2/portrait at 8–10 fps, blink ~120 ms every few seconds. Vignettes: `art/locations/<location>/vignette.png` (112×51, opaque).
+
 ## Art reset (review only, not shipped)
 ```sh
 python3 tools/art/blockout.py         # art/reset/: board A/B/C + bunker greybox, guides@3x, colour blocks, stops
