@@ -64,3 +64,9 @@ python3 tools/art/board_ring.py       # board ring: B2 (front elevation) + Q (bo
 python3 tools/art/board_organic.py    # organic ring: O (board map, primary) + OE (elevation), stops + path polyline, art/sheets/board-organic@3x.png
 ```
 `art/reset/raw` and `snapped` hold the PixelLab test results (`tools/art/gen_reset.py`, jobs in `docs/art/prompts/reset-pixellab.json`); rebuilding never calls a generator. The rules are in `docs/art/art-direction.md`, "Camera and perspective".
+
+## Board v2 composition options (review drafts, not shipped): `art/board/v2/`
+```
+python3 tools/art/board_v2.py         # blockout-{a,b,c}.png, stops-{a,b,c}.json, key-b.png, sheets/board-v2-options@3x.png
+```
+- Three from-scratch compositions as flat blockouts (A hillside terraces, B river split, C old-town streets) and a rough painted colour key of B. `stops-*.json` is a draft `board.json` fragment (window, clock, path, stops with door and hit). The script fails if ring order, hit sizes (>= 28 px) or window/HUD clearance break.
