@@ -4,9 +4,11 @@
 Director decision 2026-12-19: board O is the direction. Locations open as a window in the centre of the
 board with the town visible around it; when nothing is open the centre shows the idle panel (week, hours,
 turn order, headline, Chip). So this board is O pulled outwards: the 14 buildings hug the screen edges in
-the same ring order (5 top / 2 right / 5 bottom / 2 left), the footpath runs right at their doors, and
-the middle of the board is a park that the window sits over. A week clock tower stands in the bottom-right
-corner; its dial and number are a separate overlay (art/board/clock/week-NN.png).
+the same ring order, the footpath runs right at their doors, and the middle of the board is a park that
+the window sits over. Rebalanced 2026-12-20 (Director: no dead corners): 6 along the top, 1 per side,
+6 along the bottom, a building at each turn of the loop, stops ~50-75 px apart. A week clock tower stands
+in the top-right corner beside the Bank; its dial and number are a separate overlay
+(art/board/clock/week-NN.png).
 
 Projection, kit and painters are board Q's (board_ring_q.py), reused unchanged except Mum's house, whose
 washing line now has a mild variant (socks and a cardigan instead of heart boxers and a bra).
@@ -46,37 +48,42 @@ HUD = 11
 # The location window and the idle panel sit over the park inside the ring. Every rect is x, y, w, h.
 WIN = (57, 61, 270, 106)            # x 57..326, y 61..166: inside the path, above the bottom roofs
 IDLE = (92, 75, 200, 76)            # smaller, so the park (pond, fountain) shows around it when idle
-CLOCK_TOWER = (353, 212)            # facade left x, ground line
+CLOCK_TOWER = (357, 62)             # facade left x, ground line: top-right corner, beside the Bank
 
 # ============================================================================== layout
+# Rebalanced 2026-12-20: the ring fills the whole frame. Six buildings along the top and six along the
+# bottom, spread edge to edge, one in the middle of each side, and a building at each of the four turns
+# of the loop (Mum's and the Bank sit right over the top turns; the Club and Gig-O-Matic stand in the
+# bottom corners with a fork round to the turn). The RENT water tower and the week clock take the two
+# top corners. Stops are spaced roughly evenly along the loop (about 50-75 px apart).
 # ring -> (facade left x, ground line g, roof depth). Widths and storeys come from bo.QSHAPE.
 PLACE = {
-    0:  (66, 50, 12),     # moms-basement      washing line in the side yard to its left
-    1:  (105, 48, 16),    # burger-bunker
-    2:  (150, 50, 14),    # megamart           car park to its right
-    3:  (224, 49, 10),    # pawn-and-prosper
-    4:  (262, 50, 13),    # crypto-kiosk
-    5:  (342, 101, 14),   # bank-of-mild-regret  right side, read top to bottom
-    6:  (339, 151, 14),   # polytechnic
-    7:  (282, 203, 12),   # gig-o-matic-hq     bottom row, read right to left
-    8:  (236, 205, 10),   # the-blocks
-    9:  (182, 204, 12),   # rent-a-hovel
-    10: (126, 204, 14),   # kombucha-loft
-    11: (74, 203, 13),    # swole-gym
-    12: (3, 147, 14),     # club-velvet-hangover  left side, read bottom to top
-    13: (3, 101, 14),     # content-house
+    0:  (34, 50, 12),     # moms-basement      top-left turn; washing line in the yard to its right
+    1:  (89, 48, 16),     # burger-bunker
+    2:  (150, 50, 14),    # megamart
+    3:  (213, 49, 10),    # pawn-and-prosper
+    4:  (266, 50, 13),    # crypto-kiosk
+    5:  (312, 50, 14),    # bank-of-mild-regret  top-right turn, the clock tower beside it
+    6:  (339, 129, 14),   # polytechnic        right side, middle
+    7:  (341, 204, 12),   # gig-o-matic-hq     bottom-right corner
+    8:  (258, 205, 10),   # the-blocks         bottom row, read right to left
+    9:  (207, 204, 12),   # rent-a-hovel
+    10: (143, 204, 14),   # kombucha-loft
+    11: (84, 203, 13),    # swole-gym
+    12: (2, 204, 14),     # club-velvet-hangover  bottom-left corner
+    13: (3, 129, 14),     # content-house      left side, middle
 }
 
-# The loop, clockwise, control points of a closed Catmull-Rom spline, hugging the doors.
+# The loop, clockwise from the top-left turn, control points of a closed Catmull-Rom spline.
 LOOP = [
-    (50, 88), (47, 72), (51, 61), (62, 56), (84, 57), (104, 53), (126, 55), (148, 56), (171, 56),
-    (190, 53), (208, 52), (226, 56), (241, 56), (258, 53), (275, 56), (290, 54), (304, 48), (320, 47),
-    (333, 54), (336, 70), (331, 88), (331, 106), (334, 128), (331, 145), (331, 157), (335, 172),
-    (340, 188), (336, 203), (322, 210), (303, 209), (278, 211), (255, 208), (232, 211), (212, 208),
-    (197, 210), (172, 207), (149, 209), (122, 211), (96, 208), (74, 210), (56, 210), (43, 203),
-    (41, 190), (47, 176), (52, 165), (50, 152), (52, 130), (50, 106),
+    (50, 62), (57, 57), (72, 55), (90, 56), (110, 55), (130, 53), (150, 55), (172, 56), (192, 54),
+    (212, 53), (230, 56), (249, 54), (266, 55), (281, 56), (298, 53), (316, 55), (329, 57), (334, 65),
+    (333, 84), (335, 106), (334, 132), (332, 150), (335, 170), (334, 190), (330, 203), (318, 209),
+    (300, 210), (280, 208), (262, 210), (242, 211), (223, 209), (204, 210), (184, 208), (163, 209),
+    (142, 211), (120, 208), (100, 209), (80, 211), (63, 209), (53, 203), (49, 190), (50, 170),
+    (48, 157), (50, 140), (49, 120), (51, 100), (48, 84), (49, 70),
 ]
-FORK = {5: (331, 106), 6: (331, 156), 12: (51, 152), 13: (50, 106)}
+FORK = {6: (334, 132), 7: (332, 205), 12: (52, 206), 13: (49, 132)}
 STREAM = [(-4, 157), (10, 160), (24, 157), (38, 160), (52, 158), (64, 156), (72, 152)]
 POND = (76, 140, 13, 9)          # cx, cy, rx, ry: inside the ring, west of the idle panel
 
@@ -239,15 +246,12 @@ def render(mild=False):
     # park under the window/idle panel: a plaza slab around the idle panel
     plaza_m = park_plaza(cv)
     wm = water(cv)
-    lots = []
-    m = np.zeros((H, W), bool); m[26:52, 196:221] = True; lots.append(m)     # Megamart car park apron
-    bo2.car_park(cv, 196, 18, 220, 50)
-    bo2.alley(cv, 120, 172, 124, 203)
-    bo2.alley(cv, 274, 172, 279, 204)
+    bo2.alley(cv, 127, 176, 141, 203)
+    bo2.alley(cv, 239, 180, 256, 205)
     pm = path_surface(cv, loop, spurs, [])
     bo2.bridge(cv, loop, wm, pm)
     # stepping stones from the loop into the park (no plates: not ring spaces)
-    for (sx, sy) in ((60, 98), (66, 96), (320, 120), (314, 122)):
+    for (sx, sy) in ((59, 98), (65, 96), (323, 116), (317, 118)):
         cv.ellipse(sx + .5, sy + .5, 2.2, 1.4, "ink0"); cv.ellipse(sx + .5, sy, 1.6, .9, "stone1")
     bo2.fountain(cv, 192, 160)
 
@@ -264,41 +268,38 @@ def render(mild=False):
     def add(g, fn):
         sprites.append((g, 1, fn))
 
-    # ---- top-left corner: the town letters (the fallen W), Mum's washing line
-    add(40, lambda: bq.town_sign_q(cv, 3, 40))
-    add(44, lambda: washing_line(cv, 40, 56, 24, mild))
-    add(52, lambda: bo2.tree(cv, 6, 54, 5, 1))
-    add(52, lambda: bo2.bush(cv, 26, 52, 5))
+    # ---- top-left corner: RENT water tower; Mum's washing line in the yard between her and the Bunker
+    add(46, lambda: bq.water_tower_q(cv, 2, 13))
+    add(44, lambda: washing_line(cv, 71, 86, 25, mild))
     # ---- top row gaps
-    add(51, lambda: bo2.lamp(cv, 100, 52, pool=False))
-    add(50, lambda: bo2.lamp(cv, 145, 52, pool=False))
-    add(53, lambda: br.trolley(cv, 210, 60))
-    add(50, lambda: bo2.bush(cv, 258, 50, 3))
-    # ---- top-right corner: RENT water tower, a tree
-    add(48, lambda: bq.water_tower_q(cv, 342, 12))
-    add(52, lambda: bo2.tree(cv, 296, 50, 5, 4))
-    add(54, lambda: bo2.tree(cv, 318, 50, 4, 7))
-    # ---- right side
-    add(116, lambda: br.rate_board(cv, 351, 117))
-    add(130, lambda: bo2.bench(cv, 362, 130))
-    add(200, lambda: bo2.bush(cv, 335, 166, 5))
-    # ---- bottom-right corner: the week clock, BUS NEVER
+    add(51, lambda: bo2.lamp(cv, 136, 52, pool=False))
+    add(53, lambda: br.trolley(cv, 196, 60))
+    add(50, lambda: bo2.lamp(cv, 252, 52, pool=False))
+    add(50, lambda: bo2.bush(cv, 296, 50, 5))
+    # ---- top-right corner: the week clock beside the Bank
     def _clock():
         CLOCK.update(clock_tower(cv, *CLOCK_TOWER))
-    add(212, _clock)
-    # ---- bottom row: alleys, bins, the cat
-    add(203, lambda: bo2.dumpster(cv, 269, 203))
-    add(204, lambda: bo2.bin_bags(cv, 117, 203))
-    add(199, lambda: br.cat(cv, 119, 193))
-    add(206, lambda: bo2.lamp(cv, 174, 206, pool=False))
-    add(206, lambda: bo2.lamp(cv, 230, 206, pool=False))
-    # ---- bottom-left corner: allotment, trees
-    add(214, lambda: br.bus_never(cv, 26, 214))
-    add(212, lambda: bo2.tree(cv, 36, 212, 4, 24))
-    add(200, lambda: bo2.tree(cv, 6, 200, 5, 22))
-    add(176, lambda: bo2.bush(cv, 30, 175, 6))
-    # ---- left side
-    add(60, lambda: bo2.lamp(cv, 42, 62, pool=False))
+    add(62, _clock)
+    # ---- right side: the bank's rate board, poly, BUS NEVER, a bench
+    add(88, lambda: br.rate_board(cv, 344, 88))
+    add(84, lambda: bo2.tree(cv, 373, 86, 5, 4))
+    add(162, lambda: br.bus_never(cv, 357, 162))
+    add(166, lambda: bo2.bush(cv, 374, 166, 5))
+    # ---- bottom row: alleys, bins, the cat, lamps
+    add(204, lambda: bo2.dumpster(cv, 242, 204))
+    add(204, lambda: bo2.bin_bags(cv, 129, 203))
+    add(199, lambda: br.cat(cv, 133, 194))
+    add(206, lambda: bo2.lamp(cv, 194, 206, pool=False))
+    add(196, lambda: bo2.bench(cv, 61, 196))
+    add(206, lambda: bo2.lamp(cv, 74, 206, pool=False))
+    add(206, lambda: bo2.lamp(cv, 316, 206, pool=False))
+    # ---- left side: the town letters, a lamp, trees round the stream
+    add(78, lambda: bq.town_sign_q(cv, 1, 70))
+    add(62, lambda: bo2.lamp(cv, 40, 62, pool=False))
+    add(92, lambda: bo2.tree(cv, 8, 92, 5, 1))
+    add(146, lambda: bo2.tree(cv, 6, 146, 5, 22))
+    add(150, lambda: bo2.bush(cv, 28, 150, 6))
+    add(168, lambda: bo2.tree(cv, 36, 168, 4, 24))
     # ---- the park (under the window; seen when idle)
     add(136, lambda: bo2.duck(cv, 72, 137))
     add(141, lambda: bo2.duck(cv, 82, 141))
