@@ -95,7 +95,7 @@
     {
       "id": "try-board",
       "title": "Try the new pixel board",
-      "detail": "Open the game page, start a game, and tap buildings: each opens its window in the middle of the town. Only the Burger Bunker has its scene and keeper so far; the others show a placeholder.",
+      "detail": "Open the game page and play: every screen sits on the town, and all 14 buildings open their window with a scene and a talking keeper.",
       "unblocks": "Scenes and keepers for the other 13 locations"
     },
     {
@@ -504,12 +504,12 @@
             {
               "title": "Pixel board as the real main screen (scaled to any screen size, tokens walk the path, tap a building to open its window)",
               "state": "you",
-              "note": "playable in the game page; checked on iPad, 1080p and 4K. Setup and goal screens still in the old style"
+              "note": "every screen now sits on the town (setup, goals, report, game over); checked on iPad and 1080p"
             },
             {
               "title": "Locations and characters",
-              "state": "doing",
-              "note": "burger bunker done (scene + Sergeant Gristle); 13 locations still need a scene and keeper"
+              "state": "you",
+              "note": "all 14 locations have a window scene and a talking keeper; in the game page. Waiting on your look"
             },
             {
               "title": "Music and sound effects",
@@ -935,6 +935,11 @@
     {
       "at": "2026-12-20T09:00:00+00:00",
       "text": "Pixel town board is the game's main screen: centre location window, Sergeant Gristle at the Burger Bunker, week clock, bitmap fonts, clean scaling to 4K; checked on an emulated iPad with touch",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-20T11:00:00+00:00",
+      "text": "All 14 locations have their window scene and keeper (Mum, Deb, Vinnie, Blaze, Gerald, the Dean, GIGI, Trev, Landon, Skye, Coach Brick, Bouncer Brad, Kenzie, Sgt. Gristle); every screen now sits on the pixel town. 0 generator credits used",
       "who": "Co-Producer"
     }
   ]
