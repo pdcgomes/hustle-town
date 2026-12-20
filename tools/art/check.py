@@ -132,7 +132,7 @@ def collect(paths: list[Path]) -> list[Path]:
     out = []
     for p in paths:
         if p.is_dir():
-            out += [q for q in sorted(p.rglob("*.png")) if "@" not in q.name and "sheets" not in q.parts and "reset" not in q.parts]
+            out += [q for q in sorted(p.rglob("*.png")) if "@" not in q.name and "sheets" not in q.parts and "reset" not in q.parts and "fonts" not in q.parts]
         else:
             out.append(p)
     return out

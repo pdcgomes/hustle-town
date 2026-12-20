@@ -42,7 +42,7 @@ function Portrait({ loc, name, talkKey, rect }: { loc: string; name: string; tal
 function Vignette({ stop, rect }: { stop: Stop; rect: Rect }) {
   const s = useScale();
   const mild = useMode() === 'mild';
-  const src = vignetteOf(stop.id);
+  const src = vignetteOf(stop.id, mild);
   const h = stop.hit;
   // no vignette yet: a crop of the building from the board itself
   const cx = h.x + h.w / 2 - rect.w / 2, cy = h.y + h.h / 2 - rect.h / 2;

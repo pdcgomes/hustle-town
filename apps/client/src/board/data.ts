@@ -16,15 +16,16 @@ export const BOARD = raw as unknown as BoardData;
 
 const imgs = import.meta.glob('../../../../art/board/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const chrome = import.meta.glob('../../../../art/board/{window,clock}/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const vignettes = import.meta.glob('../../../../art/locations/*/vignette.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const keepers = import.meta.glob('../../../../art/keepers/*/*.png', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const vignettes = import.meta.glob(['../../../../art/locations/*/vignette.png', '../../../../art/locations/*/vignette-mild.png'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const keepers = import.meta.glob(['../../../../art/keepers/*/portrait.png', '../../../../art/keepers/*/mouth1.png', '../../../../art/keepers/*/mouth2.png', '../../../../art/keepers/*/blink.png'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 const byBase = (m: Record<string, string>): Map<string, string> => new Map(Object.entries(m).map(([k, v]) => [k.slice(k.indexOf('/art/') + 5), v]));
 const chromeMap = byBase(chrome);
 const imgMap = byBase(imgs), vigMap = byBase(vignettes), keepMap = byBase(keepers);
 
 export const boardImage = (b: BoardData, mild: boolean): string => imgMap.get(`board/${(mild && b.imageMild) || b.image}`) ?? imgMap.get(`board/${b.image}`) ?? '';
-export const vignetteOf = (id: string): string | undefined => vigMap.get(`locations/${id}/vignette.png`);
+export const vignetteOf = (id: string, mild = false): string | undefined =>
+  (mild ? vigMap.get(`locations/${id}/vignette-mild.png`) : undefined) ?? vigMap.get(`locations/${id}/vignette.png`);
 export type KeeperFrame = 'portrait' | 'mouth1' | 'mouth2' | 'blink';
 export const keeperFrame = (id: string, f: KeeperFrame): string | undefined => keepMap.get(`keepers/${id}/${f}.png`);
 

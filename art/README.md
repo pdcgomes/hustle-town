@@ -45,6 +45,15 @@ python3 tools/art/check.py art        # must say "0 failing"
 - `window/nine.png`: 24×24 9-slice of the frame (8 px corners) for any other panel.
 - Keepers: `art/keepers/<location>/{portrait,mouth1,mouth2,blink}.png`, whole 48×51 frames (transparent): talk = cycle mouth1/mouth2/portrait at 8–10 fps, blink ~120 ms every few seconds. Vignettes: `art/locations/<location>/vignette.png` (112×51, opaque).
 
+## All locations (shipping): `art/locations/<id>/vignette.png`, `art/keepers/<id>/`
+```sh
+python3 tools/art/loc_sheets.py       # 13 vignettes + keepers (burger-bunker is board_town.py's), sheets, 3 staged windows
+python3 tools/art/check.py art        # the new files must pass (zero off-palette, zero orphans)
+```
+- Same contract as the bunker: `vignette.png` 112×51 opaque; keeper frames `portrait|mouth1|mouth2|blink.png` 48×51 transparent. `@6x`/`sheet@6x` are review only.
+- `variants.json` (only where a gag is risqué) maps a file to its mild twin: `{"vignette.png": {"mild": "vignette-mild.png"}}`. Today only moms-basement has one.
+- Review: `art/sheets/keepers@3x.png`, `art/sheets/vignettes@3x.png`, `art/board/staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`.
+
 ## Art reset (review only, not shipped)
 ```sh
 python3 tools/art/blockout.py         # art/reset/: board A/B/C + bunker greybox, guides@3x, colour blocks, stops
