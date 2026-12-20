@@ -86,12 +86,18 @@
     }
   ],
   "now": {
-    "doing": "Pixel board and location window",
-    "detail": "Art: tighter organic board, the centre location window and a burger-bunker visit mockup. Client: the board becomes the real main screen, scaling cleanly up to 4K.",
-    "waiting": "Cloudflare API token (deploy); play the greybox; the innuendo dial; Gemini key or Retro Diffusion balance (final paint).",
-    "next": "Review the board and the visit mockup in the playable build; then the other 13 locations' vignettes and keepers."
+    "doing": "Pixel board is playable; waiting on your look",
+    "detail": "The town board is the real main screen: tokens walk the path, tapping a building opens its window, scaling is clean up to 4K.",
+    "waiting": "Try the new board; Cloudflare API token (deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
+    "next": "Scenes and keepers for the other 13 locations; restyle the setup and goal screens to match."
   },
   "needsYou": [
+    {
+      "id": "try-board",
+      "title": "Try the new pixel board",
+      "detail": "Open the game page, start a game, and tap buildings: each opens its window in the middle of the town. Only the Burger Bunker has its scene and keeper so far; the others show a placeholder.",
+      "unblocks": "Scenes and keepers for the other 13 locations"
+    },
     {
       "id": "art-batch1",
       "title": "Review art batch 1",
@@ -497,12 +503,13 @@
           "items": [
             {
               "title": "Pixel board as the real main screen (scaled to any screen size, tokens walk the path, tap a building to open its window)",
-              "state": "doing"
+              "state": "you",
+              "note": "playable in the game page; checked on iPad, 1080p and 4K. Setup and goal screens still in the old style"
             },
             {
               "title": "Locations and characters",
               "state": "doing",
-              "note": "direction set: organic ring board, locations open in a centre window. Now: tightened board, the window design and a burger-bunker visit mockup"
+              "note": "burger bunker done (scene + Sergeant Gristle); 13 locations still need a scene and keeper"
             },
             {
               "title": "Music and sound effects",
@@ -923,6 +930,11 @@
     {
       "at": "2026-12-19T18:00:00+00:00",
       "text": "Director: organic board-map ring is the board; locations open as a window in the centre of the board (reference: the genre classic). Art for the window and burger-bunker visit, and the client board screen, started",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-20T09:00:00+00:00",
+      "text": "Pixel town board is the game's main screen: centre location window, Sergeant Gristle at the Burger Bunker, week clock, bitmap fonts, clean scaling to 4K; checked on an emulated iPad with touch",
       "who": "Co-Producer"
     }
   ]
