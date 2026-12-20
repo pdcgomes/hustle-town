@@ -9,14 +9,14 @@ import { MeTab, TownTab } from '../Info';
 import { mine } from '../deals';
 import { mischief } from '../planning';
 import { money, playerName, t } from '../text';
-import { BOARD, type Stop } from './data';
+import { BOARD, type Rect, type Stop } from './data';
 import { IdleWindow, LocationWindow } from './Window';
 import { Scene, type HudItem } from './Scene';
 import { journeyPolyline, type Pt } from './path';
 import { rectStyle } from './Scene';
 import { useScale } from './Pix';
 import { PLAYER_COLOURS } from './Token';
-import { COL } from './Pix';
+import { COL, PixelText } from './Pix';
 
 export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
 
@@ -33,12 +33,12 @@ const stopById = (id: string): Stop | undefined => BOARD.stops.find((s) => s.id 
 export const stopPoly = (ids: string[]): Pt[] => journeyPolyline(BOARD.path.points, ids.map((i) => stopById(i)).filter((x): x is Stop => !!x));
 
 /** A big, high-resolution sheet over the board for the long stuff: plan list, deals, goals, town info, mischief, the week report. */
-export function Sheet({ children, onClose, tabs, tab, onTab, title }: { children: React.ReactNode; onClose?: () => void; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string }) {
+export function Sheet({ children, onClose, tabs, tab, onTab, title, rect = { x: 8, y: 14, w: 368, h: 192 } }: { children: React.ReactNode; onClose?: () => void; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string; rect?: Rect }) {
   const s = useScale();
   return (
-    <div className="bsheet" data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={rectStyle({ x: 8, y: 14, w: 368, h: 192 }, s)}>
+    <div className="bsheet" data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={rectStyle(rect, s)}>
       <div className="bsheet-bar">
-        <b>{title}</b>
+        <span className="sheet-title" data-ref="text:sheet-title"><PixelText text={title} color={COL.gold6} /></span>
         {tabs && tab && onTab && <Seg dataRef="tabs:sheet" value={tab} options={tabs.map((x) => ({ v: x.v, label: x.label }))} onChange={onTab} />}
         <span className="spacer" />
         {onClose && <Btn dataRef="button:close-sheet" onClick={onClose}>Close</Btn>}

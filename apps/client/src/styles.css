@@ -186,7 +186,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .idle-text b { color: #ff4fa3; margin-right: .4em; }
 
 .turn.me { box-shadow: 0 0 0 calc(var(--s) * 1px) #ffe27a; }
-.bsheet { background: #24102f; border: 2px solid #c9962c; box-shadow: 0 0 0 calc(var(--s) * 1px) #14081c, 6px 6px 0 rgba(0,0,0,.4); display: flex; flex-direction: column; z-index: 6; cursor: default; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: max(14px, calc(var(--s) * 3.4px)); }
+.bsheet { background: #24102f; border: 2px solid #c9962c; box-shadow: 0 0 0 calc(var(--s) * 1px) #14081c, 6px 6px 0 rgba(0,0,0,.4); display: flex; flex-direction: column; z-index: 6; cursor: default; font-family: 'Pixelify Sans', system-ui, sans-serif; font-size: max(16px, calc(var(--s) * 4.2px)); }
 .bsheet-bar { display: flex; gap: 10px; align-items: center; padding: .5em .8em; border-bottom: 2px solid #c9962c; flex-wrap: wrap; }
 .bsheet-bar .seg { --line: #c9962c; --card: #34174a; --ink: #f4e9c8; --paper: #24102f; }
 .bsheet-body { overflow: auto; padding: .8em; flex: 1; overscroll-behavior: contain; }
@@ -232,3 +232,14 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .idle-text { position: absolute; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: 'Pixelify Sans', ui-monospace, monospace; font-size: calc(var(--s) * 7.6px); line-height: calc(var(--s) * 10px); text-shadow: 0 calc(var(--s) * 1px) 0 #0B0716; }
 .idle-text.news { color: #fff; } .idle-text.idle-chip { color: #FF8FC8; }
 .hbar i { display: block; height: 100%; }
+
+.stage.dim::after { content: ''; position: absolute; inset: 0; background: rgba(20, 8, 28, .45); pointer-events: none; }
+.stage.dim .bsheet, .stage.dim .hud { z-index: 3; }
+.bsheet .pass { min-height: 0; padding: 1rem 0; }
+.bsheet .hero { box-shadow: none; }
+.bsheet h1, .bsheet h2, .bsheet h3 { font-family: 'Pixelify Sans', system-ui, sans-serif; }
+.bsheet .sheet-title { display: inline-flex; align-items: center; }
+.bsheet .card { box-shadow: none; }
+.app:has(.boardscreen) .scrim .dialog { background: #24102f; color: #f4e9c8; border-color: #c9962c; font-family: 'Pixelify Sans', system-ui, sans-serif; --ink: #f4e9c8; --card: #3a1a55; --line: #c9962c; --paper: #24102f; }
+.app:has(.boardscreen) .scrim .dialog .btn { background: #3a1a55; color: #f4e9c8; box-shadow: none; }
+.app:has(.boardscreen) .scrim .dialog .btn.danger { background: #b8186e; }

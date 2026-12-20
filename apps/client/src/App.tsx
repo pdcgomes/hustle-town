@@ -7,6 +7,7 @@ import { Pass } from './screens/Pass';
 import { Draft } from './screens/Draft';
 import { PlanScreen as Plan, ResolveScreen as Resolve } from './screens/PlanScreen';
 import { Board } from './screens/Board';
+import { Framed } from './board/Framed';
 import { Over } from './screens/Over';
 import { Online } from './screens/Online';
 import { lastRoom, lastSurface, rememberSurface } from './online/device';
@@ -26,7 +27,7 @@ export function App({ initial }: { initial: Bundle }) {
     return { saved: s, fromHot: !!initial.save && !!s && s.state.phase !== 'game-over' };
   }, [initial]);
   const [saved, setSaved] = useState<Session | null>(boot.saved);
-  const [sess, setSess] = useState<Session | null>(boot.fromHot ? boot.saved : null);
+  const [sess, setSess] = useState<Session | null>(boot.saved);
   const [mode, setModeState] = useState<Mode>(initial.prefs?.mode ?? loadPrefs().mode);
   const [unlocked, setUnlocked] = useState<string>('');
   const [stage, setStage] = useState<Stage>(boot.saved?.state.phase === 'game-over' ? 'board' : 'story');
@@ -72,35 +73,35 @@ export function App({ initial }: { initial: Bundle }) {
 
   let body;
   if (online) {
-    body = <Online initialCode={online.code} onExit={() => setOnline(null)} />;
+    body = <Framed title="Online"><Online initialCode={online.code} onExit={() => setOnline(null)} /></Framed>;
   } else if (!sess || !state || !route) {
-    body = <Setup onStart={tryStart} resume={resumeInfo} onMode={setMode} onOnline={() => setOnline({ code: null })}
-      onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
+    body = <Framed title="HUSTLE TOWN" size="m"><Setup onStart={tryStart} resume={resumeInfo} onMode={setMode} onOnline={() => setOnline({ code: null })}
+      onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} /></Framed>;
   } else if (route.kind === 'draft') {
     const me = playerOf(state, route.who);
     body = isUnlocked
-      ? <Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} />
-      : <Pass who={me.name} why={`Pick your ${cfg.goalKeep} life goals. They stay secret until the end.`}
-          bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} />;
+      ? <Framed title={`${me.name}: pick your goals`}><Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} /></Framed>
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Pick your ${cfg.goalKeep} life goals. They stay secret until the end.`}
+          bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'plan') {
     const me = playerOf(state, route.who);
     const plan = draft.key === key ? draft.plan : [];
     body = isUnlocked
       ? <Plan state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
           onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
-      : <Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} />;
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'weekEnd') {
     const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'
       ? <Resolve state={state} events={sess.events} onNext={() => setStage('board')} />
-      : <main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
+      : <Framed title={`Scoreboard, week ${state.week}`}><main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
           <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })} />
           <Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read the week</Btn>
-        </main>;
+        </main></Framed>;
   } else {
     body = stage === 'story'
       ? <Resolve state={state} events={sess.events} over onNext={() => setStage('board')} />
-      : <Over state={state} events={sess.events} onStory={() => setStage('story')} onNew={() => setSess(null)} />;
+      : <Framed title="Game over"><Over state={state} events={sess.events} onStory={() => setStage('story')} onNew={() => setSess(null)} /></Framed>;
   }
 
   const menuApi = useMemo(() => ({

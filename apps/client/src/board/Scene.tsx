@@ -118,7 +118,7 @@ export function Scene(p: SceneProps) {
   );
 }
 
-function Hud({ hud, onMenu }: { hud: HudItem[]; onMenu: () => void }) {
+export function Hud({ hud, onMenu }: { hud: HudItem[]; onMenu: () => void }) {
   const s = useScale();
   const r = BOARD.hud;
   const mw = 27, rightEdge = r.w - mw - 6;
@@ -138,7 +138,7 @@ function Hud({ hud, onMenu }: { hud: HudItem[]; onMenu: () => void }) {
   );
 }
 
-function MenuPop({ onClose, items }: { onClose: () => void; items: MenuItem[] }) {
+export function MenuPop({ onClose, items }: { onClose: () => void; items: MenuItem[] }) {
   const view = useView();
   const mode = useMode();
   const api = useContext(MenuCtx);

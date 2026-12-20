@@ -13,6 +13,9 @@ import { fillScale, fitScale, toNative } from '../src/board/scale';
 import { textWidth, clean, fitText, layout } from '../src/board/pixfont';
 import { pagesFor, wrapLines } from '../src/board/bubble';
 import { resetView } from '../src/view';
+import { App } from '../src/App';
+import { storeSave } from '../src/persist';
+import { toJson } from '../src/session';
 
 beforeEach(() => { localStorage.clear(); resetView(); });
 afterEach(cleanup);
@@ -166,5 +169,19 @@ describe('town board screen', () => {
   it('the week clock overlay and the window frame art are drawn', () => {
     render(<Harness />);
     expect(q('board:clock')).not.toBeNull();
+  });
+});
+
+describe('framed flow and resume', () => {
+  it('setup is framed on the board art; a saved game resumes past setup', () => {
+    render(<App initial={{}} />);
+    expect(q('screen:framed')).not.toBeNull();
+    expect(q('screen:setup')).not.toBeNull();
+    expect(q('button:start')).not.toBeNull();
+    cleanup();
+    storeSave(toJson(newSession({ seed: 'resume-1', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true }] })));
+    render(<App initial={{}} />);
+    expect(q('screen:setup')).toBeNull();
+    expect(document.querySelector('[data-ref^="screen:pass"]')).not.toBeNull();
   });
 });
