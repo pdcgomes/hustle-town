@@ -74,7 +74,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
                   {marks.length === 0 && <PixelText text="NO REQUIREMENTS" font="F5" color={COL.stone1} />}
                   {marks.map((m, i) => (
                     <span key={i} className="jb-req" style={{ gap: 2 * s }}>
-                      <Mark ok={m.ok} /><PixelText text={fitText(reqLabel(m.c, mode).toUpperCase(), 118, 'F5')} font="F5" color={m.ok ? COL.green2 : COL.coral3} />
+                      <Mark ok={m.ok} /><PixelText text={fitText(reqLabel(m.c, mode).toUpperCase(), rect.w - 18, 'F5')} font="F5" color={m.ok ? COL.green2 : COL.coral3} />
                     </span>
                   ))}
                 </span>
