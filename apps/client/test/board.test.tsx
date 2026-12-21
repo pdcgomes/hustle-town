@@ -10,7 +10,7 @@ import { BOARD } from '../src/board/data';
 import { hitStop } from '../src/board/hit';
 import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
 import { autoScale, fillScale, fitScale, toNative } from '../src/board/scale';
-import { EDGE_SLACK, MAX_ZOOM, TAP_SLOP, centreOn, clampAxis, clampView, clampZoom, isTap, minZoom, screenToNative, startView, zoomAt } from '../src/board/panzoom';
+import { EDGE_SLACK, MAX_ZOOM, TAP_SLOP, centreOn, clampAxis, clampView, clampZoom, flingStep, isTap, minZoom, screenToNative, startView, zoomAt } from '../src/board/panzoom';
 import { textWidth, clean, fitText, layout } from '../src/board/pixfont';
 import { pagesFor, wrapLines } from '../src/board/bubble';
 import { resetView } from '../src/view';
@@ -290,5 +290,21 @@ describe('phone held upright', () => {
     const r = render(<Harness />);
     expect(r.container.querySelector('[data-ref="board:viewport"]')).toBeNull();
     expect(r.container.querySelector('[data-ref="board:town"] [data-ref="window:idle"]')).toBeTruthy();
+  });
+});
+
+describe('board momentum', () => {
+  const W = 390, H = 500;
+  it('glides on after a swipe, slows down, then stops', () => {
+    let v = { z: 2, px: -200, py: -100 }; let vx = 1.5, vy = 0; let steps = 0; const xs: number[] = [];
+    for (;;) { const r = flingStep(v, vx, vy, 16, W, H); if (!r) break; v = r.v; vx = r.vx; vy = r.vy; xs.push(v.px); steps++; if (!vx && !vy) break; if (steps > 1000) break; }
+    expect(steps).toBeGreaterThan(10);
+    expect(steps).toBeLessThan(1000);
+    const gaps = xs.slice(1).map((x, i) => x - xs[i]!);
+    expect(gaps[0]!).toBeGreaterThan(gaps[gaps.length - 1]!); // decelerates
+  });
+  it('stops an axis that hits the board edge', () => {
+    const r = flingStep({ z: 2, px: EDGE_SLACK - 5, py: -100 }, 3, 0, 16, W, H)!;
+    expect(r.vx).toBe(0);
   });
 });

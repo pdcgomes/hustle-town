@@ -9,7 +9,7 @@ import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
 import { usePortraitPhone, useStageScale, useViewport, useWalkers } from './hooks';
-import { centreOn, clampView, isTap, minZoom, screenToNative, startView, zoomAt, type View } from './panzoom';
+import { FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, minZoom, screenToNative, startView, zoomAt, type View } from './panzoom';
 import { NATIVE_H, NATIVE_W, toNative } from './scale';
 import { useContext } from 'react';
 import type { Pt } from './path';
@@ -211,10 +211,32 @@ function PortraitScene(p: SceneProps) {
   // gestures: one finger drags, two pinch, a press that barely moves is a tap on a building
   const ptrs = useRef(new Map<number, { x: number; y: number; sx: number; sy: number }>());
   const gest = useRef({ moved: false, multi: false });
+  // momentum: smoothed drag velocity (px/ms) and the running glide
+  const vel = useRef({ vx: 0, vy: 0, t: 0 });
+  const glide = useRef(0);
+  const stopGlide = () => { if (glide.current) cancelAnimationFrame(glide.current); glide.current = 0; };
+  useEffect(() => stopGlide, []);
+  const startGlide = (vx0: number, vy0: number) => {
+    stopGlide();
+    let vx = vx0, vy = vy0, last = performance.now();
+    const tick = (now: number) => {
+      const st = cur.current;
+      if (!st) { glide.current = 0; return; }
+      const r = flingStep(st.v, vx, vy, Math.min(48, now - last), st.w, st.h);
+      last = now;
+      if (!r) { glide.current = 0; return; }
+      set(r.v);
+      vx = r.vx; vy = r.vy;
+      glide.current = vx || vy ? requestAnimationFrame(tick) : 0;
+    };
+    glide.current = requestAnimationFrame(tick);
+  };
   const local = (e: { clientX: number; clientY: number }) => { const r = box.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const two = () => { const [a, b] = [...ptrs.current.values()]; return { mx: (a!.x + b!.x) / 2, my: (a!.y + b!.y) / 2, d: Math.hypot(a!.x - b!.x, a!.y - b!.y) }; };
   const down = (e: React.PointerEvent) => {
     if (!cur.current) return;
+    stopGlide();
+    vel.current = { vx: 0, vy: 0, t: performance.now() };
     const q = local(e);
     box.current?.setPointerCapture?.(e.pointerId);
     ptrs.current.set(e.pointerId, { ...q, sx: q.x, sy: q.y });
@@ -242,6 +264,10 @@ function PortraitScene(p: SceneProps) {
     }
     const dx = q.x - pt.x, dy = q.y - pt.y;
     pt.x = q.x; pt.y = q.y;
+    { // smoothed velocity for the release fling
+      const now = performance.now(), dt = Math.max(1, now - vel.current.t), a = 0.6;
+      vel.current = { vx: a * (dx / dt) + (1 - a) * vel.current.vx, vy: a * (dy / dt) + (1 - a) * vel.current.vy, t: now };
+    }
     if (!gest.current.moved && !isTap(q.x - pt.sx, q.y - pt.sy)) gest.current.moved = true;
     if (gest.current.moved || gest.current.multi) set(clampView({ ...st.v, px: st.v.px + dx, py: st.v.py + dy }, st.w, st.h));
   };
@@ -250,6 +276,12 @@ function PortraitScene(p: SceneProps) {
     ptrs.current.delete(e.pointerId);
     const st = cur.current;
     if (!pt || !st || cancel || ptrs.current.size > 0) return;
+    if (gest.current.moved && !gest.current.multi) {
+      const held = performance.now() - vel.current.t > FLING_HOLD_MS;
+      const sp = Math.hypot(vel.current.vx, vel.current.vy);
+      if (!held && sp > FLING_MIN) { const f = Math.min(1, FLING_MAX / sp); startGlide(vel.current.vx * f, vel.current.vy * f); }
+      return;
+    }
     if (gest.current.moved || gest.current.multi) return;
     const q = local(e);
     const n = screenToNative(q.x, q.y, st.v);
@@ -264,6 +296,7 @@ function PortraitScene(p: SceneProps) {
       const st = cur.current;
       if (!st) return;
       e.preventDefault();
+      stopGlide();
       const q = local(e);
       set(zoomAt(st.v, st.v.z * Math.exp(-e.deltaY * 0.002), q.x, q.y, st.w, st.h));
     };
@@ -271,8 +304,8 @@ function PortraitScene(p: SceneProps) {
     return () => el.removeEventListener('wheel', wheel);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const zoomBy = (f: number) => { const st = cur.current; if (st) set(zoomAt(st.v, st.v.z * f, st.w / 2, st.h / 2, st.w, st.h)); };
-  const fitAll = () => { const st = cur.current; if (st) set(clampView({ z: minZoom(st.w), px: 0, py: 0 }, st.w, st.h)); };
+  const zoomBy = (f: number) => { stopGlide(); const st = cur.current; if (st) set(zoomAt(st.v, st.v.z * f, st.w / 2, st.h / 2, st.w, st.h)); };
+  const fitAll = () => { stopGlide(); const st = cur.current; if (st) set(clampView({ z: minZoom(st.w), px: 0, py: 0 }, st.w, st.h)); };
 
   const z = vs?.v.z ?? 1;
   const d = p.dock ? vp.w / p.dock.w : vp.w / NATIVE_W;

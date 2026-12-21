@@ -42,3 +42,25 @@ export const startView = (nx: number, ny: number, vw: number, vh: number, nh = N
 /** Taps move less than this (CSS px) between press and release; more is a drag. */
 export const TAP_SLOP = 8;
 export const isTap = (dx: number, dy: number): boolean => Math.hypot(dx, dy) < TAP_SLOP;
+
+/** Momentum after a swipe, iOS-like: velocity (CSS px/ms) decays by this factor per millisecond. */
+export const FLING_DECAY = 0.996;
+/** Below this speed (px/ms) a release is a plain drop, and a glide stops. */
+export const FLING_MIN = 0.05;
+/** Cap on release speed so a flick can't throw the board across the town in one frame. */
+export const FLING_MAX = 5;
+/** A finger held still this long (ms) before lifting cancels the fling. */
+export const FLING_HOLD_MS = 80;
+/** One glide step of `dt` ms: move, decay, and kill an axis that hit the edge. Returns null when the glide is over. */
+export function flingStep(v: View, vx: number, vy: number, dt: number, vw: number, vh: number): { v: View; vx: number; vy: number } | null {
+  const k = Math.pow(FLING_DECAY, dt);
+  // distance covered while decaying over dt: ∫ v·decay^t dt
+  const ln = Math.log(FLING_DECAY);
+  const dist = (u: number) => (Math.abs(ln) > 1e-9 ? (u * (k - 1)) / ln : u * dt);
+  const want = { ...v, px: v.px + dist(vx), py: v.py + dist(vy) };
+  const got = clampView(want, vw, vh);
+  const nx = Math.abs(got.px - want.px) > 0.01 ? 0 : vx * k;
+  const ny = Math.abs(got.py - want.py) > 0.01 ? 0 : vy * k;
+  if (Math.hypot(nx, ny) < FLING_MIN) return { v: got, vx: 0, vy: 0 };
+  return { v: got, vx: nx, vy: ny };
+}
