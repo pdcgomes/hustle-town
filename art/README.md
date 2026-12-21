@@ -70,3 +70,10 @@ python3 tools/art/board_organic.py    # organic ring: O (board map, primary) + O
 python3 tools/art/board_v2.py         # blockout-{a,b,c}.png, stops-{a,b,c}.json, key-b.png, sheets/board-v2-options@3x.png
 ```
 - Three from-scratch compositions as flat blockouts (A hillside terraces, B river split, C old-town streets) and a rough painted colour key of B. `stops-*.json` is a draft `board.json` fragment (window, clock, path, stops with door and hit). The script fails if ring order, hit sizes (>= 28 px) or window/HUD clearance break.
+
+## Board v2 B "River Split", refined (review, not shipped): `art/board/v2/b/`
+```
+python3 tools/art/board_v2b.py        # board.png, board-mild.png, board.json, clock/, staged-{idle,window}@3x, guides@3x, sheets/board-v2b-refined@3x.png
+```
+- The Director's pick from the v2 blockouts, painted to final quality in the live board's camera and kit (board_ring_q). `board.json` has the live schema, so wiring it is a file swap (window and idle rects unchanged; clock moves to x325 y19, same 19x28 overlay, so `clock/week-NN.png` match the live frames).
+- Mild differs only in Mum's washing line, as on the live board. The script fails if a hit rect is < 28 px, overlaps another, the window or the HUD, or the path enters the window.
