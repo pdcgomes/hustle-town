@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0d24">
+<title>Hustle Town · Sound mood board</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <p class="eyebrow">Hustle Town · audio</p>
+    <h1>Sound mood board</h1>
+    <p class="intro">Four directions for the music and two flavours of sound effects, all synthesised live in your browser by our own little FM/chip engine (no samples, so the game stays tiny). Tap <b>▶</b> to listen, tap again to stop; starting something new stops the music. Each direction has the <b>town theme</b> (it loops: listen past the end), a <b>week results sting</b> and a <b>location jingle</b>, so you can judge it as a set. Please <b>comment on any card</b>: say which direction to take, what to steal from the others, and which effects miss. Comments stick to the card you put them on.</p>
+    <p class="note">On iPhone, if you hear nothing, check the silent switch / volume.</p>
+  </header>
+
+  <div id="np" class="np" role="status" aria-live="polite">
+    <div class="np-row">
+      <div class="np-text"><span class="np-dot"></span><span id="np-title">Nothing playing. Tap a ▶ to listen.</span></div>
+      <button id="stop" class="btn small" aria-label="Stop">■ Stop</button>
+    </div>
+    <div class="np-row">
+      <span id="np-time" class="np-time"></span>
+      <div id="np-prog" class="np-prog"><i></i></div>
+      <div id="np-meter" class="np-meter" aria-hidden="true"><i></i></div>
+    </div>
+    <div class="np-row">
+      <label class="vol">Volume <input id="vol" type="range" min="0" max="1" step="0.01" value="0.8"></label>
+      <label class="over"><input id="over" type="checkbox"> SFX over the music</label>
+    </div>
+  </div>
+
+  <h2 class="sec">Music · 4 directions</h2>
+  <p class="sec-note">Same game, four personalities. Every theme is 30 to 60 seconds and loops seamlessly; “Rush hour” plays it 12% faster (an idea for the last weeks).</p>
+  <div id="music"></div>
+
+  <h2 class="sec">Sound effects · 2 flavours</h2>
+  <p class="sec-note">The same 21 game moments in two styles. Most are under 0.4 s; the end-of-game ones are longer on purpose.</p>
+  <div id="sfx"></div>
+
+  <footer>Made with the in-house engine in <code>apps/client/src/audio</code> · build /*BUILD*/</footer>
+</main>
+<script>/*JS*/</script>
+</body>
+</html>
