@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""board_v2b.py: board v2 option B "River Split", refined to final quality (review, not wired in).
+"""board_v2b.py: board v2 option B "River Split": THE LIVE BOARD (adopted 2026-12-21, replacing v1).
 
 The Director picked composition B from the three v2 blockouts (board_v2.py) and asked for a finished
 painting to judge it properly. This is that painting, built the same way as the live board
@@ -15,8 +15,10 @@ by the Bank and the week clock) and the harbour lift bridge (iron, by the Club).
 
 Every building is drawn for its B footprint here; identities and gags are the live board's.
 
-Outputs (review, art/board/v2/b/): board.png, board-mild.png, board.json (live schema), clock/week-NN.png,
-staged-idle@3x.png, staged-window@3x.png, guides@3x.png; art/sheets/board-v2b-refined@3x.png.
+Outputs, live (art/board/): board.png, board-mild.png, board.json, clock/week-NN.png, staged-idle@3x.png,
+staged-bunker(-mild)@3x.png, staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png, guides@3x.png.
+Source history (art/board/v2/b/): the same plates, board.json and clock, staged-idle@3x.png,
+staged-window@3x.png, guides@3x.png; art/sheets/board-v2b-refined@3x.png (retired v1 beside it).
 
   python3 tools/art/board_v2b.py
 """
@@ -39,6 +41,7 @@ from scene import C, HOME, RAMPS, Canvas, chk, ci, shift, tint, upscale  # noqa:
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "art/board/v2/b"
+LIVE = ROOT / "art/board"        # adopted 2026-12-21: this script also writes the live board
 SHEETS = ROOT / "art/sheets"
 W, H, HUD = 384, 216, 11
 Q = bq.Q
@@ -65,7 +68,7 @@ SPEC = {
     8:  dict(x0=346, w=37, g=200, st=7, depth=8, door=354),     # The Blocks: SE corner tower
     9:  dict(x0=256, w=30, g=203, st=2, depth=10),              # Rent-a-Hovel
     10: dict(x0=176, w=46, g=203, st=2, depth=10),              # Kombucha loft
-    11: dict(x0=110, w=40, g=203, st=2, depth=11),              # Swole gym
+    11: dict(x0=110, w=40, g=203, st=2, depth=11, door=123),    # Swole gym: door left of centre (shorter walk to the Club)
     12: dict(x0=3, w=37, g=202, st=3, depth=10, door=31),       # Club Velvet Hangover: SW corner
     13: dict(x0=3, w=37, g=147, st=2, depth=11, door=31),       # Content House: west lane
 }
@@ -84,9 +87,9 @@ FORK = {0: (45, 104), 1: (49, 58), 6: (338, 60), 7: (338, 127), 8: (336, 200), 1
 PATH_R, SPUR_R = 4.0, 2.5
 
 # The river: centreline with half-widths, north (under the HUD) to south (off the bottom edge).
-RIVER = [(305, 4, 11), (305, 30, 11), (304, 48, 11), (299, 60, 11), (286, 70, 12), (262, 84, 12),
-         (200, 110, 12), (150, 132, 12), (122, 150, 12.5), (106, 164, 13), (92, 180, 14), (82, 196, 15),
-         (78, 212, 16), (77, 226, 16)]
+RIVER = [(305, 4, 12), (305, 30, 12.5), (304, 48, 11), (299, 60, 11), (304, 70, 12), (309, 82, 12.5),
+         (308, 94, 12.5), (298, 104, 12), (276, 112, 12), (240, 124, 12), (190, 138, 12), (150, 146, 12),
+         (122, 152, 12.5), (104, 166, 13.5), (90, 181, 14.5), (81, 196, 15.5), (78, 212, 16), (77, 226, 16)]
 PLAZA = (86, 69, 212, 88)        # the square: a paved deck over the river, the idle panel sits on it
 CLOCK_TOWER = (322, 48)          # facade left x, ground line
 
@@ -155,6 +158,34 @@ def geometry():
     return B, loop, total, stops, spurs
 
 
+def river_pts():
+    """Dense centreline (x, y, half-width, tx, ty), tangent pointing downstream."""
+    pts = []
+    for (a, b) in zip(RIVER, RIVER[1:]):
+        n = int(math.hypot(b[0] - a[0], b[1] - a[1]) * 2) + 2
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        for t in np.linspace(0, 1, n, endpoint=False):
+            pts.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t,
+                        (b[0] - a[0]) / L, (b[1] - a[1]) / L))
+    return np.array(pts)
+
+
+def flow_field(wm):
+    """Per water pixel: the downstream unit tangent of the nearest centreline point (smoothed)."""
+    P = river_pts()
+    ys, xs = np.nonzero(wm)
+    tx = np.zeros(wm.shape); ty = np.zeros(wm.shape)
+    for k in range(0, len(ys), 2000):
+        y, x = ys[k:k + 2000, None] + .5, xs[k:k + 2000, None] + .5
+        d = (P[None, :, 0] - x) ** 2 + (P[None, :, 1] - y) ** 2
+        w = np.exp(-(d - d.min(1, keepdims=True)) / 60.0)
+        vx = (w * P[None, :, 3]).sum(1); vy = (w * P[None, :, 4]).sum(1)
+        n = np.hypot(vx, vy) + 1e-9
+        tx[ys[k:k + 2000], xs[k:k + 2000]] = vx / n
+        ty[ys[k:k + 2000], xs[k:k + 2000]] = vy / n
+    return tx, ty
+
+
 def river_mask():
     pts = []
     for (a, b) in zip(RIVER, RIVER[1:]):
@@ -220,7 +251,7 @@ def plaza_mask():
     m = rrect(x, y, w, h, 5)
     m |= bo2.ellipse_mask(x + 1, y + 44, 8, 15)               # west lobe: the founder's statue
     m |= bo2.ellipse_mask(x + w // 2 + 12, y + h, 22, 7)      # south lobe: the fountain
-    m |= bo2.ellipse_mask(x + w - 1, y + 46, 8, 13)           # east lobe: a bench under a lamp
+    m |= bo2.ellipse_mask(x + w - 1, y + 62, 8, 11)           # east lobe: a bench under a lamp
     return m
 
 
@@ -285,6 +316,30 @@ def plaza(cv, wm):
     under &= ~m & ~face
     cv.b[under & ~wm] = ci("ink1")
     cv.b[under & wm] = ci("cyan0")
+    # where the river dives under the deck (upstream side): the water darkens into the culvert
+    def grow(a, k):
+        o = a.copy()
+        for _ in range(k):
+            o = o | np.roll(o, 1, 0) | np.roll(o, -1, 0) | np.roll(o, 1, 1) | np.roll(o, -1, 1)
+        return o
+    free = wm & ~m & ~face & ~under
+    d1, d2, d3 = free & grow(m, 1), free & grow(m, 2), free & grow(m, 3)
+    for y, x in zip(*[a.tolist() for a in np.nonzero(d3)]):
+        if d1[y, x]:
+            cv.b[y, x] = ci("ink1")
+        elif d2[y, x] or chk(x, y):
+            cv.b[y, x] = ci("cyan0")
+    # where it comes out (the culvert in the south face): white water tumbling out, then trailing off
+    src = under & wm
+    dist = np.zeros(m.shape, int)
+    for k in range(8, 0, -1):
+        sh = np.zeros_like(m); sh[k:] = src[:-k]
+        dist[sh] = k
+    dist[~(wm & ~m & ~face & ~under)] = 0
+    for y, x in zip(*[a.tolist() for a in np.nonzero(dist)]):
+        k, h = dist[y, x], ak.h32(x, y, 23) % 8
+        if (k <= 2 and h < 4) or (k <= 5 and h < 2) or h == 0:
+            cv.b[y, x] = ci("stone3") if (h == 0 and k <= 2) else ci("cyan3") if k <= 4 else ci("cyan2")
     return m
 
 
@@ -341,18 +396,31 @@ def water(cv, wm):
     for y, x in zip(*[a.tolist() for a in np.nonzero(sh2)]):
         if chk(x, y):
             cv.b[y, x] = ci("cyan0")
-    # ripples: 2-4 px dashes, brighter in the channel
-    surf = wm & ~face
+    # downstream bank: a grass lip with a lit edge, and pale shallows along it
+    east2 = (np.roll(east, 1, 1) | np.roll(east, -1, 1) | np.roll(east, 1, 0) | np.roll(east, -1, 0)) & ~wm & ~lip & ~lip2
+    east2[:HUD] = False
+    cv.b[east2] = ci("green1")
+    cv.b[east] = ci("green2")
+    shal = wm & ~face & ~shadow & (np.roll(east, 1, 1) | np.roll(east, -1, 1) | np.roll(east, -1, 0))
+    for y, x in zip(*[a.tolist() for a in np.nonzero(shal)]):
+        if (x + y) % 3:
+            cv.b[y, x] = ci("cyan2")
+    # current: 3-5 px streaks along the flow, the downstream end lit, so the water reads as running
+    tx, ty = flow_field(wm)
+    surf = wm & ~face & ~shadow & ~shal
     for y in range(HUD, H):
-        for x in range(0, W - 4):
-            if not surf[y, x]:
+        for x in range(0, W):
+            if not surf[y, x] or cv.b[y, x] != ci("cyan1"):
                 continue
-            h = ak.h32(x // 4, y // 2, 17)
-            if y % 2 == 0 and h % 11 == 0 and surf[y, x + 3] and cv.b[y, x] == ci("cyan1"):
-                n = 2 + h % 3
-                cv.hline(x, y, n, "cyan2")
-                if h % 5 == 0:
-                    cv.px(x + 1, y, "cyan3")
+            h = ak.h32(x, y, 17)
+            if h % 19:
+                continue
+            n = 3 + h % 3
+            ps = [(int(round(x + tx[y, x] * i)), int(round(y + ty[y, x] * i))) for i in range(n)]
+            if not all(0 <= px_ < W and 0 <= py < H and surf[py, px_] and cv.b[py, px_] == ci("cyan1") for px_, py in ps):
+                continue
+            for i, (px_, py) in enumerate(ps):
+                cv.px(px_, py, "cyan3" if i == n - 1 and h % 2 else "cyan2")
     return face
 
 
@@ -1331,6 +1399,33 @@ def town_letters(cv, x, y):
     bq.town_sign_q(cv, x, y)
 
 
+def town_sign(cv, x, y):
+    """HUSTLE TOWN letters standing on the lawn in two staggered rows (HUSTLE behind, TOWN in front),
+    every letter upright. The gag: a pigeon has claimed the H."""
+    def row(word, lx, ly):
+        for ch in word:
+            w = fonts.text_width(ch, "F5")
+            cv.hline(lx + 1, ly + 6, w, "ink2")            # cast shadow strip
+            bg = [[cv.get(lx + i, ly + j) for i in range(w)] for j in range(5)]
+            cv.text(ch, lx, ly, "stone3", "ink1", font="F5")
+            # counters (the H's notch, the U's cup) open to the sky stay lawn, not a 1 px shadow pin-hole
+            for j in range(1, 5):
+                for i in range(w):
+                    if cv.get(lx + i, ly + j) == ci("ink1") and cv.get(lx + i, ly + j - 1) == bg[j - 1][i]:
+                        cv.px(lx + i, ly + j, bg[j][i])
+            lx += w + 1
+        return lx
+    shadow_ellipse(cv, x + 15, y + 15, 12, 1.2)
+    wa = fonts.text_width("HUSTLE", "F5")
+    wb = fonts.text_width("TOWN", "F5")
+    row("HUSTLE", x, y)
+    row("TOWN", x + (wa - wb) // 2, y + 8)
+    px_ = x + wa - 4                                   # perched on the E
+    cv.stamp(px_, y - 4, [".kk....", "kwgk...", ".kwwwkk", "..kkkk."],
+             {"k": "ink0", "g": "cyan3", "w": "stone3"})
+    cv.px(px_ - 1, y - 3, "gold5")
+
+
 def trolley(cv, x, y):
     br.trolley(cv, x, y)
 
@@ -1382,7 +1477,7 @@ def render(mild=False, draft=False):
 def ground_details(cv, wm, pm):
     """Things painted flat on the ground before anything stands on it."""
     # reeds along the downtown (south-east) bank, lily pads in the slack water
-    reeds(cv, [(318, 30), (319, 40), (296, 72), (130, 152), (106, 178), (98, 190), (64, 184), (61, 192)])
+    reeds(cv, [(319, 30), (320, 40), (322, 78), (323, 92), (130, 152), (106, 178), (98, 190), (64, 184), (61, 192)])
     for (x, y) in ((300, 26), (296, 40)):
         if wm[y, x]:
             cv.ellipse(x + .5, y + .5, 2.2, 1.2, "green1"); cv.px(x, y, "green2")
@@ -1408,8 +1503,10 @@ def props_list(B, mild):
     # ---- the quay and Regret Bridge: the goose holds the bridge
     a(57, lambda cv: goose(cv, 280, 57))
     a(34, lambda cv: duck(cv, 300, 30)); a(36, lambda cv: duckling(cv, 307, 34)); a(37, lambda cv: duckling(cv, 311, 35))
-    # ---- NE: the rate board on the lawn past the bridge
-    a(66, lambda cv: rate_board(cv, 350, 66))
+    # ---- the Bank's rate board on the quay at the bridge foot (the bank's side of the river)
+    a(72, lambda cv: rate_board(cv, 262, 72))         # wholly under the window when one is open, never half-cut
+    # ---- NE: lawn past the bridge
+    a(68, lambda cv: bush(cv, 352, 68, 6))
     a(70, lambda cv: bush(cv, 374, 70, 7))
     # ---- east side: between Gig and the Blocks
     a(138, lambda cv: bush(cv, 368, 138, 8))
@@ -1418,7 +1515,7 @@ def props_list(B, mild):
     a(209, lambda cv: sofa_free(cv, 362, 209))
     a(212, lambda cv: tree(cv, 376, 214, 5, 9))
     # ---- bottom row
-    a(201, lambda cv: town_letters(cv, 290, 190))
+    a(201, lambda cv: town_sign(cv, 291, 183))
     a(203, lambda cv: bus_stop(cv, 236, 203))
     a(200, lambda cv: bench(cv, 244, 200))
     a(181, lambda cv: tree(cv, 230, 181, 5, 6))
@@ -1439,14 +1536,14 @@ def props_list(B, mild):
     px_, py_, pw, ph = PLAZA
     a(py_ + 50, lambda cv: statue(cv, px_ - 5, py_ + 50))
     a(py_ + ph + 4, lambda cv: bo2.fountain(cv, px_ + pw // 2 + 12, py_ + ph + 3))
-    a(py_ + 56, lambda cv: bench(cv, px_ + pw - 4, py_ + 56))
-    a(py_ + 40, lambda cv: lamp_post(cv, px_ + pw + 2, py_ + 40))
+    a(py_ + 68, lambda cv: bench(cv, px_ + pw - 4, py_ + 68))
+    a(py_ + 56, lambda cv: lamp_post(cv, px_ + pw + 2, py_ + 56))
     for (lx, ly) in ((px_ - 6, py_ + 4), (px_ + pw + 3, py_ + ph - 4)):
         a(ly, lambda cv, lx=lx, ly=ly: lamp_post(cv, lx, ly))
     a(py_ + 30, lambda cv: tree(cv, 70, py_ + 30, 6, 12))
     a(py_ + 70, lambda cv: tree(cv, 66, py_ + 72, 5, 13))
     a(py_ + 72, lambda cv: tree(cv, 312, py_ + 72, 6, 14))
-    a(py_ + 36, lambda cv: bush(cv, 306, py_ + 36, 8))
+    a(py_ + 48, lambda cv: bush(cv, 314, py_ + 48, 8))
     # ---- west lane
     a(106, lambda cv: tree(cv, 10, 108, 5, 8))
     a(104, lambda cv: bush(cv, 28, 106, 6))
@@ -1561,21 +1658,43 @@ def stage_idle(plate, stops, loop, week=3):
     return bt.stage_idle(plate, stops, loop, week)
 
 
-def stage_visit(plate, stops, loop, mild=False):
+def stage_visit(plate, stops, loop, mild=False, mouth="mouth1"):
     import board_town as bt
     bt.WIN = WIN
     bt.CLOCK.clear(); bt.CLOCK.update(CLOCK)
-    return bt.stage_visit(plate, stops, loop, mild=mild)
+    return bt.stage_visit(plate, stops, loop, mild=mild, mouth=mouth)
+
+
+def write_live(cv, cm, doc, stops, loop):
+    """The live board (art/board/): plates, contract, clock frames, and the review stagings the art
+    README lists for it (idle, the bunker window spicy/mild, three more location windows, guides)."""
+    import board_town as bt
+    import loc_sheets
+    LIVE.mkdir(parents=True, exist_ok=True)
+    (LIVE / "clock").mkdir(exist_ok=True)
+    cv.save(LIVE / "board.png")
+    cm.save(LIVE / "board-mild.png")
+    (LIVE / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
+    for wk in range(1, 17):
+        clock_overlay(wk).save(LIVE / "clock" / f"week-{wk:02d}.png")
+    upscale(stage_idle(cv, stops, loop).image(), 3).save(LIVE / "staged-idle@3x.png")
+    upscale(stage_visit(cv, stops, loop).image(), 3).save(LIVE / "staged-bunker@3x.png")
+    upscale(stage_visit(cm, stops, loop, mild=True, mouth="mouth2").image(), 3).save(LIVE / "staged-bunker-mild@3x.png")
+    bt.WIN = WIN
+    bt.CLOCK.clear(); bt.CLOCK.update(CLOCK)
+    for lid in loc_sheets.STAGED:
+        loc_sheets.staged(lid, (cv, loop, stops))
+    bt.guides(cv, doc, LIVE / "guides@3x.png")
 
 
 def sheet(live, new):
-    """Side by side at 3x: the live board and refined B, both staged idle, plates underneath."""
+    """Side by side at 3x: retired v1 and the live board (v2 B), both staged idle, plates underneath."""
     from PIL import Image, ImageDraw
     pad, lab = 24, 40
     w3, h3 = W * 3, H * 3
     im = Image.new("RGB", (pad * 3 + w3 * 2, pad * 3 + lab * 2 + h3 * 2), (11, 7, 22))
     d = ImageDraw.Draw(im)
-    cols = [("LIVE BOARD (art/board/board.png)", live), ("V2 B  RIVER SPLIT, REFINED (art/board/v2/b/board.png)", new)]
+    cols = [("BOARD V1, RETIRED (board_town.py)", live), ("LIVE BOARD: V2 B RIVER SPLIT (art/board/board.png)", new)]
     for k, (title, (plate, staged)) in enumerate(cols):
         x = pad + k * (w3 + pad)
         t = Canvas(w3 // 3, 12, None)
@@ -1588,8 +1707,6 @@ def sheet(live, new):
 
 def main():
     import board_town as bt
-    from scene import from_image
-    from PIL import Image
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "clock").mkdir(exist_ok=True)
     cv, loop, total, stops, spurs, B = render(False)
@@ -1610,19 +1727,12 @@ def main():
     upscale(st_idle.image(), 3).save(OUT / "staged-idle@3x.png")
     upscale(stage_visit(cv, stops, loop).image(), 3).save(OUT / "staged-window@3x.png")
     guides(cv, stops, B, OUT / "guides@3x.png")
-    # live board, staged the same way, for the comparison sheet
-    live = from_image(Image.open(ROOT / "art/board/board.png"))
-    ldoc = json.loads((ROOT / "art/board/board.json").read_text())
-    bt.IDLE = tuple(ldoc["idle"][k] for k in ("x", "y", "w", "h"))
-    lc = ldoc["clock"]
+    write_live(cv, cm, doc, stops, loop)
+    # board v1 (retired), staged the same way, for the comparison sheet
     import importlib
     importlib.reload(bt)
-    bt.render(False)                               # fills bt.CLOCK (dial geometry) for the overlay
-    lstops = [dict(s_) for s_ in ldoc["stops"]]
-    lloop_pts = np.array(ldoc["path"]["points"], float)
-    for s_ in lstops:
-        s_["i"] = int(np.argmin(np.hypot(lloop_pts[:, 0] - s_["x"], lloop_pts[:, 1] - s_["y"])))
-    lst = bt.stage_idle(live, lstops, lloop_pts)
+    live, lloop, _, lstops, _, _ = bt.render(False)
+    lst = bt.stage_idle(live, lstops, lloop)
     nst = stage_idle(cv, stops, loop)
     SHEETS.mkdir(parents=True, exist_ok=True)
     sheet((live, lst), (cv, nst)).save(SHEETS / "board-v2b-refined@3x.png", optimize=True)

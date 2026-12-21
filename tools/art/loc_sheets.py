@@ -160,7 +160,11 @@ def main():
     print(keepers_sheet())
     print(vignettes_sheet())
     import board_town as bt
-    plate, loop, total, stops, spurs, B = bt.render(False)
+    import board_v2b as b2         # the live board (v2 B) under the staged windows
+    plate, loop, total, stops, spurs, B = b2.render(False)
+    b2.contract(loop, total, stops, B)
+    bt.WIN = b2.WIN
+    bt.CLOCK.clear(); bt.CLOCK.update(b2.CLOCK)
     for lid in STAGED:
         print(staged(lid, (plate, loop, stops)))
 

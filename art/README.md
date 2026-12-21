@@ -29,11 +29,14 @@ The output is deterministic, with no randomness beyond fixed hashes. The basemen
 
 Library: `scene.py` (indexed canvas, ramp shift/tint, neon, text), `fonts.py` (Velvet 7 / Sign 5 glyphs), `archkit.py` (bricks, windows, signs, lamps, deorphan), `export.py` (plates, sign diffs, loop frames, previews).
 
-## Board v1 (shipping): `art/board/`
+## Live board (shipping): `art/board/`, board v2 option B "River Split"
 ```sh
-python3 tools/art/board_town.py       # board.png, board-mild.png, board.json, clock/, window/, keepers, bunker vignette, staged@3x
+python3 tools/art/board_town.py       # window/ chrome, keepers, bunker vignette (its v1 plate now goes to art/board/v1/)
+python3 tools/art/board_v2b.py        # LIVE: board.png, board-mild.png, board.json, clock/, staged-*@3x, guides@3x (+ art/board/v2/b/ copy)
 python3 tools/art/check.py art        # must say "0 failing"
 ```
+- Adopted 2026-12-21, replacing the v1 organic ring (`board_town.py`, retired; rerunning it writes v1 to `art/board/v1/` and never touches the live plate). Run `board_town.py` first if the window chrome changed, then `board_v2b.py`.
+- Review stagings written with the live board: `staged-idle@3x.png`, `staged-bunker@3x.png` / `-mild`, `staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`, `guides@3x.png` (hud, window, idle, clock, path, stops, hit rects).
 - `board.json`: every rect is `{x,y,w,h}` in **absolute native board px** (384×216); image paths are relative to `art/board/`. `window.*` and `idle.*` sub-rects are absolute too. `stops[]` are in clockwise ring order: `x,y` = token foot point on the path (the plate), `door` = the doorstep the fork leads to, `hit` = the clickable building (roof + facade). `path.points` is the closed loop, clockwise from stop 0, a vertex every ~4 px; each stop is one of its vertices. Walk tokens along it the short way round; travel cost stays ring distance.
 - `board.png` / `board-mild.png`: full plates, HUD strip blank (ink0 with a gold2 bottom row). Mild differs only in Mum's washing line.
 - `clock/week-NN.png` (01–16): the week clock's hand + number, transparent, pasted at `clock.x, clock.y`.
@@ -71,9 +74,9 @@ python3 tools/art/board_v2.py         # blockout-{a,b,c}.png, stops-{a,b,c}.json
 ```
 - Three from-scratch compositions as flat blockouts (A hillside terraces, B river split, C old-town streets) and a rough painted colour key of B. `stops-*.json` is a draft `board.json` fragment (window, clock, path, stops with door and hit). The script fails if ring order, hit sizes (>= 28 px) or window/HUD clearance break.
 
-## Board v2 B "River Split", refined (review, not shipped): `art/board/v2/b/`
+## Board v2 B "River Split" (source history of the live board): `art/board/v2/b/`
 ```
-python3 tools/art/board_v2b.py        # board.png, board-mild.png, board.json, clock/, staged-{idle,window}@3x, guides@3x, sheets/board-v2b-refined@3x.png
+python3 tools/art/board_v2b.py        # also: v2/b/{board,board-mild}.png, board.json, clock/, staged-{idle,window}@3x, guides@3x, sheets/board-v2b-refined@3x.png
 ```
-- The Director's pick from the v2 blockouts, painted to final quality in the live board's camera and kit (board_ring_q). `board.json` has the live schema, so wiring it is a file swap (window and idle rects unchanged; clock moves to x325 y19, same 19x28 overlay, so `clock/week-NN.png` match the live frames).
+- The Director's pick from the v2 blockouts, painted to final quality in the v1 camera and kit (board_ring_q), then adopted as the live board. `art/board/v2/b/` is the same output kept beside the blockouts; the sheet compares it with retired v1. Window and idle rects are unchanged from v1; the clock sits at x325 y19 (same 19x28 overlay frames).
 - Mild differs only in Mum's washing line, as on the live board. The script fails if a hit rect is < 28 px, overlaps another, the window or the HUD, or the path enters the window.

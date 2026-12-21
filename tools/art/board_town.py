@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""board_town.py: the production town board (organic ring O, tightened) + the client data contract.
+"""board_town.py: board v1 (organic ring O, tightened) + the shared board chrome.
+
+RETIRED as the live plate 2026-12-21: board v2 option B (board_v2b.py) is the live board. This script
+still owns the window chrome (art/board/window/), the keepers and the bunker vignette, and its staging
+helpers are reused by board_v2b.py; its own plate, board.json, clock, stagings and guides now go to
+art/board/v1/ so running it never overwrites the live board.
 
 Director decision 2026-12-19: board O is the direction. Locations open as a window in the centre of the
 board with the town visible around it; when nothing is open the centre shows the idle panel (week, hours,
@@ -41,6 +46,7 @@ from scene import Canvas, ci, shift, upscale  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "art/board"
+PLATE = OUT / "v1"          # v1 plate outputs (retired); the live plate is board_v2b.py's
 W, H = 384, 216
 HUD = 11
 
@@ -405,7 +411,7 @@ def save_contract(loop, total, stops, B):
         "path": {"closed": True, "points": pts},
         "stops": out_stops,
     }
-    (OUT / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
+    (PLATE / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
     return doc
 
 
@@ -516,7 +522,7 @@ def from_png(path):
     return from_image(Image.open(path))
 
 
-def guides(plate, doc):
+def guides(plate, doc, path=None):
     from PIL import Image, ImageDraw
     im = upscale(plate.image(), 3).convert("RGB")
     d = ImageDraw.Draw(im)
@@ -536,7 +542,7 @@ def guides(plate, doc):
         d.ellipse([s["x"] * 3 - 4, s["y"] * 3 - 4, s["x"] * 3 + 4, s["y"] * 3 + 4], fill=(255, 0, 200))
         d.text((s["x"] * 3 + 6, s["y"] * 3 - 14), str(s["ring"]), fill=(255, 255, 255))
         d.line([(s["x"] * 3, s["y"] * 3), (s["door"]["x"] * 3, s["door"]["y"] * 3)], fill=(255, 0, 200), width=1)
-    im.save(OUT / "guides@3x.png")
+    im.save(path or PLATE / "guides@3x.png")
 
 
 def main():
@@ -544,7 +550,7 @@ def main():
     import keepers
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "window").mkdir(exist_ok=True)
-    (OUT / "clock").mkdir(exist_ok=True)
+    (PLATE / "clock").mkdir(parents=True, exist_ok=True)
     keepers.main()
     v = vignettes.bunker()
     v.save(ROOT / "art/locations/burger-bunker/vignette.png")
@@ -552,11 +558,11 @@ def main():
     cm, *_ = render(True)
     diff = np.argwhere(cv.b != cm.b)
     print("spicy/mild differ in", len(diff), "px, bbox", diff.min(0).tolist() if len(diff) else None, diff.max(0).tolist() if len(diff) else None)
-    cv.save(OUT / "board.png")
-    cm.save(OUT / "board-mild.png")
+    cv.save(PLATE / "board.png")
+    cm.save(PLATE / "board-mild.png")
     doc = save_contract(loop, total, stops, B)
     for wk in range(1, 17):
-        clock_overlay(wk).save(OUT / "clock" / f"week-{wk:02d}.png")
+        clock_overlay(wk).save(PLATE / "clock" / f"week-{wk:02d}.png")
     # window assets
     _, _, mw, _ = ui.WIN_REL["menu"]
     _, _, dw, dh = ui.WIN_REL["done"]
@@ -571,11 +577,11 @@ def main():
         c.save(OUT / "window" / f"{name}.png")
     # review stagings (not shipped)
     st = stage_idle(cv, stops, loop)
-    upscale(st.image(), 3).save(OUT / "staged-idle@3x.png")
+    upscale(st.image(), 3).save(PLATE / "staged-idle@3x.png")
     st = stage_visit(cv, stops, loop)
-    upscale(st.image(), 3).save(OUT / "staged-bunker@3x.png")
+    upscale(st.image(), 3).save(PLATE / "staged-bunker@3x.png")
     st = stage_visit(cm, stops, loop, mild=True, mouth="mouth2")
-    upscale(st.image(), 3).save(OUT / "staged-bunker-mild@3x.png")
+    upscale(st.image(), 3).save(PLATE / "staged-bunker-mild@3x.png")
     guides(cv, doc)
     upscale(ROOT / "art/locations/burger-bunker/vignette.png", 6, ROOT / "art/locations/burger-bunker/vignette@6x.png")
     gaps = [((stops[(r + 1) % 14]["i"] - stops[r]["i"]) % len(loop)) * 0.5 for r in range(14)]

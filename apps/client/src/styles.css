@@ -21,6 +21,8 @@ h1 { font-size: 1.7rem; font-weight: 900; } h2 { font-size: 1.15rem; font-weight
 p { margin: .3rem 0 .6rem; }
 .muted { color: var(--muted); } .small { font-size: .85rem; } .mono { font-family: ui-monospace, Menlo, monospace; }
 .ok { color: var(--good); font-weight: 700; } .warn { color: var(--bad); font-weight: 700; }
+/* Pixelify Sans draws "fi" as a squashed ligature ("fire" read as "Are"): spell every letter out */
+body { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
 .app { max-width: 65rem; margin: 0 auto; padding: 0 12px 28px; }
 .bar-top { display: flex; align-items: center; gap: 8px; padding: 10px 0; position: sticky; top: 0; background: var(--paper); z-index: 5; border-bottom: 2px solid var(--line); }
 .logo { font-size: 1.2rem; font-weight: 900; background: var(--hot); color: var(--hot-ink); padding: 4px 10px; border: 2px solid var(--line); box-shadow: var(--shadow); }
