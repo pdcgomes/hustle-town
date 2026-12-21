@@ -9,7 +9,9 @@ import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
 import { usePortraitPhone, useStageScale, useViewport, useWalkers } from './hooks';
-import { FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, minZoom, screenToNative, startView, zoomAt, type View } from './panzoom';
+import { EDGE_SLACK, FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, screenToNative, startView, zoomAt, type View } from './panzoom';
+/** On phones held upright the HUD is drawn on its own strip, so the board art's own HUD band never shows. */
+const TOP = BOARD.hud.y + BOARD.hud.h;
 import { NATIVE_H, NATIVE_W, toNative } from './scale';
 import { useContext } from 'react';
 import type { Pt } from './path';
@@ -195,9 +197,9 @@ function PortraitScene(p: SceneProps) {
       if (!w || !h) return;
       setVs((o) => {
         if (o && o.w === w && o.h === h) return o;
-        if (!o) return { v: startView(home?.x ?? NATIVE_W / 2, home?.y ?? NATIVE_H / 2, w, h), w, h };
+        if (!o) return { v: startView(home?.x ?? NATIVE_W / 2, home?.y ?? NATIVE_H / 2, w, h, TOP), w, h };
         const c = screenToNative(o.w / 2, o.h / 2, o.v);
-        return { v: centreOn(c.x, c.y, o.v.z, w, h), w, h };
+        return { v: centreOn(c.x, c.y, o.v.z, w, h, TOP), w, h };
       });
     };
     fit();
@@ -222,7 +224,7 @@ function PortraitScene(p: SceneProps) {
     const tick = (now: number) => {
       const st = cur.current;
       if (!st) { glide.current = 0; return; }
-      const r = flingStep(st.v, vx, vy, Math.min(48, now - last), st.w, st.h);
+      const r = flingStep(st.v, vx, vy, Math.min(48, now - last), st.w, st.h, TOP);
       last = now;
       if (!r) { glide.current = 0; return; }
       set(r.v);
@@ -257,8 +259,8 @@ function PortraitScene(p: SceneProps) {
       pt.x = q.x; pt.y = q.y;
       const after = two();
       if (before.d > 0) {
-        const z = zoomAt(st.v, st.v.z * (after.d / before.d), before.mx, before.my, st.w, st.h);
-        set(clampView({ z: z.z, px: z.px + after.mx - before.mx, py: z.py + after.my - before.my }, st.w, st.h));
+        const z = zoomAt(st.v, st.v.z * (after.d / before.d), before.mx, before.my, st.w, st.h, TOP);
+        set(clampView({ z: z.z, px: z.px + after.mx - before.mx, py: z.py + after.my - before.my }, st.w, st.h, EDGE_SLACK, TOP));
       }
       return;
     }
@@ -269,7 +271,7 @@ function PortraitScene(p: SceneProps) {
       vel.current = { vx: a * (dx / dt) + (1 - a) * vel.current.vx, vy: a * (dy / dt) + (1 - a) * vel.current.vy, t: now };
     }
     if (!gest.current.moved && !isTap(q.x - pt.sx, q.y - pt.sy)) gest.current.moved = true;
-    if (gest.current.moved || gest.current.multi) set(clampView({ ...st.v, px: st.v.px + dx, py: st.v.py + dy }, st.w, st.h));
+    if (gest.current.moved || gest.current.multi) set(clampView({ ...st.v, px: st.v.px + dx, py: st.v.py + dy }, st.w, st.h, EDGE_SLACK, TOP));
   };
   const up = (e: React.PointerEvent, cancel = false) => {
     const pt = ptrs.current.get(e.pointerId);
@@ -298,14 +300,19 @@ function PortraitScene(p: SceneProps) {
       e.preventDefault();
       stopGlide();
       const q = local(e);
-      set(zoomAt(st.v, st.v.z * Math.exp(-e.deltaY * 0.002), q.x, q.y, st.w, st.h));
+      set(zoomAt(st.v, st.v.z * Math.exp(-e.deltaY * 0.002), q.x, q.y, st.w, st.h, TOP));
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const zoomBy = (f: number) => { stopGlide(); const st = cur.current; if (st) set(zoomAt(st.v, st.v.z * f, st.w / 2, st.h / 2, st.w, st.h)); };
-  const fitAll = () => { stopGlide(); const st = cur.current; if (st) set(clampView({ z: minZoom(st.w), px: 0, py: 0 }, st.w, st.h)); };
+  const zoomBy = (f: number) => { stopGlide(); const st = cur.current; if (st) set(zoomAt(st.v, st.v.z * f, st.w / 2, st.h / 2, st.w, st.h, TOP)); };
+  const findMe = () => {
+    stopGlide();
+    const st = cur.current;
+    const at = (me && pos[me.id]) ?? (home ? [home.x, home.y] : undefined);
+    if (st && at) set(centreOn(at[0], at[1], st.v.z, st.w, st.h, TOP));
+  };
 
   const z = vs?.v.z ?? 1;
   const d = p.dock ? vp.w / p.dock.w : vp.w / NATIVE_W;
@@ -326,12 +333,13 @@ function PortraitScene(p: SceneProps) {
             )}
             <BuildingList onStop={p.onStop} />
           </div>
-          <div className="pzoom" data-ref="panel:zoom">
-            <button type="button" className="zbtn" data-ref="button:zoom-in" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>+</button>
-            <button type="button" className="zbtn" data-ref="button:zoom-out" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}>−</button>
-            <button type="button" className="zbtn fit" data-ref="button:zoom-fit" aria-label="Show the whole town" onClick={fitAll}>FIT</button>
-          </div>
+        </div>
+        <div className="pbar" data-ref="panel:zoom">
           <RotateHint />
+          <span className="pbar-fill" />
+          <button type="button" className="zbtn fit" data-ref="button:zoom-me" aria-label="Centre on my pawn" onClick={findMe}>ME</button>
+          <button type="button" className="zbtn" data-ref="button:zoom-out" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}>−</button>
+          <button type="button" className="zbtn" data-ref="button:zoom-in" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>+</button>
         </div>
         <ScaleCtx.Provider value={d}>
           <div className="pdock" data-ref="board:dock" style={{ height: dockH, ['--s' as string]: d }}>

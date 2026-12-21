@@ -274,7 +274,7 @@ describe('phone held upright', () => {
     expect(q('[data-ref="board:hud-strip"]')).toBeTruthy();
     expect(q('[data-ref="board:viewport"]')).toBeTruthy();
     expect(q('[data-ref="board:dock"] [data-ref="window:idle"]')).toBeTruthy();
-    expect(q('[data-ref="button:zoom-fit"]')).toBeTruthy();
+    expect(q('[data-ref="button:zoom-me"]')).toBeTruthy();
     expect(q('[data-ref="hint:rotate"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:building megamart"]')!);
     expect(q('[data-ref="board:dock"] [data-ref="window:location megamart"]')).toBeTruthy();
@@ -306,5 +306,18 @@ describe('board momentum', () => {
   it('stops an axis that hits the board edge', () => {
     const r = flingStep({ z: 2, px: EDGE_SLACK - 5, py: -100 }, 3, 0, 16, W, H)!;
     expect(r.vx).toBe(0);
+  });
+});
+
+describe('portrait board stays on the board', () => {
+  it('never zooms out past covering the viewport, and never pans past an edge', () => {
+    const vw = 390, vh = 560;
+    expect(minZoom(vw, vh)).toBeCloseTo(vh / 216, 6); // tall viewport: height decides
+    const v = clampView({ z: 0.5, px: 500, py: 500 }, vw, vh);
+    expect(v.z).toBeCloseTo(vh / 216, 6);
+    expect(v.px).toBeLessThanOrEqual(0); expect(v.py).toBeLessThanOrEqual(0);
+    expect(v.px + 384 * v.z).toBeGreaterThanOrEqual(vw - 1e-6);
+    expect(v.py + 216 * v.z).toBeGreaterThanOrEqual(vh - 1e-6);
+    expect(EDGE_SLACK).toBe(0);
   });
 });
