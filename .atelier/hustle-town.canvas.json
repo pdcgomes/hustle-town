@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-18T20:19:53+00:00",
+  "updated": "2026-12-21T22:25:00+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -86,17 +86,19 @@
     }
   ],
   "now": {
-    "doing": "Pixel board is playable; waiting on your look",
-    "detail": "The town board is the real main screen: tokens walk the path, tapping a building opens its window, scaling is clean up to 4K.",
-    "waiting": "Try the new board; Cloudflare API token (deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Scenes and keepers for the other 13 locations; restyle the setup and goal screens to match."
+    "doing": "Phone play and the new town board",
+    "detail": "Board v2 (River Split) is live. Jobs go through the Gig-O-Matic job board (no promotions: climb by applying). Phones work held either way: sideways fits the whole town, upright pans and zooms with momentum and stays within the board.",
+    "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
+    "next": "Your look at the locations and characters; then music and sound effects, and feedback mode."
   },
   "needsYou": [
     {
       "id": "try-board",
       "title": "Try the new pixel board",
-      "detail": "Open the game page and play: every screen sits on the town, and all 14 buildings open their window with a scene and a talking keeper.",
-      "unblocks": "Scenes and keepers for the other 13 locations"
+      "detail": "Done (Director). Since then: the town board was redrawn from scratch (River Split), and the game now plays on phones held either way.",
+      "unblocks": "Scenes and keepers for the other 13 locations",
+      "done": true,
+      "blocking": false
     },
     {
       "id": "art-batch1",
@@ -503,8 +505,18 @@
           "items": [
             {
               "title": "Pixel board as the real main screen (scaled to any screen size, tokens walk the path, tap a building to open its window)",
-              "state": "you",
-              "note": "every screen now sits on the town (setup, goals, report, game over); checked on iPad and 1080p"
+              "state": "done",
+              "note": "tried by the Director; board redrawn from scratch as River Split (option B); phones supported in both orientations"
+            },
+            {
+              "title": "Town board v2 (River Split): composed from scratch, every building drawn for its spot",
+              "state": "done",
+              "note": "chosen from three layouts; live in the game"
+            },
+            {
+              "title": "Phones: fits landscape, pan and pinch-zoom with momentum in portrait, compact screens",
+              "state": "done",
+              "note": "checked on emulated iPhone 14 and SE; Director testing on a real iPhone"
             },
             {
               "title": "Locations and characters",
@@ -719,6 +731,30 @@
       "decision": "Sabotage reaches a target anywhere",
       "why": "Same place and hour would be blind guessing against hidden plans",
       "by": "Co-Producer (delegated by the Director)"
+    },
+    {
+      "at": "2026-12-20T19:00:00+00:00",
+      "decision": "Gig-O-Matic HQ is the job centre; workplaces still take applications",
+      "why": "One place to compare jobs instead of checking every building",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-20T20:00:00+00:00",
+      "decision": "No promotions or raises: careers climb only by applying for better jobs",
+      "why": "Climbing should be a player's strategy, not waiting it out",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-21T16:00:00+00:00",
+      "decision": "Town board v2: River Split",
+      "why": "Designed as one picture instead of fitting buildings around a fixed layout",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-21T22:00:00+00:00",
+      "decision": "Upright phones: pan and zoom, never past the board's edge",
+      "why": "Margins outside the board were distracting",
+      "by": "Director"
     }
   ],
   "log": [
@@ -941,6 +977,26 @@
       "at": "2026-12-20T11:00:00+00:00",
       "text": "All 14 locations have their window scene and keeper (Mum, Deb, Vinnie, Blaze, Gerald, the Dean, GIGI, Trev, Landon, Skye, Coach Brick, Bouncer Brad, Kenzie, Sgt. Gristle); every screen now sits on the pixel town. 0 generator credits used",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-20T19:30:00+00:00",
+      "text": "Job centre: Gig-O-Matic HQ lists every job in town with ticks for each requirement; workplaces still take applications. No promotions or raises (Director)",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-21T16:20:00+00:00",
+      "text": "Town board redrawn from scratch: three layouts, the Director picked River Split; refined and live",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-21T22:10:00+00:00",
+      "text": "Phones: board fits small screens, compact menus and goal grid, upright mode with pan, pinch-zoom and momentum, never scrolls past the board",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-21T22:20:00+00:00",
+      "text": "Director tried the new board (marked done)",
+      "who": "Director"
     }
   ]
 }
