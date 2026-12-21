@@ -115,7 +115,7 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
     </div>
     {fails > 0 && <p className="why">{fails} step{fails > 1 ? 's' : ''} will fail with today's numbers. They cost no time, but they're no use either.</p>}
     {error && <p className="why" role="alert">{error}</p>}
-    <Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{submitLabel ?? (plan.length ? 'Lock in plan' : 'Skip the week')}</Btn>
+    <div className="bfoot"><Btn dataRef="button:submit-plan" kind="primary" wide onClick={onSubmit}>{submitLabel ?? (plan.length ? 'Lock in plan' : 'Skip the week')}</Btn></div>
     {!online && <div className="row" data-ref="panel:extras">
       {asking ? (
         <span className="row" data-ref="confirm:hand-over">

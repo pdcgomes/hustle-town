@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Btn, Panel, useMode } from '../ui';
+import { Btn, useMode } from '../ui';
 import type { GameState, PlayerState } from '@hustle/engine';
 import { cfg, describeConds, describeGrant, headStartOf, IX, tx } from '../text';
 
@@ -19,32 +19,32 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
   const ready = sel.length === cfg.goalKeep;
   void state;
   return (
-    <main data-ref={`screen:draft who:${me.id}`} className="screen">
+    <main data-ref={`screen:draft who:${me.id}`} className="screen draft">
       <h1>{me.name}: pick {cfg.goalKeep} life goals</h1>
-      <p className="muted">Hit all {cfg.goalKeep} first and you win. Otherwise most goals met by week {cfg.maxWeeks} wins. One per family, and nobody else sees your picks until the end.</p>
-      <ul className="cards" data-ref="panel:offer">
+      <p className="muted draft-rules">Hit all {cfg.goalKeep} first and you win. Otherwise most goals met by week {cfg.maxWeeks} wins. One per family, and nobody else sees your picks until the end.</p>
+      <ul className="cards goalgrid" data-ref="panel:offer">
         {me.offered.map((id) => {
           const g = IX.goal.get(id)!;
           const on = sel.includes(id);
           const blocker = blockedBy(id);
+          const head = describeGrant(headStartOf(id));
           return (
             <li key={id}>
               <button type="button" data-ref={`goal:${id}${g.family ? ` family:${g.family}` : ''}`} aria-pressed={on} disabled={!!blocker} className={`card goal${on ? ' on' : ''}`} onClick={() => toggle(id)}>
                 <span className="card-h"><b>{tx(g.name, mode)}</b><span className="dots" title={`Difficulty ${g.difficulty}`}>{'●'.repeat(g.difficulty)}{'○'.repeat(3 - g.difficulty)}</span></span>
-                <span className="flavor">{tx(g.flavor, mode)}</span>
+                <span className="tags">{g.family ? <span className="tag">{FAMILY[g.family]}</span> : <span className="tag alt">Mixed</span>}{head && <span className="small good" data-ref="head-start">Head start: {head}</span>}</span>
                 <span className="req">{describeConds(g.target, mode)}</span>
-                {describeGrant(headStartOf(id)) && <span className="small good" data-ref="head-start">Head start: {describeGrant(headStartOf(id))}</span>}
-                <span className="tags">{g.family ? <span className="tag">{FAMILY[g.family]}</span> : <span className="tag alt">Mixed</span>}</span>
-                {blocker && <span className="why">Can't combine: {FAMILY[fam(id)!]} goals are one per family, and you've taken “{blocker}”. Untick it to swap.</span>}
+                <span className="flavor">{tx(g.flavor, mode)}</span>
+                {blocker && <span className="why">One {FAMILY[fam(id)!]} goal only: untick “{blocker}” to swap.</span>}
               </button>
             </li>
           );
         })}
       </ul>
-      <Panel dataRef="panel:confirm">
-        <p>{sel.length}/{cfg.goalKeep} picked</p>
-        <Btn dataRef="button:confirm-goals" kind="primary" wide disabled={!ready} onClick={() => onPick(sel)}>Lock in my goals</Btn>
-      </Panel>
+      <div className="bfoot" data-ref="panel:confirm">
+        <p className="bfoot-note"><b>{sel.length}/{cfg.goalKeep}</b> picked<span className="bfoot-rule"> · one per family · first to hit all {cfg.goalKeep} wins</span></p>
+        <Btn dataRef="button:confirm-goals" kind="primary" disabled={!ready} onClick={() => onPick(sel)}>Lock in my goals</Btn>
+      </div>
     </main>
   );
 }

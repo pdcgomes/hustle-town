@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { previewPlan } from '@hustle/engine';
 import type { Command, GameState, PlanStep, PlayerState } from '@hustle/engine';
 import { Seg, useMode, Btn } from '../ui';
@@ -11,10 +11,10 @@ import { mischief } from '../planning';
 import { money, playerName, t } from '../text';
 import { BOARD, type Rect, type Stop } from './data';
 import { IdleWindow, LocationWindow } from './Window';
-import { Scene, type HudItem } from './Scene';
+import { PortraitCtx, Scene, type HudItem } from './Scene';
 import { journeyPolyline, type Pt } from './path';
 import { rectStyle } from './Scene';
-import { useScale } from './Pix';
+import { ScaleCtx, useScale } from './Pix';
 import { PLAYER_COLOURS } from './Token';
 import { COL, PixelText } from './Pix';
 
@@ -29,16 +29,20 @@ export interface TownPlanProps {
   room?: React.ReactNode;
 }
 
+/** Phone held upright: the idle panel and the plan buttons under it, docked under the board. */
+export const IDLE_DOCK: Rect = { x: BOARD.idle.x - 2, y: BOARD.idle.y - 2, w: BOARD.idle.w + 4, h: BOARD.idle.h + 15 };
+
 const stopById = (id: string): Stop | undefined => BOARD.stops.find((s) => s.id === id);
 export const stopPoly = (ids: string[]): Pt[] => journeyPolyline(BOARD.path.points, ids.map((i) => stopById(i)).filter((x): x is Stop => !!x));
 
 /** A big, high-resolution sheet over the board for the long stuff: plan list, deals, goals, town info, mischief, the week report. */
 export function Sheet({ children, onClose, tabs, tab, onTab, title, rect = { x: 8, y: 14, w: 368, h: 192 } }: { children: React.ReactNode; onClose?: () => void; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string; rect?: Rect }) {
   const s = useScale();
+  const portrait = useContext(PortraitCtx);
   return (
-    <div className="bsheet" data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={rectStyle(rect, s)}>
+    <div className={`bsheet${portrait ? ' psheet' : ''}`} data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={portrait ? undefined : rectStyle(rect, s)}>
       <div className="bsheet-bar">
-        <span className="sheet-title" data-ref="text:sheet-title"><PixelText text={title} color={COL.gold6} /></span>
+        <span className="sheet-title" data-ref="text:sheet-title"><ScaleCtx.Provider value={portrait ? 2 : s}><PixelText text={title} color={COL.gold6} /></ScaleCtx.Provider></span>
         {tabs && tab && onTab && <Seg dataRef="tabs:sheet" value={tab} options={tabs.map((x) => ({ v: x.v, label: x.label }))} onChange={onTab} />}
         <span className="spacer" />
         {onClose && <Btn dataRef="button:close-sheet" onClick={onClose}>Close</Btn>}
@@ -100,7 +104,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   return (
     <div className="boardscreen" data-ref={`screen:plan who:${me.id}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} activePlayer={me.id}
-        route={plan.length ? full : undefined} badges={badges} selected={open}
+        route={plan.length ? full : undefined} badges={badges} selected={open} dock={sheet ? null : stop ? BOARD.window : IDLE_DOCK}
         menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>
         {!sheet && (stop

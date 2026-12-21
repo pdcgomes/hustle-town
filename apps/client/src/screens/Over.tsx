@@ -27,7 +27,7 @@ export function Over({ state, events, onStory, onNew }: { state: GameState; even
           </div>
         ))}
       </Panel>
-      <div className="row">
+      <div className="row bfoot">
         <Btn dataRef="button:last-week" onClick={onStory}>Re-read last week</Btn>
         <Btn dataRef="button:new-game" kind="primary" onClick={onNew}>New game</Btn>
       </div>

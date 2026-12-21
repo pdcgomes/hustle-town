@@ -1,12 +1,12 @@
 import { scores } from '@hustle/engine';
 import type { GameState } from '@hustle/engine';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { isBotSeat, type BotLevel, type BotLevels } from '../session';
 import { cfg, housingName, jobTitle, locName, money } from '../text';
 
-export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTake }: {
-  state: GameState; nextName?: string; onNext?: () => void; reveal?: boolean; bots?: BotLevels;
+export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTake, extra }: {
+  state: GameState; nextName?: string; onNext?: () => void; reveal?: boolean; bots?: BotLevels; extra?: ReactNode;
   onHand?: (id: string, level: BotLevel) => void; onTake?: (id: string) => void;
 }) {
   const [lvl, setLvl] = useState<BotLevel>('sharp');
@@ -49,7 +49,7 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
               : <Btn key={p.id} dataRef={`button:hand-over seat:${p.id}`} onClick={() => setAsking(p.id)}>Let a bot play {p.name}</Btn>)}
         </div>
       )}
-      {onNext && <Btn dataRef="button:next-week" kind="primary" wide onClick={onNext}>{nextName ? `Next week: pass to ${nextName}` : 'Next week'}</Btn>}
+      {onNext && <div className="bfoot">{extra}<Btn dataRef="button:next-week" kind="primary" wide onClick={onNext}>{nextName ? `Next week: pass to ${nextName}` : 'Next week'}</Btn></div>}
     </Panel>
   );
 }

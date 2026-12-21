@@ -95,8 +95,8 @@ export function App({ initial }: { initial: Bundle }) {
     body = stage === 'story'
       ? <Resolve state={state} events={sess.events} onNext={() => setStage('board')} />
       : <Framed title={`Scoreboard, week ${state.week}`}><main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
-          <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })} />
-          <Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read the week</Btn>
+          <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })}
+            extra={<Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read</Btn>} />
         </main></Framed>;
   } else {
     body = stage === 'story'

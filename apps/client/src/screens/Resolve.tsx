@@ -25,7 +25,7 @@ export function Resolve({ state, events, onNext, over }: { state: GameState; eve
         </Panel>
       ))}
       {last && <p className="bark" data-ref="bark:player-last"><b>Chip, to {state.players.find((p) => p.id === last.who)?.name}:</b> {last.text}</p>}
-      <Btn dataRef="button:to-scoreboard" kind="primary" wide onClick={onNext}>{over ? 'See who won' : 'Scoreboard'}</Btn>
+      <div className="bfoot"><Btn dataRef="button:to-scoreboard" kind="primary" wide onClick={onNext}>{over ? 'See who won' : 'Scoreboard'}</Btn></div>
     </main>
   );
 }
