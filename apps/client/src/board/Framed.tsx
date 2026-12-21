@@ -1,3 +1,4 @@
+import { RotateHint } from './RotateHint';
 import { useState, type ReactNode } from 'react';
 import { useView } from '../view';
 import { BOARD, boardImage } from './data';
@@ -33,6 +34,7 @@ export function Framed({ title, size = 'l', children }: { title: string; size?: 
             <Sheet title={title} rect={RECTS[size]}>{children}</Sheet>
           </div>
           {menu && <MenuPop onClose={() => setMenu(false)} items={[]} />}
+          <RotateHint />
         </div>
       </div>
     </ScaleCtx.Provider>

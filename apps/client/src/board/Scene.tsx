@@ -1,3 +1,4 @@
+import { RotateHint } from './RotateHint';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameState } from '@hustle/engine';
 import { useMode, MenuCtx } from '../ui';
@@ -113,6 +114,7 @@ export function Scene(p: SceneProps) {
           </ul>
         </div>
         {menu && <MenuPop onClose={() => setMenu(false)} items={p.menuItems ?? []} />}
+        <RotateHint />
       </div>
     </ScaleCtx.Provider>
   );

@@ -9,7 +9,7 @@ import { TownPlan } from '../src/board/TownPlan';
 import { BOARD } from '../src/board/data';
 import { hitStop } from '../src/board/hit';
 import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
-import { fillScale, fitScale, toNative } from '../src/board/scale';
+import { autoScale, fillScale, fitScale, toNative } from '../src/board/scale';
 import { textWidth, clean, fitText, layout } from '../src/board/pixfont';
 import { pagesFor, wrapLines } from '../src/board/bubble';
 import { resetView } from '../src/view';
@@ -31,6 +31,17 @@ describe('scaling maths', () => {
   it('fill screen is the largest non-integer fit', () => {
     expect(fillScale(1280, 800)).toBeCloseTo(3.333, 2);
     expect(fillScale(1000, 2000)).toBeCloseTo(1000 / 384, 5);
+  });
+  it('auto scale: whole numbers on big screens, fills phones, never crops', () => {
+    expect(autoScale(1920, 1080, 1)).toBe(5);
+    expect(autoScale(1194, 834, 2)).toBe(3); // iPad Pro 11 landscape
+    // iPhone landscape (≈844×390 usable): whole-number fit would be 1×; fills instead, snapped to device pixels
+    const s = autoScale(844, 390, 3);
+    expect(s).toBeGreaterThan(1.6);
+    expect(s * 216).toBeLessThanOrEqual(390);
+    expect(Math.abs(s * 3 - Math.round(s * 3))).toBeLessThan(1e-9);
+    // iPhone SE portrait 375 wide: shrinks below 1× rather than cropping
+    expect(autoScale(375, 667, 2) * 384).toBeLessThanOrEqual(375);
   });
   it('client → native coordinates', () => {
     const box = { left: 100, top: 50, width: 384 * 5, height: 216 * 5 };

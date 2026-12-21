@@ -6,19 +6,47 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Viewport size, live. */
-export function useViewport(): { w: number; h: number } {
-  const get = () => ({ w: window.innerWidth || 1280, h: window.innerHeight || 800 });
+/** Safe-area insets (notch, home bar) in CSS px, read from a probe element; zero where unsupported. */
+function safeInsets(): { l: number; r: number; t: number; b: number } {
+  if (typeof document === 'undefined' || !document.body) return { l: 0, r: 0, t: 0, b: 0 };
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+  document.body.appendChild(el);
+  const cs = getComputedStyle(el);
+  const n = (x: string) => parseFloat(x) || 0;
+  const out = { l: n(cs.paddingLeft), r: n(cs.paddingRight), t: n(cs.paddingTop), b: n(cs.paddingBottom) };
+  el.remove();
+  return out;
+}
+
+/** Usable viewport size, live: the visual viewport (phone toolbars) minus safe areas, plus the device pixel ratio. */
+export function useViewport(): { w: number; h: number; dpr: number } {
+  const get = () => {
+    const vv = typeof window !== 'undefined' ? window.visualViewport : null;
+    const w = (vv?.width ?? window.innerWidth) || 1280;
+    const h = (vv?.height ?? window.innerHeight) || 800;
+    const i = safeInsets();
+    return { w: Math.max(1, w - i.l - i.r), h: Math.max(1, h - i.t - i.b), dpr: window.devicePixelRatio || 1 };
+  };
   const [v, setV] = useState(get);
   useLayoutEffect(() => {
-    const on = () => setV(get());
+    const on = () => setV((o) => { const n = get(); return n.w === o.w && n.h === o.h && n.dpr === o.dpr ? o : n; });
     window.addEventListener('resize', on);
+    window.addEventListener('orientationchange', on);
+    window.visualViewport?.addEventListener('resize', on);
     on();
-    return () => window.removeEventListener('resize', on);
+    return () => {
+      window.removeEventListener('resize', on);
+      window.removeEventListener('orientationchange', on);
+      window.visualViewport?.removeEventListener('resize', on);
+    };
   }, []);
   return v;
 }
-export const useStageScale = (fill: boolean): number => { const v = useViewport(); return chooseScale(v.w, v.h, fill); };
+export const useStageScale = (fill: boolean): number => { const v = useViewport(); return chooseScale(v.w, v.h, fill, v.dpr); };
+
+/** A phone held upright: the board is wide, so suggest turning it. */
+export const usePortraitPhone = (): boolean => { const v = useViewport(); return v.h > v.w && v.w < 700; };
 
 export const WALK_SPEED = 64; // native px per second
 
