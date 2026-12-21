@@ -31,7 +31,7 @@ export function Framed({ title, size = 'l', children }: { title: string; size?: 
           <div className="stage dim" data-ref="board:backdrop-art" data-scale={s} style={{ width: NATIVE_W * s, height: NATIVE_H * s, cursor: 'default' }}>
             <img className="art" alt="" draggable={false} src={boardImage(BOARD, mild)} />
             <Hud hud={title === 'HUSTLE TOWN' ? [] : [{ text: 'HUSTLE TOWN' }]} onMenu={() => setMenu((m) => !m)} />
-            <Sheet title={title} rect={RECTS[size]}>{children}</Sheet>
+            <Sheet title={title} rect={s < 2.5 ? RECTS.l : RECTS[size]}>{children}</Sheet>
           </div>
           {menu && <MenuPop onClose={() => setMenu(false)} items={[]} />}
           <RotateHint />

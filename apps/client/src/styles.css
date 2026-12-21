@@ -189,7 +189,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .idle-text b { color: #ff4fa3; margin-right: .4em; }
 
 .turn.me { box-shadow: 0 0 0 calc(var(--s) * 1px) #ffe27a; }
-.bsheet { background: #24102f; border: 2px solid #c9962c; box-shadow: 0 0 0 calc(var(--s) * 1px) #14081c, 6px 6px 0 rgba(0,0,0,.4); display: flex; flex-direction: column; z-index: 6; cursor: default; font-family: 'Pixelify Sans', system-ui, sans-serif; font-size: max(16px, calc(var(--s) * 4.2px)); }
+.bsheet { background: #24102f; border: 2px solid #c9962c; box-shadow: 0 0 0 calc(var(--s) * 1px) #14081c, 6px 6px 0 rgba(0,0,0,.4); display: flex; flex-direction: column; z-index: 6; cursor: default; font-family: 'Pixelify Sans', system-ui, sans-serif; font-size: max(12px, calc(var(--s) * 5px)); }
 .bsheet-bar { display: flex; gap: 10px; align-items: center; padding: .5em .8em; border-bottom: 2px solid #c9962c; flex-wrap: wrap; }
 .bsheet-bar .seg { --line: #c9962c; --card: #34174a; --ink: #f4e9c8; --paper: #24102f; }
 .bsheet-body { overflow: auto; padding: .8em; flex: 1; overscroll-behavior: contain; }
@@ -263,3 +263,24 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .rotate-icon { display: inline-block; animation: rot 2.4s steps(8) infinite; }
 @keyframes rot { to { transform: rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { .rotate-icon { animation: none; } }
+
+/* setup: two columns inside the board sheet, everything in em so it scales with the sheet */
+.setup { gap: .6em; }
+.setup .tagline { margin: 0; font-weight: 600; color: #ff7ac0; }
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: .8em; align-items: start; }
+.setup-side { display: flex; flex-direction: column; gap: .5em; }
+.setup-side p { margin: 0; }
+.setup-online { display: flex; flex-direction: column; gap: .3em; }
+.more summary { cursor: pointer; color: #c9962c; }
+.more[open] { display: flex; flex-direction: column; gap: .4em; }
+.more .row input { width: 7em; flex: 1; }
+.bsheet .panel { padding: .6em; gap: .5em; }
+.bsheet .seats { gap: .4em; }
+.bsheet .seat { gap: .4em; }
+.bsheet .seat input { min-width: 4em; }
+.bsheet .stepper { gap: .6em; } .bsheet .stepper b { font-size: 1.2em; }
+.bsheet .row { gap: .5em; }
+.bsheet input { font-size: 1em; padding: .3em .5em; min-height: 2.2em; box-sizing: border-box; }
+.bsheet .seg button { font-size: .9em; min-height: 2.2em; padding: 0 .6em; }
+.bsheet .btn { min-height: 2.4em; }
+@media (max-width: 560px) { .setup-grid { grid-template-columns: 1fr; } }
