@@ -6,7 +6,7 @@ import type { GameEvent, GameState } from '@hustle/engine';
 import { Board } from './Board';
 import { GoalList } from '../Info';
 import { bark } from '../story';
-import { cfg, t } from '../text';
+import { t } from '../text';
 
 export function Over({ state, events, onStory, onNew, cheer = true }: { state: GameState; events: GameEvent[]; onStory: () => void; onNew: () => void; /** Someone at this device won. */ cheer?: boolean }) {
   const mode = useMode();
@@ -19,7 +19,7 @@ export function Over({ state, events, onStory, onNew, cheer = true }: { state: G
       <div className="hero" data-ref="panel:winner">
         <p className="eyebrow">{t(mode, 'And the hustle goes to…')}</p>
         <h1>{winners.length ? winners.join(' & ') : 'Nobody'}</h1>
-        <p>{state.week >= cfg.maxWeeks ? `After ${cfg.maxWeeks} weeks of questionable decisions.` : `Finished in week ${state.week}.`}</p>
+        <p>{state.week >= state.config.maxWeeks ? `After ${state.config.maxWeeks} weeks of questionable decisions.` : `Finished in week ${state.week}.`}</p>
         {line && <p className="bark"><b>Chip:</b> {line}</p>}
       </div>
       <Board state={state} reveal />

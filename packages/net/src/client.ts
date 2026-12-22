@@ -1,7 +1,7 @@
 // RoomClient: everything a player's device does against a room, on any Transport.
 // hello → welcome → log; resume by `lastSeq`; liveness; re-sends of anything the room hasn't acknowledged
 // (plan, goals, hash) so a lossy or reconnecting link converges. The UI and the simulated players both use it.
-import { content } from '@hustle/content';
+import { content, type GameLength } from '@hustle/content';
 import { apply, validate } from '@hustle/engine';
 import type { GameState } from '@hustle/engine';
 import { ENGINE_VERSION, PROTOCOL_V, DEFAULT_TIMING, type Build, type ChatLine, type ClientMsg, type DealCmd, type DenyReason, type LogEntry, type RoomView, type ServerMsg, type Snapshot, type Timing } from './protocol';
@@ -103,6 +103,7 @@ export class RoomClient {
   rename(name: string): void { this.send({ t: 'rename', name }); }
   setBot(seat: number, bot: BotLevel | null): void { this.admin({ t: 'setBot', seat, bot }); }
   setTimed(timed: boolean): void { this.admin({ t: 'setTimed', timed }); }
+  setLength(length: GameLength): void { this.admin({ t: 'setLength', length }); }
   start(): void { this.admin({ t: 'start' }); }
   closeDraft(): void { this.admin({ t: 'closeDraft' }); }
   closeWeek(): void { this.admin({ t: 'closeWeek' }); }

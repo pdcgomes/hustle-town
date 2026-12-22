@@ -377,3 +377,4 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .setup-side .label { min-width: 3.2em; }
 .menupop .seg { justify-self: start; }
 @media (max-height: 380px) and (orientation: landscape) { .setup-side > p.small { display: none; } }
+@media (max-height: 420px) and (orientation: landscape) { .setup-online p { display: none; } }

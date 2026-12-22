@@ -1,9 +1,10 @@
 // Wire protocol (docs/network-architecture.md §5) and the room's own state shape. Plain JSON everywhere.
+import type { GameLength } from '@hustle/content';
 import type { BotLevel, Command, PlanStep, PlayerId } from '@hustle/engine';
 
 export const PROTOCOL_V = 1;
 /** Pinned into `GameStarted`; a client on another build is told to refresh. Bump with the engine contract. */
-export const ENGINE_VERSION = 'engine-0.3.4';
+export const ENGINE_VERSION = 'engine-0.3.6';
 export const MAX_SEATS = 6;
 export const MIN_SEATS = 2;
 export const MAX_MEMBERS = 12;
@@ -83,6 +84,8 @@ export interface RoomState {
   build: Build | null;
   timing: Timing;
   timed: boolean;
+  /** Chosen by the Host in the lobby. Absent (rooms made before lengths) = standard. */
+  length?: GameLength;
   host: string | null;
   epoch: number;
   hostGoneAt: number | null;
@@ -123,6 +126,8 @@ export interface StartedBody {
   players: { id: PlayerId; name: string; avatar: string; bot?: BotLevel }[];
   controllers: Record<PlayerId, string>;
   maxWeeks: number;
+  /** Absent = standard. */
+  length?: GameLength;
 }
 export type LogEntry =
   | Entry<'GameStarted', StartedBody>
@@ -144,7 +149,7 @@ export type EntryType = LogEntry['t'];
 
 /** What every client may see of the room (no tokens, no held plans or goals). */
 export interface RoomView {
-  code: string; stage: Stage; host: string | null; epoch: number; timed: boolean; seq: number;
+  code: string; stage: Stage; host: string | null; epoch: number; timed: boolean; length: GameLength; seq: number;
   week: number; deadline: number | null;
   seats: { kind: SeatInfo['kind']; id: string; pid: string | null; name: string; bot: BotLevel | null; ready: boolean; online: boolean }[];
   members: { pid: string; name: string; online: boolean; seated: boolean; spectator: boolean }[];
@@ -166,6 +171,7 @@ export type ClientMsg =
   | { t: 'rename'; name: string }
   | { t: 'setBot'; epoch: number; seat: number; bot: BotLevel | null }
   | { t: 'setTimed'; epoch: number; timed: boolean }
+  | { t: 'setLength'; epoch: number; length: GameLength }
   | { t: 'start'; epoch: number }
   | { t: 'pickGoals'; goals: string[] }
   | { t: 'submitPlan'; week: number; plan: PlanStep[] }

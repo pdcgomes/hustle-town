@@ -1,6 +1,6 @@
 // A client's copy of the game: the room's log, applied to the engine in sequence order.
 // Gaps are buffered, duplicates ignored, so a lossy link can only delay it, never fork it.
-import { content } from '@hustle/content';
+import { GAME_LENGTHS, content } from '@hustle/content';
 import { apply, createGame, deserialize, hashState, serialize } from '@hustle/engine';
 import type { Command, CreateOpts, GameEvent, GameState, PlayerId } from '@hustle/engine';
 import type { LogEntry, Snapshot, StartedBody } from './protocol';
@@ -72,7 +72,7 @@ export class Replica {
       case 'GameStarted': {
         this.started = e.body;
         this.controllers = { ...e.body.controllers };
-        this.opts = { seed: e.body.seed, mode: 'simultaneous', players: e.body.players.map((p) => ({ ...p })) };
+        this.opts = { seed: e.body.seed, mode: 'simultaneous', players: e.body.players.map((p) => ({ ...p })), config: { ...GAME_LENGTHS[e.body.length ?? 'standard'] } };
         this.state = createGame(content, this.opts);
         return null;
       }

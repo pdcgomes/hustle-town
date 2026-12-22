@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3.5 — locked candidate
+# Contract: Engine API — v0.3.6 — locked candidate
+
+> **v0.3.6 (no engine change, `docs/decisions.md` 2026-12-22):** game lengths are `config` overrides passed to `createGame` (`GAME_LENGTHS` in `@hustle/content`). Read `maxWeeks`, `goalKeep` and `goalOffer` from `state.config`, never from the bundled content. Changelog: v0.3.6 added game lengths.
 
 > **v0.3.5 (rule, `docs/decisions.md` 2026-12-20):** `apply-job` is valid at the job's own location **or** at the job centre (`config.jobCentre`, a location id: `gig-o-matic-hq`). `at` selects the place; omitted keeps the job's location (existing plans unchanged). Same 1 hour, qualification and opening checks; the player ends at the chosen place. `legalSteps` at the job centre also lists every other job as `{do:'action', action:'apply-job', at, arg}`. `config.jobCentre` is the one non-integer config key besides `headStart`. Changelog: v0.3.5 added the job centre.
 

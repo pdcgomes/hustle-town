@@ -8,6 +8,7 @@ import type { Command, PlanStep } from '@hustle/engine';
 import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
+import { LENGTH_OPTIONS, lengthNote } from '../length';
 import { useChatPing } from '../audio/hooks';
 import { PlanScreen as Plan, ResolveScreen } from './PlanScreen';
 import { useView } from '../view';
@@ -232,6 +233,12 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
         {v.members.some((m) => !m.seated) && (
           <p className="muted small" data-ref="line:watching">In the lobby, no seat yet: {v.members.filter((m) => !m.seated).map((m) => m.name).join(', ')}</p>
         )}
+      </Panel>
+      <Panel dataRef="panel:room-length" title="Game length">
+        {c.isHost
+          ? <Seg dataRef="toggle:length" value={v.length} options={LENGTH_OPTIONS} onChange={(x) => c.setLength(x)} />
+          : <p data-ref="line:length-rule"><b>{LENGTH_OPTIONS.find((o) => o.v === v.length)?.label}</b></p>}
+        <p className="muted small" data-ref="line:length">{lengthNote(v.length)}</p>
       </Panel>
       <Panel dataRef="panel:room-rules" title="Week timer">
         {c.isHost

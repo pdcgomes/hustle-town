@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Btn, useMode } from '../ui';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { cfg, describeConds, describeGrant, headStartOf, IX, tx } from '../text';
+import { describeConds, describeGrant, headStartOf, IX, tx } from '../text';
 
 const FAMILY: Record<string, string> = { wealth: 'Wealth', education: 'Education', career: 'Career', clout: 'Clout' };
 
 export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState; onPick: (goals: string[]) => void }) {
   const mode = useMode();
+  const keep = state.config.goalKeep;
   const [sel, setSel] = useState<string[]>([]);
   const fam = (id: string) => IX.goal.get(id)?.family;
   const blockedBy = (id: string): string | null => {
@@ -15,13 +16,12 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
     const other = sel.find((s) => fam(s) === f);
     return other ? tx(IX.goal.get(other)?.name, mode) : null;
   };
-  const toggle = (id: string) => setSel((a) => (a.includes(id) ? a.filter((x) => x !== id) : a.length < cfg.goalKeep && !blockedBy(id) ? [...a, id] : a));
-  const ready = sel.length === cfg.goalKeep;
-  void state;
+  const toggle = (id: string) => setSel((a) => (a.includes(id) ? a.filter((x) => x !== id) : a.length < keep && !blockedBy(id) ? [...a, id] : a));
+  const ready = sel.length === keep;
   return (
     <main data-ref={`screen:draft who:${me.id}`} className="screen draft">
-      <h1>{me.name}: pick {cfg.goalKeep} life goals</h1>
-      <p className="muted draft-rules">Hit all {cfg.goalKeep} first and you win. Otherwise most goals met by week {cfg.maxWeeks} wins. One per family, and nobody else sees your picks until the end.</p>
+      <h1>{me.name}: pick {keep} life goals</h1>
+      <p className="muted draft-rules">Hit all {keep} first and you win. Otherwise most goals met by week {state.config.maxWeeks} wins. One per family, and nobody else sees your picks until the end.</p>
       <ul className="cards goalgrid" data-ref="panel:offer">
         {me.offered.map((id) => {
           const g = IX.goal.get(id)!;
@@ -42,7 +42,7 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
         })}
       </ul>
       <div className="bfoot" data-ref="panel:confirm">
-        <p className="bfoot-note"><b>{sel.length}/{cfg.goalKeep}</b> picked<span className="bfoot-rule"> · one per family · first to hit all {cfg.goalKeep} wins</span></p>
+        <p className="bfoot-note"><b>{sel.length}/{keep}</b> picked<span className="bfoot-rule"> · one per family · first to hit all {keep} wins</span></p>
         <Btn dataRef="button:confirm-goals" kind="primary" disabled={!ready} onClick={() => onPick(sel)}>Lock in my goals</Btn>
       </div>
     </main>

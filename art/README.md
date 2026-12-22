@@ -39,7 +39,7 @@ python3 tools/art/check.py art        # must say "0 failing"
 - Review stagings written with the live board: `staged-idle@3x.png`, `staged-bunker@3x.png` / `-mild`, `staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`, `guides@3x.png` (hud, window, idle, clock, path, stops, hit rects).
 - `board.json`: every rect is `{x,y,w,h}` in **absolute native board px** (384×216); image paths are relative to `art/board/`. `window.*` and `idle.*` sub-rects are absolute too. `stops[]` are in clockwise ring order: `x,y` = token foot point on the path (the plate), `door` = the doorstep the fork leads to, `hit` = the clickable building (roof + facade). `path.points` is the closed loop, clockwise from stop 0, a vertex every ~4 px; each stop is one of its vertices. Walk tokens along it the short way round; travel cost stays ring distance.
 - `board.png` / `board-mild.png`: full plates, HUD strip blank (ink0 with a gold2 bottom row). Mild differs only in Mum's washing line.
-- `clock/week-NN.png` (01–16): the week clock's hand + number, transparent, pasted at `clock.x, clock.y`.
+- `clock/week-NN.png` (01–24): the week clock's hand + number, transparent, pasted at `clock.x, clock.y`.
 - `window/frame.png` (270×106, at `window.x,y`): frame, title plate, vignette and menu wells. Draw in order: frame, `vignette`, keeper portrait at `window.portrait` (inside the vignette), `window/bubble.png` at `window.bubble` (tail on top), bubble text, menu rows, `window/done.png` (`done-down.png` while pressed) at `window.done`.
   - Title: Velvet 7 gold6 at title.x+4, title.y+1 (ink0 shadow); keeper name optional, Sign 5 stone2, right-aligned.
   - Bubble text: Velvet 7 ink1, **no shadow**, at bubble.x+4, bubble.y+5, wrapped to 104 px, max 3 lines at 10 px leading.

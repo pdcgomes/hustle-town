@@ -31,5 +31,5 @@ export const keeperFrame = (id: string, f: KeeperFrame): string | undefined => k
 
 export type WinArt = 'frame' | 'bubble' | 'done' | 'done-down' | 'idle' | 'row-hover' | 'turn-slot' | 'turn-slot-active';
 export const winArt = (n: WinArt): string => chromeMap.get(`board/window/${n}.png`) ?? '';
-/** Week clock overlay (hand + number) for weeks 1–16. */
-export const clockImage = (week: number): string => chromeMap.get(`board/clock/week-${String(Math.max(1, Math.min(16, week))).padStart(2, '0')}.png`) ?? '';
+/** Week clock overlay (hand + number) for weeks 1–24. */
+export const clockImage = (week: number): string => chromeMap.get(`board/clock/week-${String(Math.max(1, Math.min(24, week))).padStart(2, '0')}.png`) ?? '';

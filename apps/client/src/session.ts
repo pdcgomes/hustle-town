@@ -1,6 +1,6 @@
 // The UI state layer: a plain-data session wrapped around the real engine (sequential hot-seat mode).
 // No React in here, so tests can drive a whole game without a DOM.
-import { content } from '@hustle/content';
+import { GAME_LENGTHS, content, type GameLength } from '@hustle/content';
 import {
   apply, createGame, hashState, replay, seatsWithoutPlan, snapshot, snapshotFromJson, validate,
 } from '@hustle/engine';
@@ -15,7 +15,7 @@ export type BotLevel = 'easy' | 'sharp';
 export type BotLevels = Record<PlayerId, BotLevel>;
 
 export interface Seat { name: string; bot: boolean; level?: BotLevel }
-export interface Setup { seed: string; seats: Seat[] }
+export interface Setup { seed: string; seats: Seat[]; length?: GameLength }
 /** `room` is the hot-seat table's local room (`@hustle/net` Sequencer): every command is ordered through it before the engine sees it. */
 export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels; room?: RoomState }
 
@@ -48,6 +48,7 @@ export function optsFrom(setup: Setup): CreateOpts {
       name: s.name.trim().slice(0, 20) || `Player ${i + 1}`,
       avatar: `avatar-${i + 1}`,
     })),
+    config: { ...GAME_LENGTHS[setup.length ?? 'standard'] },
   };
 }
 

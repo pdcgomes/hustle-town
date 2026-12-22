@@ -1,7 +1,7 @@
 import { SELF, env, evictDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { hashState, replay } from '@hustle/engine';
-import { Replica } from '@hustle/net';
+import { ENGINE_VERSION, Replica } from '@hustle/net';
 import { FAST, RULESET, createRoom, join, pid, sleep, until, workerSocket, type Player } from './harness';
 
 const lastWeekClosed = (p: Player): number => p.client.closedWeeks.at(-1)?.week ?? 0;
@@ -125,7 +125,7 @@ describe('the Worker', () => {
     // someone claiming the same device id with another token
     const imposter = new (await import('@hustle/net')).RoomClient({
       transport: new (await import('@hustle/net')).WsTransport({ url: `ws://localhost/ws/${code}`, socket: (u) => workerSocket(u) }),
-      identity: { pid: pid(0), token: 'a-different-token', name: 'X' }, build: { engine: 'engine-0.3.4', ruleset: RULESET }, timing: FAST,
+      identity: { pid: pid(0), token: 'a-different-token', name: 'X' }, build: { engine: ENGINE_VERSION, ruleset: RULESET }, timing: FAST,
     });
     await until(() => imposter.denied !== null, 10_000, 'denied');
     expect(imposter.denied).toBe('token');

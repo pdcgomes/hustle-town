@@ -35,7 +35,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
       <div className="topline" data-ref="panel:status">
         <div>
           <h1>{me.name}'s week {state.week}</h1>
-          <p className="muted small">Week {state.week} of {cfg.maxWeeks}. {me.burnout ? 'Burnout: actions take twice the hours. ' : ''}{me.owedHours ? `${me.owedHours}h of deals hang over you. ` : ''}</p>
+          <p className="muted small">Week {state.week} of {state.config.maxWeeks}. {me.burnout ? 'Burnout: actions take twice the hours. ' : ''}{me.owedHours ? `${me.owedHours}h of deals hang over you. ` : ''}</p>
         </div>
         <StatGrid p={me} netWorth={nw} />
       </div>

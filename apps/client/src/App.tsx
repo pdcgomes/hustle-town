@@ -82,7 +82,7 @@ export function App({ initial }: { initial: Bundle }) {
     const me = playerOf(state, route.who);
     body = isUnlocked
       ? <Framed title={`${me.name}: pick your goals`}><Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} /></Framed>
-      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Pick your ${cfg.goalKeep} life goals. They stay secret until the end.`}
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Pick your ${state.config.goalKeep} life goals. They stay secret until the end.`}
           bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'plan') {
     const me = playerOf(state, route.who);

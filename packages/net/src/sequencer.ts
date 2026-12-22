@@ -2,7 +2,7 @@
 // The Durable Object, LocalTransport and SimNet all drive this same function. It never interprets game commands:
 // it orders messages into an append-only log, holds plans and life goals until they may be revealed, runs the
 // week timer and the Host epoch. `rnd` is the one impure input (fresh entropy: 16 lowercase hex chars).
-import { content } from '@hustle/content';
+import { GAME_LENGTHS, content, isGameLength } from '@hustle/content';
 import type { BotLevel, Command } from '@hustle/engine';
 import {
   CHAT_BURST, CHAT_KEEP, CHAT_MAX, CHAT_WINDOW_MS, CLOSE, CODE_RE, DEFAULT_TIMING, MAX_HELD_DEALS, MAX_MEMBERS, MAX_SEATS, MIN_SEATS, PID_RE, PROTOCOL_V, isObj,
@@ -53,6 +53,7 @@ export function createRehosted(code: string, now: number, snap: unknown, timing:
   r.seats = snap.seats.map((q): SeatInfo => ({ id: q.id, kind: q.bot ? 'bot' : 'human', pid: q.bot ? null : q.pid, owner: q.pid, name: q.name.slice(0, 20), bot: q.bot, ready: false }));
   while (r.seats.length < MAX_SEATS) r.seats.push(emptySeat());
   r.stage = 'between';
+  if (isGameLength(snap.started.length)) r.length = snap.started.length;
   r.game = { maxWeeks: snap.started.maxWeeks, week: snap.week, deadline: null, betweenAt: now, closedWeeks: snap.week, closeSeq: snap.seq };
   r.seq = snap.seq; r.logFrom = snap.seq + 1; r.snapshot = snap;
   return r;
@@ -92,7 +93,7 @@ const humanSeats = (r: RoomState): SeatInfo[] => r.seats.filter((s) => s.kind ==
 
 export function viewOf(r: RoomState, now: number): RoomView {
   return {
-    code: r.code, stage: r.stage, host: r.host, epoch: r.epoch, timed: r.timed, seq: r.seq,
+    code: r.code, stage: r.stage, host: r.host, epoch: r.epoch, timed: r.timed, length: r.length ?? 'standard', seq: r.seq,
     week: r.game?.week ?? 0, deadline: r.game?.deadline ?? null,
     seats: r.seats.map((s) => ({ kind: s.kind, id: s.id, pid: s.pid, name: s.name, bot: s.bot, ready: s.ready, online: !!s.pid && isOnline(r, s.pid, now) })),
     members: r.order.map((pid) => ({ pid, name: r.members[pid]!.name, online: isOnline(r, pid, now), seated: !!seatOf(r, pid), spectator: !!r.members[pid]!.spectator })),
@@ -126,7 +127,8 @@ function startGame(r: RoomState, now: number, rnd: Rnd): void {
     return { ...s, id: s.kind === 'human' ? (s.pid as string) : `bot-${i + 1}`, name, ready: false };
   });
   r.stage = 'draft';
-  r.game = { maxWeeks: content.config.maxWeeks, week: 0, deadline: deadlineFor(r, now, 1), betweenAt: null, closedWeeks: 0, closeSeq: 0 };
+  const length = r.length ?? 'standard';
+  r.game = { maxWeeks: GAME_LENGTHS[length].maxWeeks ?? content.config.maxWeeks, week: 0, deadline: deadlineFor(r, now, 1), betweenAt: null, closedWeeks: 0, closeSeq: 0 };
   r.heldGoals = {}; r.heldPlans = {}; r.hashes = {}; r.takeRequests = {}; r.heldDeals = []; r.verified = null;
   const build = r.build ?? { engine: '', ruleset: '' };
   append(r, now, {
@@ -135,7 +137,7 @@ function startGame(r: RoomState, now: number, rnd: Rnd): void {
       seed: rnd() + rnd(), engine: build.engine, ruleset: build.ruleset, mode: 'simultaneous',
       players: r.seats.map((s, i) => ({ id: s.id, name: s.name, avatar: `avatar-${i + 1}`, ...(s.kind === 'bot' && s.bot ? { bot: s.bot } : {}) })),
       controllers: Object.fromEntries(r.seats.filter((s) => s.pid).map((s) => [s.id, s.pid as string])),
-      maxWeeks: r.game.maxWeeks,
+      maxWeeks: r.game.maxWeeks, length,
     },
   });
 }
@@ -401,6 +403,13 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
       r.timed = !!m.timed;
       // a running clock follows the Host's choice at once
       if (r.game && !r.paused && (r.stage === 'draft' || r.stage === 'planning')) r.game.deadline = deadlineFor(r, now, Math.max(1, r.game.week));
+      return true;
+    }
+    case 'setLength': {
+      const m = msg as Extract<ClientMsg, { t: 'setLength' }>;
+      if (!adminOnly(m) || !lobby()) return false;
+      if (!isGameLength(m.length)) { err('shape'); return false; }
+      r.length = m.length;
       return true;
     }
     case 'setBot': {

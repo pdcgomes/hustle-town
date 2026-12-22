@@ -1675,7 +1675,7 @@ def write_live(cv, cm, doc, stops, loop):
     cv.save(LIVE / "board.png")
     cm.save(LIVE / "board-mild.png")
     (LIVE / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
-    for wk in range(1, 17):
+    for wk in range(1, 25):  # Long games run to week 24; the hand takes a second lap
         clock_overlay(wk).save(LIVE / "clock" / f"week-{wk:02d}.png")
     upscale(stage_idle(cv, stops, loop).image(), 3).save(LIVE / "staged-idle@3x.png")
     upscale(stage_visit(cv, stops, loop).image(), 3).save(LIVE / "staged-bunker@3x.png")
@@ -1721,7 +1721,7 @@ def main():
     cv.save(OUT / "board.png")
     cm.save(OUT / "board-mild.png")
     (OUT / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
-    for wk in range(1, 17):
+    for wk in range(1, 25):  # Long games run to week 24; the hand takes a second lap
         clock_overlay(wk).save(OUT / "clock" / f"week-{wk:02d}.png")
     st_idle = stage_idle(cv, stops, loop)
     upscale(st_idle.image(), 3).save(OUT / "staged-idle@3x.png")

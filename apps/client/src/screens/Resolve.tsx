@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { Btn, Panel, useMode } from '../ui';
 import { buildStory, lastPlaceBark } from '../story';
-import { cfg } from '../text';
 
 export function Resolve({ state, events, onNext, over }: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean }) {
   const mode = useMode();
@@ -10,7 +9,7 @@ export function Resolve({ state, events, onNext, over }: { state: GameState; eve
   const last = useMemo(() => lastPlaceBark(state, events, mode), [state, events, mode]);
   return (
     <main data-ref={`screen:resolve week:${state.week}`} className="screen">
-      <h1>Week {state.week} of {cfg.maxWeeks}: what happened</h1>
+      <h1>Week {state.week} of {state.config.maxWeeks}: what happened</h1>
       {secs.map((s) => (
         <Panel key={s.id} dataRef={`panel:story ${s.id}`} title={s.title}>
           <ul className="story">

@@ -3,7 +3,7 @@ import type { GameState } from '@hustle/engine';
 import { useState, type ReactNode } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { isBotSeat, type BotLevel, type BotLevels } from '../session';
-import { cfg, housingName, jobTitle, locName, money } from '../text';
+import { housingName, jobTitle, locName, money } from '../text';
 
 export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTake, extra }: {
   state: GameState; nextName?: string; onNext?: () => void; reveal?: boolean; bots?: BotLevels; extra?: ReactNode;
@@ -26,7 +26,7 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
                 <td className="who"><b>{p.name}</b>{isBotSeat(state, p.id, bots) ? ` (${bots[p.id] ?? 'bot'} bot)` : ''}<div className="small muted">{locName(p.location, mode)} · {p.job ? jobTitle(p.job, mode) : 'no job'} · {housingName(p.housing, mode)}</div></td>
                 <td>{money(s.netWorth)}</td><td>{money(p.stats.cash)}</td><td>{money(p.stats.savings)}</td>
                 <td>{p.stats.vibes}</td><td>{p.stats.clout}</td><td>{p.stats.experience}</td>
-                                {reveal && <td>{s.met}/{cfg.goalKeep}</td>}
+                                {reveal && <td>{s.met}/{state.config.goalKeep}</td>}
               </tr>
             ))}
           </tbody>

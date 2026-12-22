@@ -222,7 +222,7 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
       <div className="bwin idle" data-ref="window:idle" style={abs(I, s)} onClick={(e) => e.stopPropagation()}>
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
-          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 0, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${cfg.maxWeeks}`} color={COL.gold6} /></div></div>
+          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 0, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
           <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 0, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-plan" /></div></div>
           <div style={{ position: 'absolute', left: (I.x + 4) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
           <div className="hbar" data-ref="meter:hours" style={{ ...abs(I.hours, s), background: 'transparent', boxShadow: 'none' }}>

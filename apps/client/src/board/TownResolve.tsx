@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import type { GameEvent, GameState } from '@hustle/engine';
-import { cfg } from '../text';
 import { Resolve } from '../screens/Resolve';
 import { BOARD } from './data';
 import { PButton, Scene, type HudItem } from './Scene';
@@ -37,7 +36,7 @@ export function TownResolve({ state, events, onNext, over, room }: { state: Game
     }
     return j;
   }, [state.players, walks]);
-  const hud: HudItem[] = [{ text: `WEEK ${state.week} OF ${cfg.maxWeeks}`, color: '#ffe27a' }, { text: over ? 'GAME OVER' : 'WHAT HAPPENED' }];
+  const hud: HudItem[] = [{ text: `WEEK ${state.week} OF ${state.config.maxWeeks}`, color: '#ffe27a' }, { text: over ? 'GAME OVER' : 'WHAT HAPPENED' }];
   return (
     <div className="boardscreen" data-ref={`screen:resolve week:${state.week}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate steps={panel === null} onStop={() => {}} dock={panel === null ? { x: 120, y: 92, w: 144, h: 36 } : null}

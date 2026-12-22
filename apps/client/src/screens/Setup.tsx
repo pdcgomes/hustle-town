@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { DEFAULT_NAMES, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
-import { cfg, t, type Mode } from '../text';
+import { t, type Mode } from '../text';
+import type { GameLength } from '@hustle/content';
+import { LENGTH_OPTIONS, lengthNote, weeksOf } from '../length';
 import { MusicChoice } from '../board/SoundControls';
 
 export interface ResumeInfo { week: number; phase: string; names: string[]; over: boolean }
@@ -13,6 +15,7 @@ export function Setup({ onStart, onResume, resume, onMode, onOnline }: {
   const [seats, setSeats] = useState<Seat[]>([
     { name: DEFAULT_NAMES[0]!, bot: false }, { name: DEFAULT_NAMES[1]!, bot: true, level: 'sharp' },
   ]);
+  const [length, setLength] = useState<GameLength>('standard');
   const [seed, setSeed] = useState(randomSeed());
   const setSeat = (i: number, patch: Partial<Seat>) => setSeats((a) => a.map((s, k) => (k === i ? { ...s, ...patch } : s)));
   const resize = (n: number) => setSeats((a) => (n < a.length ? a.slice(0, n) : [...a, ...DEFAULT_NAMES.slice(a.length, n).map((name) => ({ name, bot: true, level: 'sharp' as const }))]));
@@ -20,7 +23,7 @@ export function Setup({ onStart, onResume, resume, onMode, onOnline }: {
 
   return (
     <main data-ref="screen:setup" className="screen setup">
-      <p className="tagline" data-ref="panel:hero">{t(mode, `${cfg.maxWeeks} weeks. One winner. Everyone else gets paid in exposure.`, `${cfg.maxWeeks} weeks. One winner. Everyone else gets a participation sticker.`)}</p>
+      <p className="tagline" data-ref="panel:hero">{t(mode, `${weeksOf(length)} weeks. One winner. Everyone else gets paid in exposure.`, `${weeksOf(length)} weeks. One winner. Everyone else gets a participation sticker.`)}</p>
 
       <div className="setup-grid">
         <Panel dataRef="panel:new-game" title={resume ? 'Or start a new one' : 'New game'}>
@@ -55,13 +58,18 @@ export function Setup({ onStart, onResume, resume, onMode, onOnline }: {
           )}
 
           <div className="row">
+            <span className="label">Length</span>
+            <Seg dataRef="toggle:length" value={length} options={LENGTH_OPTIONS} onChange={setLength} />
+          </div>
+          <p className="muted small" data-ref="line:length">{lengthNote(length)}</p>
+          <div className="row">
             <span className="label">Text</span>
             <Seg dataRef="toggle:text-mode" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={onMode} />
           </div>
           <p className="muted small">{mode === 'spicy' ? 'Cheeky. Never explicit.' : 'Same town, family-friendly jokes.'}</p>
           <MusicChoice />
 
-          <Btn dataRef="button:start" kind={resume ? undefined : 'primary'} wide onClick={() => onStart({ seed, seats })}>
+          <Btn dataRef="button:start" kind={resume ? undefined : 'primary'} wide onClick={() => onStart({ seed, seats, length })}>
             {humans === 0 ? 'Watch the bots' : 'Start game'}
           </Btn>
           {onOnline && (

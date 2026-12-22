@@ -15,7 +15,7 @@ async function main(): Promise<void> {
     wk.on('message', res); wk.on('error', rej);
   })));
   const ms = performance.now() - t0;
-  const rep = aggregate(parts.flat(), (g) => content.goals.find((x) => x.id === g)?.family, content.config.maxWeeks);
+  const rep = aggregate(parts.flat(), (g) => content.goals.find((x) => x.id === g)?.family, Number(a.config.maxWeeks ?? content.config.maxWeeks));
   console.log(a.json ? JSON.stringify({ args: a, ms: Math.round(ms), gamesPerSec: Math.round((a.games * 1000) / ms), report: rep }, null, 1) : format(rep, ms));
 }
 

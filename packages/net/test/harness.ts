@@ -8,7 +8,7 @@ import {
 export const RULESET = rulesetHash(content);
 export const pidOf = (i: number): string => `dev${i}_abcdef`;
 
-export interface TableOpts {
+export interface TableOpts { length?: 'quick' | 'standard' | 'long';
   seed: number; humans: number; bots?: number; link?: LinkCfg; timing?: Partial<Timing>; level?: 'easy' | 'sharp';
   afk?: number[];                 // human indexes that never play (the room's bot fills in)
   timed?: boolean;
@@ -53,6 +53,7 @@ export function makeTable(o: TableOpts): Table {
   const host = clients.find((c) => c.isHost) ?? clients[0]!;
   for (let b = 0; b < (o.bots ?? 0); b++) drive(net, () => host.view?.seats[o.humans + b]?.kind === 'bot', () => host.setBot(o.humans + b, o.botLevel ?? 'easy'), 30_000);
   if (o.timed === false) drive(net, () => host.view?.timed === false, () => host.setTimed(false), 30_000);
+  if (o.length) drive(net, () => host.view?.length === o.length, () => host.setLength(o.length!), 30_000);
   drive(net, () => host.view?.stage !== 'lobby', () => host.start(), 30_000);
   return t;
 }
