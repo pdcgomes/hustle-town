@@ -1,0 +1,131 @@
+{
+ "about": "Image-model bake-off, PixelLab part: one keeper (Gerald) and one location (Bank of Mild Regret), same brief for every model, compared in the real game window against the script-drawn art. Keep prompts under ~60 words; no words in the art (signs are drawn by script).",
+ "prompts": {
+  "gerald": "head and shoulders portrait of a gloomy elderly bank manager, long pale face, high bald dome, wild grey tufts over big ears, half-moon gold spectacles, sorry eyebrows, one finger raised to pursed lips, dark plum pinstripe suit, magenta bow tie, exaggerated caricature, VGA adventure game, gold light from upper left, dark plum outline",
+  "bank": "interior of a grand but shabby old bank hall, flat frontal back wall, pale marble pilasters, big round steel vault door in the middle, long dark wooden teller counter on the left with a pen on a huge chain, plum carpet runner, warm gold lamps, VGA adventure game background, no people, no text",
+  "gerald_front": "head and shoulders portrait of a gloomy elderly bank manager facing the viewer, long pale face, high bald dome, wild grey tufts over big ears, half-moon gold spectacles, sorry eyebrows, small sad open mouth clearly visible, dark plum pinstripe suit, big magenta bow tie, exaggerated caricature, VGA adventure game, gold light from upper left, dark plum outline",
+  "bank_left": "interior of a grand but shabby old bank hall, flat frontal back wall, big round steel vault door on the left side, long dark wooden teller counter in front of it, right half is a plain pale marble wall with one pilaster, plum carpet, warm gold lamps, clean large shapes, VGA adventure game background, no people, no text",
+  "gerald_pro": "Head and shoulders portrait, filling the canvas, of a gloomy elderly bank manager facing slightly left. Long pale face, high bald dome, messy grey hair only at the sides of his head, big ears, half-moon gold spectacles, sorry worried eyebrows, small downturned mouth clearly visible, one finger raised beside his cheek as if whispering a secret. Dark plum pinstripe suit, big magenta bow tie. Exaggerated comic caricature in the style of a late-80s VGA adventure game, chunky readable pixels, gold light from upper left, dark plum outline."
+ },
+ "jobs": {
+  "gerald_pixen_1": {
+   "endpoint": "create-image-pixen",
+   "prompt": "gerald",
+   "size": [
+    48,
+    52
+   ],
+   "params": {
+    "no_background": true,
+    "detail": "highly detailed",
+    "outline": "single color outline",
+    "seed": 11
+   }
+  },
+  "gerald_pixflux_1": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "gerald",
+   "size": [
+    48,
+    52
+   ],
+   "palette": true,
+   "params": {
+    "no_background": true,
+    "detail": "highly detailed",
+    "outline": "single color outline",
+    "shading": "detailed shading",
+    "seed": 11
+   }
+  },
+  "bank_pixen_1": {
+   "endpoint": "create-image-pixen",
+   "prompt": "bank",
+   "size": [
+    112,
+    52
+   ],
+   "params": {
+    "detail": "highly detailed",
+    "view": "side",
+    "seed": 11
+   }
+  },
+  "bank_pixflux_1": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "bank",
+   "size": [
+    112,
+    52
+   ],
+   "palette": true,
+   "params": {
+    "detail": "highly detailed",
+    "shading": "detailed shading",
+    "view": "side",
+    "seed": 11
+   }
+  },
+  "gerald_pixflux_2": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "gerald_front",
+   "size": [
+    48,
+    52
+   ],
+   "palette": true,
+   "params": {
+    "detail": "highly detailed",
+    "shading": "detailed shading",
+    "seed": 22,
+    "no_background": true,
+    "outline": "single color outline"
+   }
+  },
+  "bank_pixflux_2": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "bank_left",
+   "size": [
+    112,
+    52
+   ],
+   "palette": true,
+   "params": {
+    "detail": "highly detailed",
+    "shading": "detailed shading",
+    "seed": 22,
+    "view": "side"
+   }
+  },
+  "bank_pixflux_3": {
+   "endpoint": "create-image-pixflux",
+   "prompt": "bank_left",
+   "size": [
+    112,
+    52
+   ],
+   "palette": true,
+   "init": "docs/art/explorations/bakeoff/refs/bank-init.png",
+   "params": {
+    "detail": "highly detailed",
+    "shading": "detailed shading",
+    "seed": 22,
+    "view": "side",
+    "init_image_strength": 130
+   }
+  },
+  "gerald_proflash_1": {
+   "endpoint": "create-image-pro-flash",
+   "prompt": "gerald_pro",
+   "size": [
+    48,
+    52
+   ],
+   "hex_palette": true,
+   "params": {
+    "no_background": true,
+    "seed": 11
+   }
+  }
+ }
+}

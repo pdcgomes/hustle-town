@@ -1,0 +1,29 @@
+{
+ "tool": "pixellab",
+ "endpoint": "create-image-pixflux",
+ "params": {
+  "description": "interior of a grand but shabby old bank hall, flat frontal back wall, big round steel vault door on the left side, long dark wooden teller counter in front of it, right half is a plain pale marble wall with one pilaster, plum carpet, warm gold lamps, clean large shapes, VGA adventure game background, no people, no text",
+  "image_size": {
+   "width": 112,
+   "height": 52
+  },
+  "detail": "highly detailed",
+  "shading": "detailed shading",
+  "seed": 22,
+  "view": "side",
+  "init_image_strength": 130,
+  "color_image": "palette_swatch.png",
+  "init_image": "docs/art/explorations/bakeoff/refs/bank-init.png"
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  },
+  "image": {
+   "type": "base64",
+   "base64": "<image>",
+   "format": "png"
+  }
+ }
+}

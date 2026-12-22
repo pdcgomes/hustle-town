@@ -86,7 +86,7 @@
     }
   ],
   "now": {
-    "doing": "Readability pass done: waiting for the Director's look at the menus and signs",
+    "doing": "PixelLab art test ready: waiting for the Director to pick a look for Gerald and the bank",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."

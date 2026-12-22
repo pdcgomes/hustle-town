@@ -1,0 +1,27 @@
+{
+ "tool": "pixellab",
+ "endpoint": "create-image-pixen",
+ "params": {
+  "description": "interior of a grand but shabby old bank hall, flat frontal back wall, pale marble pilasters, big round steel vault door in the middle, long dark wooden teller counter on the left with a pen on a huge chain, plum carpet runner, warm gold lamps, VGA adventure game background, no people, no text",
+  "image_size": {
+   "width": 112,
+   "height": 52
+  },
+  "detail": "highly detailed",
+  "view": "side",
+  "seed": 11
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  },
+  "image": {
+   "type": "base64",
+   "base64": "<image>",
+   "format": "png"
+  },
+  "enhanced_prompt": null,
+  "enhance_usage": null
+ }
+}

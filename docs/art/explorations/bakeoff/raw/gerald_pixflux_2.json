@@ -1,0 +1,28 @@
+{
+ "tool": "pixellab",
+ "endpoint": "create-image-pixflux",
+ "params": {
+  "description": "head and shoulders portrait of a gloomy elderly bank manager facing the viewer, long pale face, high bald dome, wild grey tufts over big ears, half-moon gold spectacles, sorry eyebrows, small sad open mouth clearly visible, dark plum pinstripe suit, big magenta bow tie, exaggerated caricature, VGA adventure game, gold light from upper left, dark plum outline",
+  "image_size": {
+   "width": 48,
+   "height": 52
+  },
+  "detail": "highly detailed",
+  "shading": "detailed shading",
+  "seed": 22,
+  "no_background": true,
+  "outline": "single color outline",
+  "color_image": "palette_swatch.png"
+ },
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 1.0
+  },
+  "image": {
+   "type": "base64",
+   "base64": "<image>",
+   "format": "png"
+  }
+ }
+}
