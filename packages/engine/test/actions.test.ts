@@ -150,7 +150,7 @@ describe('items', () => {
     expect(fails(solo(at('megamart', 59), [act('buy-item', 'burner-phone')]).events)).toEqual(['broke']);
     const r = solo(at('burger-bunker'), [act('buy-item', 'burger-combo'), act('buy-item', 'burger-combo')]);
     expect(player(r.state, A).items).toEqual([]);
-    expect(player(r.state, A).stats.cash).toBe(170);
+    expect(player(r.state, A).stats.cash).toBe(164);
   });
   it('items with lastsWeeks get weeksLeft and expire', () => {
     let r = solo(at('swole-gym'), [act('buy-item', 'gym-pass')]);
@@ -236,8 +236,8 @@ describe('content actions', () => {
     expect(player(r.state, A).stats.vibes).toBe(60 + 27 - 4); expect(fails(r.events)).toEqual(['limit']);
     s = edit(base(), (x) => { player(x, A).location = 'burger-bunker'; });
     r = solo(s, [act('scarf-staff-meal')]);
-    expect(player(r.state, A).stats.cash).toBe(185);
-    expect(fails(solo(edit(s, (x) => { player(x, A).stats.cash = 14; }), [act('scarf-staff-meal')]).events)).toEqual(['broke']);
+    expect(player(r.state, A).stats.cash).toBe(196);
+    expect(fails(solo(edit(s, (x) => { player(x, A).stats.cash = 3; }), [act('scarf-staff-meal')]).events)).toEqual(['broke']);
     const net = edit(base(), (x) => { player(x, A).location = 'content-house'; x.world.active.push({ event: 'internet-down-all-week', until: 1 }); });
     expect(fails(solo(net, [act('film-a-video')]).events)).toEqual(['closed']);
     expect(fails(solo(base(), [act('nope')]).events)).toEqual(['invalid']);

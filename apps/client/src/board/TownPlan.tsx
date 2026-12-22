@@ -8,7 +8,7 @@ import { Resolve } from '../screens/Resolve';
 import { Pranks, StepsPanel } from '../screens/Plan';
 import { MeTab, TownTab } from '../Info';
 import { mine } from '../deals';
-import { mischief } from '../planning';
+import { mischief, weekEnd } from '../planning';
 import { money, playerName, t } from '../text';
 import type { Rect, Stop, TownMap } from './data';
 import { IdleWindow, LocationWindow } from './Window';
@@ -94,12 +94,14 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   }, [pv, plan]);
 
   const idx = state.players.findIndex((p) => p.id === me.id);
+  const end = weekEnd(state, me, pv, mode); // food and vibes as this plan leaves them, like the cash and hours beside them
   const hud: HudItem[] = [
     { text: shortName(me.name, 14).toUpperCase(), color: PLAYER_COLOURS[idx % 6] },
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(pv.cashAfter), color: pv.cashAfter < 0 ? COL.coral3 : COL.cyan4 },
     { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.coral3 : COL.cyan4 },
-    { text: `VIBES ${me.stats.vibes}`, color: me.stats.vibes < 0 ? COL.coral3 : COL.stone3 },
+    { text: end.food, color: end.hungry ? COL.coral3 : COL.green2 },
+    { text: `VIBES ${end.vibes}`, color: end.burnout ? COL.coral3 : COL.stone3 },
   ];
   const stop = open ? stopOn(town, open) : undefined;
   const pvAll = pv;

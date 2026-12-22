@@ -17,9 +17,11 @@ export function opts(n = 2, over: Partial<CreateOpts> = {}): CreateOpts {
 }
 export const ids = (n: number) => names.slice(0, n).map((x) => x + '-id1');
 
+/** Food switched off: for tests about something else, whose players never eat. test/food.test.ts covers the real rules. */
+export const NO_HUNGER = { hungerHours: 0, hungerVibes: 0, doctorHungryPct: 0 };
 /** A game in week-1 planning (everyone picked their cheapest goals). */
 export function started(n = 2, over: Partial<CreateOpts> = {}): GameState {
-  let s = createGame(C, opts(n, { ...over, config: { headStart: {}, ...(over.config ?? {}) } })); // no head start unless a test asks
+  let s = createGame(C, opts(n, { ...over, config: { headStart: {}, ...NO_HUNGER, ...(over.config ?? {}) } })); // no head start unless a test asks
   s = apply(s, { t: 'close-draft' }).state;
   return s;
 }

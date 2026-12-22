@@ -14,6 +14,7 @@ export type Condition =
   | { hasItem: Id }
   | { lacksItem: Id }
   | { completedCourse: Id }
+  | { did: Id; times: number }
   | { housingTierGte: number }
   | { housingIs: Id }
   | { flag: Id; is?: boolean }
@@ -24,6 +25,10 @@ export type Outcome = { weight: number; effects: Effect[]; text: Txt };
 
 export type Effect =
   | { stat: StoredStat; add: number }
+  /** A meal eaten now: feeds the player this week; the first meal of a week also gives this many vibes. */
+  | { eat: number }
+  /** Weeks of food to take home; keeps only with an item that `keepsFood`. */
+  | { groceries: number }
   | { giveItem: Id }
   | { takeItem: Id }
   | { setFlag: Id; value?: boolean; weeks?: number }
@@ -60,6 +65,8 @@ export interface ItemDef {
   passive?: { travelDiscount?: number; vibesPerWeek?: number; cloutPerWeek?: number };
   consumable?: { effects: Effect[] };
   lastsWeeks?: number;
+  /** A fridge: groceries keep instead of spoiling. */
+  keepsFood?: true;
 }
 export interface HousingDef {
   id: Id; name: Txt; tier: number; rent: number; deposit: number; vibesPerWeek: number;
@@ -95,6 +102,12 @@ export interface Config {
   catchUpCash: number; catchUpVibes: number;
   /** One-time grant per kept goal, keyed by goal id, else by the goal's difficulty ("1".."3"). */
   headStart: Record<string, HeadStart>;
+  /** Food (week end): not fed → next week starts `hungerHours` short and costs `hungerVibes`. Groceries without a fridge spoil (`spoiledVibes`). A fridge holds `foodWeeks` weeks. */
+  hungerHours: number; hungerVibes: number; spoiledVibes: number; foodWeeks: number;
+  /** A doctor's visit: its chance after going hungry or finding spoiled food, and what it costs (never into debt). */
+  doctorHungryPct: number; doctorSpoiledPct: number; doctorHours: number; doctorCost: number; doctorVibes: number;
+  /** Outfits warn when this many weeks are left; from then on they can be bought again. */
+  wearWarnWeeks: number;
   weekTimerSec: number; weekTimerLateSec: number; weekTimerLateFromWeek: number;
 }
 export interface Content {

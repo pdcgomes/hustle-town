@@ -5,7 +5,7 @@ import { dealPass, pickGoals, planWeek, type BotKind } from '@hustle/bots';
 
 export interface SeatRec {
   kind: BotKind; offered: string[]; kept: string[]; met: string[];
-  underdog: number; freeUsed: number; burnoutWeeks: number; stepFails: number; nw: number[]; firstWin?: number;
+  underdog: number; freeUsed: number; burnoutWeeks: number; hungryWeeks: number; doctorVisits: number; groceryWeeks: number; stepFails: number; nw: number[]; firstWin?: number;
   /** deals this seat proposed / accepted as target / that settled (as proposer or target) */
   dealsProposed: number; dealsAccepted: number; dealsSettled: number;
   /** net cash and clout this seat got through settled deals (cost included) */
@@ -25,7 +25,7 @@ export function playGame(o: GameOpts): GameRec {
   const ids = o.seats.map((_, i) => `p${i}`);
   let s: GameState = createGame(c, { seed: o.seed, mode: o.mode ?? 'simultaneous', players: ids.map((id, i) => ({ id, name: `Bot ${i}`, avatar: 'default' + i })), ...(o.config && Object.keys(o.config).length ? { config: o.config as Record<string, number> } : {}) });
   const rec: SeatRec[] = o.seats.map((kind, i) => ({
-    kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, freeUsed: 0, burnoutWeeks: 0, stepFails: 0, nw: [],
+    kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, freeUsed: 0, burnoutWeeks: 0, hungryWeeks: 0, doctorVisits: 0, groceryWeeks: 0, stepFails: 0, nw: [],
     dealsProposed: 0, dealsAccepted: 0, dealsSettled: 0, dealCash: 0, dealClout: 0, ixLanded: 0, ixBlocked: 0, ixVictim: 0, ixCash: 0,
   }));
   for (let i = 0; i < n; i++) {
@@ -44,6 +44,8 @@ export function playGame(o: GameOpts): GameRec {
       const r = rec[k]!;
       if (e.e === 'catch-up') r.underdog++;
       else if (e.e === 'free-class-used') r.freeUsed++;
+      else if (e.e === 'hungry') r.hungryWeeks++;
+      else if (e.e === 'doctor') r.doctorVisits++;
       else if (e.e === 'step-failed') r.stepFails++;
       else if (e.e === 'deal-offered') r.dealsProposed++;
       else if (e.e === 'deal-answered' && e.accept) r.dealsAccepted++;
@@ -58,7 +60,7 @@ export function playGame(o: GameOpts): GameRec {
   const exec = (st: GameState, cmd: Command): GameState => { const r = apply(st, cmd, c); tally(r.events); return r.state; };
   let guard = 0;
   while (s.phase === 'planning' && guard++ < 100) {
-    for (let i = 0; i < n; i++) if (s.players[i]!.burnout) rec[i]!.burnoutWeeks++;
+    for (let i = 0; i < n; i++) { if (s.players[i]!.burnout) rec[i]!.burnoutWeeks++; if (s.players[i]!.groceries > 0) rec[i]!.groceryWeeks++; }
     if (social) s = dealPass(s, Object.fromEntries(ids.map((id, i) => [id, o.seats[i]!])), c, exec, { propose: true });
     if (o.mode === 'sequential') {
       for (let who = nextToPlay(s); who; who = nextToPlay(s)) {

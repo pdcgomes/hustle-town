@@ -502,5 +502,58 @@
     "mild": "Fancy a step up? Qualify first. Nobody climbs this ladder sitting down."
    }
   ]
+ },
+ {
+  "trigger": "hungry",
+  "lines": [
+   {
+    "spicy": "Nothing eaten all week. Your stomach just filed a complaint."
+   },
+   {
+    "spicy": "You forgot to eat! Twenty hours lost to staring into an empty cupboard."
+   },
+   {
+    "spicy": "Hungry again? You used to have an appetite for more than this.",
+    "mild": "Hungry again? Even the pigeons are eating better."
+   }
+  ]
+ },
+ {
+  "trigger": "food-spoiled",
+  "lines": [
+   {
+    "spicy": "Groceries, but no fridge. That's not dinner any more, that's a pet."
+   },
+   {
+    "spicy": "The milk has opinions now. Next time, buy the fridge first."
+   }
+  ]
+ },
+ {
+  "trigger": "doctor",
+  "lines": [
+   {
+    "spicy": "A trip to the doctor! They said 'eat something' and charged for both words."
+   },
+   {
+    "spicy": "The doctor asked you to cough. Then asked you to pay.",
+    "mild": "The doctor asked you to rest. Then asked you to pay."
+   },
+   {
+    "spicy": "Diagnosis: your diet. Prognosis: this invoice."
+   }
+  ]
+ },
+ {
+  "trigger": "wearing-out",
+  "lines": [
+   {
+    "spicy": "Your work outfit is on its last thread. Two weeks and it's business casual, very casual.",
+    "mild": "Your work outfit is on its last thread. Replace it soon."
+   },
+   {
+    "spicy": "That suit has seen things. Mostly the dry cleaner's lost property."
+   }
+  ]
  }
 ]

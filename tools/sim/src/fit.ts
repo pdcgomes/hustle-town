@@ -6,6 +6,7 @@ import { playGame } from './play';
 
 const games = Number(process.argv[2] ?? 300);
 const base = { goalKeep: 1, goalOffer: content.goals.length };
+const only = (process.argv[3] ?? '').split(',').filter(Boolean);
 const run = (g: string, head: boolean) => {
   const w: number[] = [];
   for (let i = 0; i < games; i++) {
@@ -17,7 +18,7 @@ const run = (g: string, head: boolean) => {
 };
 const est: Record<string, number> = {};
 const saved: Record<string, number[]> = { '1': [], '2': [], '3': [] };
-for (const g of content.goals) {
+for (const g of content.goals.filter((x) => !only.length || only.includes(x.id))) {
   const off = run(g.id, false), on = run(g.id, true);
   est[g.id] = off.med;
   saved[String(g.difficulty)]!.push(off.mean - on.mean);

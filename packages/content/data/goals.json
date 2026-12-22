@@ -221,8 +221,12 @@
     },
     "target": [
       {
+        "did": "guided-breathing",
+        "times": 6
+      },
+      {
         "stat": "vibes",
-        "gte": 90
+        "gte": 70
       },
       {
         "completedCourse": "mindfulness-cert"
@@ -327,10 +331,13 @@
       "spicy": "Gym Rat"
     },
     "flavor": {
-      "spicy": "Certified to spot you. Spotting you is the whole job.",
-      "mild": "Certified to spot you. Gains, but make it a spreadsheet."
+      "spicy": "Certified to spot you, and sore enough to prove it."
     },
     "target": [
+      {
+        "did": "lift-heavy",
+        "times": 8
+      },
       {
         "hasItem": "gym-pass"
       },
@@ -338,12 +345,8 @@
         "completedCourse": "trainer-cert"
       },
       {
-        "stat": "vibes",
-        "gte": 90
-      },
-      {
         "stat": "savings",
-        "gte": 4400
+        "gte": 4900
       }
     ],
     "difficulty": 2
@@ -470,18 +473,18 @@
     },
     "target": [
       {
+        "did": "dance-it-off",
+        "times": 5
+      },
+      {
         "completedCourse": "mixology"
       },
       {
         "stat": "clout",
-        "gte": 3800
+        "gte": 4100
       },
       {
         "hasItem": "streetwear-drip"
-      },
-      {
-        "stat": "vibes",
-        "gte": 70
       }
     ],
     "difficulty": 2

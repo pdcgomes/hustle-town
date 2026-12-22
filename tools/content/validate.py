@@ -23,16 +23,17 @@ FAMILIES = {'wealth', 'education', 'career', 'clout'}
 CATEGORIES = {'food', 'outfit', 'gadget', 'vehicle', 'appliance', 'luxury'}
 SERVICES = {'bank', 'pawn', 'exchange', 'lettings'}
 BUILTINS = {'work-shift', 'apply-job', 'take-class', 'buy-item', 'sell-item', 'deposit', 'withdraw', 'trade-asset', 'move-in', 'gig'}
-CONFIG_KEYS = {'hoursPerWeek', 'hoursPerStep', 'startCash', 'startVibes', 'maxWeeks', 'burnoutThreshold', 'burnoutHoursPct',
+CONFIG_KEYS = {'jobCentre', 'hoursPerWeek', 'hoursPerStep', 'startCash', 'startVibes', 'maxWeeks', 'burnoutThreshold', 'burnoutHoursPct',
                'goalOffer', 'goalKeep', 'savingsInterestBp', 'assetFeePct', 'personalEventPct', 'catchUpFromWeek',
                'catchUpCredits', 'catchUpCreditCap', 'catchUpNudgePct', 'catchUpXp', 'catchUpClasses', 'catchUpNudges', 'catchUpCash', 'catchUpVibes', 'headStart',
+               'hungerHours', 'hungerVibes', 'spoiledVibes', 'foodWeeks', 'doctorHungryPct', 'doctorSpoiledPct', 'doctorHours', 'doctorCost', 'doctorVibes', 'wearWarnWeeks',
                'weekTimerSec', 'weekTimerLateSec', 'weekTimerLateFromWeek'}
 ENGINE_EVENTS = {'cmd-rejected', 'moved', 'action', 'rolled', 'stat', 'item', 'hired', 'fired', 'course-done', 'step-failed',
                  'burnout', 'interacted', 'deal-offered', 'deal-answered', 'deal-settled', 'world-event', 'pool-event',
-                 'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'week-summary', 'game-won'}
+                 'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won'}
 QUALIFIERS = {'asset-moved': {'moon', 'crash'}, 'interacted': {'landed', 'blocked'}, 'deal-answered': {'accepted', 'declined'},
               'step-failed': {'broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'}}
-CLIENT_TRIGGERS = {'game-start', 'player-last'}
+CLIENT_TRIGGERS = {'game-start', 'player-last', 'job-board'}
 
 
 def load(name):
@@ -129,6 +130,9 @@ def cond(w, c):
     elif 'hasItem' in c: fields(w, c, {'hasItem'}); ref(w, c['hasItem'], ITEM, 'item')
     elif 'lacksItem' in c: fields(w, c, {'lacksItem'}); ref(w, c['lacksItem'], ITEM, 'item')
     elif 'completedCourse' in c: fields(w, c, {'completedCourse'}); ref(w, c['completedCourse'], CRS, 'course')
+    elif 'did' in c:
+        fields(w, c, {'did', 'times'}); chk_int(f'{w}.times', c.get('times'), 1)
+        if _claimed.get(c['did']) != 'action': err(w, f'unknown action {c["did"]}')
     elif 'housingTierGte' in c: fields(w, c, {'housingTierGte'}); chk_int(w, c['housingTierGte'], 1)
     elif 'housingIs' in c: fields(w, c, {'housingIs'}); ref(w, c['housingIs'], HOUSE, 'housing')
     elif 'flag' in c:
@@ -152,6 +156,8 @@ def effect(w, e):
         fields(w, e, {'stat', 'add'})
         if e['stat'] not in STORED: err(w, f'effect on non-stored stat {e["stat"]}')
         chk_int(f'{w}.add', e.get('add'))
+    elif 'eat' in e: fields(w, e, {'eat'}); chk_int(f'{w}.eat', e['eat'], 0)
+    elif 'groceries' in e: fields(w, e, {'groceries'}); chk_int(f'{w}.groceries', e['groceries'], 1)
     elif 'giveItem' in e: fields(w, e, {'giveItem'}); ref(w, e['giveItem'], ITEM, 'item')
     elif 'takeItem' in e: fields(w, e, {'takeItem'}); ref(w, e['takeItem'], ITEM, 'item')
     elif 'setFlag' in e:
@@ -173,7 +179,9 @@ def effects(w, v): chk_list(w, v, effect)
 cfg = C['config']
 if fields('config', cfg, CONFIG_KEYS):
     for k, v in cfg.items():
-        if k != 'headStart': chk_int(f'config.{k}', v, 0)
+        if k == 'jobCentre':
+            if v not in {l.get('id') for l in C['locations']}: err('config.jobCentre', f'no such location: {v!r}')
+        elif k != 'headStart': chk_int(f'config.{k}', v, 0)
     if not 1 <= cfg.get('catchUpFromWeek', 1): err('config.catchUpFromWeek', 'must be >= 1')
     if not 0 <= cfg.get('catchUpNudgePct', 0) <= 100: err('config.catchUpNudgePct', 'must be 0..100')
     hs = cfg.get('headStart')
@@ -269,7 +277,8 @@ for cid, c in CRS.items():
 
 for iid, it in ITEM.items():
     w = f'items.{iid}'
-    fields(w, it, {'id', 'name', 'price', 'category', 'resale'}, {'passive', 'consumable', 'lastsWeeks'})
+    fields(w, it, {'id', 'name', 'price', 'category', 'resale'}, {'passive', 'consumable', 'lastsWeeks', 'keepsFood'})
+    if it.get('keepsFood', True) is not True: err(w, 'keepsFood can only be true')
     chk_txt(f'{w}.name', it.get('name')); chk_int(f'{w}.price', it.get('price'), 0); chk_int(f'{w}.resale', it.get('resale'), 0)
     if it.get('category') not in CATEGORIES: err(w, f'unknown category {it.get("category")}')
     if iid not in sold: err(w, 'not sold at any location')

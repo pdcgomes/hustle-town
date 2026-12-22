@@ -3,7 +3,7 @@
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { bark, barkKey, mergeHeadStarts, type Chip } from './story';
-import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, whyText, type Mode } from './text';
+import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
 
 export const MAX_HEADLINES = 3;
 export interface Headline { key: string; ref: string; text: string; good: boolean; sub?: string }
@@ -41,6 +41,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
   const events = mergeHeadStarts(reveal ? raw : eventsFor(raw, 'spectator'));
   const name = (id?: string): string => state.players.find((p) => p.id === id)?.name ?? t(m, 'Somebody', 'Someone');
   const all: Scored[] = [];
+  const whyOf = (f: Extract<GameEvent, { e: 'step-failed' }>): string => failText(f.why, state.pending.plans[f.p ?? '']?.[f.step], state.players.find((p) => p.id === f.p)).toLowerCase();
 
   const players = state.players.map((p): PlayerNews => {
     const mine = events.filter((e) => e.p === p.id);
@@ -54,6 +55,10 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
         case 'hired': add(80 + (IX.job.get(ev.job)?.tier ?? 0), true, 'headline:hired', `${t(m, 'Talks their way in', 'Gets the job')}: ${jobTitle(ev.job, m)}`, ev); break;
         case 'fired': add(79, false, 'headline:fired', `${t(m, 'Shown the door', 'Loses the job')}: ${jobTitle(ev.job, m)}`, ev); break;
         case 'burnout': add(ev.on ? 72 : 35, !ev.on, 'headline:burnout', ev.on ? t(m, 'Burns out. Everything takes twice as long', 'Burnout: everything takes twice as long') : t(m, 'Back from the dead: no more burnout', 'Recovers from burnout'), ev); break;
+        case 'hungry': add(70, false, 'headline:hungry', t(m, `Goes hungry: ${ev.hours} hours lost next week`), ev); break;
+        case 'doctor': add(73, false, `headline:doctor cause:${ev.cause}`, `${ev.cause === 'spoiled' ? t(m, 'Eats something with a pulse. Off to the doctor', 'Eats something spoiled. Off to the doctor') : t(m, 'Faints from hunger into a doctor\'s arms', 'Too hungry to stand. Off to the doctor')}: ${ev.hours} hours${ev.cost ? ` and ${money(ev.cost)}` : ''}`, ev); break;
+        case 'food-spoiled': add(58, false, 'headline:food-spoiled', t(m, 'Groceries go bad: no fridge'), ev); break;
+        case 'wearing-out': add(43, false, `headline:wearing-out item:${ev.item}`, `${itemName(ev.item, m)} is wearing thin: ${ev.weeks} weeks left`, ev); break;
         case 'course-done': add(62, true, 'headline:course-done', `${t(m, 'Certified', 'Passes')}: ${courseName(ev.course, m)}`, ev); break;
         case 'action':
           if (ev.action === 'move-in') add(71, true, 'headline:move-in', `${t(m, 'New bed, same habits', 'Moves home')}: ${housingName(ev.arg ?? '', m)}`, ev);
@@ -67,7 +72,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
         default: break;
       }
     }
-    if (flops.length) add(46, false, 'headline:flop', flops.length > 1 ? t(m, `${flops.length} plans flop: ${whyText(flops[0]!.why).toLowerCase()}`, `${flops.length} plans fall through: ${whyText(flops[0]!.why).toLowerCase()}`) : t(m, `A plan flops: ${whyText(flops[0]!.why).toLowerCase()}`, `A plan falls through: ${whyText(flops[0]!.why).toLowerCase()}`), flops[0]!);
+    if (flops.length) add(46, false, 'headline:flop', flops.length > 1 ? t(m, `${flops.length} plans flop: ${whyOf(flops[0]!)}`, `${flops.length} plans fall through: ${whyOf(flops[0]!)}`) : t(m, `A plan flops: ${whyOf(flops[0]!)}`, `A plan falls through: ${whyOf(flops[0]!)}`), flops[0]!);
     // a deal belongs to both of them
     for (const ev of events) {
       if (ev.e !== 'deal-settled') continue;

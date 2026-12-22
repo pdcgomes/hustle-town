@@ -2,7 +2,7 @@
 import { content as C } from '@hustle/content';
 import { headStartFor } from '@hustle/engine';
 import type { ActionDef, Condition, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
-import type { GameState, PlanStep } from '@hustle/engine';
+import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
 
@@ -58,6 +58,7 @@ export function describeCond(c: Condition, m: Mode): string {
   }
   if ('housingIs' in c) return `Live in ${housingName(c.housingIs, m)}`;
   if ('flag' in c) return c.is === false ? `Not "${c.flag}"` : `Has "${c.flag}"`;
+  if ('did' in c) return `${tx(IX.action.get(c.did)?.a.label, m) || c.did}, ${c.times} times`;
   if ('any' in c) return c.any.map((x) => describeCond(x, m)).join(' or ');
   return c.all.map((x) => describeCond(x, m)).join(' and ');
 }
@@ -82,6 +83,23 @@ const WHY: Record<string, string> = {
   'job-full': 'No openings', broke: "Can't afford it", 'no-time': 'Out of hours',
 };
 export const whyText = (why: string): string => WHY[why] ?? why;
+/** The same, for one step of one player: a shift they are employed for can only be "unqualified" for want of the outfit. */
+export const failText = (why: string, step?: PlanStep, p?: PlayerState): string =>
+  why === 'unqualified' && step?.do === 'action' && step.action === 'work-shift' ? (p?.job ? 'Needs a work outfit' : 'No job here') : whyText(why);
+
+/** What a purchase does for you, when its name doesn't say: "meal, +3 vibes", "2 weeks of food". */
+export function buyNote(step: PlanStep, p: PlayerState): string {
+  const it = step.do === 'action' && step.action === 'buy-item' ? IX.item.get(step.arg ?? '') : undefined;
+  if (!it) return '';
+  if (it.keepsFood) return 'keeps groceries fresh';
+  if (it.category === 'outfit' && it.lastsWeeks) return `lasts ${it.lastsWeeks} weeks`;
+  const bits: string[] = [];
+  for (const e of it.consumable?.effects ?? []) {
+    if ('eat' in e) bits.push(e.eat ? `meal, ${signed(e.eat)} vibes` : 'meal');
+    if ('groceries' in e) bits.push(`${e.groceries} weeks of food${p.items.some((x) => IX.item.get(x.id)?.keepsFood) ? '' : ', needs a fridge'}`);
+  }
+  return bits.join(', ');
+}
 
 /** One-line label for a plan step (also used in the story log). */
 export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string = (id) => id): string {

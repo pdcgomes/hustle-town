@@ -33,14 +33,14 @@ export function bix(c: Content): BIx {
 /** A player's stats as the bot sees them (can be projected forward within a week). */
 export interface V {
   cash: number; savings: number; vibes: number; clout: number; xp: number;
-  job?: string; items: Set<string>; done: Set<string>; housing: string; units: Record<string, number>;
+  job?: string; items: Set<string>; done: Set<string>; housing: string; units: Record<string, number>; did: Record<string, number>;
 }
 export function viewOf(ix: BIx, p: PlayerState): V {
   const done = new Set<string>();
   for (const [k, n] of Object.entries(p.courses)) if (n >= (ix.course.get(k)?.classesNeeded ?? 1e9)) done.add(k);
   return {
     cash: p.stats.cash, savings: p.stats.savings, vibes: p.stats.vibes, clout: p.stats.clout, xp: p.stats.experience,
-    ...(p.job ? { job: p.job } : {}), items: new Set(p.items.map((i) => i.id)), done, housing: p.housing, units: { ...p.holdings },
+    ...(p.job ? { job: p.job } : {}), items: new Set(p.items.map((i) => i.id)), done, housing: p.housing, units: { ...p.holdings }, did: p.did ?? {},
   };
 }
 export function worth(ix: BIx, s: GameState, v: V): number {
@@ -67,6 +67,7 @@ export function holds(ix: BIx, s: GameState, v: V, c: Condition): boolean {
   if ('hasItem' in c) return v.items.has(c.hasItem);
   if ('lacksItem' in c) return !v.items.has(c.lacksItem);
   if ('completedCourse' in c) return v.done.has(c.completedCourse);
+  if ('did' in c) return (v.did[c.did] ?? 0) >= c.times;
   if ('housingTierGte' in c) return (ix.housing.get(v.housing)?.tier ?? 0) >= c.housingTierGte;
   if ('housingIs' in c) return v.housing === c.housingIs;
   if ('flag' in c) return false;

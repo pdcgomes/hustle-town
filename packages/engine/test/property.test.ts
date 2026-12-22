@@ -132,7 +132,7 @@ describe('serialization and the feedback-mode hook', () => {
 });
 
 describe('bot fallbacks and helpers', () => {
-  it('botPlan gives a legal, deterministic plan; empty when no job is available', () => {
+  it('botPlan gives a legal, deterministic plan; only a meal when no job is available', () => {
     const s = started(2);
     const [A] = ids(2) as [string];
     const plan = botPlan(s, A, 'autopilot', C);
@@ -140,11 +140,13 @@ describe('bot fallbacks and helpers', () => {
     expect(plan.filter((x) => x.do === 'action' && x.action === 'work-shift').length).toBeGreaterThan(4);
     expect(botPlan(s, A, 'sharp', C)).toEqual(plan);
     const stuck = edit(s, (x) => { for (const j of Object.values(x.jobs)) j.filled = Array(99).fill('z'); });
-    expect(botPlan(stuck, A)).toEqual([]);
+    const meal = (x: any) => x.do === 'action' && x.action === 'buy-item';
+    expect(botPlan(stuck, A).every(meal)).toBe(true);
+    expect(botPlan(stuck, A)).toHaveLength(1);
     const employed = edit(s, (x) => { x.players[0]!.job = 'fry-cook'; x.players[0]!.burnout = true; for (const j of Object.keys(x.jobs)) if (j !== 'fry-cook') x.jobs[j]!.filled = Array(99).fill('z'); });
     const p2 = botPlan(employed, A);
-    expect(p2.every((x) => x.do === 'action' && x.action === 'work-shift')).toBe(true);
-    expect(p2.length).toBe(Math.floor((60 - 2) / 16));
+    expect(p2.every((x) => meal(x) || (x.do === 'action' && x.action === 'work-shift'))).toBe(true);
+    expect(p2.filter((x) => !meal(x)).length).toBe(Math.floor((60 - 2) / 16));
     expect(() => botPlan(s, 'ghost')).toThrow();
     expect(() => botGoals(s, 'ghost')).toThrow();
   });

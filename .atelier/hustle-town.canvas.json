@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T03:00:00+00:00",
+  "updated": "2026-12-22T19:35:45+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,12 +94,19 @@
     }
   ],
   "now": {
-    "doing": "All 14 buildings are painted on both maps, set in a concrete strip mall with lamps, cars and street clutter round a green park. All 14 keepers and rooms are painted and talking. Pace and fairness fixes from the design review are in: held online report, walk then headlines, goal scoreboard, new wages, two people a device, several shifts in one tap, fairer Quick games.",
-    "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
-    "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
+    "doing": "Food, the doctor and work clothes are in: eat every week (takeaway, or groceries once you own a fridge), go hungry and lose 20 hours, replace a worn-out outfit or miss your shifts. The planning screen shows fed or hungry and where your vibes will end the week.",
+    "detail": "Gym Rat, Zen Master and Life of the Party now ask for real visits. All three game lengths were retested with bots: games last as long as before.",
+    "waiting": "your call on starting cash; the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the go-live checklist done."
   },
   "needsYou": [
+    {
+      "id": "start-cash",
+      "title": "Rule call: start with less cash?",
+      "detail": "Bonus cash for hard goals puts a typical player on about $2,000 on day one in Standard, $2,900 in Long and $3,100 in Quick, against roughly $500 a week from a first job. Suggestion: start on $200 everywhere and halve the bonus cash.",
+      "unblocks": "A leaner, harder opening",
+      "blocking": false
+    },
     {
       "id": "try-board",
       "title": "Try the new pixel board",
@@ -787,6 +794,12 @@
       "decision": "Game length: Quick, Standard or Long",
       "why": "Goals set the pace, as in the genre's classics; a week limit makes sure it ends",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-22T19:35:45+00:00",
+      "decision": "Eating, clothes and rest matter, using only what the genre's classics had",
+      "why": "Nothing forced players to spend money or time on them; hobbies and the rest wait",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1044,6 +1057,11 @@
       "at": "2026-12-22T03:00:00+00:00",
       "text": "Menus reworked with artwork and a new in-house typeface; the old one made 2 and 5 look like S and 8",
       "who": "Art Director"
+    },
+    {
+      "at": "2026-12-22T19:35:45+00:00",
+      "text": "Food every week, the doctor, outfits that wear out, and three goals that count visits; bots relearned the game and all lengths were rebalanced",
+      "who": "Co-Producer"
     }
   ]
 }

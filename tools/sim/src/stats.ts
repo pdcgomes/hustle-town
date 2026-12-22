@@ -23,6 +23,8 @@ export interface Report {
     byKind: Record<string, { dealsProposed: number; dealsSettled: number; dealCash: number; dealClout: number; ixLanded: number; ixCash: number; winPct: number }>;
   };
   burnout: { pctSeatWeeks: number; pctSeatsEver: number };
+  /** % of seat-weeks that ended hungry / with a doctor's visit / that opened with groceries at home */
+  food: { hungry: number; doctor: number; stocked: number };
   stepFailPerSeatWeek: number;
   netWorthByWeek: { week: number; mean: number; p10: number | null; p90: number | null }[];
 }
@@ -33,6 +35,7 @@ export function aggregate(recs: GameRec[], familyOf: (g: string) => string | und
   const byKind: Report['byKind'] = {}, bySeatW: number[] = Array(n).fill(0);
   const gs = new Map<string, { off: number; kept: number; won: number; met: number }>();
   const fs = new Map<string, { kept: number; won: number }>();
+  let hu = 0, dv = 0, gw = 0;
   let udAny = 0, udSeats = 0, udWin = 0, noUdSeats = 0, noUdWin = 0, bw = 0, sw = 0, seatsEver = 0, fails = 0, seatCount = 0;
   const kindWins: Record<string, number[]> = {};
   const sc = { dp: 0, da: 0, ds: 0, dc: 0, dl: 0, il: 0, ib: 0, ic: 0 };
@@ -57,6 +60,7 @@ export function aggregate(recs: GameRec[], familyOf: (g: string) => string | und
         const f = familyOf(g) ?? 'none'; const x = fs.get(f) ?? { kept: 0, won: 0 }; x.kept++; if (w) x.won++; fs.set(f, x);
       }
       if (st.underdog > 0) { udSeats++; if (w) udWin++; } else { noUdSeats++; if (w) noUdWin++; }
+      hu += st.hungryWeeks; dv += st.doctorVisits; gw += st.groceryWeeks;
       bw += st.burnoutWeeks; sw += st.nw.length; if (st.burnoutWeeks > 0) seatsEver++;
       fails += st.stepFails;
       st.nw.forEach((x, wi) => { (nwW[wi] ??= []).push(x); });
@@ -86,6 +90,7 @@ export function aggregate(recs: GameRec[], familyOf: (g: string) => string | und
       winPctInDeals: pc(split.deal![1]!, split.deal![0]!), winPctNoDeals: pc(split.nodeal![1]!, split.nodeal![0]!),
       byKind: Object.fromEntries(Object.entries(sk).map(([k, e]) => [k, { dealsProposed: r2(e.dp / e.n), dealsSettled: r2(e.ds / e.n), dealCash: r2(e.dc / e.n), dealClout: r2(e.dl / e.n), ixLanded: r2(e.il / e.n), ixCash: r2(e.ic / e.n), winPct: pc(e.w, e.n) }])),
     },
+    food: { hungry: pc(hu, sw), doctor: pc(dv, sw), stocked: pc(gw, sw) },
     burnout: { pctSeatWeeks: pc(bw, sw), pctSeatsEver: pc(seatsEver, seatCount) },
     stepFailPerSeatWeek: sw ? Math.round((100 * fails) / sw) / 100 : 0,
     netWorthByWeek: nwW.map((a, i) => ({ week: i + 1, mean: Math.round(a.reduce((x, y) => x + y, 0) / a.length), p10: q(a, 0.1), p90: q(a, 0.9) })),
@@ -104,6 +109,7 @@ export function format(r: Report, ms: number): string {
   L.push(`social/game: deals proposed ${so.dealsProposed}, accepted ${so.dealsAccepted}, settled ${so.dealsSettled} (cash ${so.dealCashTransferred}, clout ${so.dealCloutTransferred} moved to players); sabotage landed ${so.interactionsLanded}, blocked ${so.interactionsBlocked} (cash ${so.sabotageCashMoved})`);
   L.push(`social win%: used sabotage ${so.winPctUsedInteraction} vs not ${so.winPctNoInteraction}; was a victim ${so.winPctVictim} vs not ${so.winPctNotVictim}; in a settled deal ${so.winPctInDeals} vs none ${so.winPctNoDeals}`);
   L.push('social per seat type (per seat/game): ' + Object.entries(so.byKind).map(([k, v]) => `${k} proposed ${v.dealsProposed} settled ${v.dealsSettled} dealCash ${v.dealCash} dealClout ${v.dealClout} sabotage ${v.ixLanded} (cash ${v.ixCash}) win ${v.winPct}%`).join(' | '));
+  L.push(`food: hungry ${r.food.hungry}% of seat-weeks, doctor ${r.food.doctor}%, weeks opened with groceries ${r.food.stocked}%`);
   L.push(`burnout: ${r.burnout.pctSeatWeeks}% of seat-weeks, ${r.burnout.pctSeatsEver}% of seats at least once; failed steps/seat-week ${r.stepFailPerSeatWeek}`);
   L.push('families (kept → win%): ' + r.family.map((f) => `${f.family} ${f.kept}→${f.winPctWhenKept}%`).join(', '));
   L.push('goal            offered keep% kept  win%|kept  met%');

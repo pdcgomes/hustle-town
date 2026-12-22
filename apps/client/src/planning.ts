@@ -2,8 +2,8 @@
 import { content } from '@hustle/content';
 import { legalSteps, previewPlan, scores } from '@hustle/engine';
 import type { InteractionDef } from '@hustle/content';
-import type { GameState, PlanPreview, PlanStep, Why } from '@hustle/engine';
-import { IX } from './text';
+import type { GameState, PlanPreview, PlanStep, PlayerState, Why } from '@hustle/engine';
+import { IX, cfg, t, type Mode } from './text';
 
 export type Group = 'go' | 'work' | 'study' | 'shop' | 'money' | 'home' | 'gigs' | 'here' | 'mischief';
 export const GROUPS: [Group, string][] = [
@@ -60,7 +60,8 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
   }
   // hired earlier in this very plan: the shift is plannable even though legalSteps can't see it yet
   const hiredHere = plan.some((s, i) => s.do === 'action' && s.action === 'apply-job' && !pv.steps[i]?.fail && IX.job.get(s.arg ?? '')?.location === at);
-  if (hiredHere) add({ do: 'action', action: 'work-shift' });
+  // and a shift stays on the menu when the outfit for it is gone, so the player sees why
+  if (hiredHere || (me.job && IX.job.get(me.job)?.location === at)) add({ do: 'action', action: 'work-shift' });
 
   return out.map((step) => {
     const next = previewPlan(state, who, [...plan, step]);
@@ -82,6 +83,29 @@ export function goalPoints(state: GameState, who: string, goal: string): number 
   if (state.players.find((p) => p.id === who)?.met.includes(goal)) return 10000;   // once met, met for good
   const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
   return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
+}
+
+export interface WeekEnd {
+  /** Short word for the status strip. */ food: string; hungry: boolean;
+  vibes: number; burnout: boolean;
+  /** Full sentence for the plan sheet; `warn` when something needs doing before locking in. */
+  text: string; warn: boolean;
+}
+/** Where this plan leaves the player on Sunday night: fed or not, and whether next week starts burnt out. Dice, news and other players can still move the vibes. */
+export function weekEnd(state: GameState, me: PlayerState, pv: PlanPreview, m: Mode): WeekEnd {
+  const o = pv.outlook, hungry = o.food === 'hungry', burnout = o.vibes < state.config.burnoutThreshold;
+  const fed = hungry
+    ? t(m, `Nothing to eat: next week starts ${state.config.hungerHours} hours short.`)
+    : o.food === 'fridge' ? `Fed from the fridge (${o.groceries} week${o.groceries === 1 ? '' : 's'} left).` : 'Fed.';
+  const off = o.spoils ? ' Your groceries will spoil: no fridge.' : '';
+  const low = burnout ? ` Burnout next week: everything takes twice as long. Rest or have some fun to stay at ${state.config.burnoutThreshold} or more.` : '';
+  return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off} Vibes end the week at about ${o.vibes}.${low}`, warn: hungry || burnout || o.spoils };
+}
+/** Weeks left in the outfit their job needs, when it is about to wear out. */
+export function wearingOut(me: PlayerState): { item: string; weeks: number } | null {
+  const need = (me.job ? IX.job.get(me.job)?.requires ?? [] : []).flatMap((c) => ('hasItem' in c ? [c.hasItem] : []));
+  const it = me.items.find((i) => need.includes(i.id) && i.weeksLeft !== undefined && i.weeksLeft <= cfg.wearWarnWeeks);
+  return it ? { item: it.id, weeks: it.weeksLeft! } : null;
 }
 
 export interface Mischief {

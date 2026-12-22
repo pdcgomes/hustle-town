@@ -4,7 +4,7 @@ import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import {
   IX, assetName, describeGrant, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
-  statName, t, tx, whyText, type Mode,
+  statName, t, tx, failText, type Mode,
 } from './text';
 
 export type LineKind = 'plain' | 'move' | 'good' | 'bad' | 'stat' | 'news' | 'bark' | 'say';
@@ -31,7 +31,7 @@ export function bark(trigger: string, state: GameState, salt: string, m: Mode): 
   return null;
 }
 
-const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered']);
+const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered', 'hungry', 'food-spoiled', 'doctor', 'wearing-out']);
 
 export function barkKey(ev: GameEvent): string | null {
   switch (ev.e) {
@@ -134,9 +134,13 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       case 'course-done': push('good', `${who} finishes ${courseName(ev.course, m)}.`, `event:course-done course:${ev.course}`); break;
       case 'step-failed': {
         const st = plans[ev.p ?? '']?.[ev.step];
-        push('bad', `${who}'s step ${ev.step + 1}${st ? ` (${stepLabel(st, m, name)})` : ''} fell through: ${whyText(ev.why).toLowerCase()}.`, `event:step-failed why:${ev.why}`);
+        push('bad', `${who}'s step ${ev.step + 1}${st ? ` (${stepLabel(st, m, name)})` : ''} fell through: ${failText(ev.why, st, state.players.find((p) => p.id === ev.p)).toLowerCase()}.`, `event:step-failed why:${ev.why}`);
         break;
       }
+      case 'hungry': push('bad', `${who} went hungry: ${ev.hours} hours gone from next week.`, 'event:hungry'); break;
+      case 'food-spoiled': push('bad', t(m, `${who}'s groceries went bad: no fridge.`), 'event:food-spoiled'); break;
+      case 'doctor': push('bad', `${who} ends up at the doctor${ev.cause === 'spoiled' ? ' after eating the spoiled food' : ', too hungry to stand'}: ${ev.hours} hours of next week${ev.cost ? ` and ${money(ev.cost)}` : ''}.`, `event:doctor cause:${ev.cause}`); break;
+      case 'wearing-out': push('bad', `${who}'s ${itemName(ev.item, m)} has ${ev.weeks} weeks of wear left.`, `event:wearing-out item:${ev.item}`); break;
       case 'burnout':
         push(ev.on ? 'bad' : 'good', ev.on ? `${who} is running on fumes (burnout).` : `${who} has recovered from burnout.`, 'event:burnout');
         break;

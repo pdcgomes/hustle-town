@@ -1,4 +1,4 @@
-import type { Condition, EventDef, Modifiers, StatId } from '@hustle/content';
+import type { Condition, EventDef, JobDef, Modifiers, StatId } from '@hustle/content';
 import type { Ix } from './ix';
 import type { GameState, PlayerState } from './types';
 
@@ -28,6 +28,12 @@ export function statValue(ix: Ix, s: GameState, p: PlayerState, stat: StatId): n
   }
 }
 export const hasItem = (p: PlayerState, id: string): boolean => p.items.some((i) => i.id === id);
+export const hasFridge = (ix: Ix, p: PlayerState): boolean => p.items.some((i) => ix.item.get(i.id)?.keepsFood === true);
+/** The work outfit this job asks for that the player does not own (worn out, pawned, never bought). */
+export const missingOutfit = (ix: Ix, p: PlayerState, job: JobDef): string | undefined => {
+  for (const r of job.requires) if ('hasItem' in r && ix.item.get(r.hasItem)?.category === 'outfit' && !hasItem(p, r.hasItem)) return r.hasItem;
+  return undefined;
+};
 export const flagOn = (p: PlayerState, id: string): boolean => p.flags[id] !== undefined;
 
 export function holds(ix: Ix, s: GameState, p: PlayerState, c: Condition): boolean {
@@ -38,6 +44,7 @@ export function holds(ix: Ix, s: GameState, p: PlayerState, c: Condition): boole
   if ('hasItem' in c) return hasItem(p, c.hasItem);
   if ('lacksItem' in c) return !hasItem(p, c.lacksItem);
   if ('completedCourse' in c) return courseComplete(ix, p, c.completedCourse);
+  if ('did' in c) return (p.did[c.did] ?? 0) >= c.times;
   if ('housingTierGte' in c) return (ix.housing.get(p.housing)?.tier ?? 0) >= c.housingTierGte;
   if ('housingIs' in c) return p.housing === c.housingIs;
   if ('flag' in c) return flagOn(p, c.flag) === (c.is ?? true);
@@ -63,6 +70,7 @@ export function condScore(ix: Ix, s: GameState, p: PlayerState, c: Condition): n
     const d = ix.course.get(c.completedCourse);
     return d ? tr((classesDone(p, d.id) * 10000) / d.classesNeeded) : 0;
   }
+  if ('did' in c) return tr(((p.did[c.did] ?? 0) * 10000) / c.times);
   if ('housingTierGte' in c) return tr(((ix.housing.get(p.housing)?.tier ?? 0) * 10000) / c.housingTierGte);
   if ('all' in c) return tr(c.all.reduce((a, x) => a + condScore(ix, s, p, x), 0) / c.all.length);
   if ('any' in c) return Math.max(0, ...c.any.map((x) => condScore(ix, s, p, x)));

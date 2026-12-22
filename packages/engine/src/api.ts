@@ -2,17 +2,17 @@ import { content as bundled } from '@hustle/content';
 import type { Condition, Content } from '@hustle/content';
 import { botGoals, botPlan } from './bots';
 import { canonical, clone, hashOf } from './canon';
-import { holds, holdsAll, netWorth, priority, progress } from './core';
+import { clampVibes, holds, holdsAll, netWorth, priority, progress, sumMod } from './core';
 import type { Ctx } from './effects';
 import { emit } from './effects';
 import { ixOf, type Ix } from './ix';
 import { isPlan } from './plan';
 import { rng } from './rng';
-import { grantHeadStart, runPlans, startWeek, weekEnd } from './resolve';
+import { grantHeadStart, larder, runPlans, startWeek, weekEnd } from './resolve';
 import { derivedSalt, derivedSaltFor } from './salt';
 import { runStep } from './steps';
 import type {
-  BotLevel, Command, CreateOpts, EngineError, GameEvent, GameState, Id, PlanPreview, PlanStep, PlayerState, PlayerView,
+  BotLevel, Command, CreateOpts, EngineError, GameEvent, GameState, Id, Outlook, PlanPreview, PlanStep, PlayerState, PlayerView,
   StepPreview,
 } from './types';
 
@@ -67,6 +67,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
       idleWeeks: 0, housing: ix.tier1.id, items: [], courses: {}, holdings: {},
       offered: offerFor(c, config.goalOffer, config.goalKeep, opts.seed, o.id), goals: [], met: [], flags: {},
       hours: config.hoursPerWeek, burnout: false, owedHours: 0, freeClasses: 0, used: {},
+      ate: false, groceries: 0, hungry: false, sick: false, did: {},
     };
   });
   const s: GameState = {
@@ -175,9 +176,13 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
 // ---------------------------------------------------------------- apply
 /** Fill what states saved before v0.3.2 lack: players' `freeClasses` and the catch-up / head-start config keys (from `c`). Mutates and returns x. */
 export function normalize(x: GameState, c: Content = bundled): GameState {
-  for (const p of x.players) if (!Number.isSafeInteger(p.freeClasses)) p.freeClasses = 0;
+  for (const p of x.players) {
+    if (!Number.isSafeInteger(p.freeClasses)) p.freeClasses = 0;
+    if (!Number.isSafeInteger(p.groceries)) Object.assign(p, { ate: false, groceries: 0, hungry: false, sick: false, did: {} }); // before v0.3.9
+  }
   const d = c.config as unknown as Record<string, unknown>, cf = x.config as unknown as Record<string, unknown>;
-  for (const k of ['catchUpFromWeek', 'catchUpCredits', 'catchUpCreditCap', 'catchUpNudgePct', 'catchUpXp', 'catchUpClasses', 'catchUpNudges', 'catchUpCash', 'catchUpVibes', 'headStart']) {
+  for (const k of ['catchUpFromWeek', 'catchUpCredits', 'catchUpCreditCap', 'catchUpNudgePct', 'catchUpXp', 'catchUpClasses', 'catchUpNudges', 'catchUpCash', 'catchUpVibes', 'headStart',
+    'hungerHours', 'hungerVibes', 'spoiledVibes', 'foodWeeks', 'doctorHungryPct', 'doctorSpoiledPct', 'doctorHours', 'doctorCost', 'doctorVibes', 'wearWarnWeeks']) {
     if (cf[k] === undefined) cf[k] = clone(d[k]);
   }
   return x;
@@ -273,7 +278,7 @@ function playBot(ctx: Ctx, q: PlayerState): void {
 export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Content = bundled): PlanPreview {
   const me0 = state.players.find((q) => q.id === p);
   if (!me0) throw new Error(`unknown player ${p}`);
-  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash, gigPay: 'base' };
+  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash, gigPay: 'base', outlook: outlook(ixOf(c), state, me0) };
   const s = normalize(clone(state), c);
   const ctx: Ctx = { c, ix: ixOf(c), s, ev: [], salt: '', dry: true };
   const me = s.players.find((q) => q.id === p) as PlayerState;
@@ -286,7 +291,17 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
       clock += out.hours;
     } else steps.push({ i, startHour: clock, hours: 0, travel: 0, at: me.location, cashAfter: me.stats.cash, fail: out.why });
   });
-  return { valid: true, steps, hoursUsed: clock, hoursLeft: me.hours - clock, cashAfter: me.stats.cash, gigPay: 'base' };
+  return { valid: true, steps, hoursUsed: clock, hoursLeft: me.hours - clock, cashAfter: me.stats.cash, gigPay: 'base', outlook: outlook(ctx.ix, s, me) };
+}
+
+/** The certain part of the week end for a player whose plan has run: food, and vibes after home, belongings and hunger. */
+function outlook(ix: Ix, s: GameState, me: PlayerState): Outlook {
+  const m = larder(ix, me);
+  let v = clampVibes(clampVibes(me.stats.vibes + (ix.housing.get(me.housing)?.vibesPerWeek ?? 0)) + sumMod(ix, s, 'vibesPerWeek'));
+  for (const i of me.items) v = clampVibes(v + (ix.item.get(i.id)?.passive?.vibesPerWeek ?? 0));
+  if (m.spoils) v = clampVibes(v - s.config.spoiledVibes);
+  if (m.food === 'hungry') v = clampVibes(v - s.config.hungerVibes);
+  return { ...m, vibes: v };
 }
 
 /** Does player `p` meet one condition right now (for requirement ticks in the UI)? */

@@ -55,12 +55,19 @@ export function applyEffects(ctx: Ctx, pl: PlayerState, effects: Effect[], src: 
   const ix = ctx.ix;
   for (const e of effects) {
     if ('stat' in e) changeStat(ctx, pl, e.stat, e.add, src, hour);
+    else if ('eat' in e) {
+      if (!pl.ate && e.eat) changeStat(ctx, pl, 'vibes', e.eat, src, hour);
+      pl.ate = true;
+    } else if ('groceries' in e) pl.groceries = Math.min(ctx.s.config.foodWeeks, pl.groceries + e.groceries);
     else if ('giveItem' in e) {
       const def = ix.item.get(e.giveItem);
       if (!def) continue;
       if (def.consumable) applyEffects(ctx, pl, def.consumable.effects, def.id, r, hour, once);
-      else if (!pl.items.some((i) => i.id === def.id)) {
-        pl.items.push(def.lastsWeeks !== undefined ? { id: def.id, weeksLeft: def.lastsWeeks } : { id: def.id });
+      else {
+        const old = pl.items.find((i) => i.id === def.id);
+        if (old && (old.weeksLeft === undefined || def.lastsWeeks === undefined || old.weeksLeft >= def.lastsWeeks)) continue;
+        if (old) old.weeksLeft = def.lastsWeeks as number; // a fresh one replaces the worn one
+        else pl.items.push(def.lastsWeeks !== undefined ? { id: def.id, weeksLeft: def.lastsWeeks } : { id: def.id });
         emit(ctx, { e: 'item', item: def.id, gained: true }, pl.id, hour);
       }
     } else if ('takeItem' in e) {

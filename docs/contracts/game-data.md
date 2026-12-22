@@ -246,5 +246,11 @@ tools/content/validate.py      # must pass before merge
   "effects": [{ "stat": "vibes", "add": 10 }] }
 ```
 
+## Added in v0.3.9
+- Effects: `{ "eat": n }` (fed this week; the week's first meal also gives n vibes), `{ "groceries": weeks }` (up to `config.foodWeeks` in store, else the purchase fails `limit`).
+- Condition: `{ "did": actionId, "times": n }`, progress counts towards goal scores.
+- `ItemDef.keepsFood`. Config: `hungerHours`, `hungerVibes`, `spoiledVibes`, `foodWeeks`, `doctorHungryPct`, `doctorSpoiledPct`, `doctorHours`, `doctorCost`, `doctorVibes`, `wearWarnWeeks`.
+- Bark triggers: `hungry`, `food-spoiled`, `doctor`, `wearing-out`.
+
 ## Changes from v0.2
 The v0.2 amendments are now in the body. Flags → `modifiers` (+`gigsOff`, `blockedTags`). `closedIf`, `needsAccept`, `HousingDef.shareable` removed. Added `housingIs`, `services`, `drawEvent.chancePct`, `eventChancePct`, `family`, `cloutPerWeek` (was `passive.clout`). Course limit default 2. Config: `maxWeeks` 16, burnout ×2, underdog, personal events, timer keys. Bark triggers `asset-moon`/`asset-crash`/`job-full` → `asset-moved:moon`/`asset-moved:crash`/`step-failed:job-full`.

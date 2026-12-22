@@ -2,9 +2,9 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { placeMenu, times, type Cand } from '../planning';
+import { placeMenu, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
-import { IX, cfg, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
+import { IX, buyNote, cfg, failText, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
 import { bark } from '../story';
 import { useMode } from '../ui';
 import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Stop } from './data';
@@ -93,7 +93,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
 }
 
 /** One menu row: label left, cost / pay / hours right (10 native px tall). */
-function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
+function MenuRow({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
   const s = useScale();
   const portrait = useContext(PortraitCtx);
   const mode = useMode();
@@ -109,11 +109,12 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
       onAdd({ ...st, qty: n });
     } else onAdd(st);
   };
+  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : buyNote(st, me);
   const ref = `option:${stepRefSafe(st)}`, ref2 = `button:add ${stepRefSafe(st)}`;
   return (
-    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
+    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
       <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
-        <span className="lab">{label}</span>
+        <span className="lab">{label}{note && <>{' '}<span className="note" data-ref="text:note">{note}</span></>}</span>
       </button>
       {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onAdd(st, n)} />}
       {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: portrait ? 28 : 10 * s }} />}
@@ -187,7 +188,7 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
           <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={pad}><span className="lab">{'Job board'}</span></button>
         </div>
       )}
-      {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} names={names} onAdd={add} />)}
+      {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} me={me} names={names} onAdd={add} />)}
       {!menu.cands.length && !menu.go && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
       <div className="mrow" data-ref="option:mischief" style={row}>
         <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={pad}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
@@ -284,6 +285,8 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
   const ev = state.world.active.map((a) => IX.event.get(a.event)).find(Boolean);
   const headline = ev ? tx(ev.headline, mode) : t(mode, 'Nothing is on fire. Yet.', 'A calm week in town. So far.');
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
+  const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
+  const care = end.warn ? end.text : worn ? `${itemName(worn.item, mode)}: ${worn.weeks} week${worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.` : null;
   const used = pv.hoursUsed, total = me.hours;
   const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
   const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
@@ -325,8 +328,8 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
           <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
           <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 27)}><Ticker text={headline} /></div>
           {onLast && <button type="button" className="newsbtn" data-hit="ui" data-ref="button:last-week-news" aria-label="Last week's report" onClick={(e) => { e.stopPropagation(); onLast(); }} style={abs(I.headline, s)} />}
-          <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
-          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 27)}><Ticker text={chip} /></div>
+          <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text={care ? 'YOU' : 'CHIP'} font="F5" color={care ? COL.coral3 : COL.neon4} /></div>
+          <div className="idle-text idle-chip" data-ref={care ? 'line:care' : 'bark:chip'} title={care ?? chip} style={lab(I.chip, 27)}><Ticker text={care ?? chip} /></div>
         </div>
       </div>
       {portrait ? <PRow btns={[

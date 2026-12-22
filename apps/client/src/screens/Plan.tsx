@@ -7,8 +7,8 @@ import { Deals } from './Deals';
 import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
-import { GROUPS, candidates, mischief, times, whereAfter, type Cand, type Mischief } from '../planning';
-import { IX, cfg, effectBits, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
+import { GROUPS, candidates, mischief, times, wearingOut, weekEnd, whereAfter, type Cand, type Mischief } from '../planning';
+import { IX, buyNote, cfg, effectBits, failText, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 
 type Tab = 'plan' | 'deals' | 'me' | 'town';
@@ -65,7 +65,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
                 <div key={g} className="group" data-ref={`group:${g}`}>
                   <h3>{title}</h3>
                   <ul className="opts">
-                    {list.map((c) => <Option key={c.key} c={c} names={names} onAdd={add} />)}
+                    {list.map((c) => <Option key={c.key} c={c} me={me} names={names} onAdd={add} />)}
                   </ul>
                 </div>
               );
@@ -87,11 +87,14 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
   const mode = useMode();
   const names = (id: string) => playerName(state, id);
   const fails = pv.steps.filter((s) => s.fail).length;
+  const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   return (
 <Panel dataRef="panel:steps" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'warn' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
     <Bar value={pv.hoursUsed} max={me.hours} tone={pv.hoursLeft <= 0 ? 'warn' : undefined} />
     {me.freeClasses > 0 && <p className="small good" data-ref="line:free-classes">Free class credits: <b>{me.freeClasses}</b>. The next course you start costs $0 (hours still count).</p>}
     <p className="small muted" data-ref="line:cash-after">Cash {money(me.stats.cash)} → <b>{money(pv.cashAfter)}</b> (before dice) · {pv.hoursLeft}h left</p>
+    <p className={`small ${end.warn ? 'why' : 'good'}`} data-ref={`line:week-end food:${pv.outlook.food}`}>{end.text}</p>
+    {worn && <p className="small why" data-ref={`line:wearing-out item:${worn.item}`}>{itemName(worn.item, mode)}: {worn.weeks} week{worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.</p>}
     <ol className="steps" data-ref="list:steps">
       <li className="start small muted" data-ref="step:start">Start: {locName(me.location, mode)}</li>
       {plan.map((s, i) => {
@@ -102,7 +105,7 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
               <b>{stepLabel(s, mode, names)}</b>
               <span className="small muted">{ps?.fail ? '' : `hr ${ps?.startHour}–${(ps?.startHour ?? 0) + (ps?.hours ?? 0)}${ps && ps.travel ? ` (${ps.travel}h travel)` : ''} · ${money(ps?.cashAfter ?? 0)} after`}</span>
               {ps?.free && <span className="small good" data-ref="tag:free-class">Free class: credit pays the fee ($0)</span>}
-              {ps?.fail && <span className="why">Will fail: {whyText(ps.fail).toLowerCase()}. Costs no time.</span>}
+              {ps?.fail && <span className="why">Will fail: {failText(ps.fail, s, me).toLowerCase()}. Costs no time.</span>}
               {ps?.rolls?.map((r, k) => (
                 <span key={k} className="small muted">Dice: {r.map((o) => `${Math.round((o.weight * 100) / o.of)}%${o.text ? ' ' + tx(o.text, mode) : ''}`).join(' / ')}</span>
               ))}
@@ -134,12 +137,12 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
   );
 }
 
-export function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
+export function Option({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
   const mode = useMode();
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
   const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names);
-  const meta = [c.hours ? `${c.hours}h` : '', c.free ? 'free class credit · $0' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
+  const meta = [buyNote(s, me), c.hours ? `${c.hours}h` : '', c.free ? 'free class credit · $0' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
   const go = () => {
     if (c.qty && s.do === 'action') {
       const n = Math.trunc(Number(qty));
@@ -155,7 +158,7 @@ export function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => st
       )}
       <button type="button" className="btn ghost opt-btn" data-ref={`button:add ${stepRef(s)}`} onClick={go}>
         <span>{label}</span>
-        <span className="small muted">{meta}{c.fail ? ` · ${whyText(c.fail).toLowerCase()} (yet)` : ''}</span>
+        <span className="small muted">{meta}{c.fail ? ` · ${failText(c.fail, s, me).toLowerCase()} (yet)` : ''}</span>
       </button>
       {c.most !== undefined && <ShiftTimes most={c.most} dataRef={`button:add ${stepRef(s)}`} onPick={(n) => onAdd(s, n)} />}
     </li>

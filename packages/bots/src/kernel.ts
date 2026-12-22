@@ -17,11 +17,17 @@ export interface Params {
   house: number; houseForce: boolean; rentFrac: number;
   vmin: number; reserve: number; reckless: boolean;
   prune: boolean;             // remove steps previewPlan says would fail
+  /** Eating: `smart` buys a fridge and stocks it when that pays, `counter` lives on takeaway, `none` forgets. */
+  food: 'smart' | 'counter' | 'none';
+  /** Actions a life goal counts, and how many are still missing. */
+  practise: { id: string; left: number }[];
+  /** Career tier a life goal asks for: from tier 3 on, study only for jobs that reach it. */
+  wantTier?: number;
   idle?: number;              // hours deliberately left unused (easy bots)
 }
 export const DEFAULTS: Params = {
   jobPref: 'wage', maxShifts: 5, minShifts: 0, study: 'none', studyHrs: 0, courses: [], posts: 0, selfies: false, sponsor: true,
-  gig: false, shop: [], house: 1, houseForce: false, rentFrac: 0.35, vmin: 40, reserve: 100, reckless: false, prune: true,
+  gig: false, shop: [], house: 1, houseForce: false, rentFrac: 0.35, vmin: 40, reserve: 100, reckless: false, prune: true, food: 'smart', practise: [],
 };
 
 interface Rest { loc: string; id: string; hours: number; cost: number; vibes: number; limit: number; requires?: import('@hustle/content').Condition[] }
@@ -29,6 +35,9 @@ interface Static {
   jobs: { j: import('@hustle/content').JobDef; items: string[]; rest: import('@hustle/content').Condition[] }[];
   rests: Rest[];
   gigs: { g: import('@hustle/content').GigDef; rate: number }[];
+  meals: { id: string; at: string; price: number; vibes: number }[];      // cheapest first
+  groceries: { id: string; at: string; price: number; weeks: number }[];   // biggest first
+  fridge?: { id: string; at: string; price: number };
 }
 const statics = new WeakMap<Content, Static>();
 function staticOf(c: Content): Static {
@@ -46,10 +55,18 @@ function staticOf(c: Content): Static {
     const tw = g.surge.reduce((a, x) => a + x.weight, 0);
     return { g, rate: g.surge.reduce((a, x) => a + (x.weight * g.basePay * x.pct) / 100, 0) / (tw || 1) / g.hours };
   }).sort((a, b) => b.rate - a.rate);
-  const st = { jobs, rests, gigs };
+  const shop = c.locations.flatMap((l) => (l.shop ?? []).map((i) => ({ at: l.id, d: c.items.find((x) => x.id === i)! })));
+  const sum = (d: import('@hustle/content').ItemDef, k: 'eat' | 'groceries') => (d.consumable?.effects ?? []).reduce((a, e) => a + (k in e ? (e as Record<string, number>)[k]! : 0), 0);
+  const meals = shop.filter(({ d }) => d.consumable?.effects.some((e) => 'eat' in e)).map(({ at, d }) => ({ id: d.id, at, price: d.price, vibes: sum(d, 'eat') })).sort((a, b) => a.price - b.price);
+  const groceries = shop.filter(({ d }) => sum(d, 'groceries') > 0).map(({ at, d }) => ({ id: d.id, at, price: d.price, weeks: sum(d, 'groceries') })).sort((a, b) => b.weeks - a.weeks);
+  const fr = shop.filter(({ d }) => d.keepsFood).sort((a, b) => a.d.price - b.d.price)[0];
+  const st: Static = { jobs, rests, gigs, meals, groceries, ...(fr ? { fridge: { id: fr.d.id, at: fr.at, price: fr.d.price } } : {}) };
   statics.set(c, st);
   return st;
 }
+
+/** Cash a bot keeps after its first fridge and shop. */
+const FRIDGE_SPARE = 150;
 
 interface Task { loc: string; pri: number; steps: PlanStep[]; hours: number }
 const act = (action: string, arg?: string, qty?: number, at?: string): PlanStep => ({ do: 'action', action, ...(at ? { at } : {}), ...(arg ? { arg } : {}), ...(qty !== undefined ? { qty } : {}) });
@@ -83,11 +100,48 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
   const home = ix.housing.get(v.housing)!;
   let budget = v.cash - (P.reserve + 2 * home.rent);
   const reserve = P.reserve + 2 * home.rent;
-  const cur = v.job ? ix.job.get(v.job) : undefined;
+  const held = v.job ? ix.job.get(v.job) : undefined;
+  // a job whose outfit is gone and out of reach pays nothing: look for another
+  const outfits = (held ? st.jobs.find((x) => x.j.id === held.id)!.items : []).filter((i) => ix.item.get(i)?.category === 'outfit');
+  const needOutfit = outfits.filter((i) => (me.items.find((x) => x.id === i)?.weeksLeft ?? (v.items.has(i) ? 99 : 0)) <= 1);
+  const cur = needOutfit.some((i) => !v.items.has(i) && (ix.item.get(i)?.price ?? 1e9) > v.cash) ? undefined : held;
   const wageEff = cur?.wage ?? 12;
   const errands: Task[] = [];
   const proj: V = { ...v, items: new Set(v.items), done: new Set(v.done) };
   let hoursFixed = 0;
+
+  // --- food: the fridge first, then a big shop, else a meal at the counter (it may dip into the reserve: hunger costs more)
+  let mealVibes = 0;
+  const fridge = me.items.some((i) => ix.item.get(i.id)?.keepsFood);
+  if (P.food !== 'none' && !(fridge && me.groceries > 0)) {
+    const last = s.config.maxWeeks - s.week + 1;
+    const buys: string[] = [];
+    let cash = v.cash - (fridge ? 0 : st.fridge?.price ?? 1e9), room = Math.min(s.config.foodWeeks, last);
+    if (P.food === 'smart' && (fridge || last >= 5)) for (const g of st.groceries) while (g.weeks <= Math.max(room, last < 2 ? 0 : 2) && g.price <= cash && room > 0) { buys.push(g.id); cash -= g.price; room -= g.weeks; }
+    if (buys.length && (fridge || cash >= FRIDGE_SPARE)) {
+      const steps = [...(fridge ? [] : [act('buy-item', st.fridge!.id)]), ...buys.map((i) => act('buy-item', i))];
+      errands.push({ loc: st.groceries[0]!.at, pri: 8, steps, hours: 0 });
+      budget -= v.cash - cash; proj.cash = cash; proj.items.add(st.fridge!.id);
+    } else {
+      const rich = st.meals.filter((m) => m.price <= budget / 20), m = rich.sort((a, b) => b.vibes - a.vibes)[0] ?? st.meals[0];
+      if (m) { errands.push({ loc: m.at, pri: 8, steps: [act('buy-item', m.id)], hours: 0 }); budget -= m.price; proj.cash -= m.price; mealVibes = m.vibes; }
+    }
+  } else if (P.food === 'none') mealVibes = -s.config.hungerVibes;
+  for (const i of cur ? needOutfit : []) {
+    errands.push({ loc: ix.shopAt.get(i)!, pri: 1, steps: [act('buy-item', i)], hours: 0 });
+    budget -= ix.item.get(i)!.price; proj.cash -= ix.item.get(i)!.price; proj.items.add(i);
+  }
+  // --- practice a goal counts: as often as the week allows until it is done
+  const practice: Record<string, number> = {};
+  for (const x of P.practise) {
+    const r = st.rests.find((q) => q.id === x.id);
+    if (!r || !holdsAll(ix, s, proj, r.requires)) continue;
+    const n = Math.min(r.limit, x.left, Math.max(0, Math.floor((proj.cash - 20) / Math.max(1, r.cost))));
+    if (n <= 0) continue;
+    practice[r.id] = n;
+    errands.push({ loc: r.loc, pri: 7, steps: Array.from({ length: n }, () => act(r.id)), hours: n * r.hours });
+    budget -= n * r.cost; proj.cash -= n * r.cost; mealVibes += n * r.vibes;
+  }
 
   // --- housing
   const ch = ix.housing.get(v.housing)!;
@@ -95,7 +149,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
   let moveTo: string | undefined;
   for (const h of ix.tiers) {
     if (h.tier <= ch.tier || h.tier > P.house) continue;
-    if ((P.houseForce || h.rent <= income * P.rentFrac) && v.cash >= h.deposit + reserve + 2 * h.rent) moveTo = h.id;
+    if ((P.houseForce || h.rent <= income * P.rentFrac) && proj.cash >= h.deposit + reserve + 2 * h.rent) moveTo = h.id;
   }
   if (moveTo) {
     const h = ix.housing.get(moveTo)!;
@@ -119,7 +173,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
       if (j.id !== v.job && (s.jobs[j.id]?.filled.length ?? 0) >= j.openings) continue;
       if (!holdsAll(ix, s, proj, rest)) continue;
       const missItems = items.filter((i) => !proj.items.has(i));
-      if (missItems.reduce((a, i) => a + (ix.item.get(i)?.price ?? 1e9), 0) > budget) continue;
+      if (missItems.length && missItems.reduce((a, i) => a + (ix.item.get(i)?.price ?? 1e9), 0) > budget) continue; // a job that needs nothing is open to the broke
       const trav = j.id === v.job ? 0 : travel(ix, s, discount(ix, proj), me.location, j.location);
       const sh = Math.min(P.maxShifts, Math.max(0, Math.floor((H - trav - studyHrsGuess - 8) / j.shiftHours)));
       const pay = j.wage * j.shiftHours * sh;
@@ -166,7 +220,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
   const anchor = job?.location ?? me.location;
   const disc = discount(ix, proj);
   const pickRests = (n: number): Rest[] => {
-    const used: Record<string, number> = {}; const out: Rest[] = []; let spent = 0;
+    const used: Record<string, number> = { ...practice }; const out: Rest[] = []; let spent = 0;
     for (let k = 0; k < n; k++) {
       let b: Rest | undefined, be = Infinity;
       for (const r of restOpts) {
@@ -259,7 +313,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
     const steps: PlanStep[] = [];
     for (const t of ordered) { clock += travel(ix, s, disc, at, t.loc) + wk(t.hours); at = t.loc; steps.push(...t.steps); }
     // vibes estimate
-    let vib = v.vibes;
+    let vib = v.vibes + mealVibes;
     const hz = ix.housing.get(proj.housing)!;
     vib += hz.vibesPerWeek + (job ? job.vibesPerShift * al.shifts : 0);
     for (const i of proj.items) vib += ix.item.get(i)?.passive?.vibesPerWeek ?? 0;
@@ -311,9 +365,10 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
 /** Cheapest path to a better job: its missing course chain (port of model.py pick_target_job). */
 function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeksLeft: number, wageEff: number): string[] | undefined {
   const cur = v.job ? ix.job.get(v.job)?.wage ?? 0 : 0;
+  const curTier = v.job ? ix.job.get(v.job)?.tier ?? 0 : 0;
   let best: { score: number; miss: string[] } | undefined;
   for (const j of ix.c.jobs) {
-    if (j.wage <= cur) continue;
+    if (P.wantTier && curTier < P.wantTier ? curTier >= 3 && j.tier < P.wantTier : j.wage <= cur) continue;
     const miss: string[] = [];
     for (const r of j.requires) if ('completedCourse' in r) for (const x of closure(ix, r.completedCourse, v.done)) if (!miss.includes(x)) miss.push(x);
     if (!miss.length) continue;

@@ -12,7 +12,7 @@ export class ContentError extends Error {
 
 const ENGINE_EVENTS = new Set(['cmd-rejected', 'moved', 'action', 'rolled', 'stat', 'item', 'hired', 'fired', 'course-done',
   'step-failed', 'burnout', 'interacted', 'deal-offered', 'deal-answered', 'deal-settled', 'world-event', 'pool-event',
-  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'week-summary', 'game-won']);
+  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won']);
 const QUALIFIERS: Record<string, string[]> = {
   'asset-moved': ['moon', 'crash'], interacted: ['landed', 'blocked'], 'deal-answered': ['accepted', 'declined'],
   'step-failed': ['broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'],
@@ -79,6 +79,7 @@ export function loadContent(raw: unknown): Content {
     if ('hasItem' in x) need(w, x.hasItem, ITEM, 'item');
     else if ('lacksItem' in x) need(w, x.lacksItem, ITEM, 'item');
     else if ('completedCourse' in x) need(w, x.completedCourse, CRS, 'course');
+    else if ('did' in x) { if (usedIds.get(x.did) !== 'action') err(w, `unknown action ${x.did}`); }
     else if ('housingIs' in x) need(w, x.housingIs, HOUSE, 'housing');
     else if ('flag' in x) flagsRead.add(x.flag);
     else if ('any' in x) x.any.forEach((y, i) => cond(`${w}.any[${i}]`, y));

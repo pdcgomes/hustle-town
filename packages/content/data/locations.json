@@ -81,17 +81,17 @@
    {
     "id": "scarf-staff-meal",
     "label": {
-     "spicy": "Scarf a Triple Regret"
+     "spicy": "Beg for a staff meal round the back",
+     "mild": "Ask for a staff meal"
     },
     "hours": 1,
-    "cost": 15,
+    "cost": 4,
     "effects": [
      {
-      "stat": "vibes",
-      "add": 3
+      "eat": 1
      }
     ],
-    "limitPerWeek": 2,
+    "limitPerWeek": 1,
     "tags": [
      "shop"
     ]
@@ -103,7 +103,9 @@
    "franchise-manager"
   ],
   "shop": [
-   "burger-combo"
+   "sad-fries",
+   "burger-combo",
+   "regret-platter"
   ],
   "courses": [
    "food-safety"
@@ -185,6 +187,8 @@
    "store-director"
   ],
   "shop": [
+   "groceries-small",
+   "groceries-big",
    "burner-phone",
    "interview-outfit",
    "power-suit",

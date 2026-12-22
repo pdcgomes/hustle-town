@@ -21,6 +21,14 @@ export interface PlayerState {
   /** Free class credits: each waives the fee of the next course you start (hours still apply). */
   freeClasses: number;
   used: Record<Id, number>;
+  /** Ate this week (fast food). */
+  ate: boolean;
+  /** Weeks of groceries at home. */
+  groceries: number;
+  /** This week started hungry / with a doctor's visit (their hours are already off `hours`). */
+  hungry: boolean; sick: boolean;
+  /** Lifetime count of the actions some life goal counts (`did` conditions). */
+  did: Record<Id, number>;
 }
 export interface Deal {
   id: string; interaction: Id; from: PlayerId; to: PlayerId;
@@ -67,6 +75,10 @@ export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'hired' | 'fired'; job: Id } | { e: 'course-done'; course: Id }
   | { e: 'step-failed'; step: number; why: Why }
   | { e: 'burnout'; on: boolean }
+  /** Week end: nothing eaten; `hours` come off next week. */
+  | { e: 'hungry'; hours: number } | { e: 'food-spoiled'; weeks: number }
+  | { e: 'doctor'; cause: 'hungry' | 'spoiled'; hours: number; cost: number }
+  | { e: 'wearing-out'; item: Id; weeks: number }
   | { e: 'interacted'; interaction: Id; target: PlayerId; blocked: boolean }
   | { e: 'deal-offered'; deal: string } | { e: 'deal-answered'; deal: string; accept: boolean }
   | { e: 'deal-settled'; deal: string; ok: boolean }
@@ -92,6 +104,15 @@ export interface PlanPreview {
   valid: boolean; steps: StepPreview[]; hoursUsed: number; hoursLeft: number; cashAfter: number;
   /** How gigs are valued in `cashAfter`: always the base pay (a 100% surge); the surge odds are in `rolls`. Other random gains are excluded. */
   gigPay: 'base';
+  /** Where this plan leaves the player at the week end, before dice and events. */
+  outlook: Outlook;
+}
+export interface Outlook {
+  /** What feeds them: a meal in the plan, the fridge, or nothing. */
+  food: 'ate' | 'fridge' | 'hungry';
+  /** Weeks of groceries left afterwards; `spoils` when they have no fridge to keep them in. */
+  groceries: number; spoils: boolean;
+  vibes: number;
 }
 
 export type PlayerView = Omit<GameState, 'players' | 'pending'> & {

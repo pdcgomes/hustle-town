@@ -1,6 +1,6 @@
 import type { Config, EventDef, HeadStart, LifeGoalDef } from '@hustle/content';
 import {
-  closedSet, cmpProgress, courseComplete, holdsAll, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
+  closedSet, cmpProgress, courseComplete, hasFridge, holdsAll, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
 } from './core';
 import { applyAssetPrice, applyEffects, applyPoolEvent, changeStat, drawFromPool, emit, type Ctx } from './effects';
 import { chance, pickIndex, rng } from './rng';
@@ -41,6 +41,7 @@ export function startWeek(ctx: Ctx): void {
     p.owedHours = 0;
     p.burnout = p.stats.vibes < s.config.burnoutThreshold;
     p.used = {};
+    p.ate = false;
   }
   s.pending = { plans: {}, deals: [] };
   s.phase = 'planning';
@@ -111,6 +112,38 @@ function worldEvent(ctx: Ctx): void {
   }
 }
 
+/** What feeds a player at the week end: a meal eaten this week first, then the fridge. Shared with the plan preview. */
+export function larder(ix: Ctx['ix'], p: PlayerState): { food: 'ate' | 'fridge' | 'hungry'; groceries: number; spoils: boolean } {
+  const fridge = hasFridge(ix, p);
+  const food = p.ate ? 'ate' : fridge && p.groceries > 0 ? 'fridge' : 'hungry';
+  return { food, groceries: fridge ? p.groceries - (food === 'fridge' ? 1 : 0) : 0, spoils: !fridge && p.groceries > 0 };
+}
+
+/** Contract v0.3.9: eat or start next week short; groceries without a fridge spoil; either may end at the doctor's. */
+function mealtime(ctx: Ctx, p: PlayerState): void {
+  const { s, ix } = ctx, cfg = s.config;
+  const m = larder(ix, p);
+  p.hungry = m.food === 'hungry'; p.sick = false;
+  if (m.spoils) {
+    emit(ctx, { e: 'food-spoiled', weeks: p.groceries }, p.id);
+    changeStat(ctx, p, 'vibes', -cfg.spoiledVibes, 'food-spoiled');
+  }
+  p.groceries = m.groceries;
+  if (p.hungry) {
+    p.owedHours += cfg.hungerHours;
+    emit(ctx, { e: 'hungry', hours: cfg.hungerHours }, p.id);
+    changeStat(ctx, p, 'vibes', -cfg.hungerVibes, 'hungry');
+  }
+  const cause = m.spoils ? 'spoiled' : p.hungry ? 'hungry' : undefined;
+  if (!cause || !chance(rng(s.seed, ctx.salt, s.week, 'weekend', p.id, 'doctor'), cause === 'spoiled' ? cfg.doctorSpoiledPct : cfg.doctorHungryPct)) return;
+  p.sick = true;
+  p.owedHours += cfg.doctorHours;
+  const cost = Math.max(0, Math.min(p.stats.cash, cfg.doctorCost)); // the doctor takes what you have, never more
+  emit(ctx, { e: 'doctor', cause, hours: cfg.doctorHours, cost }, p.id);
+  changeStat(ctx, p, 'cash', -cost, 'doctor');
+  changeStat(ctx, p, 'vibes', -cfg.doctorVibes, 'doctor');
+}
+
 /** Engine-api §Week end, steps 1–13. */
 export function weekEnd(ctx: Ctx): void {
   const { s, ix, c } = ctx;
@@ -140,6 +173,7 @@ export function weekEnd(ctx: Ctx): void {
       if (d?.passive?.cloutPerWeek) changeStat(ctx, p, 'clout', d.passive.cloutPerWeek, d.id);
       if (it.weeksLeft !== undefined) {
         it.weeksLeft -= 1;
+        if (d?.category === 'outfit' && it.weeksLeft > 0 && it.weeksLeft === s.config.wearWarnWeeks) emit(ctx, { e: 'wearing-out', item: it.id, weeks: it.weeksLeft }, p.id);
         if (it.weeksLeft <= 0) {
           p.items = p.items.filter((x) => x !== it);
           emit(ctx, { e: 'item', item: it.id, gained: false }, p.id);
@@ -147,6 +181,8 @@ export function weekEnd(ctx: Ctx): void {
       }
     }
   }
+
+  for (const p of order) mealtime(ctx, p); // 3b
 
   const closed = closedSet(ix, s); // 4
   for (const p of order) {

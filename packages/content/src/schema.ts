@@ -43,6 +43,7 @@ export const ConditionSchema: z.ZodType<Condition> = keyed<Condition>('condition
   hasItem: () => z.strictObject({ hasItem: id }),
   lacksItem: () => z.strictObject({ lacksItem: id }),
   completedCourse: () => z.strictObject({ completedCourse: id }),
+  did: () => z.strictObject({ did: id, times: int.min(1) }),
   housingTierGte: () => z.strictObject({ housingTierGte: int.min(1) }),
   housingIs: () => z.strictObject({ housingIs: id }),
   flag: () => z.strictObject({ flag: id, is: z.boolean().optional() }),
@@ -59,6 +60,8 @@ const OutcomeSchema = z.strictObject({
 
 export const EffectSchema: z.ZodType<Effect> = keyed<Effect>('effect', {
   stat: () => z.strictObject({ stat: z.enum(STORED, { error: 'effects only change stored stats' }), add: int }),
+  eat: () => z.strictObject({ eat: int.min(0) }),
+  groceries: () => z.strictObject({ groceries: int.min(1) }),
   giveItem: () => z.strictObject({ giveItem: id }),
   takeItem: () => z.strictObject({ takeItem: id }),
   setFlag: () => z.strictObject({ setFlag: id, value: z.boolean().optional(), weeks: int.min(1).optional() }),
@@ -79,6 +82,9 @@ export const ConfigSchema = z.strictObject({
     cash: int.min(0).optional(), vibes: int.min(0).optional(), clout: int.min(0).optional(),
     experience: int.min(0).optional(), freeClasses: int.min(0).optional(),
   })),
+  hungerHours: int.min(0), hungerVibes: int.min(0), spoiledVibes: int.min(0), foodWeeks: int.min(1),
+  doctorHungryPct: int.min(0).max(100), doctorSpoiledPct: int.min(0).max(100), doctorHours: int.min(0), doctorCost: int.min(0), doctorVibes: int.min(0),
+  wearWarnWeeks: int.min(0),
   weekTimerSec: int.min(0), weekTimerLateSec: int.min(0), weekTimerLateFromWeek: int.min(0),
 });
 
@@ -114,6 +120,7 @@ export const ItemSchema = z.strictObject({
   }).optional(),
   consumable: z.strictObject({ effects: Effects }).optional(),
   lastsWeeks: int.min(1).optional(),
+  keepsFood: z.literal(true).optional(),
 }).refine((i) => !i.consumable || (!i.passive && i.lastsWeeks === undefined), 'a consumable has no passive or lastsWeeks');
 export const HousingSchema = z.strictObject({
   id, name: Txt, tier: int.min(1), rent: int.min(0), deposit: int.min(0), vibesPerWeek: int, homeLocation: id,

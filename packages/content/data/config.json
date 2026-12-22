@@ -24,5 +24,27 @@
  "weekTimerSec": 120,
  "weekTimerLateSec": 90,
  "weekTimerLateFromWeek": 4,
- "headStart": {"1": {}, "2": {"cash": 300, "experience": 40}, "3": {"cash": 1500, "clout": 250, "experience": 150, "freeClasses": 2}}
+ "hungerHours": 20,
+ "hungerVibes": 5,
+ "spoiledVibes": 5,
+ "foodWeeks": 6,
+ "doctorHungryPct": 25,
+ "doctorSpoiledPct": 50,
+ "doctorHours": 10,
+ "doctorCost": 120,
+ "doctorVibes": 8,
+ "wearWarnWeeks": 2,
+ "headStart": {
+  "1": {},
+  "2": {
+   "cash": 300,
+   "experience": 40
+  },
+  "3": {
+   "cash": 1500,
+   "clout": 250,
+   "experience": 150,
+   "freeClasses": 2
+  }
+ }
 }

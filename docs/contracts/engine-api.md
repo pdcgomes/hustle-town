@@ -1,4 +1,10 @@
-# Contract: Engine API — v0.3.8 — locked candidate
+# Contract: Engine API — v0.3.9 — locked candidate
+
+> **v0.3.9 (food, doctor, work outfits; `docs/decisions.md` 2026-12-22; approved by the Director):**
+> - **Week end, step 3b, per player:** `ate` this week, else one week of `groceries` from the fridge (an item with `keepsFood`), else hungry: event `hungry{hours}`, −`hungerVibes`, and next week starts `hungerHours` short. Groceries without a fridge are lost: `food-spoiled{weeks}`, −`spoiledVibes`. Then at most one doctor roll (`doctorSpoiledPct` or `doctorHungryPct`): `doctor{cause,hours,cost}`, `doctorHours` off next week, −`doctorVibes`, and up to `doctorCost`, never more than the player's cash. Low vibes never cause a visit.
+> - **Outfits:** `work-shift` fails `unqualified` while the job's required item is missing. `wearing-out{item,weeks}` fires at `wearWarnWeeks` left; from then on the item may be bought again (its weeks restart).
+> - **`PlayerState`:** `ate`, `groceries`, `hungry`, `sick`, `did` (lifetime count per action id that a goal asks for). States and configs saved before v0.3.9 are filled in when they are next used.
+> - **`previewPlan().outlook`:** `{food: 'ate'|'fridge'|'hungry', groceries, spoils, vibes}`: the certain part of the week end, before dice, events and other players.
 
 > **v0.3.8 (head starts, `docs/decisions.md` 2026-12-22; approved by the Director):** `config.headStart` may also be keyed by a goal id; that entry replaces the one for the goal's difficulty. A grant may list `courses`: they count as completed from the start (no hours, no fee, no `course-done` event). `headStartFor(config, goal)` returns the grant that applies. Used by the Quick length only. `PlayerState.courses` is public, so clients should not announce these courses: they hint at the kind of goal.
 >

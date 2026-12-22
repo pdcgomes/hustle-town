@@ -1,6 +1,6 @@
 import type { Condition, Effect } from '@hustle/content';
 import {
-  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, pct, sumMod, travelHours, wagePctFor,
+  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, missingOutfit, pct, sumMod, travelHours, wagePctFor,
 } from './core';
 import { applyEffects, changeStat, emit, type Ctx } from './effects';
 import { pickIndex, rng, type Rng } from './rng';
@@ -64,7 +64,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       if (!job) return { fail: 'unqualified' };
       if (!atOk(job.location)) return INVALID;
       return {
-        loc: job.location, work: job.shiftHours, act: { action: 'work-shift' },
+        loc: job.location, work: job.shiftHours, act: { action: 'work-shift' }, unq: missingOutfit(ix, p, job) !== undefined, // no outfit, no shift
         run(_r, hour) {
           let pay = job.wage * job.shiftHours;
           pay += pct(pay, wagePctFor(ix, s, job.id));
@@ -113,9 +113,13 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
     case 'buy-item': {
       const it = arg ? ix.item.get(arg) : undefined;
       const at = it ? ix.shopAt.get(it.id) : undefined;
-      if (!it || !atOk(at) || (!it.consumable && hasItem(p, it.id))) return INVALID;
+      const held = it && p.items.find((i) => i.id === it.id);
+      const worn = held?.weeksLeft !== undefined && held.weeksLeft <= s.config.wearWarnWeeks;
+      if (!it || !atOk(at) || (held && !worn)) return INVALID;
+      const food = (it.consumable?.effects ?? []).reduce((a, e) => a + ('groceries' in e ? e.groceries : 0), 0);
       return {
         loc: at, work: 0, act: { action: 'buy-item', arg: it.id }, broke: p.stats.cash < it.price,
+        ...(food > 0 && p.groceries + food > s.config.foodWeeks ? { limitKey: '@food', limit: 0 } : {}), // no more room
         run(r, hour) {
           changeStat(ctx, p, 'cash', -it.price, it.id, hour);
           applyEffects(ctx, p, [{ giveItem: it.id }], it.id, r, hour);
@@ -212,6 +216,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
           if (d.cost) changeStat(ctx, p, 'cash', -d.cost, d.id, hour);
           applyEffects(ctx, p, d.effects, d.id, r, hour);
           use(p, d.id);
+          if (ix.counted.has(d.id)) p.did[d.id] = (p.did[d.id] ?? 0) + 1;
         },
       };
     }

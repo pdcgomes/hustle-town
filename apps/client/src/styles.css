@@ -215,6 +215,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .mrow-btn { all: unset; flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; cursor: pointer; box-sizing: border-box; }
 .mrow-btn:focus-visible { outline: 2px solid #7ae8f0; outline-offset: -2px; }
 .mrow .lab { min-width: 0; overflow-wrap: anywhere; }
+.mrow .lab .note { display: inline-block; color: #FFB454; font-size: .85em; } .mrow:hover .lab .note { color: inherit; } .mrow.locked .lab .note { color: #FF8A96; }
 .mrow .meta { display: flex; gap: calc(var(--s) * 5px); flex: none; }
 .mrow .mc { font-weight: 400; }
 .mc.cost { color: #19E3D8; } .mc.pay { color: #7BE0A3; } .mc.hrs { color: #FFF1D6; } .mc.free { color: #7BE0A3; } .mc.bad { color: #FF5A6E; }

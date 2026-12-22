@@ -1,6 +1,6 @@
 import { content as bundled } from '@hustle/content';
 import type { Content } from '@hustle/content';
-import { ceilDiv, holdsAll, travelHours } from './core';
+import { ceilDiv, hasFridge, holdsAll, missingOutfit, travelHours } from './core';
 import { derivedSalt } from './salt';
 import { ixOf } from './ix';
 import type { BotLevel, GameState, Id, PlanStep, PlayerId } from './types';
@@ -40,19 +40,27 @@ export function botGoals(state: GameState, p: PlayerId, c: Content = bundled): I
 export function botPlan(state: GameState, p: PlayerId, _level: BotLevel = 'autopilot', c: Content = bundled, _salt: string = derivedSalt(state)): PlanStep[] {
   const ix = ixOf(c);
   const me = pl(state, p);
-  const cur = me.job ? ix.job.get(me.job) : undefined;
+  const held = me.job ? ix.job.get(me.job) : undefined;
+  const cur = held && missingOutfit(ix, me, held) ? undefined : held; // no outfit, no shift
   let target = cur;
   for (const j of c.jobs) {
     if (j.id === me.job || j.tier <= (target?.tier ?? 0)) continue;
     if ((state.jobs[j.id]?.filled.length ?? 0) < j.openings && holdsAll(ix, state, me, j.requires)) target = j;
   }
-  if (!target) return [];
+  // eat on the way home: the cheapest ready meal in town, unless the fridge covers it
+  let meal: { id: Id; at: Id; price: number } | undefined;
+  if (!(me.groceries > 0 && hasFridge(ix, me))) for (const i of c.items) {
+    const at = ix.shopAt.get(i.id);
+    if (at && i.consumable?.effects.some((e) => 'eat' in e) && (!meal || i.price < meal.price)) meal = { id: i.id, at, price: i.price };
+  }
+  const eat: PlanStep[] = meal ? [{ do: 'action', action: 'buy-item', arg: meal.id }] : [];
+  if (!target) return eat;
   const plan: PlanStep[] = [];
   let used = 0;
   if (target !== cur) { plan.push({ do: 'action', action: 'apply-job', arg: target.id }); used += 1; }
   used += travelHours(ix, state, me, target.location);
   const shift = me.burnout ? ceilDiv(target.shiftHours * state.config.burnoutHoursPct, 100) : target.shiftHours;
-  const n = Math.max(0, Math.floor((me.hours - used) / shift));
+  const n = Math.max(0, Math.floor((me.hours - used - (meal ? travelHours(ix, state, { ...me, location: target.location }, meal.at) : 0)) / shift));
   for (let i = 0; i < n; i++) plan.push({ do: 'action', action: 'work-shift' });
-  return plan;
+  return [...plan, ...eat];
 }

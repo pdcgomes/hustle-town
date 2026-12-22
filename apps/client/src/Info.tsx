@@ -60,8 +60,9 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
         <ul className="plain">
           <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({money(job.wage)}/h, {job.shiftHours}h shifts){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job. Rent-a-slacker is not a title.'}</li>
           <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · vibes {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk</li>
+          <li data-ref="row:food">Food: {me.items.some((i) => IX.item.get(i.id)?.keepsFood) ? <><b>{me.groceries} week{me.groceries === 1 ? '' : 's'}</b> of groceries in the fridge</> : me.groceries ? <><b>groceries with no fridge</b>, they spoil on Sunday</> : 'no fridge, so buy a meal every week'}{me.hungry ? '. You went hungry last week' : ''}{me.sick ? '. You saw the doctor' : ''}</li>
           {me.items.map((i) => (
-            <li key={i.id} data-ref={`item:${i.id}`}>{itemName(i.id, mode)}{i.weeksLeft !== undefined ? ` · ${i.weeksLeft} wk left` : ''} · pawn {money(IX.item.get(i.id)?.resale ?? 0)}</li>
+            <li key={i.id} data-ref={`item:${i.id}`} className={i.weeksLeft !== undefined && i.weeksLeft <= state.config.wearWarnWeeks && IX.item.get(i.id)?.category === 'outfit' ? 'warn' : undefined}>{itemName(i.id, mode)}{i.weeksLeft !== undefined ? ` · ${i.weeksLeft} wk left` : ''} · pawn {money(IX.item.get(i.id)?.resale ?? 0)}</li>
           ))}
           {Object.entries(me.courses).map(([id, n]) => (
             <li key={id} data-ref={`course:${id}`}>{courseName(id, mode)}: {n}/{IX.course.get(id)?.classesNeeded} classes</li>

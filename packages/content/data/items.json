@@ -15,7 +15,8 @@
   },
   "price": 200,
   "category": "outfit",
-  "resale": 40
+  "resale": 40,
+  "lastsWeeks": 12
  },
  {
   "id": "power-suit",
@@ -24,7 +25,8 @@
   },
   "price": 1100,
   "category": "outfit",
-  "resale": 150
+  "resale": 150,
+  "lastsWeeks": 12
  },
  {
   "id": "streetwear-drip",
@@ -36,7 +38,8 @@
   "resale": 100,
   "passive": {
    "cloutPerWeek": 20
-  }
+  },
+  "lastsWeeks": 12
  },
  {
   "id": "ring-light",
@@ -100,12 +103,13 @@
   "name": {
    "spicy": "Mini Fridge (Fits One Oat Milk)"
   },
-  "price": 90,
+  "price": 350,
   "category": "appliance",
-  "resale": 30,
+  "resale": 120,
   "passive": {
    "vibesPerWeek": 1
-  }
+  },
+  "keepsFood": true
  },
  {
   "id": "espresso-machine",
@@ -205,18 +209,84 @@
   "lastsWeeks": 4
  },
  {
-  "id": "burger-combo",
+  "id": "sad-fries",
   "name": {
-   "spicy": "Triple Regret Combo"
+   "spicy": "Small Sad Fries (Limp)",
+   "mild": "Small Sad Fries"
   },
-  "price": 15,
+  "price": 9,
   "category": "food",
   "resale": 0,
   "consumable": {
    "effects": [
     {
-     "stat": "vibes",
-     "add": 3
+     "eat": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "burger-combo",
+  "name": {
+   "spicy": "Triple Regret Combo"
+  },
+  "price": 18,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "eat": 3
+    }
+   ]
+  }
+ },
+ {
+  "id": "regret-platter",
+  "name": {
+   "spicy": "The Full Regret Platter (Extra Moist)",
+   "mild": "The Full Regret Platter"
+  },
+  "price": 38,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "eat": 7
+    }
+   ]
+  }
+ },
+ {
+  "id": "groceries-small",
+  "name": {
+   "spicy": "Groceries for 2 Weeks (Mostly Beige)"
+  },
+  "price": 26,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "groceries": 2
+    }
+   ]
+  }
+ },
+ {
+  "id": "groceries-big",
+  "name": {
+   "spicy": "Groceries for 4 Weeks (Firm Produce)",
+   "mild": "Groceries for 4 Weeks (With a Vegetable)"
+  },
+  "price": 48,
+  "category": "food",
+  "resale": 0,
+  "consumable": {
+   "effects": [
+    {
+     "groceries": 4
     }
    ]
   }
