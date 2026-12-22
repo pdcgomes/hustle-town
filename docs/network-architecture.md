@@ -249,6 +249,7 @@ interface Transport {
 4. Rooms persist 30 days after last activity. Device-local identity plus the rejoin link; no accounts in v1.
 5. Existing Cloudflare account, free plan, Worker `hustle-rooms` on `pdcgomes-uk.workers.dev` (Director, 2026-12-19). Custom domain later.
 6. Week timer 120 s for weeks 1–3, then 90 s. The Host can choose untimed.
+7. **The week report is held** (2026-12-22): after a week closes the room stays in `between` until every online player has sent `ready {week}`, or `readMs` (25 s) after the close, whichever comes first; the planning clock starts only then. A dropped player never holds the others up. An untimed room has no limit: it waits for everyone, or for the Host's `closeWeek`. `RoomView.nextBy` carries the limit. The end of the game is not held.
 
 ## 12. As built: M3 P0–P2 (2026-12-19)
 - **`packages/net` (`@hustle/net`)**: `protocol.ts` (messages, log entries, `RoomState`), `sequencer.ts` (pure `step(room, input, now, rnd) → {room, out, alarm, wipe}`; `rnd` is the one impure input, fresh entropy for seeds and per-week salts), `transport.ts` (`Transport`, `LocalHub`/`LocalTransport`), `simnet.ts` (`SimNet`), `ws.ts` (`WsTransport`, backoff 0/.5/1/2/4/5 s, final close codes 4001–4009 not retried), `client.ts` (`RoomClient`: hello/resume, liveness, re-sends of plan/goals/hash until the room's view shows them), `replica.ts` (log → engine), `brain.ts` (bot-driven simulated players).

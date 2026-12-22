@@ -1835,7 +1835,7 @@
     {
      "do": "action",
      "action": "withdraw",
-     "qty": 1590
+     "qty": 1780
     },
     {
      "do": "action",
@@ -1892,18 +1892,18 @@
   "cd1c746d848f5aa9",
   "6f3690861f1773a1",
   "10424a4dd11ce7d9",
-  "51b96201fa026017",
-  "eca05d2ce6ad1cbd",
-  "3d77142115126260",
-  "33a2e9039c1c0ba3",
-  "44924931acff6c0a",
-  "a604b9a41eaefb1e",
-  "93b08ca1075143ec",
-  "d3be470eab3c15d3"
+  "5a2bd52ca673adda",
+  "6ebe1aaba74b626d",
+  "f3eb8e5dd3121932",
+  "d675d0e537afa6bf",
+  "f926f6bb79628ed8",
+  "62c2db62c9d45eeb",
+  "e8a4c8ee3a613f93",
+  "57689b7781cd0811"
  ],
  "winners": [
   "ann-id1"
  ],
- "finalHash": "d3be470eab3c15d3",
+ "finalHash": "57689b7781cd0811",
  "weeks": 16
 }

@@ -68,7 +68,9 @@ describe('deals (UI, two humans)', () => {
     expect(document.querySelector('[data-ref$="status:accepted"]')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:plan"]')!);
     fireEvent.click(screen.getByText('Skip the week'));
-    // the story tells it
+    // a headline says so, and the full story tells it
+    expect(document.querySelectorAll('[data-ref="headline:deal"]').length).toBe(2);
+    fireEvent.click(document.querySelector('[data-ref="button:full-story"]')!);
     expect(document.querySelector('[data-ref^="event:deal-offered"]')).toBeTruthy();
     expect(document.querySelector('[data-ref^="event:deal-settled"]')?.textContent).toMatch(/close it/);
   });

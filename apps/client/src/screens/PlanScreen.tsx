@@ -14,9 +14,9 @@ export function PlanScreen(p: TownPlanProps) {
 }
 
 /** Week report: the board with walking pawns by default, the plain text report in Text mode. */
-export function ResolveScreen(p: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean; room?: React.ReactNode; hears?: (playerId: string) => boolean }) {
+export function ResolveScreen(p: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean; room?: React.ReactNode; hears?: (playerId: string) => boolean; /** Online: how long the report stays up. */ note?: string }) {
   const { text } = useView();
-  const { room, hears, ...plain } = p;
+  const { room, hears, note, ...plain } = p;
   useWeekSounds(p.state, p.events, hears);
-  return text ? <Resolve {...plain} /> : <TownResolve {...plain} room={room} />;
+  return text ? <Resolve {...plain} /> : <TownResolve {...plain} room={room} note={note} />;
 }

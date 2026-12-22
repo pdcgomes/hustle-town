@@ -1,5 +1,7 @@
 # Contract: Engine API — v0.3.6 — locked candidate
 
+> **v0.3.7 (goals stay met, `docs/decisions.md` 2026-12-22; approved by the Director):** a kept goal that has held at a week end stays met for the rest of the game, whatever happens to the stats behind it. `progress` counts `PlayerState.met`; the win check needs every kept goal in `met`, not all of them at once. How many goals each player has met is public; which ones is not. No new commands, events or fields.
+>
 > **v0.3.6 (no engine change, `docs/decisions.md` 2026-12-22):** game lengths are `config` overrides passed to `createGame` (`GAME_LENGTHS` in `@hustle/content`). Read `maxWeeks`, `goalKeep` and `goalOffer` from `state.config`, never from the bundled content. Changelog: v0.3.6 added game lengths.
 
 > **v0.3.5 (rule, `docs/decisions.md` 2026-12-20):** `apply-job` is valid at the job's own location **or** at the job centre (`config.jobCentre`, a location id: `gig-o-matic-hq`). `at` selects the place; omitted keeps the job's location (existing plans unchanged). Same 1 hour, qualification and opening checks; the player ends at the chosen place. `legalSteps` at the job centre also lists every other job as `{do:'action', action:'apply-job', at, arg}`. `config.jobCentre` is the one non-integer config key besides `headStart`. Changelog: v0.3.5 added the job centre.
@@ -68,7 +70,7 @@ interface PlayerState {
   housing: Id; items: { id: Id; weeksLeft?: number }[];
   courses: Record<Id, number>;         // classes done; complete when ≥ classesNeeded
   holdings: Record<Id, number>;        // asset units
-  offered: Id[]; goals: Id[]; met: Id[];   // met = kept goals that have held at a week end
+  offered: Id[]; goals: Id[]; met: Id[];   // met = kept goals that have held at a week end; they stay met (v0.3.7)
   flags: Record<Id, number>;           // value = last week it holds; 0 = permanent
   hours: number; burnout: boolean;     // this week's budget and burnout, fixed at week start
   owedHours: number;                   // deal hours charged to next week
@@ -160,7 +162,7 @@ Each condition scores 0..10000 (integer):
 - `completedCourse` → `trunc(classesDone × 10000 / classesNeeded)`. `housingTierGte T` → `trunc(tier × 10000 / T)`.
 - `all` → `trunc(Σ children / n)`; `any` → max child. Anything else unmet → 0.
 
-A goal scores 10000 if met, else `trunc(Σ its conditions / count)`. **Progress** = `(met, points)`: kept goals met now, and Σ goal scores. Compare `met` first, then `points`.
+A goal scores 10000 if met (in `met`: once met it stays met), else `trunc(Σ its conditions / count)`. **Progress** = `(met, points)`: kept goals in `met`, and Σ goal scores. Compare `met` first, then `points`.
 
 **Winning.** At a week end, players with all kept goals met win; several → highest netWorth; still tied → shared. If nobody has won at the end of `maxWeeks`, rank by `(met, points, netWorth)`; everyone tied at the top shares the win. → `game-won`, phase `game-over`.
 
@@ -214,7 +216,7 @@ type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
 Bark triggers and audio cues use these `e` values (qualifiers in `game-data.md`).
 
 ## Visibility
-- **Hidden:** plans until `WeekClosed`; life goals and offers until game over. **Public:** stats, items, jobs, housing, deals, events.
+- **Hidden:** plans until `WeekClosed`; life goals and offers until game over. **Public:** stats, items, jobs, housing, deals, events, and how many goals each player has met.
 - `viewFor` removes other players' `offered`, `goals`, `met` until game over, and other players' pending plans **while `phase` is `planning`** (spectators see none of them); once the week is closed all plans are public. `eventsFor` strips `goal` from other players' `goal-met`.
 - The v1 room doesn't run the engine, so a client holds full state and devtools can read others' goals (accepted). The per-week salt is what stops the public seed predicting rolls, asset moves and draws.
 

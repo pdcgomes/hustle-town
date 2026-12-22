@@ -3,7 +3,7 @@
 // messages to the room, which holds them until the week closes (docs/network-architecture.md §5).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { content } from '@hustle/content';
-import { rulesetHash } from '@hustle/engine';
+import { deserialize, rulesetHash } from '@hustle/engine';
 import type { Command, PlanStep } from '@hustle/engine';
 import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
@@ -284,6 +284,13 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const [editing, setEditing] = useState(false);
   const [story, setStory] = useState<{ week: number; shown: boolean }>({ week: 0, shown: false });
   useEffect(() => { setEditing(false); }, [s?.week]);
+  // last week's report, to read again while planning (nothing to show if this device joined after it)
+  const closed = c.replica.lastClose;
+  const last = useMemo(() => {
+    if (!closed || !c.replica.events.some((e) => e.week === closed.week && e.e === 'week-summary')) return undefined;
+    return { state: deserialize(closed.state), events: c.replica.events };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [closed?.seq]);
   const textView = useView().text;
   useChatPing(c.chat, v.members.find((m) => m.pid === c.pid)?.name);
   if (!s) return <Panel dataRef="panel:starting" title="Starting"><p className="muted">{t(mode, 'Shuffling the town…', 'Setting up the game…')}</p></Panel>;
@@ -292,6 +299,8 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const left = c.secondsLeft;
   const clock = v.paused ? 'Paused' : left === null ? 'No timer' : `${left}s left`;
   const sendDeal = (cmd: Command) => { if (cmd.t === 'propose-deal' || cmd.t === 'answer-deal') c.sendDeal(cmd as DealCmd); };
+  const opens = c.secondsToNext;   // the report stays up until everyone is ready, or this many seconds
+  const reading = v.seats.filter((x) => x.kind === 'human' && x.online && !x.ready).map((x) => x.id);
   const waitingOn = (done: string[]) => s.players.filter((p) => !p.bot && !done.includes(p.id)).map((p) => p.id);
 
   const hostBar = c.isHost && <HostTools c={c} phase={s.phase} />;
@@ -348,7 +357,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       main = (
         <>
           {textView && <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>}
-          <Plan state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} room={room} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
+          <Plan last={last?.state.week === s.week - 1 ? last : undefined} state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} room={room} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
             submitLabel={editing ? 'Lock in the new plan' : undefined}
             onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
         </>
@@ -360,11 +369,16 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       ? (
         <main className="screen" data-ref={`screen:scoreboard week:${s.week}`}>
           <Board state={s} />
-          <p className="muted" data-ref="line:next-week">{t(mode, 'The next week opens when the room says so. Stretch your thumbs.', 'The next week opens automatically.')}</p>
-          <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read the week</Btn>
+          <div className="bfoot">
+          <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read</Btn>
+          {me && (c.readySent
+            ? <p data-ref="line:next-week" role="status">{t(mode, `Ready and willing. Waiting on ${names(reading) || 'the room'}.`, `Ready. Waiting for ${names(reading) || 'the room'}.`)}{opens !== null ? ` ${opens}s` : ''}</p>
+            : <Btn dataRef="button:ready-next" kind="primary" wide onClick={() => c.readyNext()}>{`Ready for week ${s.week + 1}${opens !== null ? ` (${opens}s)` : ''}`}</Btn>)}
+          {c.isHost && opens === null && reading.length > 0 && v.stage === 'between' && <Btn dataRef="button:open-next" onClick={() => c.closeWeek()}>Open week {s.week + 1} now</Btn>}
+          </div>
         </main>
       )
-      : <ResolveScreen state={s} events={c.replica.events} hears={hears} room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} hears={hears} room={room} note={opens !== null ? `NEXT WEEK IN ${opens}S` : undefined} onNext={() => setStory({ week: s.week, shown: true })} />;
     boardUp = !textView && !(story.week === s.week && story.shown);
   } else {
     main = story.week === -1 || story.shown

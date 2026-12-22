@@ -4,7 +4,7 @@ import { rulesetHash } from '@hustle/engine';
 import { RoomClient, WsTransport, autoplay, defaultBuild, driveBots, type SocketLike, type Timing } from '@hustle/net';
 
 export const RULESET = rulesetHash(content);
-export const FAST: Partial<Timing> = { pingMs: 800, deadMs: 4_000, hostGraceMs: 500, hashWaitMs: 1_500, weekSec: 4, weekLateSec: 4 };
+export const FAST: Partial<Timing> = { pingMs: 800, deadMs: 4_000, hostGraceMs: 500, hashWaitMs: 1_500, readMs: 2_000, weekSec: 4, weekLateSec: 4 };
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 export async function until(cond: () => boolean, ms = 60_000, what = 'condition'): Promise<void> {
   const end = Date.now() + ms;

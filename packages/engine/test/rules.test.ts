@@ -285,20 +285,22 @@ describe('goals, progress, winning, catch-up', () => {
   it('progress scoring: stat, course, housing tier, any/all; met first', () => {
     const s = edit(started(2), (x) => {
       goals(x, A, ['first-stack', 'out-of-the-basement', 'barista-baron']);
-      const a = player(x, A); a.stats.cash = 3900; a.housing = 'studio-flat'; a.courses['mixology'] = 1;
+      const a = player(x, A); a.stats.cash = 3900; a.housing = 'studio-flat'; a.courses['mixology'] = 1; a.met = ['out-of-the-basement'];
     });
     const sc = scores(s, C).find((r) => r.p === A)!;
-    // first-stack 3900/5000 → 7800; out-of-the-basement: tier met (10000) + nw 2500+equity?/1500 → capped 10000 → met; barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
+    // first-stack 3900/5500; out-of-the-basement: held at an earlier week end, so it stays met (v0.3.7); barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
     expect(sc.met).toBe(1);
-    expect(sc.points).toBe(Math.trunc(3900 * 10000 / 5000) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
+    expect(sc.points).toBe(Math.trunc(3900 * 10000 / 5500) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
     expect(sc.netWorth).toBe(3900);
     const t = edit(s, (x) => { player(x, A).housing = 'moms-basement'; });
-    expect(scores(t, C)[0]!.points).toBe(Math.trunc(3900 * 10000 / 5000) + Math.trunc((Math.trunc(10000 / 3) + 10000) / 2) + 1666);
+    expect(scores(t, C)[0]).toMatchObject({ met: 1, points: sc.points });
+    const u = edit(t, (x) => { player(x, A).met = []; });
+    expect(scores(u, C)[0]).toMatchObject({ met: 0, points: Math.trunc(3900 * 10000 / 5500) + Math.trunc((Math.trunc(10000 / 3) + Math.trunc(3900 * 10000 / 4200)) / 2) + 1666 });
     const z = edit(s, (x) => { goals(x, A, ['steady-paycheck', 'big-brain', 'homeowner']); });
     expect(scores(z, C)[0]).toMatchObject({ met: 0, points: 6000 });
   });
   it('goal-met fires once, when the goal holds at a week end; all kept goals met wins', () => {
-    const s = edit(started(2), (x) => { goals(x, A, ['rainy-day-fund']); goals(x, B, ['rainy-day-fund']); player(x, A).stats.savings = 7000; });
+    const s = edit(started(2), (x) => { goals(x, A, ['rainy-day-fund']); goals(x, B, ['rainy-day-fund']); player(x, A).stats.savings = 7700; });
     const r = weekC(quiet, s, idle(A, B));
     expect(evs(r.events, 'goal-met')).toMatchObject([{ p: A, goal: 'rainy-day-fund' }]);
     expect(r.state.winners).toEqual([A]);
@@ -308,8 +310,18 @@ describe('goals, progress, winning, catch-up', () => {
     expect(player(r.state, A).met).toEqual(['rainy-day-fund']);
     expect(run(r.state, { t: 'next-week' }).events[0]).toMatchObject({ e: 'cmd-rejected', why: 'phase' });
   });
+  it('a met goal stays met: losing the money later does not undo it, and the last goal wins (v0.3.7)', () => {
+    const s = edit(started(2), (x) => { goals(x, A, ['rainy-day-fund', 'megastar']); goals(x, B, ['rainy-day-fund']); player(x, A).stats.savings = 7700; });
+    const one = weekC(quiet, s, idle(A, B));
+    expect(one.state.winners).toBeUndefined();
+    expect(player(one.state, A).met).toEqual(['rainy-day-fund']);
+    const next = run(one.state, { t: 'next-week' }).state;
+    const two = weekC(quiet, edit(next, (x) => { player(x, A).stats.savings = 0; player(x, A).stats.clout = 4000; }), idle(A, B));
+    expect(evs(two.events, 'goal-met')).toMatchObject([{ p: A, goal: 'megastar' }]);
+    expect(two.state.winners).toEqual([A]);
+  });
   it('several winners → highest netWorth; still tied → shared', () => {
-    const s0 = edit(started(3), (x) => { for (const p of x.players) { goals(x, p.id, ['rainy-day-fund']); p.stats.savings = 7100; } player(x, A).stats.cash = 1000; });
+    const s0 = edit(started(3), (x) => { for (const p of x.players) { goals(x, p.id, ['rainy-day-fund']); p.stats.savings = 7800; } player(x, A).stats.cash = 1000; });
     let r = weekC(quiet, s0, idle(A, B, D));
     expect(r.state.winners).toEqual([A]);
     const s1 = edit(s0, (x) => { player(x, A).stats.cash = 200; });
@@ -330,7 +342,7 @@ describe('goals, progress, winning, catch-up', () => {
   });
   it('met beats points at the end', () => {
     const base = edit(started(2, { config: { maxWeeks: 1 } }), (x) => { goals(x, A, ['rainy-day-fund', 'first-stack']); goals(x, B, ['first-stack', 'comfortable']); });
-    const s = edit(base, (x) => { player(x, A).stats.savings = 7000; player(x, B).stats.cash = 4799; });
+    const s = edit(base, (x) => { player(x, A).stats.savings = 7700; player(x, B).stats.cash = 4799; });
     const r = weekC(quiet, s, idle(A, B));
     expect(r.state.winners).toEqual([A]);
   });

@@ -44,6 +44,7 @@ export function autoplay(c: RoomClient, o: BrainOpts): () => void {
     if (!id || !s || !v || c.link !== 'live' || c.replica.lastSeq < v.seq) return;
     const me = s.players.find((p) => p.id === id);
     if (!me || me.bot) return;
+    if (v.stage === 'between' && !c.readySent) c.readyNext();
     if (s.phase === 'goal-draft' && me.goals.length === 0 && !drafted) {
       drafted = true;
       c.pickGoals(pickGoals(s, id, level, content));

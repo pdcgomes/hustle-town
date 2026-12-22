@@ -74,6 +74,7 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
 
 /** 0..10000 score of one goal for one player, asked of the engine (so no goal maths is duplicated here). */
 export function goalPoints(state: GameState, who: string, goal: string): number {
+  if (state.players.find((p) => p.id === who)?.met.includes(goal)) return 10000;   // once met, met for good
   const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
   return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
 }

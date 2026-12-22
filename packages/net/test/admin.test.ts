@@ -166,7 +166,6 @@ describe('snapshots, compaction and re-host', () => {
     const snap = host.replica.lastClose!;
     expect(snap.week).toBeGreaterThanOrEqual(4);
     t.net.run(8000);   // the Host's own upload of week 4 lands first
-    const before = t.net.room.snapshot?.week ?? 0;
     const sendSnap = (c: RoomClient, s: Snapshot): string[] => {
       const errs: string[] = [];
       const off = c.onChange(() => { if (c.lastError) errs.push(c.lastError); });
@@ -178,7 +177,11 @@ describe('snapshots, compaction and re-host', () => {
     expect(sendSnap(other, snap)).toContain('not-host');
     expect(sendSnap(host, { ...snap, hash: 'deadbeef' })).toContain('snapshot');
     expect(sendSnap(host, { ...snap, state: 'x'.repeat(70_000) })).toContain('snapshot');
-    expect((t.net.room.snapshot?.week ?? 0)).toBe(before);
+    // the game plays on meanwhile, so a later genuine upload may land; the fakes never do
+    const kept = t.net.room.snapshot!;
+    expect(kept.hash).not.toBe('deadbeef');
+    expect(kept.state.length).toBeLessThan(70_000);
+    expect(kept.week % 4).toBe(0);
   });
 
   it('re-host: a room made from a device\'s local copy carries the game on; every device checks its own copy', () => {

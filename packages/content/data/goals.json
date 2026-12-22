@@ -10,7 +10,7 @@
     "target": [
       {
         "stat": "savings",
-        "gte": 7000
+        "gte": 7700
       }
     ],
     "difficulty": 3,
@@ -27,7 +27,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 5000
+        "gte": 5500
       }
     ],
     "difficulty": 2,
@@ -45,7 +45,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 9500
+        "gte": 10400
       }
     ],
     "difficulty": 3,
@@ -62,7 +62,7 @@
     "target": [
       {
         "stat": "netWorth",
-        "gte": 12000
+        "gte": 13200
       }
     ],
     "difficulty": 3,
@@ -80,7 +80,7 @@
     "target": [
       {
         "stat": "education",
-        "gte": 12
+        "gte": 11
       }
     ],
     "difficulty": 2,
@@ -97,7 +97,7 @@
     "target": [
       {
         "stat": "education",
-        "gte": 12
+        "gte": 11
       }
     ],
     "difficulty": 2,
@@ -119,7 +119,7 @@
       },
       {
         "stat": "savings",
-        "gte": 5700
+        "gte": 6300
       }
     ],
     "difficulty": 2,
@@ -229,7 +229,7 @@
       },
       {
         "stat": "savings",
-        "gte": 4400
+        "gte": 4800
       }
     ],
     "difficulty": 2
@@ -248,7 +248,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 3800
+        "gte": 4200
       }
     ],
     "difficulty": 2
@@ -343,7 +343,7 @@
       },
       {
         "stat": "savings",
-        "gte": 4000
+        "gte": 4400
       }
     ],
     "difficulty": 2
@@ -365,7 +365,7 @@
       },
       {
         "stat": "savings",
-        "gte": 5400
+        "gte": 5900
       }
     ],
     "difficulty": 2
@@ -384,7 +384,7 @@
       },
       {
         "stat": "savings",
-        "gte": 3500
+        "gte": 3900
       },
       {
         "stat": "vibes",
@@ -433,7 +433,7 @@
       },
       {
         "stat": "savings",
-        "gte": 2500
+        "gte": 2800
       }
     ],
     "difficulty": 2
@@ -503,7 +503,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 10200
+        "gte": 11200
       }
     ],
     "difficulty": 3
@@ -551,7 +551,7 @@
       },
       {
         "stat": "savings",
-        "gte": 4500
+        "gte": 5000
       }
     ],
     "difficulty": 3
@@ -574,7 +574,7 @@
       },
       {
         "stat": "vibes",
-        "gte": 90
+        "gte": 75
       }
     ],
     "difficulty": 2
@@ -596,7 +596,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 6000
+        "gte": 6600
       }
     ],
     "difficulty": 3
@@ -620,7 +620,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 4500
+        "gte": 5000
       },
       {
         "stat": "clout",

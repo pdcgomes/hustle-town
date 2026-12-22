@@ -55,6 +55,7 @@ export function createRehosted(code: string, now: number, snap: unknown, timing:
   r.stage = 'between';
   if (isGameLength(snap.started.length)) r.length = snap.started.length;
   r.game = { maxWeeks: snap.started.maxWeeks, week: snap.week, deadline: null, betweenAt: now, closedWeeks: snap.week, closeSeq: snap.seq };
+  holdReport(r, now);
   r.seq = snap.seq; r.logFrom = snap.seq + 1; r.snapshot = snap;
   return r;
 }
@@ -94,7 +95,7 @@ const humanSeats = (r: RoomState): SeatInfo[] => r.seats.filter((s) => s.kind ==
 export function viewOf(r: RoomState, now: number): RoomView {
   return {
     code: r.code, stage: r.stage, host: r.host, epoch: r.epoch, timed: r.timed, length: r.length ?? 'standard', seq: r.seq,
-    week: r.game?.week ?? 0, deadline: r.game?.deadline ?? null,
+    week: r.game?.week ?? 0, deadline: r.game?.deadline ?? null, nextBy: (r.stage === 'between' && r.game?.nextBy) || null,
     seats: r.seats.map((s) => ({ kind: s.kind, id: s.id, pid: s.pid, name: s.name, bot: s.bot, ready: s.ready, online: !!s.pid && isOnline(r, s.pid, now) })),
     members: r.order.map((pid) => ({ pid, name: r.members[pid]!.name, online: isOnline(r, pid, now), seated: !!seatOf(r, pid), spectator: !!r.members[pid]!.spectator })),
     paused: r.paused, ending: r.endAfter, verifiedWeek: r.verified?.week ?? 0, snapshotWeek: r.snapshot?.week ?? 0,
@@ -172,9 +173,24 @@ function closeWeek(r: RoomState, now: number, rnd: Rnd): void {
   r.heldPlans = {}; r.hashes = {};
   g.closeSeq = r.seq; r.paused = false; r.pausedLeft = null;
   g.betweenAt = now; g.deadline = null; g.closedWeeks += 1; r.stage = 'between';
+  holdReport(r, now);
 }
 
-/** Open the next week once the connected humans have reported their hashes (or the wait is up). */
+/** Keep the week report up: nobody has read it yet. */
+function holdReport(r: RoomState, now: number): void {
+  for (const s of r.seats) s.ready = false;
+  (r.game as GameInfo).told = [];
+  (r.game as GameInfo).nextBy = r.timing.readMs === 0 ? now : r.timed ? now + r.timing.readMs : null;
+}
+/** Has everyone at the table read the report (or run out of time)? A dropped player never holds the others up. */
+function reportRead(r: RoomState, now: number): boolean {
+  const by = (r.game as GameInfo).nextBy;
+  if (by === undefined || (by !== null && now >= by)) return true;
+  const here = humanSeats(r).filter((s) => s.pid && isOnline(r, s.pid, now));
+  return here.length > 0 && here.every((s) => s.ready);
+}
+
+/** Open the next week once the connected humans have reported their hashes (or the wait is up) and read the report. */
 function resolveBetween(r: RoomState, now: number, out: Out[]): boolean {
   const g = r.game as GameInfo;
   const reports = r.seats.filter((s) => r.hashes[s.id]);
@@ -188,7 +204,8 @@ function resolveBetween(r: RoomState, now: number, out: Out[]): boolean {
   let best = '', bestN = 0;
   for (const s of reports) { const h = r.hashes[s.id]!.hash; if ((tally.get(h) ?? 0) > bestN) { best = h; bestN = tally.get(h) ?? 0; } }
   const odd = reports.filter((s) => r.hashes[s.id]!.hash !== best).map((s) => s.id);
-  if (odd.length) out.push({ to: 'all', msg: { t: 'desync', week: g.week, players: odd } });
+  if (odd.some((id) => !g.told?.includes(id))) out.push({ to: 'all', msg: { t: 'desync', week: g.week, players: odd } });   // once: this runs on every message while the report is up
+  g.told = odd;
   const phases = reports.map((s) => r.hashes[s.id]!.phase);
   if (reports.length > 0) r.verified = { week: g.week, hash: best, seq: g.closeSeq };
   const over = r.endAfter || g.week >= g.maxWeeks || phases.filter((x) => x === 'game-over').length * 2 > phases.length;
@@ -196,7 +213,9 @@ function resolveBetween(r: RoomState, now: number, out: Out[]): boolean {
     append(r, now, { t: 'GameEnded', body: { week: g.week } });
     r.stage = 'over'; g.betweenAt = null;
   } else {
+    if (!reportRead(r, now)) return false;
     g.week += 1; g.deadline = deadlineFor(r, now, g.week); g.betweenAt = null; r.stage = 'planning';
+    for (const s of r.seats) s.ready = false;
     r.hashes = {};
     append(r, now, { t: 'WeekOpened', body: { week: g.week, deadline: g.deadline } });
   }
@@ -263,6 +282,7 @@ export function nextAlarm(r: RoomState, now: number): number | null {
   const g = r.game;
   if (g && (r.stage === 'draft' || r.stage === 'planning') && g.deadline !== null) c.push(g.deadline);
   if (g && r.stage === 'between' && g.betweenAt !== null) c.push(g.betweenAt + r.timing.hashWaitMs);
+  if (g && r.stage === 'between' && g.nextBy) c.push(g.nextBy);
   if (r.host && r.hostGoneAt !== null) c.push(r.hostGoneAt + r.timing.hostGraceMs);
   // a connection that goes quiet is noticed when its ping window runs out
   for (const pid of Object.values(r.conns)) c.push((r.members[pid]?.lastSeen ?? 0) + r.timing.deadMs + 1);
@@ -386,8 +406,11 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
     }
     case 'ready': {
       const s = seatOf(r, pid);
-      if (!lobby() || !s) return false;
-      s.ready = !!(msg as { ready: boolean }).ready;
+      const m = msg as Extract<ClientMsg, { t: 'ready' }>;
+      if (m.week !== undefined) {   // done with that week's report; a late tap for a week that has moved on is ignored
+        if (!s || r.stage !== 'between' || m.week !== r.game?.week) return false;
+      } else if (!lobby() || !s) return false;
+      s.ready = !!m.ready;
       return true;
     }
     case 'rename': {
@@ -468,6 +491,7 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
     }
     case 'closeWeek': {
       if (!adminOnly(msg as { epoch: number })) return false;
+      if (r.stage === 'between' && r.game) { r.game.nextBy = now; return true; }   // the Host moves the table on (an untimed room waits for ever otherwise)
       if (r.stage !== 'planning') { err('phase'); return false; }
       closeWeek(r, now, rnd);
       return true;

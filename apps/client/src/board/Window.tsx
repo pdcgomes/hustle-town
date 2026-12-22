@@ -269,9 +269,11 @@ function Ticker({ text }: { text: string }) {
 }
 
 /** The centre of the board when no building is open (the art's idle panel), plus the plan buttons just below it. */
-export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPreview, previewing, submitLabel }: {
+export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPreview, previewing, submitLabel, onLast }: {
   state: GameState; me: PlayerState; pv: PlanPreview; plan: PlanStep[]; offers: number;
   onTab: (t: 'plan' | 'deals' | 'me' | 'town') => void; onSubmit: () => void; onPreview: () => void; previewing: boolean; submitLabel?: string;
+  /** Opens last week's report (from week 2). */
+  onLast?: () => void;
 }) {
   const s = useScale();
   const mode = useMode();
@@ -320,6 +322,7 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
           <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
           <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
           <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 27)}><Ticker text={headline} /></div>
+          {onLast && <button type="button" className="newsbtn" data-hit="ui" data-ref="button:last-week-news" aria-label="Last week's report" onClick={(e) => { e.stopPropagation(); onLast(); }} style={abs(I.headline, s)} />}
           <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
           <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 27)}><Ticker text={chip} /></div>
         </div>

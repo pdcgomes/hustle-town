@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
-import { DEFAULT_NAMES, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
+import { DEFAULT_NAMES, MAX_HUMANS, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
 import { t } from '../text';
 import type { GameLength } from '@hustle/content';
 import { LENGTH_OPTIONS, lengthNote } from '../length';
@@ -8,7 +8,7 @@ import { BigPawn } from '../board/art';
 import { Tagline } from './Title';
 
 /** New game: who sits where, and how long it goes on. The rest lives in Options (sound, jokes) or under More options (the seed). */
-export function Setup({ onStart }: { onStart: (s: SetupT) => void }) {
+export function Setup({ onStart, onOnline }: { onStart: (s: SetupT) => void; onOnline: () => void }) {
   const mode = useMode();
   const [seats, setSeats] = useState<Seat[]>([
     { name: DEFAULT_NAMES[0]!, bot: false }, { name: DEFAULT_NAMES[1]!, bot: true, level: 'sharp' },
@@ -35,12 +35,16 @@ export function Setup({ onStart }: { onStart: (s: SetupT) => void }) {
                 <BigPawn seat={i} />
                 <input aria-label={`Seat ${i + 1} name`} data-ref={`field:name seat:${i + 1}`} value={s.name} maxLength={20} onChange={(e) => setSeat(i, { name: e.target.value })} />
                 <Seg dataRef={`toggle:seat-kind seat:${i + 1}`} value={s.bot ? 'bot' : 'human'}
-                  options={[{ v: 'human', label: 'Human' }, { v: 'bot', label: 'Bot' }]} onChange={(v) => setSeat(i, { bot: v === 'bot', level: s.level ?? 'sharp' })} />
+                  options={[{ v: 'human', label: 'Human', disabled: s.bot && humans >= MAX_HUMANS }, { v: 'bot', label: 'Bot' }]} onChange={(v) => setSeat(i, { bot: v === 'bot', level: s.level ?? 'sharp' })} />
                 {s.bot && <Seg dataRef={`toggle:bot-level seat:${i + 1}`} value={s.level ?? 'sharp'}
                   options={[{ v: 'easy', label: 'Easy' }, { v: 'sharp', label: 'Sharp' }]} onChange={(v) => setSeat(i, { level: v })} />}
               </li>
             ))}
           </ul>
+          <div className="row onlinehint" data-ref="line:two-people">
+            <span className="muted small">{t(mode, 'Two people to a device, bots in the rest. More than a couple? Take it online.', 'Up to two people on one device, with bots in the other seats. For more people, play online.')}</span>
+            <Btn dataRef="button:setup-online" onClick={onOnline}>Play online</Btn>
+          </div>
         </Panel>
 
         <Panel dataRef="panel:length" title="Game length" className="setup-side">

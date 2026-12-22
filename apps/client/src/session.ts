@@ -17,7 +17,7 @@ export type BotLevels = Record<PlayerId, BotLevel>;
 export interface Seat { name: string; bot: boolean; level?: BotLevel }
 export interface Setup { seed: string; seats: Seat[]; length?: GameLength }
 /** `room` is the hot-seat table's local room (`@hustle/net` Sequencer): every command is ordered through it before the engine sees it. */
-export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels; room?: RoomState }
+export interface Session { opts: CreateOpts; log: Command[]; state: GameState; events: GameEvent[]; botLevels: BotLevels; room?: RoomState; /** The table as it stood at the last week end, so last week's report can be read again while planning. */ lastWeek?: GameState }
 
 export type Route =
   | { kind: 'draft'; who: PlayerId }
@@ -28,6 +28,8 @@ export type Route =
 export const DEFAULT_NAMES = ['Alex', 'Blake', 'Casey', 'Drew', 'Ellis', 'Finn'];
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 6;
+/** People sharing one device (Director, 2026-12-22): two. Bots fill the other seats; more people play online. */
+export const MAX_HUMANS = 2;
 
 export function randomSeed(): string {
   let s = '';
@@ -85,7 +87,7 @@ export function run(sess: Session, cmd: Command): Session {
   if (err) throw new Rejected(`${err.why}: ${err.detail}`);
   const sent = localSend(sess.room ?? createLocalRoom(), cmd);
   const r = apply(sess.state, sent.entry.body.cmd);
-  return { ...sess, room: sent.room, log: [...sess.log, sent.entry.body.cmd], state: r.state, events: [...sess.events, ...r.events] };
+  return { ...sess, room: sent.room, log: [...sess.log, sent.entry.body.cmd], state: r.state, events: [...sess.events, ...r.events], ...(cmd.t === 'next-week' ? { lastWeek: sess.state } : {}) };
 }
 
 /** Bots answer any offer made to them, and (before anyone has played) make their own. Humans who haven't played can be asked. */
@@ -186,7 +188,10 @@ export function fromJson(json: string): Session | null {
     const botLevels = levelsOf(json); // missing in old saves: their bots stay engine bots
     try {
       const r = replay(snap.opts, snap.log);
-      if (hashState(r.state) === hashState(state)) return { opts: snap.opts, log: snap.log, state: r.state, events: r.events, botLevels, room: roomOf(snap.log) };
+      if (hashState(r.state) === hashState(state)) {
+        const open = snap.log.map((c) => c.t).lastIndexOf('next-week');
+        return { opts: snap.opts, log: snap.log, state: r.state, events: r.events, botLevels, room: roomOf(snap.log), ...(open > 0 ? { lastWeek: replay(snap.opts, snap.log.slice(0, open)).state } : {}) };
+      }
     } catch { /* content moved on: fall back to the stored state */ }
     return { opts: snap.opts, log: snap.log, state, events: [], botLevels, room: roomOf(snap.log) };
   } catch {

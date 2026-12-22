@@ -80,7 +80,9 @@ export const goalMet = (ix: Ix, s: GameState, p: PlayerState, goal: string): boo
 };
 export function progress(ix: Ix, s: GameState, p: PlayerState): { met: number; points: number } {
   let met = 0, points = 0;
-  for (const g of p.goals) { if (goalMet(ix, s, p, g)) met++; points += goalScore(ix, s, p, g); }
+  for (const g of p.goals) { // a goal that held at a week end stays met (contract v0.3.7)
+    if (p.met.includes(g)) { met++; points += 10000; } else points += goalScore(ix, s, p, g);
+  }
   return { met, points };
 }
 /** Compare (met, points); >0 when a is ahead. */

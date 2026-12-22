@@ -119,7 +119,9 @@ describe('Sequencer: hidden plans and goals', () => {
     clock.advance(1_000, () => hub.tick());
     const closed = hub.room.log.find((e) => e.t === 'WeekClosed');
     expect(closed).toMatchObject({ body: { submitted: [pidOf(0)], botted: [pidOf(1)] } });
-    expect(clients[0]!.replica.state!.week).toBe(2);   // the close ran (a bot plan for the absent seat), hashes agreed, week 2 is open
+    expect(clients[0]!.replica.state!.phase).toBe('week-end');   // the close ran (a bot plan for the absent seat) and the report is up
+    clients.forEach((c) => c.readyNext());
+    expect(clients[0]!.replica.state!.week).toBe(2);   // hashes agreed, everyone has read it: week 2 is open
     expect(clients[0]!.replica.events.some((e) => e.p === pidOf(1) && e.e !== 'cmd-rejected')).toBe(true);
   });
 

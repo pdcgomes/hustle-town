@@ -4,7 +4,7 @@ import type { BotLevel, Command, PlanStep, PlayerId } from '@hustle/engine';
 
 export const PROTOCOL_V = 1;
 /** Pinned into `GameStarted`; a client on another build is told to refresh. Bump with the engine contract. */
-export const ENGINE_VERSION = 'engine-0.3.6';
+export const ENGINE_VERSION = 'engine-0.3.7';
 export const MAX_SEATS = 6;
 export const MIN_SEATS = 2;
 export const MAX_MEMBERS = 12;
@@ -20,11 +20,12 @@ export interface Timing {
   deadMs: number;          // silent this long = dropped
   hostGraceMs: number;     // a dropped host may return within this before the next seat is promoted
   hashWaitMs: number;      // after a close, wait this long for state hashes before opening the next week
+  readMs: number;          // the week report stays up until everyone online taps Ready, or this long (0 = no hold)
   weekSec: number; weekLateSec: number; lateFromWeek: number;   // 0 sec = untimed
   ttlMs: number;
 }
 export const DEFAULT_TIMING: Timing = {
-  pingMs: 10_000, deadMs: 25_000, hostGraceMs: 20_000, hashWaitMs: 10_000,
+  pingMs: 10_000, deadMs: 25_000, hostGraceMs: 20_000, hashWaitMs: 10_000, readMs: 25_000,
   weekSec: 120, weekLateSec: 90, lateFromWeek: 4, ttlMs: ROOM_TTL_MS,
 };
 
@@ -118,6 +119,10 @@ export interface RoomState {
 export interface GameInfo {
   maxWeeks: number; week: number; deadline: number | null; betweenAt: number | null; closedWeeks: number;
   closeSeq: number;     // seq of the latest WeekClosed
+  /** Between weeks: when the next week opens whether or not everyone is ready. null = only when they are (untimed rooms); absent = no hold. */
+  nextBy?: number | null;
+  /** Seats already told that their copy of this week disagrees with the room's. */
+  told?: PlayerId[];
 }
 
 export type Entry<T extends string, B> = { seq: number; ts: number; epoch: number; week: number; t: T; body: B };
@@ -151,6 +156,8 @@ export type EntryType = LogEntry['t'];
 export interface RoomView {
   code: string; stage: Stage; host: string | null; epoch: number; timed: boolean; length: GameLength; seq: number;
   week: number; deadline: number | null;
+  /** Between weeks: the moment the next week opens at the latest (null = it waits for everyone). Seats that tapped Ready have `ready`. */
+  nextBy: number | null;
   seats: { kind: SeatInfo['kind']; id: string; pid: string | null; name: string; bot: BotLevel | null; ready: boolean; online: boolean }[];
   members: { pid: string; name: string; online: boolean; seated: boolean; spectator: boolean }[];
   paused: boolean; ending: boolean;
@@ -167,7 +174,8 @@ export type ClientMsg =
   | { t: 'ping'; lastSeq: number; deals?: number }
   | { t: 'claimSeat'; seat: number }
   | { t: 'leaveSeat' }
-  | { t: 'ready'; ready: boolean }
+  /** Lobby: ready to start. With `week`: done reading that week's report. */
+  | { t: 'ready'; ready: boolean; week?: number }
   | { t: 'rename'; name: string }
   | { t: 'setBot'; epoch: number; seat: number; bot: BotLevel | null }
   | { t: 'setTimed'; epoch: number; timed: boolean }

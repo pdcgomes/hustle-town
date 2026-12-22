@@ -1,11 +1,11 @@
 import { content as C } from '@hustle/content';
 import { scores } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { Bar, Panel, useMode } from './ui';
+import { Bar, GoalPips, Panel, useMode } from './ui';
 import { BigPawn, Ico } from './board/art';
 import { goalPoints } from './planning';
 import {
-  IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, tx,
+  IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, t, tx,
 } from './text';
 
 export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number }) {
@@ -29,12 +29,12 @@ export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerStat
       {p.goals.map((g) => {
         const def = IX.goal.get(g)!;
         const pts = goalPoints(state, p.id, g);
-        const met = pts >= 10000;
+        const met = p.met.includes(g);
         return (
           <li key={g} data-ref={`goal:${g}`}>
             <div className="split"><Ico n={`fam-${def.family ?? 'mixed'}`} /><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
             <Bar value={pts} max={10000} />
-            <span className="muted small">{describeConds(def.target, mode)}{reveal && p.met.includes(g) ? ' · held at a week end' : ''}</span>
+            <span className="muted small">{describeConds(def.target, mode)}{!reveal && p.met.includes(g) ? t(mode, ' · yours for good. Go wild.', ' · done for good') : ''}</span>
           </li>
         );
       })}
@@ -84,7 +84,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
       <Panel dataRef="panel:rivals" title="The competition">
         <ul className="plain">
           {state.players.filter((p) => p.id !== me.id).map((p) => (
-            <li key={p.id} data-ref={`player:${p.id}`}><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{p.bot ? ' (bot)' : ''} · {locName(p.location, mode)} · {money(p.stats.cash)} cash · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
+            <li key={p.id} data-ref={`player:${p.id}`}><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{p.bot ? ' (bot)' : ''} <GoalPips met={p.met.length} of={p.goals.length} /> · {locName(p.location, mode)} · {money(p.stats.cash)} cash · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
           ))}
         </ul>
       </Panel>

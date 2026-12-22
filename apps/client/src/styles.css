@@ -296,3 +296,8 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .zbtn.fit { position: absolute; right: 6px; top: 6px; z-index: 5; width: auto; height: 36px; padding: 0 10px; font-size: 15px; }
 .zbtn:active { background: #6a2d80; }
 .pmode .board-error { position: fixed; top: calc(env(safe-area-inset-top) + 48px); bottom: auto; font-size: 14px; }
+
+.goalpips { display: inline-flex; vertical-align: middle; } .goalpips i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; box-shadow: 0 0 0 1.5px currentColor; } .goalpips i.on { background: currentColor; }
+.weekchips { margin: 0 0 4px; } .closecall { font-weight: 700; }
+.pop { position: absolute; z-index: 6; background: #14081c; line-height: 0; pointer-events: none; }
+.newsbtn { background: none; border: 0; padding: 0; cursor: pointer; } .newsbtn:focus-visible { outline: 2px solid #ffe27a; }

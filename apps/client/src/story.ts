@@ -4,7 +4,7 @@ import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import {
   IX, assetName, describeGrant, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
-  statName, tx, whyText, type Mode,
+  statName, t, tx, whyText, type Mode,
 } from './text';
 
 export type LineKind = 'plain' | 'move' | 'good' | 'bad' | 'stat' | 'news' | 'bark' | 'say';
@@ -33,7 +33,7 @@ export function bark(trigger: string, state: GameState, salt: string, m: Mode): 
 
 const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered']);
 
-function barkKey(ev: GameEvent): string | null {
+export function barkKey(ev: GameEvent): string | null {
   switch (ev.e) {
     case 'asset-moved': return ev.pct >= 25 ? 'asset-moved:moon' : ev.pct <= -25 ? 'asset-moved:crash' : null;
     case 'interacted': return `interacted:${ev.blocked ? 'blocked' : 'landed'}`;
@@ -44,11 +44,24 @@ function barkKey(ev: GameEvent): string | null {
   }
 }
 
+/** Each goal pays its own head start; the player hears about it once, added up. */
+export function mergeHeadStarts(events: GameEvent[]): GameEvent[] {
+  const first = new Map<string, Extract<GameEvent, { e: 'head-start' }>>();
+  const out: GameEvent[] = [];
+  for (const ev of events) {
+    if (ev.e !== 'head-start') { out.push(ev); continue; }
+    const had = first.get(ev.p ?? '');
+    if (!had) { const copy = { ...ev, grant: { ...ev.grant } }; first.set(ev.p ?? '', copy); out.push(copy); continue; }
+    for (const [k, v] of Object.entries(ev.grant) as [keyof typeof had.grant, number][]) had.grant[k] = (had.grant[k] ?? 0) + v;
+  }
+  return out;
+}
+
 /** Build the story for one week from that week's events. `viewer` hides other players' goal names until game over. */
 export function buildStory(allEvents: GameEvent[], state: GameState, week: number, m: Mode, reveal: boolean): Section[] {
   // head starts happen at the goal draft (week 0): they are told with week 1
   const raw = allEvents.filter((e) => (e.week === week || (week === 1 && e.week === 0 && e.e === 'head-start')) && e.e !== 'cmd-rejected');
-  const events = reveal ? raw : eventsFor(raw, 'spectator');
+  const events = mergeHeadStarts(reveal ? raw : eventsFor(raw, 'spectator'));
   const name = (id?: string): string => (id ? state.players.find((p) => p.id === id)?.name ?? id : 'Someone');
   const sections: Section[] = [];
   const byPlayer = new Map<string, Section>();
@@ -129,6 +142,14 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       case 'interacted': {
         const it = IX.inter.get(ev.interaction);
         push(ev.blocked ? 'plain' : 'bad', `${who}: ${tx(it?.label, m)} → ${name(ev.target)}. ${ev.blocked ? 'Blocked!' : 'It lands.'}`, `event:interacted interaction:${ev.interaction}`);
+        // the victim hears who it was; what it cost them hangs off this line
+        const at = sectionFor(ev.target);
+        const hit: Line = {
+          key: `${week}-${n++}`, kind: ev.blocked ? 'plain' : 'bad', ...(ev.hour !== undefined ? { hour: ev.hour } : {}), ref: `event:victim by:${ev.p}`,
+          text: ev.blocked ? t(m, `${name(ev.target)} swats away a dirty trick by ${who}.`, `${name(ev.target)} blocks a prank by ${who}.`) : t(m, `${who} did ${name(ev.target)} dirty: ${tx(it?.label, m)}.`, `${who} pranked ${name(ev.target)}: ${tx(it?.label, m)}.`),
+        };
+        at.lines.push(hit);
+        lastAct.set(at, hit);
         break;
       }
       case 'deal-offered': {
@@ -197,13 +218,14 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
   return out;
 }
 
-/** `player-last` bark: the single lowest net worth after the week summary (from week 2). */
+/** `player-last` bark: whoever is alone at the bottom of the scoreboard (goals met, then net worth), from week 2. */
 export function lastPlaceBark(state: GameState, events: GameEvent[], m: Mode): { who: string; text: string } | null {
   if (state.week < 2) return null;
   const sum = [...events].reverse().find((e) => e.week === state.week && e.e === 'week-summary');
   if (!sum || sum.e !== 'week-summary') return null;
-  const entries = Object.entries(sum.netWorth).sort((a, b) => a[1] - b[1]);
-  if (entries.length < 2 || entries[0]![1] === entries[1]![1]) return null;
+  const met = (id: string): number => state.players.find((p) => p.id === id)?.met.length ?? 0;
+  const entries = Object.entries(sum.netWorth).sort((a, b) => met(a[0]) - met(b[0]) || a[1] - b[1]);
+  if (entries.length < 2 || (met(entries[0]![0]) === met(entries[1]![0]) && entries[0]![1] === entries[1]![1])) return null;
   const text = bark('player-last', state, entries[0]![0], m);
   return text ? { who: entries[0]![0], text } : null;
 }

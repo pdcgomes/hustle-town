@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { previewPlan, scores } from '@hustle/engine';
-import type { Command, GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
+import type { Command, GameEvent, GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
 import { Btn, Panel, Bar, Seg, useMode } from '../ui';
 import type { BotLevel, BotLevels } from '../session';
 import { Deals } from './Deals';
+import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
 import { GROUPS, candidates, mischief, whereAfter, type Cand, type Mischief } from '../planning';
@@ -12,14 +13,15 @@ import { playerName } from '../text';
 
 type Tab = 'plan' | 'deals' | 'me' | 'town';
 
-export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel }: {
+export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, last }: {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null; onHandOver: (l: BotLevel) => void;
   onDeal: (c: Command) => void; bots: BotLevels;
   /** Online rooms: deals go through the room (the state passed in already holds this device's own deals); no hand-over button (the Host does that from the room). */
-  online?: boolean; submitLabel?: string;
+  online?: boolean; submitLabel?: string; last?: { state: GameState; events: GameEvent[] };
 }) {
   const mode = useMode();
   const [tab, setTab] = useState<Tab>('plan');
+  const [again, setAgain] = useState(false);
   const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
   const cands = useMemo(() => candidates(state, me.id, plan, pv), [state, me.id, plan, pv]);
   const pranks = useMemo(() => mischief(state, me.id, plan, pv), [state, me.id, plan, pv]);
@@ -30,12 +32,14 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
   const nw = scores(state).find((s) => s.p === me.id)?.netWorth ?? 0;
   const add = (s: PlanStep) => setPlan([...plan, s]);
 
+  if (again && last) return <Resolve state={last.state} events={last.events} nextLabel="Back to planning" onNext={() => setAgain(false)} />;
   return (
     <main data-ref={`screen:plan who:${me.id}`} className="screen wide">
       <div className="topline" data-ref="panel:status">
         <div>
           <h1>{me.name}'s week {state.week}</h1>
           <p className="muted small">Week {state.week} of {state.config.maxWeeks}. {me.burnout ? 'Burnout: actions take twice the hours. ' : ''}{me.owedHours ? `${me.owedHours}h of deals hang over you. ` : ''}</p>
+          {last && <Btn dataRef="button:last-week" onClick={() => setAgain(true)}>Last week's report</Btn>}
         </div>
         <StatGrid p={me} netWorth={nw} />
       </div>

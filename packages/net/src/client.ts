@@ -49,6 +49,7 @@ export class RoomClient {
   private wasHost = false;
   private myPlan: { week: number; plan: PlanStep[] } | null = null;
   private myGoals: string[] | null = null;
+  private doneReading = 0;
   private listeners = new Set<() => void>();
   private tm: Timers;
   private timing: Timing;
@@ -100,6 +101,20 @@ export class RoomClient {
   claimSeat(seat: number): void { this.send({ t: 'claimSeat', seat }); }
   leaveSeat(): void { this.send({ t: 'leaveSeat' }); }
   ready(ready: boolean): void { this.send({ t: 'ready', ready }); }
+  /** Done reading the week report: the next week opens when everyone online has said so. Re-sent until the room has it. */
+  readyNext(): void {
+    const week = this.view?.week ?? 0;
+    this.doneReading = week;
+    this.send({ t: 'ready', ready: true, week });
+    this.changed();
+  }
+  /** Has this device said it is done with the report that is up? */
+  get readySent(): boolean { return this.view?.stage === 'between' && this.doneReading === this.view.week; }
+  /** Seconds until the next week opens by itself; null = it waits for everyone, or no report is up. */
+  get secondsToNext(): number | null {
+    const d = this.view?.nextBy;
+    return this.view?.stage !== 'between' || d === null || d === undefined ? null : Math.max(0, Math.ceil((d - this.roomNow()) / 1000));
+  }
   rename(name: string): void { this.send({ t: 'rename', name }); }
   setBot(seat: number, bot: BotLevel | null): void { this.admin({ t: 'setBot', seat, bot }); }
   setTimed(timed: boolean): void { this.admin({ t: 'setTimed', timed }); }
@@ -275,6 +290,7 @@ export class RoomClient {
         this.throttled('hash', 1500, () => this.reportHash(w.week, w.hash, phase));
       }
     }
+    if (this.readySent && !v.seats.find((s) => s.id === id)?.ready) this.throttled('ready', 1500, () => this.send({ t: 'ready', ready: true, week: v.week }));
   }
 }
 

@@ -8,6 +8,7 @@ import { hitStop } from './hit';
 import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
+import { POP_MS, type Pop } from './pops';
 import { OptionsList } from '../screens/Options';
 import { Ico } from './art';
 import { useWalkSound } from '../audio/hooks';
@@ -39,7 +40,10 @@ export interface SceneProps {
   onStop: (s: Stop) => void;
   onBackground?: () => void;
   children?: ReactNode;
-  onWalkEnd?: () => void;
+  /** The longest the walk may take: a busy week is walked faster. */
+  walkMs?: number;
+  /** What pops up over each pawn on its way (the week report). */
+  pops?: Record<string, Pop[]>;
   /** Footsteps while the pawns walk (off while something covers the board). */
   steps?: boolean;
   /** Extra entries for the MENU popover (e.g. the room's chat and host tools online). */
@@ -68,8 +72,26 @@ function useSlots(p: SceneProps): Record<string, [number, number]> {
   }, [p.state.players, p.journeys]);
 }
 
+/** What each stop brought, rising off the pawn that got there; pops at the same spot stack instead of covering each other. */
+function Pops({ p, pos, slot, sinceMs, width }: { p: SceneProps; pos: Record<string, Pt>; slot: Record<string, [number, number]>; sinceMs: (d: number) => number; width: number }) {
+  const s = useScale();
+  if (!p.pops) return null;
+  const up: { x: number; y: number; w: number }[] = [];
+  return p.state.players.flatMap((pl) => (p.pops![pl.id] ?? []).map((pop, k) => {
+    const ms = sinceMs(pop.d), at = pos[pl.id];
+    if (!at || ms < 0 || ms > POP_MS) return null;
+    const w = textWidth(pop.text) + 4;
+    const x = Math.round(Math.max(1, Math.min(width - w - 1, at[0] + (slot[pl.id]?.[0] ?? 0) - w / 2)));
+    let y = Math.round(at[1] - 24 - ms / 110);
+    while (up.some((q) => Math.abs(q.y - y) < 11 && x < q.x + q.w + 2 && q.x < x + w + 2)) y -= 1;
+    y = Math.max(1, y);
+    up.push({ x, y, w });
+    return <div key={`${pl.id}${k}`} className="pop" data-ref={`pop:${pl.id}`} style={{ left: x * s, top: y * s, padding: `${s}px ${2 * s}px` }}><PixelText text={pop.text} color={pop.good ? COL.green2 : COL.coral3} /></div>;
+  }));
+}
+
 /** Everything drawn on the town in native coordinates (art, clock, route, outlines, badges, pawns), at the current ScaleCtx. */
-function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; pos: Record<string, Pt> }) {
+function TownLayers({ p, hover, pos, sinceMs }: { p: SceneProps; hover: string | null; pos: Record<string, Pt>; sinceMs: (d: number) => number }) {
   const s = useScale();
   const mild = useMode() === 'mild';
   const town = useTown();
@@ -101,6 +123,7 @@ function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; po
         const off = slot[pl.id] ?? [0, 0];
         return <Token key={pl.id} index={i} x={at[0] + off[0]} y={at[1] + off[1]} active={pl.id === p.activePlayer} dataRef={`token:${pl.id}`} label={pl.name} />;
       })}
+      <Pops p={p} pos={pos} slot={slot} sinceMs={sinceMs} width={town.size[0]} />
     </>
   );
 }
@@ -119,7 +142,7 @@ function LandscapeScene(p: SceneProps) {
   const s = useStageScale(view.fill);
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const { pos, walking } = useWalkers(p.journeys, p.runKey, p.animate);
+  const { pos, walking, sinceMs } = useWalkers(p.journeys, p.runKey, p.animate, p.walkMs, p.pops ? POP_MS : 0);
   useWalkSound(!!p.steps && p.animate, walking);
   const [menu, setMenu] = useState(false);
 
@@ -141,7 +164,7 @@ function LandscapeScene(p: SceneProps) {
     <ScaleCtx.Provider value={s}>
       <div className="backdrop" data-ref="board:backdrop" style={{ ['--s' as string]: s }}>
         <div ref={ref} className="stage" data-ref="board:town" data-scale={s} style={{ width: NATIVE_W * s, height: NATIVE_H * s }} onClick={click} onPointerMove={move} onPointerLeave={() => setHover(null)}>
-          <TownLayers p={p} hover={hover} pos={pos} />
+          <TownLayers p={p} hover={hover} pos={pos} sinceMs={sinceMs} />
           <Hud hud={p.hud} onMenu={() => setMenu((m) => !m)} />
           {p.children}
           <BuildingList onStop={p.onStop} />
@@ -187,7 +210,7 @@ function PortraitScene(p: SceneProps) {
   const [menu, setMenu] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
-  const { pos, walking } = useWalkers(p.journeys, p.runKey, p.animate);
+  const { pos, walking, sinceMs } = useWalkers(p.journeys, p.runKey, p.animate, p.walkMs, p.pops ? POP_MS : 0);
   useWalkSound(!!p.steps && p.animate, walking);
   const F = TALL.safe;
   const hudH = BOARD.hud.h * hudScale(p.hud, vp.w);
@@ -311,7 +334,7 @@ function PortraitScene(p: SceneProps) {
               onPointerDown={down} onPointerMove={move} onPointerUp={(e) => up(e)} onPointerCancel={(e) => up(e, true)} onPointerLeave={() => setHover(null)}>
               <ScaleCtx.Provider value={v.z}>
                 <div className="stage pstage" data-ref="board:town" data-scale={v.z} style={{ left: v.px, top: v.py, width: TALL.size[0] * v.z, height: TALL.size[1] * v.z, ['--s' as string]: v.z }}>
-                  <TownLayers p={p} hover={hover} pos={pos} />
+                  <TownLayers p={p} hover={hover} pos={pos} sinceMs={sinceMs} />
                 </div>
               </ScaleCtx.Provider>
               <div ref={setSlot} className="proom-slot" data-hit="ui" style={{ left: home.px + R.x * fit, top: home.py + R.y * fit, width: R.w * fit, height: R.h * fit, ['--s' as string]: fit, ['--a' as string]: fit }} />

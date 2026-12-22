@@ -124,9 +124,9 @@
   "name": {
    "spicy": "Inflatable Hot Tub (Seats One Sad Person)"
   },
-  "price": 1800,
+  "price": 1500,
   "category": "appliance",
-  "resale": 700,
+  "resale": 600,
   "passive": {
    "vibesPerWeek": 5
   }

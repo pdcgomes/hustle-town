@@ -1310,7 +1310,7 @@
     {
      "do": "action",
      "action": "deposit",
-     "qty": 7662
+     "qty": 8382
     },
     {
      "do": "action",
@@ -1860,18 +1860,18 @@
  "hashes": [
   "40fdaf272d7caefb",
   "60c65b498b82bbf8",
-  "45541eaee412faad",
-  "987d6b1fb538f55c",
-  "55e74fa53f45d531",
-  "85964a677e672e4d",
-  "17e009edfa485b39",
-  "8cb7b9e594da2a07",
-  "3cea1a93a845ae2c",
-  "2b18431dcc5ed9ba"
+  "6ac8d98f6459e30a",
+  "bcdb57874c29b8fb",
+  "7943bc229da51719",
+  "2fc45e1af11d13ba",
+  "f20569f568a3e9a5",
+  "509806b4afb7b34f",
+  "f4064806bb2d2516",
+  "eb6df4687d525f97"
  ],
  "winners": [
   "bob-id1"
  ],
- "finalHash": "2b18431dcc5ed9ba",
+ "finalHash": "eb6df4687d525f97",
  "weeks": 10
 }

@@ -27,11 +27,16 @@ export function Bar({ value, max, tone }: { value: number; max: number; tone?: '
   return <div className={`bar${tone ? ' ' + tone : ''}`} role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>;
 }
 
-export function Seg<T extends string>({ dataRef, value, options, onChange }: { dataRef: string; value: T; options: { v: T; label: string }[]; onChange: (v: T) => void }) {
+/** How many life goals someone has met. How many is public; which ones is not. */
+export function GoalPips({ met, of }: { met: number; of: number }) {
+  return <span className="goalpips" role="img" aria-label={`${met} of ${of} goals met`} data-ref={`pips:${met}/${of}`}>{Array.from({ length: of }, (_, i) => <i key={i} className={i < met ? 'on' : ''} />)}</span>;
+}
+
+export function Seg<T extends string>({ dataRef, value, options, onChange }: { dataRef: string; value: T; options: { v: T; label: string; disabled?: boolean }[]; onChange: (v: T) => void }) {
   return (
     <div className="seg" role="group" data-ref={dataRef}>
       {options.map((o) => (
-        <button key={o.v} type="button" data-ref={`option:${o.v}`} aria-pressed={o.v === value} className={o.v === value ? 'on' : ''} onClick={() => onChange(o.v)}>{o.label}</button>
+        <button key={o.v} type="button" data-ref={`option:${o.v}`} aria-pressed={o.v === value} className={o.v === value ? 'on' : ''} disabled={o.disabled} onClick={() => onChange(o.v)}>{o.label}</button>
       ))}
     </div>
   );

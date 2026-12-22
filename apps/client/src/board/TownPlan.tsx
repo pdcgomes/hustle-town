@@ -1,9 +1,10 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { previewPlan } from '@hustle/engine';
-import type { Command, GameState, PlanStep, PlayerState } from '@hustle/engine';
+import type { Command, GameEvent, GameState, PlanStep, PlayerState } from '@hustle/engine';
 import { Seg, useMode, Btn } from '../ui';
 import type { BotLevel, BotLevels } from '../session';
 import { Deals } from '../screens/Deals';
+import { Resolve } from '../screens/Resolve';
 import { Pranks, StepsPanel } from '../screens/Plan';
 import { MeTab, TownTab } from '../Info';
 import { mine } from '../deals';
@@ -21,11 +22,15 @@ import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
 import { useMenuVars, useTown } from './hooks';
 
-export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
+export type SheetTab = 'last' | 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
+
+export interface LastWeek { state: GameState; events: GameEvent[] }
 
 export interface TownPlanProps {
   state: GameState; me: PlayerState; plan: PlanStep[]; setPlan: (p: PlanStep[]) => void; onSubmit: () => void; error: string | null;
   onHandOver: (l: BotLevel) => void; onDeal: (c: Command) => void; bots: BotLevels; online?: boolean; submitLabel?: string;
+  /** Last week's report, to read again while planning. */
+  last?: LastWeek;
   /** A line shown above the HUD's stat row, e.g. the room clock online. */
   note?: string;
   /** Online: the table's chat, host tools and Leave button, shown as a sheet and reachable from MENU. */
@@ -54,7 +59,7 @@ export function Sheet({ children, onClose, closeRef = 'button:close-sheet', clos
 }
 
 /** The planning screen as the town board (spec: the main screen). Same props and behaviour as the text `Plan`. */
-export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note, room }: TownPlanProps) {
+export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note, room, last }: TownPlanProps) {
   const mode = useMode();
   const vars = useMenuVars();
   const town = useTown();
@@ -109,12 +114,20 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
     <div className="boardscreen px" style={vars} data-ref={`screen:plan who:${me.id}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} steps={!sheet} activePlayer={me.id}
         route={plan.length ? full : undefined} badges={badges} selected={open}
-        menuItems={room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
+        menuItems={[
+          ...(last ? [{ ref: 'button:last-week', icon: 'back', label: "Last week's report", run: () => { setOpen(null); setSheet('last'); } }] : []),
+          ...(room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []),
+        ]}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>
         {!sheet && (stop
           ? <LocationWindow state={state} me={me} plan={plan} pv={pvAll} stop={stop} setPlan={setPlan} onClose={() => setOpen(null)} onSheet={(x) => setSheet(x)} />
-          : <IdleWindow state={state} me={me} pv={pv} plan={plan} offers={offers} onTab={(x) => setSheet(x)} onSubmit={onSubmit} onPreview={() => setRun((r) => r + 1)} previewing={run > 0} {...(submitLabel ? { submitLabel: submitLabel.toUpperCase().slice(0, 8) } : {})} />)}
-        {sheet && (
+          : <IdleWindow state={state} me={me} pv={pv} plan={plan} offers={offers} onTab={(x) => setSheet(x)} onSubmit={onSubmit} onPreview={() => setRun((r) => r + 1)} onLast={last ? () => setSheet('last') : undefined} previewing={run > 0} {...(submitLabel ? { submitLabel: submitLabel.toUpperCase().slice(0, 8) } : {})} />)}
+        {sheet === 'last' && last && (
+          <Sheet title="Last week" onClose={() => setSheet(null)}>
+            <Resolve state={last.state} events={last.events} nextLabel="Back to planning" onNext={() => setSheet(null)} />
+          </Sheet>
+        )}
+        {sheet && sheet !== 'last' && (
           <Sheet title={`Week ${state.week}`} tabs={tabs} tab={sheet} onTab={(v) => setSheet(v as SheetTab)} onClose={() => setSheet(null)}>
             {sheet === 'plan' && (
               <StepsPanel state={state} me={me} plan={plan} pv={pv} setPlan={setPlan} onSubmit={() => { setSheet(null); onSubmit(); }} error={error} online={online} submitLabel={submitLabel} onHandOver={onHandOver} />

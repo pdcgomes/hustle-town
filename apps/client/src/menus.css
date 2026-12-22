@@ -247,7 +247,7 @@
   /* narrow: a card per player instead of a table that runs off the side; fixed first column so the cards line up */
   .px .board, .px .board tbody { display: block; } .px .board thead { display: none; }
   .px .board tr { display: grid; grid-template-columns: 1.9em repeat(3, minmax(0, 1fr)); gap: 0 .5em; padding: .35em .2em; border-bottom: var(--u) solid #57206E; } .px .board tr.win { background: #4A0A3E; }
-  .px .board td, .px .board tr.win td { border: 0; border-image: none; padding: 0; text-align: left; white-space: normal; } .px .board td.who { grid-column: 2 / -1; min-width: 0; margin-bottom: .2em; } .px .board td.rank { grid-row: 1 / span 4; padding-right: .2em; } .px .board td.goalsmet { grid-column: 2 / -1; }
+  .px .board td, .px .board tr.win td { border: 0; border-image: none; padding: 0; text-align: left; white-space: normal; } .px .board td.who { grid-column: 2 / -1; min-width: 0; margin-bottom: .2em; } .px .board td.rank { grid-row: 1 / span 6; padding-right: .2em; } .px .board td.goalsmet { grid-column: 2 / -1; }
   .px .board td[data-label]::before { content: attr(data-label) ' '; color: var(--muted); font-weight: 400; }
 }
 
@@ -272,3 +272,14 @@
 
 /* type on the board itself */
 .zbtn { font-size: 20px; } .rotate-hint { font-size: 13.33px; }
+
+/* ---- goals met, in pips ---- */
+.px .goalpips i { width: calc(var(--u) * 5); height: calc(var(--u) * 5); margin-right: calc(var(--u) * 2); box-shadow: 0 0 0 var(--u) #FFC83D; background: #1B0B2A; } .px .goalpips i.on { background: #FFC83D; box-shadow: 0 0 0 var(--u) #FFF6C8; } .px .goalpips { padding: var(--u); }
+.px .paper .goalpips i { box-shadow: 0 0 0 var(--u) #1B0B2A; background: #FFF1D6; } .px .paper .goalpips i.on { background: #B8186E; box-shadow: 0 0 0 var(--u) #1B0B2A; }
+.px .closecall { background: #7E0E56; color: #FFE27E; padding: .3em .5em; }
+.px .onlinehint { margin-top: .5em; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+/* ---- headlines ---- */
+.px .seg button:disabled { opacity: .4; }
+.px .paper .story-player .panel-h { margin: 0; flex-wrap: nowrap; } .px .paper .story-player h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .35em; text-transform: none; min-width: 0; } .px .paper .story-player .story { gap: 0; }
+.px .paper .weekchips { display: inline-flex; flex-wrap: wrap; gap: .3em; margin: 0; font-weight: 400; } .px .paper .weekchips .pill { margin: 0; }
+.px .paper .hl { font-weight: 400; } .px .paper .hl::before { content: ''; flex: none; width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: currentColor; align-self: flex-start; margin-top: .45em; } .px .paper .townnews { margin: .3em 0 .6em; }

@@ -60,11 +60,18 @@ export const WALK_SPEED = 64; // native px per second
  * Walk each polyline from its start to its end whenever `runKey` changes. Returns the current native position of each.
  * Reduced motion (or `animate` false) jumps straight to the ends.
  */
-export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, animate: boolean): { pos: Record<string, Pt>; walking: boolean } {
+/** How long the longest walk takes; with `maxMs` a long week is walked faster so it still fits. */
+export function walkTime(journeys: Record<string, Pt[]>, maxMs = Infinity): { total: number; speed: number } {
+  const longest = Math.max(0, ...Object.values(journeys).map(polyLength));
+  const total = Math.min(maxMs, (longest / WALK_SPEED) * 1000);
+  return { total, speed: total > 0 ? (longest / total) * 1000 : WALK_SPEED };
+}
+
+/** `dist` = native px every pawn has covered (`sinceMs(d)` = how long ago it passed that mark); `tailMs` keeps the clock running a little after the last one arrives. */
+export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, animate: boolean, maxMs?: number, tailMs = 0): { pos: Record<string, Pt>; walking: boolean; sinceMs: (d: number) => number } {
   const [st, setSt] = useState<{ key: string; ms: number }>({ key: runKey, ms: 0 });
   const instant = !animate || prefersReducedMotion();
-  const longest = Math.max(0, ...Object.values(journeys).map(polyLength));
-  const total = (longest / WALK_SPEED) * 1000;
+  const { total, speed } = walkTime(journeys, maxMs);
   const raf = useRef(0);
   useEffect(() => {
     if (instant || total <= 0) return;
@@ -73,19 +80,19 @@ export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, anima
     const tick = (now: number) => {
       const ms = now - t0;
       setSt({ key: runKey, ms });
-      if (ms < total) raf.current = requestAnimationFrame(tick);
+      if (ms < total + tailMs) raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runKey, instant, total]);
+  }, [runKey, instant, total, tailMs]);
   const ms = instant ? Infinity : st.key === runKey ? st.ms : 0;
   const pos: Record<string, Pt> = {};
   for (const [id, poly] of Object.entries(journeys)) {
-    const p = pointAlong(poly, (ms / 1000) * WALK_SPEED);
+    const p = pointAlong(poly, (ms / 1000) * speed);
     pos[id] = [Math.round(p[0]), Math.round(p[1])];
   }
-  return { pos, walking: !instant && ms < total };
+  return { pos, walking: !instant && ms < total, sinceMs: (d) => (instant ? Infinity : ms - (d / speed) * 1000) };
 }
 
 /** CSS variables every menu is sized from: `--u` one font pixel, `--a` one pixel of a sheet's frame and pictures, `--tap` the least height of a button. */

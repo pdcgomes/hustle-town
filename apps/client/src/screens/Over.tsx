@@ -16,10 +16,10 @@ export function Over({ state, events, onStory, onNew, cheer = true }: { state: G
   void events;
   useEffect(() => { once('over', `${state.seed}:${state.week}`, () => sfx(cheer ? 'won' : 'lost')); }, [state.seed, state.week, cheer]);
   const winners = (state.winners ?? []).map((id) => state.players.find((p) => p.id === id)!.name);
-  // podium order: winners first, then by net worth
+  // podium order: winners first, then goals met, then net worth
   const worth = scores(state);
   const won = (i: number) => (state.winners?.includes(state.players[i]!.id) ? 1 : 0);
-  const order = state.players.map((_, i) => i).sort((a, b) => won(b) - won(a) || worth.find((x) => x.p === state.players[b]!.id)!.netWorth - worth.find((x) => x.p === state.players[a]!.id)!.netWorth);
+  const order = state.players.map((_, i) => i).sort((a, b) => won(b) - won(a) || state.players[b]!.met.length - state.players[a]!.met.length || worth.find((x) => x.p === state.players[b]!.id)!.netWorth - worth.find((x) => x.p === state.players[a]!.id)!.netWorth);
   const line = bark('game-won', state, 'over', mode);
   return (
     <main data-ref="screen:game-over" className="screen over">

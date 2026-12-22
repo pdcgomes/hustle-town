@@ -86,7 +86,7 @@ export function App({ initial }: { initial: Bundle }) {
     body = <Framed title="Online"><Online initialCode={online.code} onExit={() => setOnline(null)} /></Framed>;
   } else if (!sess || !state || !route) {
     const home = () => setPage('title');
-    body = page === 'setup' ? <Framed title="New game" onBack={home}><Setup onStart={tryStart} /></Framed>
+    body = page === 'setup' ? <Framed title="New game" onBack={home}><Setup onStart={tryStart} onOnline={() => setOnline({ code: null })} /></Framed>
       : page === 'options' ? <Framed title="Options" size="s" onBack={home}><Options /></Framed>
       : <Title resume={resumeInfo} onNew={() => setPage('setup')} onOnline={() => setOnline({ code: null })} onOptions={() => setPage('options')}
           onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
@@ -100,7 +100,7 @@ export function App({ initial }: { initial: Bundle }) {
     const me = playerOf(state, route.who);
     const plan = draft.key === key ? draft.plan : [];
     body = isUnlocked
-      ? <Plan state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
+      ? <Plan last={sess.lastWeek && { state: sess.lastWeek, events: sess.events }} state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
           onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
       : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'weekEnd') {
