@@ -8,6 +8,8 @@ import { hitStop } from './hit';
 import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
+import { SoundControls } from './SoundControls';
+import { useWalkSound } from '../audio/hooks';
 import { usePortraitPhone, useStageScale, useViewport, useWalkers } from './hooks';
 import { EDGE_SLACK, FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, screenToNative, startView, zoomAt, type View } from './panzoom';
 /** On phones held upright the HUD is drawn on its own strip, so the board art's own HUD band never shows. */
@@ -39,6 +41,8 @@ export interface SceneProps {
   onBackground?: () => void;
   children?: ReactNode;
   onWalkEnd?: () => void;
+  /** Footsteps while the pawns walk (off while something covers the board). */
+  steps?: boolean;
   /** Extra entries for the MENU popover (e.g. the room's chat and host tools online). */
   menuItems?: MenuItem[];
   /** Phone held upright: the part of the stage (native rect) the children live in, shown at full screen width under the board. Null: nothing docked. */
@@ -116,7 +120,8 @@ function LandscapeScene(p: SceneProps) {
   const s = useStageScale(view.fill);
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const { pos } = useWalkers(p.journeys, p.runKey, p.animate);
+  const { pos, walking } = useWalkers(p.journeys, p.runKey, p.animate);
+  useWalkSound(!!p.steps && p.animate, walking);
   const [menu, setMenu] = useState(false);
 
   const nativeAt = useCallback((cx: number, cy: number) => toNative(cx, cy, ref.current!.getBoundingClientRect()), []);
@@ -179,7 +184,8 @@ function PortraitScene(p: SceneProps) {
   const mild = useMode() === 'mild';
   const [menu, setMenu] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
-  const { pos } = useWalkers(p.journeys, p.runKey, p.animate);
+  const { pos, walking } = useWalkers(p.journeys, p.runKey, p.animate);
+  useWalkSound(!!p.steps && p.animate, walking);
   const box = useRef<HTMLDivElement>(null);
   const [vs, setVs] = useState<{ v: View; w: number; h: number } | null>(null);
   const cur = useRef(vs);
@@ -386,6 +392,7 @@ export function MenuPop({ onClose, items }: { onClose: () => void; items: MenuIt
           {(['spicy', 'mild'] as const).map((m) => <button key={m} type="button" data-ref={`option:${m}`} aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => api.setMode!(m)}>{m === 'spicy' ? 'Spicy' : 'Mild'}</button>)}
         </div>
       )}
+      <SoundControls />
       <button type="button" className="btn ghost" data-ref="button:text-mode" aria-pressed={view.text} onClick={() => { setView({ text: !view.text }); onClose(); }}>Text mode (plain screens)</button>
       <button type="button" className="btn ghost" data-ref="button:fill-screen" aria-pressed={view.fill} onClick={() => setView({ fill: !view.fill })}>Fill screen: {view.fill ? 'on' : 'off'}</button>
       {items.map((a) => <button key={a.ref} type="button" className="btn ghost" data-ref={a.ref} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}

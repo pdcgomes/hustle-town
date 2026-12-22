@@ -17,6 +17,7 @@ import { rectStyle } from './Scene';
 import { ScaleCtx, useScale } from './Pix';
 import { PLAYER_COLOURS } from './Token';
 import { COL, PixelText } from './Pix';
+import { useOpenSound } from '../audio/hooks';
 
 export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
 
@@ -61,6 +62,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   const [run, setRun] = useState(0);
   const offers = mine(state, me.id).incoming.length;
   const names = (id: string) => playerName(state, id);
+  useOpenSound(open);
   const planKey = JSON.stringify(plan);
   useEffect(() => { setRun(0); }, [planKey, me.id]);
   useEffect(() => {
@@ -103,7 +105,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
 
   return (
     <div className="boardscreen" data-ref={`screen:plan who:${me.id}`}>
-      <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} activePlayer={me.id}
+      <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} steps={!sheet} activePlayer={me.id}
         route={plan.length ? full : undefined} badges={badges} selected={open} dock={sheet ? null : stop ? BOARD.window : IDLE_DOCK}
         menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>

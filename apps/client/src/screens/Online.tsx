@@ -8,6 +8,7 @@ import type { Command, PlanStep } from '@hustle/engine';
 import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
+import { useChatPing } from '../audio/hooks';
 import { PlanScreen as Plan, ResolveScreen } from './PlanScreen';
 import { useView } from '../view';
 import { Board } from './Board';
@@ -274,8 +275,10 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const [story, setStory] = useState<{ week: number; shown: boolean }>({ week: 0, shown: false });
   useEffect(() => { setEditing(false); }, [s?.week]);
   const textView = useView().text;
+  useChatPing(c.chat, v.members.find((m) => m.pid === c.pid)?.name);
   if (!s) return <Panel dataRef="panel:starting" title="Starting"><p className="muted">{t(mode, 'Shuffling the town…', 'Setting up the game…')}</p></Panel>;
   const names = (ids: string[]) => ids.map((id) => s.players.find((p) => p.id === id)?.name ?? id).join(', ');
+  const hears = (id: string) => !me || id === me.id;
   const left = c.secondsLeft;
   const clock = v.paused ? 'Paused' : left === null ? 'No timer' : `${left}s left`;
   const sendDeal = (cmd: Command) => { if (cmd.t === 'propose-deal' || cmd.t === 'answer-deal') c.sendDeal(cmd as DealCmd); };
@@ -351,12 +354,12 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
           <Btn dataRef="button:re-read" onClick={() => setStory({ week: s.week, shown: false })}>Re-read the week</Btn>
         </main>
       )
-      : <ResolveScreen state={s} events={c.replica.events} room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} hears={hears} room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
     boardUp = !textView && !(story.week === s.week && story.shown);
   } else {
     main = story.week === -1 || story.shown
-      ? <Over state={s} events={c.replica.events} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
-      : <ResolveScreen state={s} events={c.replica.events} over room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+      ? <Over state={s} events={c.replica.events} cheer={!me || (s.winners ?? []).includes(me.id)} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
+      : <ResolveScreen state={s} events={c.replica.events} hears={hears} over room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
     boardUp = !textView && !(story.week === -1 || story.shown);
   }
   if (boardUp) return <div data-ref="screen:online-game">{main}</div>;

@@ -67,6 +67,7 @@ export function App({ initial }: { initial: Bundle }) {
     ? { week: saved.state.week, phase: saved.state.phase, names: saved.state.players.map((p) => p.name), over: saved.state.phase === 'game-over' }
     : null;
 
+  const hears = (id: string) => !!sess && !isBotSeat(sess.state, id, sess.botLevels);
   const act = (fn: () => Session) => {
     try { commit(fn()); setError(null); } catch (e) { setError(e instanceof Rejected ? e.message : String(e)); }
   };
@@ -93,15 +94,15 @@ export function App({ initial }: { initial: Bundle }) {
   } else if (route.kind === 'weekEnd') {
     const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'
-      ? <Resolve state={state} events={sess.events} onNext={() => setStage('board')} />
+      ? <Resolve state={state} events={sess.events} hears={hears} onNext={() => setStage('board')} />
       : <Framed title={`Scoreboard, week ${state.week}`}><main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
           <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })}
             extra={<Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read</Btn>} />
         </main></Framed>;
   } else {
     body = stage === 'story'
-      ? <Resolve state={state} events={sess.events} over onNext={() => setStage('board')} />
-      : <Framed title="Game over"><Over state={state} events={sess.events} onStory={() => setStage('story')} onNew={() => setSess(null)} /></Framed>;
+      ? <Resolve state={state} events={sess.events} hears={hears} over onNext={() => setStage('board')} />
+      : <Framed title="Game over"><Over state={state} events={sess.events} cheer={(state.winners ?? []).some(hears)} onStory={() => setStage('story')} onNew={() => setSess(null)} /></Framed>;
   }
 
   const menuApi = useMemo(() => ({

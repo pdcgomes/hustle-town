@@ -1,13 +1,17 @@
+import { useEffect } from 'react';
 import { Btn, Panel, useMode } from '../ui';
+import { once } from '../audio/cues';
+import { sfx } from '../audio/player';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { Board } from './Board';
 import { GoalList } from '../Info';
 import { bark } from '../story';
 import { cfg, t } from '../text';
 
-export function Over({ state, events, onStory, onNew }: { state: GameState; events: GameEvent[]; onStory: () => void; onNew: () => void }) {
+export function Over({ state, events, onStory, onNew, cheer = true }: { state: GameState; events: GameEvent[]; onStory: () => void; onNew: () => void; /** Someone at this device won. */ cheer?: boolean }) {
   const mode = useMode();
   void events;
+  useEffect(() => { once('over', `${state.seed}:${state.week}`, () => sfx(cheer ? 'won' : 'lost')); }, [state.seed, state.week, cheer]);
   const winners = (state.winners ?? []).map((id) => state.players.find((p) => p.id === id)!.name);
   const line = bark('game-won', state, 'over', mode);
   return (

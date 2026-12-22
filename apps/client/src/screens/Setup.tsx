@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { DEFAULT_NAMES, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
 import { cfg, t, type Mode } from '../text';
+import { MusicChoice } from '../board/SoundControls';
 
 export interface ResumeInfo { week: number; phase: string; names: string[]; over: boolean }
 
@@ -58,6 +59,7 @@ export function Setup({ onStart, onResume, resume, onMode, onOnline }: {
             <Seg dataRef="toggle:text-mode" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={onMode} />
           </div>
           <p className="muted small">{mode === 'spicy' ? 'Cheeky. Never explicit.' : 'Same town, family-friendly jokes.'}</p>
+          <MusicChoice />
 
           <Btn dataRef="button:start" kind={resume ? undefined : 'primary'} wide onClick={() => onStart({ seed, seats })}>
             {humans === 0 ? 'Watch the bots' : 'Start game'}

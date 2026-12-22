@@ -40,7 +40,7 @@ export function TownResolve({ state, events, onNext, over, room }: { state: Game
   const hud: HudItem[] = [{ text: `WEEK ${state.week} OF ${cfg.maxWeeks}`, color: '#ffe27a' }, { text: over ? 'GAME OVER' : 'WHAT HAPPENED' }];
   return (
     <div className="boardscreen" data-ref={`screen:resolve week:${state.week}`}>
-      <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate onStop={() => {}} dock={panel === null ? { x: 120, y: 92, w: 144, h: 36 } : null}
+      <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate steps={panel === null} onStop={() => {}} dock={panel === null ? { x: 120, y: 92, w: 144, h: 36 } : null}
         menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => setPanel('room') }] : []}>
         {panel === 'room' && <Sheet title="Table" onClose={() => setPanel(null)}>{room}</Sheet>}
         {panel === 'room' ? null : sheet ? (

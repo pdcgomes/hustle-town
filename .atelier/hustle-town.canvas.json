@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-21T22:25:00+00:00",
+  "updated": "2026-12-22T00:40:00+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -86,10 +86,10 @@
     }
   ],
   "now": {
-    "doing": "Phone play and the new town board",
-    "detail": "Board v2 (River Split) is live. Jobs go through the Gig-O-Matic job board (no promotions: climb by applying). Phones work held either way: sideways fits the whole town, upright pans and zooms with momentum and stays within the board.",
+    "doing": "Sound is in the game",
+    "detail": "Music (FM Classic or Lounge Hustle, chosen by the player, or off) and 21 FM sound effects now play in the game, with volume and on/off in MENU. Checked in desktop and emulated iPhone browsers; not yet heard on a real iPhone.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Your look at the locations and characters; then music and sound effects, and feedback mode."
+    "next": "Your look at the locations and characters; then feedback mode."
   },
   "needsYou": [
     {
@@ -525,7 +525,8 @@
             },
             {
               "title": "Music and sound effects",
-              "state": "todo"
+              "state": "done",
+              "note": "FM Classic and Lounge Hustle, player picks; FM effects; from the sound mood board"
             },
             {
               "title": "Feedback mode: tap anywhere to comment, with state and replay",
@@ -655,7 +656,7 @@
       "role": "Audio",
       "owns": "Music, sound effects, cue list",
       "reviewer": "Director",
-      "now": "Not started"
+      "now": "Music and effects are in the game"
     },
     {
       "role": "Reviewer",
@@ -754,6 +755,12 @@
       "at": "2026-12-21T22:00:00+00:00",
       "decision": "Upright phones: pan and zoom, never past the board's edge",
       "why": "Margins outside the board were distracting",
+      "by": "Director"
+    },
+    {
+      "at": "2026-12-22T00:40:00+00:00",
+      "decision": "Players choose the music: FM Classic, Lounge Hustle or off; FM effects throughout",
+      "why": "Both tunes suit the game, and the FM effects sounded best",
       "by": "Director"
     }
   ],
@@ -997,6 +1004,11 @@
       "at": "2026-12-21T22:20:00+00:00",
       "text": "Director tried the new board (marked done)",
       "who": "Director"
+    },
+    {
+      "at": "2026-12-22T00:40:00+00:00",
+      "text": "Sound: music choice, 21 FM effects, volume and on/off are in the game",
+      "who": "Co-Producer"
     }
   ]
 }
