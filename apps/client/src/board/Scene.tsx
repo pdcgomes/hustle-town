@@ -375,7 +375,7 @@ export function Hud({ hud, onMenu, w }: { hud: HudItem[]; onMenu: () => void; w?
       {first && <div style={{ position: 'absolute', left: 3 * s, top: 2 * s }}><PixelText text={first.text} color={first.color ?? COL.neon4} dataRef="hud:player" /></div>}
       {placed.map(({ h, at }, i) => <div key={i} style={{ position: 'absolute', left: at * s, top: 2 * s }}><PixelText text={h.text} color={h.color ?? COL.stone3} dataRef={`hud:${h.text.split(/[ :$]/)[0]?.toLowerCase() || i}`} /></div>)}
       <button type="button" data-hit="ui" data-ref="button:menu" className="pbtn menubtn" aria-label="Menu" onClick={(e) => { e.stopPropagation(); onMenu(); }}
-        style={{ position: 'absolute', left: (r.w - mw - 2) * s, top: 1 * s, width: mw * s, height: (r.h - 3) * s }}>
+        style={{ position: 'absolute', left: (r.w - mw - 2) * s, top: 1 * s, width: mw * s, height: 9 * s, padding: 0, paddingTop: 2 * s, alignItems: 'flex-start' }}>{/* 1 px border, 1 px air, 5 px caps, 1 px air, 1 px border */}
         <PixelText text="MENU" font="F5" color={COL.gold6} />
       </button>
     </div>
