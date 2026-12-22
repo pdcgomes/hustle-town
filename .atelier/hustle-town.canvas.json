@@ -86,7 +86,7 @@
     }
   ],
   "now": {
-    "doing": "Painted map, first corner is in the game (Bank, Crypto, bridge) with moving water, plants and lights: waiting for the Director's look, then the other 12 buildings",
+    "doing": "Phone map is in the game (whole town on screen, rooms open over the park): waiting for the Director's look, then painting the other 12 buildings for both maps",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."
@@ -514,7 +514,7 @@
               "note": "chosen from three layouts; live in the game"
             },
             {
-              "title": "Phones: fits landscape, pan and pinch-zoom with momentum in portrait, compact screens",
+              "title": "Phones: fits landscape; upright has its own tall map with the whole town on screen, rooms over the park, pinch for a closer look",
               "state": "done",
               "note": "checked on emulated iPhone 14 and SE; Director testing on a real iPhone"
             },
@@ -763,6 +763,12 @@
       "by": "Director"
     },
     {
+      "at": "2026-12-22T14:00:00+00:00",
+      "decision": "Upright phones get their own tall map; rooms open over the park",
+      "why": "The middle of the map sat empty on phones; the whole town now fits without panning",
+      "by": "Director"
+    },
+    {
       "at": "2026-12-22T00:40:00+00:00",
       "decision": "Players choose the music: FM Classic, Lounge Hustle or off; FM effects throughout",
       "why": "Both tunes suit the game, and the FM effects sounded best",
@@ -1008,7 +1014,7 @@
     },
     {
       "at": "2026-12-21T22:10:00+00:00",
-      "text": "Phones: board fits small screens, compact menus and goal grid, upright mode with pan, pinch-zoom and momentum, never scrolls past the board",
+      "text": "Phones: board fits small screens, compact menus and goal grid, upright mode with its own tall map: whole town on screen, rooms open in the middle",
       "who": "Co-Producer"
     },
     {

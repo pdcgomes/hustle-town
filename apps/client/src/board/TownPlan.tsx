@@ -9,7 +9,7 @@ import { MeTab, TownTab } from '../Info';
 import { mine } from '../deals';
 import { mischief } from '../planning';
 import { money, playerName, t } from '../text';
-import { BOARD, type Rect, type Stop } from './data';
+import type { Rect, Stop, TownMap } from './data';
 import { IdleWindow, LocationWindow } from './Window';
 import { PortraitCtx, Scene, type HudItem } from './Scene';
 import { journeyPolyline, type Pt } from './path';
@@ -19,7 +19,7 @@ import { shortName } from './pixfont';
 import { PLAYER_COLOURS } from './Token';
 import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
-import { useMenuVars } from './hooks';
+import { useMenuVars, useTown } from './hooks';
 
 export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
 
@@ -32,11 +32,8 @@ export interface TownPlanProps {
   room?: React.ReactNode;
 }
 
-/** Phone held upright: the idle panel and the plan buttons under it, docked under the board. */
-export const IDLE_DOCK: Rect = { x: BOARD.idle.x - 2, y: BOARD.idle.y - 2, w: BOARD.idle.w + 4, h: BOARD.idle.h + 15 };
-
-const stopById = (id: string): Stop | undefined => BOARD.stops.find((s) => s.id === id);
-export const stopPoly = (ids: string[]): Pt[] => journeyPolyline(BOARD.path.points, ids.map((i) => stopById(i)).filter((x): x is Stop => !!x));
+const stopOn = (town: TownMap, id: string): Stop | undefined => town.stops.find((s) => s.id === id);
+export const stopPoly = (town: TownMap, ids: string[]): Pt[] => journeyPolyline(town.path.points, ids.map((i) => stopOn(town, i)).filter((x): x is Stop => !!x));
 
 /** A big, high-resolution sheet over the board for the long stuff: plan list, deals, goals, town info, mischief, the week report. */
 export function Sheet({ children, onClose, closeRef = 'button:close-sheet', closeLabel = 'Close', tabs, tab, onTab, title, rect }: { children: React.ReactNode; onClose?: () => void; closeRef?: string; closeLabel?: string; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string; rect?: Rect }) {
@@ -60,6 +57,7 @@ export function Sheet({ children, onClose, closeRef = 'button:close-sheet', clos
 export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note, room }: TownPlanProps) {
   const mode = useMode();
   const vars = useMenuVars();
+  const town = useTown();
   const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetTab | null>(null);
@@ -76,13 +74,13 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   }, [sheet]);
 
   const visits = useMemo(() => [me.location, ...pv.steps.map((x) => x.at)], [pv, me.location]);
-  const full = useMemo(() => stopPoly(visits), [visits]);
+  const full = useMemo(() => stopPoly(town, visits), [town, visits]);
   const journeys = useMemo(() => {
     const j: Record<string, Pt[]> = {};
-    for (const p of state.players) { const st = stopById(p.location); j[p.id] = [[st?.x ?? 0, st?.y ?? 0]]; }
+    for (const p of state.players) { const st = stopOn(town, p.location); j[p.id] = [[st?.x ?? 0, st?.y ?? 0]]; }
     if (run > 0 && full.length > 1) j[me.id] = full;
     return j;
-  }, [state.players, run, full, me.id]);
+  }, [state.players, run, full, me.id, town]);
   const badges = useMemo(() => {
     const out: { stop: string; n: number }[] = [];
     let n = 0;
@@ -98,7 +96,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
     { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.coral3 : COL.cyan4 },
     { text: `VIBES ${me.stats.vibes}`, color: me.stats.vibes < 0 ? COL.coral3 : COL.stone3 },
   ];
-  const stop = open ? stopById(open) : undefined;
+  const stop = open ? stopOn(town, open) : undefined;
   const pvAll = pv;
   const tabs = [
     { v: 'plan', label: `Plan (${plan.length})` }, { v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' },
@@ -110,7 +108,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   return (
     <div className="boardscreen px" style={vars} data-ref={`screen:plan who:${me.id}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} steps={!sheet} activePlayer={me.id}
-        route={plan.length ? full : undefined} badges={badges} selected={open} dock={sheet ? null : stop ? BOARD.window : IDLE_DOCK}
+        route={plan.length ? full : undefined} badges={badges} selected={open}
         menuItems={room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>
         {!sheet && (stop

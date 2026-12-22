@@ -1081,7 +1081,7 @@ def p_hovel(cv, b, mild=False):
     bq.qsign(L, b, "HOVELS", "stone3", "ink1", cx=x0 + 15)
     commit(cv, L)
     # TO LET board on a post in the side yard; somebody has painted an I in the gap
-    bx, by = x1 - 10, max(WIN[1] + WIN[3], rt - 6)
+    bx, by = SPEC[b["ring"]].get("sign_x", x1 - 10), max(WIN[1] + WIN[3], rt - 6)
     cv.vline(bx + 13, by + 7, rt - by - 6, "gold1"); cv.vline(bx + 14, by + 7, rt - by - 6, "gold2")
     ak.panel(cv, bx, by, 29, 7, ("stone2", "stone3", "stone4"))
     e = cv.text("TO", bx + 2, by + 1, "coral1", None)

@@ -10,6 +10,7 @@ The list below is the inventory of painted words: a new sign goes in here too. E
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -24,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CONTRAST = 0.2
 P, S, V = ("F5P", 1), ("F5", 1), ("F7", 1)
 
+TALL = json.loads((ROOT / "art/board/tall/board.json").read_text())          # the phone map: no loose M or RENT sign
 BOARD = ["MUM'S", "CEO", "BUNKER", "25 HRS", "MEGAMART", "-50%", "M", "PAWN", "CRYPTO", "-99%", "BANK", "0.01%",
          ("WK", S), "POLYTECH", "GIG", "O", "MAT", "RENT", "BLOCKS", "FREE", "HOVELS", "TO", "I", "LET", "BUS", "NEVER",
          ("HUSTLE", S), ("TOWN", S), "KOMBUCHA", "SWOLE", "VELVET", "HANGOVER", "LIVE", "CONTENT"]
@@ -99,6 +101,8 @@ def jobs():
     for mode in ("", "-mild"):
         for wk in (1, 24):
             yield f"board{mode} week {wk}", over(load(f"art/board/board{mode}.png"), (load(f"art/board/clock/week-{wk:02d}.png"), (325, 19))), BOARD + [(str(wk), V)]
+            c = TALL["clock"]
+            yield f"tall board{mode} week {wk}", over(load(f"art/board/tall/board{mode}.png"), (load(f"art/board/clock/week-{wk:02d}.png"), (c["x"], c["y"]))), [w for w in BOARD if w not in ("M", "RENT")] + [(str(wk), V)]
     for lid, (room, who) in ROOMS.items():
         d = ROOT / "art/locations" / lid
         for v in sorted(d.glob("vignette*.png")):

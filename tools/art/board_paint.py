@@ -358,13 +358,14 @@ def patch(base, f):
     return c
 
 
-def export():
-    ANIM.mkdir(parents=True, exist_ok=True)
-    for old in ANIM.glob("*.png"):
+def export(out=ANIM, draw=frame, events=EVENTS):
+    """Render every frame and cut the moving parts out of it (board_tall.py uses this too, with its own plate and events)."""
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.png"):
         old.unlink()
-    jobs = [{"t": t} for t in range(N)] + [{e: k} for e, (n, _, _) in EVENTS.items() for k in range(1, n + 1)]
+    jobs = [{"t": t} for t in range(N)] + [{e: k} for e, (n, _, _) in events.items() for k in range(1, n + 1)]
     with ProcessPoolExecutor(4) as ex:
-        F = list(ex.map(frame, jobs))
+        F = list(ex.map(draw, jobs))
     base = F[0]
     layers = []
 
@@ -375,13 +376,13 @@ def export():
         st = Canvas(w, h * len(frames), None)
         for k, f in enumerate(frames):
             st.b[k * h:(k + 1) * h] = np.where(f != base, f, -1)[y:y + h, x:x + w]
-        st.save(ANIM / f"{name}.png")
+        st.save(out / f"{name}.png")
         layers.append({"name": name, "x": x, "y": y, "w": w, "h": h, "frames": len(frames), "order": order, "ms": ms})
     strip("ambient", F[:N], list(range(N)), MS)
     i = N
-    for e, (n, order, ms) in EVENTS.items():
+    for e, (n, order, ms) in events.items():
         strip(e, [base] + F[i:i + n], order, ms); i += n
-    (ANIM / "anim.json").write_text(json.dumps({"layers": layers}, separators=(",", ":")) + "\n")
+    (out / "anim.json").write_text(json.dumps({"layers": layers}, separators=(",", ":")) + "\n")
     print("movement:", [(l["name"], l["w"], l["h"], l["frames"]) for l in layers])
 
 
@@ -390,6 +391,8 @@ def main():
         c = Canvas(W, H, None); c.b[:] = frame({}); c.save(sys.argv[2]); return
     v.main()
     export()
+    import subprocess                             # the phone-shaped map, in its own process: it redraws the kit at another size
+    subprocess.run([sys.executable, "-c", "import board_tall; board_tall.main()"], cwd=Path(__file__).parent, check=True)
 
 
 if __name__ == "__main__":

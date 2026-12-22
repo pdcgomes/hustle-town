@@ -1,10 +1,9 @@
 import { Ambient } from './Ambient';
-import { RotateHint } from './RotateHint';
 import { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameState } from '@hustle/engine';
 import { Btn, useMode, MenuCtx } from '../ui';
 import { useView } from '../view';
-import { BOARD, boardImage, clockImage, type Rect, type Stop } from './data';
+import { BOARD, TALL, boardImage, clockImage, type Rect, type Stop } from './data';
 import { hitStop } from './hit';
 import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
@@ -12,10 +11,8 @@ import { Token } from './Token';
 import { OptionsList } from '../screens/Options';
 import { Ico } from './art';
 import { useWalkSound } from '../audio/hooks';
-import { usePortraitPhone, useStageScale, useViewport, useWalkers } from './hooks';
-import { EDGE_SLACK, FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, screenToNative, startView, zoomAt, type View } from './panzoom';
-/** On phones held upright the HUD is drawn on its own strip, so the board art's own HUD band never shows. */
-const TOP = BOARD.hud.y + BOARD.hud.h;
+import { usePortraitPhone, useStageScale, useTown, useViewport, useWalkers } from './hooks';
+import { FLING_HOLD_MS, FLING_MAX, FLING_MIN, clampView, fitView, flingStep, isTap, minZoom, screenToNative, split, zoomAt, type View } from './panzoom';
 import { NATIVE_H, NATIVE_W, toNative } from './scale';
 import { useContext } from 'react';
 import type { Pt } from './path';
@@ -47,11 +44,9 @@ export interface SceneProps {
   steps?: boolean;
   /** Extra entries for the MENU popover (e.g. the room's chat and host tools online). */
   menuItems?: MenuItem[];
-  /** Phone held upright: the part of the stage (native rect) the children live in, shown at full screen width under the board. Null: nothing docked. */
-  dock?: Rect | null;
 }
 
-/** The scaled stage: backdrop, board art, tokens, HUD, and whatever overlays the screen puts on top. A phone held upright gets a pannable, zoomable board instead. */
+/** The scaled stage: backdrop, board art, tokens, HUD, and whatever overlays the screen puts on top. A phone held upright gets the tall town instead, with the panels under it. */
 export function Scene(p: SceneProps) {
   const portrait = usePortraitPhone();
   const view = useView();
@@ -77,7 +72,8 @@ function useSlots(p: SceneProps): Record<string, [number, number]> {
 function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; pos: Record<string, Pt> }) {
   const s = useScale();
   const mild = useMode() === 'mild';
-  const stops = BOARD.stops;
+  const town = useTown();
+  const stops = town.stops;
   const slot = useSlots(p);
   const outline = (id: string | null | undefined, cls: string) => {
     const st = stops.find((x) => x.id === id);
@@ -85,11 +81,11 @@ function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; po
   };
   return (
     <>
-      <img className="art" data-ref="board:art" alt="" draggable={false} src={boardImage(BOARD, mild)} />
-      <Ambient />
-      {BOARD.clock && clockImage(p.state.week) && <img className="art clockart" data-ref="board:clock" alt={`Week ${p.state.week}`} draggable={false} src={clockImage(p.state.week)} style={rectStyle(BOARD.clock, s)} />}
+      <img className="art" data-ref="board:art" alt="" draggable={false} src={boardImage(town, mild)} />
+      <Ambient town={town} />
+      {town.clock && clockImage(p.state.week) && <img className="art clockart" data-ref="board:clock" alt={`Week ${p.state.week}`} draggable={false} src={clockImage(p.state.week)} style={rectStyle(town.clock, s)} />}
       {p.route && p.route.length > 1 && (
-        <svg className="route" data-ref="board:route" viewBox={`0 0 ${NATIVE_W} ${NATIVE_H}`} shapeRendering="crispEdges">
+        <svg className="route" data-ref="board:route" viewBox={`0 0 ${town.size[0]} ${town.size[1]}`} shapeRendering="crispEdges">
           <polyline points={p.route.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#14081c" strokeWidth="3" strokeLinejoin="round" opacity=".5" />
           <polyline points={p.route.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#ffe27a" strokeWidth="1" strokeDasharray="2 2" strokeLinejoin="round" />
         </svg>
@@ -113,7 +109,7 @@ function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; po
 function BuildingList({ onStop }: { onStop: (s: Stop) => void }) {
   return (
     <ul className="sr-only" data-ref="list:buildings">
-      {BOARD.stops.map((st) => <li key={st.id}><button type="button" data-ref={`button:building ${st.id}`} data-hit="ui" onClick={(e) => { e.stopPropagation(); onStop(st); }}>{st.id}</button></li>)}
+      {useTown().stops.map((st) => <li key={st.id}><button type="button" data-ref={`button:building ${st.id}`} data-hit="ui" onClick={(e) => { e.stopPropagation(); onStop(st); }}>{st.id}</button></li>)}
     </ul>
   );
 }
@@ -177,49 +173,38 @@ export function PortraitHud({ hud, width, onMenu }: { hud: HudItem[]; width: num
 
 /** Whether the board is laid out for a phone held upright (sheets then fill the screen instead of sitting on the stage). */
 export const PortraitCtx = createContext(false);
+/** Phone held upright: where a location's room is drawn (over the park) and its scale. */
+export const RoomCtx = createContext<{ el: HTMLElement | null; s: number }>({ el: null, s: 1 });
+/** The idle panel's own rect with a hair of margin: at full screen width it sets the scale of the panel under the tall town. */
+export const IDLE_FRAME: Rect = { x: BOARD.idle.x - 2, y: BOARD.idle.y - 2, w: BOARD.idle.w + 4, h: BOARD.idle.h + 3 };
 
 /**
- * Phone held upright: the HUD strip on top, a board you can drag and pinch in the middle, and the centre panel
- * (idle panel or location window, the `dock` rect of the stage) at full screen width underneath.
+ * Phone held upright: the HUD strip, the whole town (pinch for a closer look), and a panel underneath.
+ * A location's room opens over the park in the middle; its menu, or the idle panel, fills the panel.
  */
 function PortraitScene(p: SceneProps) {
   const vp = useViewport();
-  const mild = useMode() === 'mild';
   const [menu, setMenu] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const { pos, walking } = useWalkers(p.journeys, p.runKey, p.animate);
   useWalkSound(!!p.steps && p.animate, walking);
+  const F = TALL.safe;
+  const hudH = BOARD.hud.h * hudScale(p.hud, vp.w);
+  const { map: vh, dock: dockH } = split(vp.w, vp.h - hudH, F, IDLE_FRAME);
+  const w = vp.w;
+  const fit = minZoom(w, vh, F);
   const box = useRef<HTMLDivElement>(null);
-  const [vs, setVs] = useState<{ v: View; w: number; h: number } | null>(null);
-  const cur = useRef(vs);
-  cur.current = vs;
-  const set = (v: View) => setVs((o) => (o ? { ...o, v } : o));
+  /** null: the whole town. Anything else is a closer look the player pinched into. */
+  const [look, setLook] = useState<View | null>(null);
+  const inRoom = !!p.selected;
+  useEffect(() => { if (inRoom) setLook(null); }, [inRoom]);
+  const v = look && !inRoom ? clampView(look, w, vh, F) : fitView(w, vh, F);
+  const cur = useRef({ v, w, vh, inRoom });
+  cur.current = { v, w, vh, inRoom };
+  const set = (n: View) => { cur.current.v = n; setLook(n.z > minZoom(cur.current.w, cur.current.vh, F) * 1.01 ? n : null); };
 
-  const me = p.state.players.find((x) => x.id === p.activePlayer) ?? p.state.players[0];
-  const home = BOARD.stops.find((x) => x.id === me?.location);
-  // measure the board viewport; keep the same board point in the middle when it changes size (a panel opening below)
-  useLayoutEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const fit = () => {
-      const w = el.clientWidth, h = el.clientHeight;
-      if (!w || !h) return;
-      setVs((o) => {
-        if (o && o.w === w && o.h === h) return o;
-        if (!o) return { v: startView(home?.x ?? NATIVE_W / 2, home?.y ?? NATIVE_H / 2, w, h, TOP), w, h };
-        const c = screenToNative(o.w / 2, o.h / 2, o.v);
-        return { v: centreOn(c.x, c.y, o.v.z, w, h, TOP), w, h };
-      });
-    };
-    fit();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
-    ro?.observe(el);
-    window.addEventListener('resize', fit);
-    return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // gestures: one finger drags, two pinch, a press that barely moves is a tap on a building
+  // gestures: a press that barely moves is a tap on a building; two fingers pinch; one drags once zoomed in
   const ptrs = useRef(new Map<number, { x: number; y: number; sx: number; sy: number }>());
   const gest = useRef({ moved: false, multi: false });
   // momentum: smoothed drag velocity (px/ms) and the running glide
@@ -232,8 +217,7 @@ function PortraitScene(p: SceneProps) {
     let vx = vx0, vy = vy0, last = performance.now();
     const tick = (now: number) => {
       const st = cur.current;
-      if (!st) { glide.current = 0; return; }
-      const r = flingStep(st.v, vx, vy, Math.min(48, now - last), st.w, st.h, TOP);
+      const r = st.inRoom ? null : flingStep(st.v, vx, vy, Math.min(48, now - last), st.w, st.vh, F);
       last = now;
       if (!r) { glide.current = 0; return; }
       set(r.v);
@@ -245,7 +229,7 @@ function PortraitScene(p: SceneProps) {
   const local = (e: { clientX: number; clientY: number }) => { const r = box.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const two = () => { const [a, b] = [...ptrs.current.values()]; return { mx: (a!.x + b!.x) / 2, my: (a!.y + b!.y) / 2, d: Math.hypot(a!.x - b!.x, a!.y - b!.y) }; };
   const down = (e: React.PointerEvent) => {
-    if (!cur.current) return;
+    if ((e.target as HTMLElement).closest('[data-hit="ui"]')) return;
     stopGlide();
     vel.current = { vx: 0, vy: 0, t: performance.now() };
     const q = local(e);
@@ -256,20 +240,19 @@ function PortraitScene(p: SceneProps) {
   };
   const move = (e: React.PointerEvent) => {
     const st = cur.current;
-    if (!st) return;
     const q = local(e);
     const pt = ptrs.current.get(e.pointerId);
     if (!pt) {
-      if (e.pointerType !== 'touch') { const n = screenToNative(q.x, q.y, st.v); setHover(hitStop(BOARD.stops, n.x, n.y)?.id ?? null); }
+      if (e.pointerType !== 'touch') { const n = screenToNative(q.x, q.y, st.v); setHover(hitStop(TALL.stops, n.x, n.y)?.id ?? null); }
       return;
     }
     if (ptrs.current.size >= 2) {
       const before = two();
       pt.x = q.x; pt.y = q.y;
       const after = two();
-      if (before.d > 0) {
-        const z = zoomAt(st.v, st.v.z * (after.d / before.d), before.mx, before.my, st.w, st.h, TOP);
-        set(clampView({ z: z.z, px: z.px + after.mx - before.mx, py: z.py + after.my - before.my }, st.w, st.h, EDGE_SLACK, TOP));
+      if (before.d > 0 && !st.inRoom) {
+        const z = zoomAt(st.v, st.v.z * (after.d / before.d), before.mx, before.my, st.w, st.vh, F);
+        set(clampView({ z: z.z, px: z.px + after.mx - before.mx, py: z.py + after.my - before.my }, st.w, st.vh, F));
       }
       return;
     }
@@ -280,13 +263,13 @@ function PortraitScene(p: SceneProps) {
       vel.current = { vx: a * (dx / dt) + (1 - a) * vel.current.vx, vy: a * (dy / dt) + (1 - a) * vel.current.vy, t: now };
     }
     if (!gest.current.moved && !isTap(q.x - pt.sx, q.y - pt.sy)) gest.current.moved = true;
-    if (gest.current.moved || gest.current.multi) set(clampView({ ...st.v, px: st.v.px + dx, py: st.v.py + dy }, st.w, st.h, EDGE_SLACK, TOP));
+    if (!st.inRoom && (gest.current.moved || gest.current.multi)) set(clampView({ ...st.v, px: st.v.px + dx, py: st.v.py + dy }, st.w, st.vh, F));
   };
   const up = (e: React.PointerEvent, cancel = false) => {
     const pt = ptrs.current.get(e.pointerId);
     ptrs.current.delete(e.pointerId);
     const st = cur.current;
-    if (!pt || !st || cancel || ptrs.current.size > 0) return;
+    if (!pt || cancel || ptrs.current.size > 0) return;
     if (gest.current.moved && !gest.current.multi) {
       const held = performance.now() - vel.current.t > FLING_HOLD_MS;
       const sp = Math.hypot(vel.current.vx, vel.current.vy);
@@ -296,7 +279,7 @@ function PortraitScene(p: SceneProps) {
     if (gest.current.moved || gest.current.multi) return;
     const q = local(e);
     const n = screenToNative(q.x, q.y, st.v);
-    const hit = hitStop(BOARD.stops, n.x, n.y);
+    const hit = hitStop(TALL.stops, n.x, n.y);
     if (hit) p.onStop(hit); else p.onBackground?.();
   };
   // mouse wheel / trackpad pinch zooms about the pointer
@@ -305,61 +288,43 @@ function PortraitScene(p: SceneProps) {
     if (!el) return;
     const wheel = (e: WheelEvent) => {
       const st = cur.current;
-      if (!st) return;
       e.preventDefault();
+      if (st.inRoom) return;
       stopGlide();
       const q = local(e);
-      set(zoomAt(st.v, st.v.z * Math.exp(-e.deltaY * 0.002), q.x, q.y, st.w, st.h, TOP));
+      set(zoomAt(st.v, st.v.z * Math.exp(-e.deltaY * 0.002), q.x, q.y, st.w, st.vh, F));
     };
     el.addEventListener('wheel', wheel, { passive: false });
     return () => el.removeEventListener('wheel', wheel);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const zoomBy = (f: number) => { stopGlide(); const st = cur.current; if (st) set(zoomAt(st.v, st.v.z * f, st.w / 2, st.h / 2, st.w, st.h, TOP)); };
-  const findMe = () => {
-    stopGlide();
-    const st = cur.current;
-    const at = (me && pos[me.id]) ?? (home ? [home.x, home.y] : undefined);
-    if (st && at) set(centreOn(at[0], at[1], st.v.z, st.w, st.h, TOP));
-  };
 
-  const z = vs?.v.z ?? 1;
-  const d = p.dock ? vp.w / p.dock.w : vp.w / NATIVE_W;
-  const dockH = p.dock ? Math.round(p.dock.h * d) : 0;
+  const R = TALL.room, home = fitView(w, vh, F);
+  const room = useMemo(() => ({ el: slot, s: fit }), [slot, fit]);
   return (
     <PortraitCtx.Provider value>
-      <div className="backdrop pmode" data-ref="board:backdrop" style={{ ['--s' as string]: z, ['--phud-h' as string]: `${BOARD.hud.h * hudScale(p.hud, vp.w)}px` }}>
-        <PortraitHud hud={p.hud} width={vp.w} onMenu={() => setMenu((m) => !m)} />
-        <div className="pview-wrap">
-          <div ref={box} className="pview" data-ref="board:viewport" data-zoom={z.toFixed(3)}
-            onPointerDown={down} onPointerMove={move} onPointerUp={(e) => up(e)} onPointerCancel={(e) => up(e, true)} onPointerLeave={() => setHover(null)}>
-            {vs && (
-              <ScaleCtx.Provider value={z}>
-                <div className="stage pstage" data-ref="board:town" data-scale={z} style={{ left: vs.v.px, top: vs.v.py, width: NATIVE_W * z, height: NATIVE_H * z, ['--s' as string]: z }}>
+      <RoomCtx.Provider value={room}>
+        <div className="backdrop pmode" data-ref="board:backdrop" style={{ ['--s' as string]: v.z, ['--phud-h' as string]: `${hudH}px` }}>
+          <PortraitHud hud={p.hud} width={vp.w} onMenu={() => setMenu((m) => !m)} />
+          <div className="pview-wrap">
+            <div ref={box} className={`pview${look && !inRoom ? ' close' : ''}`} data-ref="board:viewport" data-zoom={v.z.toFixed(3)}
+              onPointerDown={down} onPointerMove={move} onPointerUp={(e) => up(e)} onPointerCancel={(e) => up(e, true)} onPointerLeave={() => setHover(null)}>
+              <ScaleCtx.Provider value={v.z}>
+                <div className="stage pstage" data-ref="board:town" data-scale={v.z} style={{ left: v.px, top: v.py, width: TALL.size[0] * v.z, height: TALL.size[1] * v.z, ['--s' as string]: v.z }}>
                   <TownLayers p={p} hover={hover} pos={pos} />
                 </div>
               </ScaleCtx.Provider>
-            )}
-            <BuildingList onStop={p.onStop} />
-          </div>
-        </div>
-        <div className="pbar" data-ref="panel:zoom">
-          <RotateHint />
-          <span className="pbar-fill" />
-          <button type="button" className="zbtn fit" data-ref="button:zoom-me" aria-label="Centre on my pawn" onClick={findMe}>ME</button>
-          <button type="button" className="zbtn" data-ref="button:zoom-out" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.5)}>−</button>
-          <button type="button" className="zbtn" data-ref="button:zoom-in" aria-label="Zoom in" onClick={() => zoomBy(1.5)}>+</button>
-        </div>
-        <ScaleCtx.Provider value={d}>
-          <div className="pdock" data-ref="board:dock" style={{ height: dockH, ['--s' as string]: d }}>
-            <div className="pdock-layer" style={p.dock ? { left: -p.dock.x * d, top: -p.dock.y * d, width: NATIVE_W * d, height: NATIVE_H * d } : { width: 0, height: 0 }}>
-              {p.dock && <img className="art" alt="" draggable={false} src={boardImage(BOARD, mild)} />}
-              {p.children}
+              <div ref={setSlot} className="proom-slot" data-hit="ui" style={{ left: home.px + R.x * fit, top: home.py + R.y * fit, width: R.w * fit, height: R.h * fit, ['--s' as string]: fit, ['--a' as string]: fit }} />
+              {look && !inRoom && <button type="button" className="zbtn fit" data-hit="ui" data-ref="button:whole-town" onClick={() => { stopGlide(); setLook(null); }}>Whole town</button>}
+              <BuildingList onStop={p.onStop} />
             </div>
           </div>
-        </ScaleCtx.Provider>
-        {menu && <MenuPop onClose={() => setMenu(false)} items={p.menuItems ?? []} />}
-      </div>
+          <ScaleCtx.Provider value={vp.w / IDLE_FRAME.w}>
+            <div className="pdock" data-ref="board:dock" style={{ height: dockH, ['--s' as string]: vp.w / IDLE_FRAME.w }}>{p.children}</div>
+          </ScaleCtx.Provider>
+          {menu && <MenuPop onClose={() => setMenu(false)} items={p.menuItems ?? []} />}
+        </div>
+      </RoomCtx.Provider>
     </PortraitCtx.Provider>
   );
 }
@@ -406,5 +371,21 @@ export function PButton({ label, dataRef, onClick, rect, disabled, on, kind, fon
       onClick={(e) => { e.stopPropagation(); onClick(); }} style={{ ...rectStyle(rect, s), paddingTop: font === 'F7' ? s : 0 }}>
       <PixelText text={label} font={font} color={kind === 'go' ? COL.neon5 : COL.gold7} />
     </button>
+  );
+}
+
+export interface RowBtn { label: string; dataRef: string; onClick: () => void; disabled?: boolean; on?: boolean; kind?: 'go' }
+/** Phone held upright: a row of thumb-sized buttons across the panel, each as wide as its word needs. */
+export function PRow({ btns }: { btns: RowBtn[] }) {
+  const s = useScale();
+  return (
+    <div className="prow">
+      {btns.map((b) => (
+        <button key={b.dataRef} type="button" data-hit="ui" data-ref={b.dataRef} className={`pbtn${b.on ? ' on' : ''}${b.kind ? ' ' + b.kind : ''}`} disabled={b.disabled} aria-label={b.label}
+          onClick={(e) => { e.stopPropagation(); b.onClick(); }} style={{ flex: `${textWidth(b.label, 'F5') + 9} 1 0` }}>
+          <PixelText text={b.label} font="F5" color={b.kind === 'go' ? COL.neon5 : COL.gold7} />
+        </button>
+      ))}
+    </div>
   );
 }

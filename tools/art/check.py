@@ -93,7 +93,7 @@ def ramp_share(idx: np.ndarray) -> dict[str, float]:
 def check(path: Path, ramps=False) -> dict:
     idx, off, semi = index_map(Image.open(path))
     # movement strips hold only the pixels that change; board_paint.py cleans the whole painted frame before cutting them
-    orph = [] if path.parent.name == "anim" and path.parent.parent.name == "board" else orphans(idx)
+    orph = [] if path.parent.name == "anim" and path.parent.parent.name in ("board", "tall") else orphans(idx)
     r = {"file": str(path), "size": [idx.shape[1], idx.shape[0]], "off_palette": off, "semi_alpha": semi,
          "orphans": len(orph), "colours": int(len(np.unique(idx[idx >= 0])))}
     if orph:

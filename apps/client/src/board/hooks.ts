@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { chooseScale, tapSize, uiUnit } from './scale';
 import { useView } from '../view';
+import { BOARD, TALL, type TownMap } from './data';
 import { pointAlong, polyLength, type Pt } from './path';
 
 export function prefersReducedMotion(): boolean {
@@ -47,8 +48,11 @@ export function useViewport(): { w: number; h: number; dpr: number } {
 }
 export const useStageScale = (fill: boolean): number => { const v = useViewport(); return chooseScale(v.w, v.h, fill, v.dpr); };
 
-/** A phone held upright: the board is wide, so suggest turning it. */
+/** A phone held upright: it plays on the tall map. */
 export const usePortraitPhone = (): boolean => { const v = useViewport(); return v.h > v.w && v.w < 700; };
+
+/** The map to play on: phones held upright get the tall one. */
+export const useTown = (): TownMap => { const portrait = usePortraitPhone(); return portrait && !useView().text ? TALL : BOARD; };
 
 export const WALK_SPEED = 64; // native px per second
 

@@ -49,7 +49,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
     <div className="bmenu jobboard" data-ref="panel:job-board" style={{ position: 'absolute', left: rect.x * s, top: rect.y * s, width: rect.w * s, height: rect.h * s, background: COL.ink1, boxShadow: `inset 0 0 0 ${s}px ${COL.ink5}` }}>
       {groups.map((g) => (
         <div key={g.loc} data-ref={`group:${g.loc}`}>
-          <div className="jb-head" style={{ height: 11 * s, paddingLeft: 4 * s, paddingTop: 1 * s }}><PixelText text={fitText(locName(g.loc, mode), 240)} color={COL.gold6} /></div>
+          <div className="jb-head" style={{ height: 11 * s, paddingLeft: 4 * s, paddingTop: 1 * s }}><PixelText text={fitText(locName(g.loc, mode), rect.w - 22)} color={COL.gold6} /></div>
           {g.jobs.map((j) => {
             const reqs = j.requires ?? [];
             const marks = reqs.map((c) => ({ c, ok: meets(state, me.id, c) }));
@@ -63,7 +63,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
               <button key={j.id} type="button" className={`jb-row${open ? '' : ' locked'}${mine ? ' mine' : ''}`} data-ref={`option:action:apply-job job:${j.id}`}
                 aria-disabled={!open} title={why || undefined} onClick={() => { if (open) onApply(j.id); }} style={{ padding: `${1 * s}px ${3 * s}px ${1 * s}px ${6 * s}px`, gap: 1 * s }}>
                 <span className="jb-l1" style={{ height: 10 * s }}>
-                  <PixelText text={fitText(title, mine ? 120 : 150)} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone2} />
+                  <PixelText text={fitText(title, rect.w - (mine ? 142 : 112))} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone2} />
                   <span className="jb-fill" />
                   {mine && <PixelText text="Your job" color={COL.gold6} style={{ marginRight: 4 * s }} />}
                   <PixelText text={`$${j.wage}/h`} color={open ? COL.green2 : COL.stone2} style={{ marginRight: 4 * s }} />

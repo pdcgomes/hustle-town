@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
 import { placeMenu, type Cand } from '../planning';
@@ -6,13 +7,16 @@ import { IX, cfg, locName, money, playerName, stepLabel, stepRef as stepRefSafe,
 import { bark } from '../story';
 import { useMode } from '../ui';
 import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Stop } from './data';
-import { COL, PixelText, canvasOk, useScale } from './Pix';
-import { PButton, rectStyle } from './Scene';
+import { COL, PixelText, ScaleCtx, canvasOk, useScale } from './Pix';
+import { IDLE_FRAME, PButton, PRow, PortraitCtx, RoomCtx, rectStyle } from './Scene';
 import { Token } from './Token';
 import { JobBoard } from './JobBoard';
 import { prefersReducedMotion } from './hooks';
 import { pagesFor } from './bubble';
 import { firstFit, shortName, textWidth } from './pixfont';
+
+/** Phone held upright: the room over the park, inside TALL.room (120 x 113 native). */
+const ROOM = { vignette: { x: 4, y: 22, w: 112, h: 51 }, portrait: { x: 68, y: 22, w: 48, h: 51 }, bubble: { x: 4, y: 71, w: 112, h: 37 } };
 
 const abs = (r: Rect, s: number) => rectStyle(r, s);
 
@@ -90,6 +94,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
 /** One menu row: label left, cost / pay / hours right (10 native px tall). */
 function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
   const s = useScale();
+  const portrait = useContext(PortraitCtx);
   const mode = useMode();
   const st = c.step;
   const [qty, setQty] = useState(st.do === 'action' ? String(st.qty ?? 1) : '1');
@@ -105,11 +110,11 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
   };
   const ref = `option:${stepRefSafe(st)}`;
   return (
-    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
-      <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
+    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
+      <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
         <span className="lab">{label}</span>
       </button>
-      {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: 10 * s }} />}
+      {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: portrait ? 28 : 10 * s }} />}
       <span className="meta" style={{ paddingRight: 2 * s }}>
         {cash ? null : c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
         {c.hours ? <b className="mc hrs">{c.hours}h</b> : null}
@@ -121,6 +126,14 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
 export interface PlaceProps {
   state: GameState; me: PlayerState; plan: PlanStep[]; pv: PlanPreview; stop: Stop;
   setPlan: (p: PlanStep[]) => void; onClose: () => void; onSheet: (tab: 'mischief') => void;
+}
+
+/** The panel's free space, measured, for content that needs its size in pixels. The job board is laid out 232 native px wide. */
+function PanelBox({ children }: { children: (w: number, h: number, z: number) => React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [d, setD] = useState({ w: 360, h: 160 });
+  useEffect(() => { const el = ref.current; if (el?.clientWidth) setD({ w: el.clientWidth, h: el.clientHeight }); }, []);
+  return <div ref={ref} className="pbox">{children(d.w, d.h, d.w / 232)}</div>;
 }
 
 /** The location window in the centre of the board: frame, title, vignette, keeper, speech bubble, the rows you can add, Done. */
@@ -152,6 +165,66 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const showBoard = hub && board;
   const recruiter = useMemo(() => (showBoard ? bark('job-board', state, `${me.id}:${stop.id}`, mode) ?? '' : ''), [showBoard, state, me.id, stop.id, mode]);
   const applyAt = (jobId: string) => { add({ do: 'action', action: 'apply-job', at: stop.id, arg: jobId }); setBoard(false); };
+  const portrait = useContext(PortraitCtx);
+  const slot = useContext(RoomCtx);
+  const sayMore = () => { setLine((l) => l + 1); setTalk((n) => n + 1); };
+  const pad = { paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s };
+  const row = { minHeight: portrait ? 34 : 10 * s };
+  const rows = (
+    <>
+      {menu.go && (
+        <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={row}>
+          <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={pad}>
+            <span className="lab">{stepLabel(menu.go.step, mode, names)}</span>
+          </button>
+          <span className="meta" style={{ paddingRight: 2 * s }}><b className="mc hrs">{menu.go.hours}h</b>{menu.go.fail ? <b className="mc bad">{whyText(menu.go.fail)}</b> : null}</span>
+        </div>
+      )}
+      {hub && !closed && (
+        <div className="mrow" data-ref="option:job-board" style={row}>
+          <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={pad}><span className="lab">{'Job board'}</span></button>
+        </div>
+      )}
+      {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} names={names} onAdd={add} />)}
+      {!menu.cands.length && !menu.go && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
+      <div className="mrow" data-ref="option:mischief" style={row}>
+        <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={pad}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
+      </div>
+    </>
+  );
+  const done = showBoard ? () => setBoard(false) : onClose;
+  const doneArt = { ['--up' as string]: `url(${winArt('done')})`, ['--down' as string]: `url(${winArt('done-down')})` };
+
+  if (portrait) {
+    // the room over the park, the menu in the panel under the town
+    const place = firstFit([name, name.replace(/ of .*$/, '')], 108);
+    const who = keeper.toUpperCase();
+    const small = keeper && firstFit([who, who.replace(/(,| FROM | THE ).*$/, ''), who.split(' ').slice(0, 2).join(' ')], 108, 'F5');
+    const room = (
+      <ScaleCtx.Provider value={slot.s}>
+        <div className="proom" data-ref={`room:${stop.id}`}>
+          <div data-ref="panel:title" style={{ position: 'absolute', left: 6 * slot.s, top: 5 * slot.s }}><PixelText text={place} color={COL.gold6} /></div>
+          {small && <div style={{ position: 'absolute', left: 6 * slot.s, top: 14 * slot.s }}><PixelText text={small} font="F5" color={COL.stone2} /></div>}
+          <Vignette stop={stop} rect={ROOM.vignette} />
+          <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}:${talk}`} rect={ROOM.portrait} />
+          <Bubble text={showBoard ? recruiter : greet} rect={ROOM.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={sayMore} />
+        </div>
+      </ScaleCtx.Provider>
+    );
+    return (
+      <>
+        {slot.el && createPortal(room, slot.el)}
+        <div className="bwin pmenu" data-ref={`window:location ${stop.id}`} role="dialog" aria-label={name}>
+          {showBoard
+            ? <PanelBox>{(w, h, z) => <ScaleCtx.Provider value={z}><JobBoard state={state} me={me} hub={stop.id} rect={{ x: 0, y: 0, w: w / z, h: h / z }} onApply={applyAt} /></ScaleCtx.Provider>}</PanelBox>
+            : <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ['--rh' as string]: `url(${winArt('row-hover')})` }}>{rows}</div>}
+          <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={done} style={doneArt}>
+            <PixelText text={showBoard ? 'BACK' : 'DONE'} color={COL.gold8} style={{ marginTop: -1 * s }} />
+          </button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="bwin" data-ref={`window:location ${stop.id}`} role="dialog" aria-label={name} style={abs(W, s)} onClick={(e) => e.stopPropagation()}>
@@ -163,34 +236,16 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
         </div>
         <Vignette stop={stop} rect={W.vignette} />
         <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}:${talk}`} rect={W.portrait} />
-        {!showBoard && <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />}
+        {!showBoard && <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={sayMore} />}
         {showBoard && <>
           <div style={{ position: 'absolute', left: (W.menu.x - 3) * s, top: 131 * s, width: (W.menu.w + 6) * s, height: 11 * s, background: COL.ink1 }} />
           <JobBoard state={state} me={me} hub={stop.id} rect={{ x: W.x + 4, y: W.vignette.y, w: W.w - 8, h: 56 }} onApply={applyAt} />
           <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 7) * s, top: 135 * s, width: 109 * s, height: 30 * s, fontSize: 10 * s, lineHeight: `${10 * s}px` }}>{recruiter}</div>
         </>}
         {!showBoard && <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
-          {menu.go && (
-            <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={{ minHeight: 10 * s }}>
-              <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
-                <span className="lab">{stepLabel(menu.go.step, mode, names)}</span>
-              </button>
-              <span className="meta" style={{ paddingRight: 2 * s }}><b className="mc hrs">{menu.go.hours}h</b>{menu.go.fail ? <b className="mc bad">{whyText(menu.go.fail)}</b> : null}</span>
-            </div>
-          )}
-          {hub && !closed && (
-            <div className="mrow" data-ref="option:job-board" style={{ height: 10 * s }}>
-              <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={{ paddingLeft: 7 * s }}><span className="lab">{'Job board'}</span></button>
-            </div>
-          )}
-          {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} names={names} onAdd={add} />)}
-          {!menu.cands.length && !menu.go && <div className="mrow" style={{ height: 10 * s }}><span className="lab muted" data-ref="line:nothing-here" style={{ paddingLeft: 7 * s }}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
-          <div className="mrow" data-ref="option:mischief" style={{ height: 10 * s }}>
-            <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={{ paddingLeft: 7 * s }}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
-          </div>
+          {rows}
         </div>}
-        <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={showBoard ? () => setBoard(false) : onClose}
-          style={{ ...abs(W.done, s), ['--up' as string]: `url(${winArt('done')})`, ['--down' as string]: `url(${winArt('done-down')})` }}>
+        <button type="button" className="donebtn" data-ref="button:done" data-hit="ui" aria-label="Done" onClick={done} style={{ ...abs(W.done, s), ...doneArt }}>
           <PixelText text={showBoard ? 'BACK' : 'DONE'} color={COL.gold8} style={{ marginTop: -1 * s }} />
         </button>
       </div>
@@ -234,11 +289,13 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
   // plan buttons: two groups in the plaza strip under the panel, either side of the fountain
   const by = I.y + I.h + 1;
   const B = (x: number, w: number): Rect => ({ x, y: by, w, h: 10 });
+  const portrait = useContext(PortraitCtx);
+  const O = portrait ? IDLE_FRAME : { x: 0, y: 0 };
   const left0 = I.x + 4;
   const right0 = I.x + I.w - 4;
   return (
     <>
-      <div className="bwin idle" data-ref="window:idle" style={abs(I, s)} onClick={(e) => e.stopPropagation()}>
+      <div className="bwin idle" data-ref="window:idle" style={abs({ ...I, x: I.x - O.x, y: I.y - O.y }, s)} onClick={(e) => e.stopPropagation()}>
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
           <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
@@ -267,12 +324,21 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
           <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 27)}><Ticker text={chip} /></div>
         </div>
       </div>
+      {portrait ? <PRow btns={[
+        { label: `PLAN ${plan.length}`, dataRef: 'button:plan', onClick: () => onTab('plan') },
+        { label: offers ? `DEALS ${offers}` : 'DEALS', dataRef: 'button:deals', onClick: () => onTab('deals') },
+        { label: 'ME', dataRef: 'button:me', onClick: () => onTab('me') },
+        { label: 'TOWN', dataRef: 'button:town', onClick: () => onTab('town') },
+        { label: 'WALK', dataRef: 'button:preview-walk', onClick: onPreview, on: previewing, disabled: plan.length === 0 },
+        { label: submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP'), dataRef: 'button:lock-in', onClick: onSubmit, kind: 'go' },
+      ]} /> : <>
       <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />
       <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />
       <PButton font="F5" label="ME" dataRef="button:me" rect={B(left0 + 62, 20)} onClick={() => onTab('me')} />
       <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 83, 24)} onClick={() => onTab('town')} />
       <PButton font="F5" label="WALK" dataRef="button:preview-walk" rect={B(right0 - 58, 24)} on={previewing} disabled={plan.length === 0} onClick={onPreview} />
       <PButton font="F5" label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" rect={B(right0 - 33, 33)} onClick={onSubmit} />
+      </>}
     </>
   );
 }

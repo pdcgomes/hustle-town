@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { BOARD, MOVES } from './data';
+import { movesOf, type TownMap } from './data';
 import { prefersReducedMotion } from './hooks';
 
-const [W, H] = BOARD.size;
 const TICK = 50;
 
 /** The living town: water, wind and small events, drawn over the still map at native size. Rests when hidden or when motion is reduced. */
-export function Ambient() {
+export function Ambient({ town }: { town: TownMap }) {
+  const [W, H] = town.size;
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = typeof navigator !== 'undefined' && !/jsdom/i.test(navigator.userAgent) ? ref.current?.getContext('2d') : null;
     if (!ctx || prefersReducedMotion()) return;
+    const MOVES = movesOf(town);
     const imgs = MOVES.map((m) => { const i = new Image(); i.src = m.src; return i; });
     const shown = MOVES.map(() => -1);
     const t0 = performance.now();
@@ -24,6 +25,6 @@ export function Ambient() {
     };
     const id = setInterval(draw, TICK);
     return () => clearInterval(id);
-  }, []);
+  }, [town, W, H]);
   return <canvas ref={ref} className="art ambient" data-ref="board:ambient" width={W} height={H} aria-hidden="true" />;
 }

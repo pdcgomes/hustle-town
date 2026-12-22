@@ -6,11 +6,11 @@ import { content } from '@hustle/content';
 import type { PlanStep } from '@hustle/engine';
 import { newSession, play, playerOf } from '../src/session';
 import { TownPlan } from '../src/board/TownPlan';
-import { BOARD } from '../src/board/data';
+import { BOARD, TALL } from '../src/board/data';
 import { hitStop } from '../src/board/hit';
 import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
 import { autoScale, fillScale, fitScale, toNative } from '../src/board/scale';
-import { EDGE_SLACK, MAX_ZOOM, TAP_SLOP, centreOn, clampAxis, clampView, clampZoom, flingStep, isTap, minZoom, screenToNative, startView, zoomAt } from '../src/board/panzoom';
+import { MAX_ZOOM, TAP_SLOP, clampAxis, clampView, clampZoom, fitView, flingStep, isTap, minZoom, screenToNative, split, zoomAt } from '../src/board/panzoom';
 import { textWidth, clean, fitText, layout } from '../src/board/pixfont';
 import { pagesFor, wrapLines } from '../src/board/bubble';
 import { resetView } from '../src/view';
@@ -200,126 +200,102 @@ describe('framed flow and resume', () => {
   });
 });
 
-describe('portrait pan and zoom maths', () => {
-  const VW = 390, VH = 470; // iPhone 14 upright, board viewport between the HUD strip and the dock
-  it('zoom stays between width-fit and 4× native', () => {
-    expect(minZoom(VW)).toBeCloseTo(390 / 384, 9);
-    expect(clampZoom(0.2, VW)).toBeCloseTo(390 / 384, 9);
-    expect(clampZoom(9, VW)).toBe(MAX_ZOOM);
-    expect(clampZoom(2.5, VW)).toBe(2.5);
-    expect(clampZoom(NaN, VW)).toBeCloseTo(390 / 384, 9);
-    expect(clampZoom(1, 3000)).toBeCloseTo(3000 / 384, 9); // a viewport wider than 4× native never zooms below width-fit
-  });
-  it('pan: a smaller board is centred, a bigger one stays in view with a little slack past the edge', () => {
-    const fit = clampView({ z: minZoom(VW), px: 123, py: -50 }, VW, VH);
-    expect(fit.px).toBeCloseTo(0, 9);
-    expect(fit.py).toBeCloseTo((VH - 216 * fit.z) / 2, 9);
-    const big = clampView({ z: 3, px: 500, py: -5000 }, VW, VH);
-    expect(big.px).toBe(EDGE_SLACK);
-    expect(big.py).toBe(VH - 216 * 3 - EDGE_SLACK);
-    expect(clampView({ z: 3, px: 500, py: 9 }, VW, VH, 0).px).toBe(0);
-    expect(clampAxis(-100, 1000, 400, 0)).toBe(-100);
-    expect(clampAxis(-900, 1000, 400, 0)).toBe(-600);
-  });
-  it('screen → native under zoom and pan, and back', () => {
-    const v = { z: 2.5, px: -300, py: -120 };
-    const n = screenToNative(200, 300, v);
-    expect(n.x).toBeCloseTo((200 + 300) / 2.5, 9);
-    expect(n.y).toBeCloseTo((300 + 120) / 2.5, 9);
-    expect(n.x * v.z + v.px).toBeCloseTo(200, 9);
-    // every building's centre maps back to itself at any zoom, wherever the board is panned
-    for (const z of [minZoom(VW), 2, 3.3, MAX_ZOOM]) {
-      for (const st of BOARD.stops) {
-        const view = centreOn(st.x, st.y, z, VW, VH);
-        const cx = st.hit.x + st.hit.w / 2, cy = st.hit.y + st.hit.h / 2;
-        const back = screenToNative(view.px + cx * view.z, view.py + cy * view.z, view);
-        expect(hitStop(BOARD.stops, back.x, back.y)?.id).toBe(st.id);
-      }
+describe('the tall town (phones held upright)', () => {
+  const F = TALL.safe;
+  const VW = 390, VH = 427; // iPhone 14 upright: the map between the HUD strip and the panel
+  const centre = (h: { x: number; y: number; w: number; h: number }) => [h.x + h.w / 2, h.y + h.h / 2] as const;
+  it('has the same places in the same order as the wide board, each tappable, none under the room', () => {
+    expect(TALL.stops.map((x) => x.id)).toEqual(BOARD.stops.map((x) => x.id));
+    for (const st of TALL.stops) {
+      expect(hitStop(TALL.stops, ...centre(st.hit))?.id).toBe(st.id);
+      const h = st.hit, r = TALL.room;
+      expect(h.x < r.x + r.w && r.x < h.x + h.w && h.y < r.y + r.h && r.y < h.y + h.h).toBe(false);
+      expect(h.x >= F.x && h.x + h.w <= F.x + F.w && h.y >= F.y && h.y + h.h <= F.y + F.h).toBe(true);
     }
   });
-  it('zooming about a point keeps that point still (unless an edge stops it)', () => {
-    const v = { z: 2, px: -200, py: -50 };
-    const before = screenToNative(195, 200, v);
-    const after = zoomAt(v, 3, 195, 200, VW, VH);
-    expect(after.z).toBe(3);
-    const n = screenToNative(195, 200, after);
-    expect(n.x).toBeCloseTo(before.x, 9);
-    expect(n.y).toBeCloseTo(before.y, 9);
-    expect(zoomAt(v, 99, 195, 200, VW, VH).z).toBe(MAX_ZOOM);
-    // near the bottom edge the board stops rather than leaving a gap
-    const edge = zoomAt({ z: 2, px: -200, py: -100 }, 3, 195, 235, VW, VH);
-    expect(edge.py).toBe(VH - 216 * 3 - EDGE_SLACK);
+  it('opens on the whole town, whatever the phone', () => {
+    for (const [w, h] of [[390, 427], [320, 300], [375, 410], [430, 560]] as const) {
+      const v = fitView(w, h, F);
+      expect(v.px + F.x * v.z).toBeGreaterThanOrEqual(-1e-6);
+      expect(v.px + (F.x + F.w) * v.z).toBeLessThanOrEqual(w + 1e-6);
+      expect(v.py + F.y * v.z).toBeCloseTo(0, 6);
+      expect(v.py + (F.y + F.h) * v.z).toBeLessThanOrEqual(h + 1e-6);
+    }
   });
-  it('opens at about twice width-fit (filling the height), centred on the pawn where the edges allow', () => {
-    const v = startView(192, 108, VW, VH);
-    expect(v.z).toBeCloseTo(Math.max(2 * minZoom(VW), VH / 216), 9);
-    const mid = screenToNative(VW / 2, VH / 2, v);
-    expect(mid.x).toBeCloseTo(192, 6);
-    expect(mid.y).toBeCloseTo(108, 6);
-    const corner = startView(0, 0, VW, VH); // a corner pawn: the board's edge stays at the viewport's edge
-    expect(corner.px).toBe(0);
-    expect(corner.py).toBe(0);
+  it('the panel always has room for the idle panel and its buttons', () => {
+    const idle = { w: 204, h: 79 };
+    for (const [w, h] of [[390, 645], [320, 540], [375, 640], [430, 840]] as const) {
+      const r = split(w, h, F, idle);
+      expect(r.map + r.dock).toBe(h);
+      expect(r.dock).toBeGreaterThanOrEqual(Math.floor((w / idle.w) * idle.h + 48));
+    }
+  });
+  it('zoom stays between the whole town and 4x native', () => {
+    const lo = minZoom(VW, VH, F);
+    expect(lo).toBeCloseTo(Math.min(VW / F.w, VH / F.h), 9);
+    expect(clampZoom(0.2, VW, VH, F)).toBeCloseTo(lo, 9);
+    expect(clampZoom(9, VW, VH, F)).toBe(MAX_ZOOM);
+    expect(clampZoom(NaN, VW, VH, F)).toBeCloseTo(lo, 9);
+  });
+  it('a closer look never pans past the edge of the town', () => {
+    const a = clampView({ z: 3, px: 500, py: 500 }, VW, VH, F), b = clampView({ z: 3, px: -5000, py: -5000 }, VW, VH, F);
+    expect(a.px + F.x * 3).toBeCloseTo(0, 9); expect(a.py + F.y * 3).toBeCloseTo(0, 9);
+    expect(b.px + (F.x + F.w) * 3).toBeCloseTo(VW, 9); expect(b.py + (F.y + F.h) * 3).toBeCloseTo(VH, 9);
+    expect(clampAxis(-100, 1000, 400)).toBe(-100);
+    expect(clampAxis(-900, 1000, 400)).toBe(-600);
+  });
+  it('screen to map and back finds the building under the finger at any zoom', () => {
+    for (const z of [minZoom(VW, VH, F), 2, 3.3, MAX_ZOOM]) for (const st of TALL.stops) {
+      const [cx, cy] = centre(st.hit);
+      const view = clampView({ z, px: VW / 2 - cx * z, py: VH / 2 - cy * z }, VW, VH, F);
+      const back = screenToNative(view.px + cx * view.z, view.py + cy * view.z, view);
+      expect(hitStop(TALL.stops, back.x, back.y)?.id).toBe(st.id);
+    }
+  });
+  it('zooming about a point keeps that point still', () => {
+    const v = clampView({ z: 2.2, px: -100, py: -80 }, VW, VH, F);
+    const before = screenToNative(195, 200, v), after = zoomAt(v, 3, 195, 200, VW, VH, F), n = screenToNative(195, 200, after);
+    expect(after.z).toBe(3);
+    expect(n.x).toBeCloseTo(before.x, 9); expect(n.y).toBeCloseTo(before.y, 9);
+    expect(zoomAt(v, 99, 195, 200, VW, VH, F).z).toBe(MAX_ZOOM);
   });
   it('a small movement is a tap, a bigger one a drag', () => {
     expect(isTap(3, 4)).toBe(true);
     expect(isTap(TAP_SLOP, 0)).toBe(false);
+  });
+  it('a swipe glides on, slows down, stops, and stops dead at an edge', () => {
+    let v = clampView({ z: 3, px: -300, py: -200 }, VW, VH, F), vx = -0.5, vy = 0, steps = 0; const xs: number[] = [];
+    for (;;) { const r = flingStep(v, vx, vy, 16, VW, VH, F); if (!r) break; v = r.v; vx = r.vx; vy = r.vy; xs.push(v.px); steps++; if ((!vx && !vy) || steps > 1000) break; }
+    expect(steps).toBeGreaterThan(10); expect(steps).toBeLessThan(1000);
+    const gaps = xs.slice(1).map((x, i) => Math.abs(x - xs[i]!));
+    expect(gaps[0]!).toBeGreaterThan(gaps[gaps.length - 1]!);
+    expect(flingStep({ z: 3, px: -F.x * 3 - 5, py: -200 }, 3, 0, 16, VW, VH, F)!.vx).toBe(0);
   });
 });
 
 describe('phone held upright', () => {
   const size = (w: number, h: number) => { Object.defineProperty(window, 'innerWidth', { configurable: true, value: w }); Object.defineProperty(window, 'innerHeight', { configurable: true, value: h }); };
   afterEach(() => size(1024, 768));
-  it('HUD strip, pannable board, and the centre panels docked underneath; sheets fill the screen', () => {
+  it('HUD strip, the whole town, the room over the park and its menu underneath; sheets fill the screen', () => {
     size(390, 844);
     const r = render(<Harness />);
     const q = (sel: string) => r.container.querySelector(sel);
     expect(q('[data-ref="board:hud-strip"]')).toBeTruthy();
     expect(q('[data-ref="board:viewport"]')).toBeTruthy();
     expect(q('[data-ref="board:dock"] [data-ref="window:idle"]')).toBeTruthy();
-    expect(q('[data-ref="button:zoom-me"]')).toBeTruthy();
-    expect(q('[data-ref="hint:rotate"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:building megamart"]')!);
-    expect(q('[data-ref="board:dock"] [data-ref="window:location megamart"]')).toBeTruthy();
+    expect(q('[data-ref="board:dock"] [data-ref="window:location megamart"] [data-ref="button:add go to:megamart"]')).toBeTruthy();
+    expect(q('[data-ref="board:viewport"] [data-ref="room:megamart"] [data-ref^="portrait:"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:done"]')!);
+    expect(q('[data-ref="room:megamart"]')).toBeNull();
     fireEvent.click(q('[data-ref="button:plan"]')!);
     expect(q('.bsheet.psheet [data-ref="button:submit-plan"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:close-sheet"]')!);
-    fireEvent.click(q('[data-ref="button:dismiss-hint"]')!);
-    expect(q('[data-ref="hint:rotate"]')).toBeNull();
   });
   it('landscape keeps the single stage', () => {
     size(844, 390);
     const r = render(<Harness />);
     expect(r.container.querySelector('[data-ref="board:viewport"]')).toBeNull();
     expect(r.container.querySelector('[data-ref="board:town"] [data-ref="window:idle"]')).toBeTruthy();
-  });
-});
-
-describe('board momentum', () => {
-  const W = 390, H = 500;
-  it('glides on after a swipe, slows down, then stops', () => {
-    let v = { z: 2, px: -200, py: -100 }; let vx = 1.5, vy = 0; let steps = 0; const xs: number[] = [];
-    for (;;) { const r = flingStep(v, vx, vy, 16, W, H); if (!r) break; v = r.v; vx = r.vx; vy = r.vy; xs.push(v.px); steps++; if (!vx && !vy) break; if (steps > 1000) break; }
-    expect(steps).toBeGreaterThan(10);
-    expect(steps).toBeLessThan(1000);
-    const gaps = xs.slice(1).map((x, i) => x - xs[i]!);
-    expect(gaps[0]!).toBeGreaterThan(gaps[gaps.length - 1]!); // decelerates
-  });
-  it('stops an axis that hits the board edge', () => {
-    const r = flingStep({ z: 2, px: EDGE_SLACK - 5, py: -100 }, 3, 0, 16, W, H)!;
-    expect(r.vx).toBe(0);
-  });
-});
-
-describe('portrait board stays on the board', () => {
-  it('never zooms out past covering the viewport, and never pans past an edge', () => {
-    const vw = 390, vh = 560;
-    expect(minZoom(vw, vh)).toBeCloseTo(vh / 216, 6); // tall viewport: height decides
-    const v = clampView({ z: 0.5, px: 500, py: 500 }, vw, vh);
-    expect(v.z).toBeCloseTo(vh / 216, 6);
-    expect(v.px).toBeLessThanOrEqual(0); expect(v.py).toBeLessThanOrEqual(0);
-    expect(v.px + 384 * v.z).toBeGreaterThanOrEqual(vw - 1e-6);
-    expect(v.py + 216 * v.z).toBeGreaterThanOrEqual(vh - 1e-6);
-    expect(EDGE_SLACK).toBe(0);
   });
 });
