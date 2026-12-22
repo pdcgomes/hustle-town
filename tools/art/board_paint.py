@@ -52,10 +52,8 @@ EVENTS = {
 # Breaths of wind: each crosses one small patch of town, (from, to, radius), then rests for a good while.
 BREEZES = {
     "breeze-west": ((56, 70), (84, 128), 20, 137),
-    "breeze-high-street": ((40, 28), (74, 40), 17, 211),
     "breeze-lawn": ((112, 64), (190, 66), 18, 179),
     "breeze-east": ((332, 92), (310, 146), 20, 157),
-    "breeze-corner": ((346, 62), (384, 70), 15, 233),
     "breeze-south": ((222, 172), (330, 188), 19, 193),
 }
 PUFF = 7
@@ -497,6 +495,7 @@ def export(out=ANIM, draw=frame, events=EVENTS):
 
     def strip(name, frames, order, ms):
         ch = np.any([f != base for f in frames], axis=0)
+        assert ch.any(), f"{name} changes nothing on this map"
         ys, xs = np.nonzero(ch)
         x, y, w, h = int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
         st = Canvas(w, h * len(frames), None)
@@ -513,6 +512,8 @@ def export(out=ANIM, draw=frame, events=EVENTS):
 
 
 def main():
+    import board_lot                              # the strip mall round the edge, and the other nine shops
+    board_lot.on()
     if sys.argv[1:2] == ["draft"]:
         c = Canvas(W, H, None); c.b[:] = frame({}); c.save(sys.argv[2]); return
     v.main()
@@ -522,4 +523,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import os                                     # run as a module, so the kit is only patched once
+    os.chdir(Path(__file__).parent); os.execv(sys.executable, [sys.executable, "-c", "import board_paint; board_paint.main()", *sys.argv[1:]])

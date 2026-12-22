@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   36
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One roadside motel style sign on two steel legs for a town map, seen from the front and slightly above. A wide plain flat cream blank board, and above it a big curved coral red arrow edged with yellow light bulbs pointing down to the left. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "a7b3f2ee-ac06-4769-bcba-d56735173b67",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:24.297592+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 32,
+   "action": "Removing background",
+   "height": 36,
+   "images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 36
+    }
+   ],
+   "prompt": "One roadside motel style sign on two steel legs for a town map, seen from the front and slightly above. A wide plain flat cream blank board, and above it a big curved coral red arrow edged with yellow light bulbs pointing down to the left. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "cfdf5a47-97bc-5908-afeb-8ab11146e402",
+   "image_id": "cfdf5a47-97bc-5908-afeb-8ab11146e402",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/cfdf5a47-97bc-5908-afeb-8ab11146e402/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151237Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7691a155553d506f4bf81e546f26160b9aea83fdef2a68613eb7647c79795dfd",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "f347f507-477d-4c0e-9a97-ac576f27f059",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 36
+    }
+   ],
+   "source_image_id": "cfdf5a47-97bc-5908-afeb-8ab11146e402",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:24.337063+00:00"
+  }
+ }
+}

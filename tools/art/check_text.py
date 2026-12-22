@@ -102,7 +102,7 @@ def jobs():
         for wk in (1, 24):
             yield f"board{mode} week {wk}", over(load(f"art/board/board{mode}.png"), (load(f"art/board/clock/week-{wk:02d}.png"), (325, 19))), BOARD + [(str(wk), V)]
             c = TALL["clock"]
-            yield f"tall board{mode} week {wk}", over(load(f"art/board/tall/board{mode}.png"), (load(f"art/board/clock/week-{wk:02d}.png"), (c["x"], c["y"]))), [w for w in BOARD if w not in ("M", "RENT")] + [(str(wk), V)]
+            yield f"tall board{mode} week {wk}", over(load(f"art/board/tall/board{mode}.png"), (load(f"art/board/clock/week-{wk:02d}.png"), (c["x"], c["y"]))), ["BAIL"] + [w for w in BOARD if w not in ("M", "RENT")] + [(str(wk), V)]
     for lid, (room, who) in ROOMS.items():
         d = ROOT / "art/locations" / lid
         for v in sorted(d.glob("vignette*.png")):

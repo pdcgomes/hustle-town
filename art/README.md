@@ -109,4 +109,6 @@ python3 tools/art/board_v2b.py        # also: v2/b/{board,board-mild}.png, board
 
 `python3 tools/art/board_v2b.py` (or `board_paint.py`) writes the live board. Layout, taps and signs stay in `board_v2b.py`; `board_paint.py` swaps in PixelLab sprites (`docs/art/explorations/map/raw/`, prompts in `docs/art/prompts/map-pixellab.json`, made with `gen_map.py`), richer ground and water, and everything that moves: `art/board/anim/*.png` + `anim.json` (one ongoing loop plus small events, each with its own running order). The client plays them in `apps/client/src/board/Ambient.tsx`; nothing moves when the player's device asks for reduced motion.
 
+The strip mall round the park (concrete, road, lamps, cars, puddles, the phone map's bridges) is `board_lot.py`; the other nine painted shops, with their signs and small events, are `board_shops.py`. `board_lot.on()` puts both on either map. A new event goes in `board_shops.EVENTS` and reaches both maps by itself.
+
 Phones held upright use a second, tall map: `tools/art/board_tall.py` (run by `board_v2b.py`) re-places the same buildings round a park and writes `art/board/tall/{board,board-mild}.png`, `board.json` (`safe` = what every phone shows, `room` = where a location opens) and `anim/`. New building art lands on both maps.

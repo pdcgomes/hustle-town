@@ -286,6 +286,123 @@
    ],
    "style_ref": "docs/art/explorations/map/refs/style-bank.png",
    "text": "One old wooden power pole for a town map, seen from the front and slightly above. Tall and thin, crooked crossbar on top with insulators, a grey transformer drum, a few torn paper flyers stapled low down. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "lamp_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One tall car park lamp post for a town map, seen from the front and slightly above. Thin dark steel pole on a short round concrete base, two wide flat lamp heads on arms left and right at the top, both glowing warm yellow underneath. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "vend_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    20,
+    28
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One old drinks vending machine for a town map, seen from the front and slightly above. Hot pink and cream, big glowing cyan front window with rows of cans, a dent, a small slot at the bottom. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "phone_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    20,
+    32
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One shabby street phone box for a town map, seen from the front and slightly above. Coral red frame, dirty teal glass, one pane cracked, a small light on the roof, blank panel on top. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "tyres_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    20
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One stack of old car tyres with two more lying beside it for a town map, seen from the front and slightly above. Dark rubber with clear lighter rims. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "arrow_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    36
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One roadside motel style sign on two steel legs for a town map, seen from the front and slightly above. A wide plain flat cream blank board, and above it a big curved coral red arrow edged with yellow light bulbs pointing down to the left. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "cones_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    28,
+    20
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One striped roadworks barrier with an orange traffic cone on each side for a town map, seen from the front and slightly above. Orange and cream stripes, one small yellow warning lamp. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "trolley_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    20
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One abandoned shopping trolley lying on its side for a town map, seen from the front and slightly above. Pale steel wire basket, coral red handle, small black wheels. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "meter_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    20,
+    28
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One street corner bin overflowing with rubbish beside a red fire hydrant for a town map, seen from the front and slightly above. Dark green round bin, takeaway boxes on top. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bridgens_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A short wooden footbridge for a town map, seen from above and slightly from the front, running straight up and down the picture. Warm brown planks laid across, a low sturdy timber handrail along the left side and another along the right side, a square post at each of the four corners. Nothing else, no water. Tall and narrow. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bridgens_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    36,
+    48
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A short old stone bridge for a town map, seen from above and slightly from the front, running straight up and down the picture. Pale grey cobbled roadway, a low thick stone parapet along the left side and another along the right side, a square pillar at each of the four corners. Nothing else, no water. Tall and narrow. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "megamart_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    80,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A low discount supermarket for a town map, seen from the front and slightly above. Completely flat front, no side wall visible, small gap to the left and right edge of the picture. Grey metal roof with two square air units, bright red front. Across the whole middle one very wide plain flat red blank sign board. Under it a row of glass windows with bargain bins and a sliding glass door in the middle.  Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "gig_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    56
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A broad cheap glass office block, as wide as it is tall, for a town map, seen from the front and slightly above. Flat dark roof with two short cyan antennas. Three floors of dark teal glass panes, a few lit warm. Below the glass one very wide plain flat hot pink blank sign board. At the bottom a dark door on the left and a wide lit window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "hovel_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A broad run-down wooden shack for a town map, seen from the front and slightly above. Tall rusty corrugated metal roof with one teal patch. Dark brown plank walls. Across the front one very wide plain flat cream blank sign board almost as wide as the shack. Under it one boarded window on the left and a crooked brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
   }
  }
 }

@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   20,
+   28
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One old drinks vending machine for a town map, seen from the front and slightly above. Hot pink and cream, big glowing cyan front window with rows of cans, a dent, a small slot at the bottom. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "81eb07bd-a0e1-45eb-90fa-1f55c678ae46",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:06.762158+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 20,
+   "action": "Removing background",
+   "height": 28,
+   "images": [
+    {
+     "type": "base64",
+     "width": 20,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "prompt": "One old drinks vending machine for a town map, seen from the front and slightly above. Hot pink and cream, big glowing cyan front window with rows of cans, a dent, a small slot at the bottom. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "435483a2-b863-5ddd-abf4-6b071c816d64",
+   "image_id": "435483a2-b863-5ddd-abf4-6b071c816d64",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/435483a2-b863-5ddd-abf4-6b071c816d64/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151226Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e4fe93f72b8048f4801a39e22569e986a4307935aac714eeb6cba891e17cdd0a",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "184f66cd-e4b2-4454-94c3-94f4c8c2e88a",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 20,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "source_image_id": "435483a2-b863-5ddd-abf4-6b071c816d64",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:06.802626+00:00"
+  }
+ }
+}

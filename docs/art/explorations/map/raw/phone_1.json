@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   20,
+   32
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One shabby street phone box for a town map, seen from the front and slightly above. Coral red frame, dirty teal glass, one pane cracked, a small light on the roof, blank panel on top. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "1d44def7-a1fd-49bb-8e74-e8d022e9479c",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:06.753914+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 20,
+   "action": "Removing background",
+   "height": 32,
+   "images": [
+    {
+     "type": "base64",
+     "width": 20,
+     "base64": "<image>",
+     "height": 32
+    }
+   ],
+   "prompt": "One shabby street phone box for a town map, seen from the front and slightly above. Coral red frame, dirty teal glass, one pane cracked, a small light on the roof, blank panel on top. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "b0d7c712-a901-54f2-b529-4ab807096d05",
+   "image_id": "b0d7c712-a901-54f2-b529-4ab807096d05",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/b0d7c712-a901-54f2-b529-4ab807096d05/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151226Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a31194f4b88ad85ee554df103f618cd6a5b57a33950a91cae446d3a984bba986",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "879cb5e7-c080-40e6-9383-67c2037e22fa",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 20,
+     "base64": "<image>",
+     "height": 32
+    }
+   ],
+   "source_image_id": "b0d7c712-a901-54f2-b529-4ab807096d05",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:06.815334+00:00"
+  }
+ }
+}

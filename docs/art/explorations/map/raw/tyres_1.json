@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   24,
+   20
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One stack of old car tyres with two more lying beside it for a town map, seen from the front and slightly above. Dark rubber with clear lighter rims. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "08bc71fb-282c-43ba-a256-3ab1acba087f",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:06.893738+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 24,
+   "action": "Removing background",
+   "height": 20,
+   "images": [
+    {
+     "type": "base64",
+     "width": 24,
+     "base64": "<image>",
+     "height": 20
+    }
+   ],
+   "prompt": "One stack of old car tyres with two more lying beside it for a town map, seen from the front and slightly above. Dark rubber with clear lighter rims. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "651f4b05-b41b-5106-a577-1d7ef69c6c43",
+   "image_id": "651f4b05-b41b-5106-a577-1d7ef69c6c43",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/651f4b05-b41b-5106-a577-1d7ef69c6c43/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151227Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0ad8a6521bce6cc0a8d8c2ebca7d6c59ef2b6cb01a6079b387a27538d1924742",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "66088c42-d7e2-4df0-9cd7-b9dc69d22540",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 24,
+     "base64": "<image>",
+     "height": 20
+    }
+   ],
+   "source_image_id": "651f4b05-b41b-5106-a577-1d7ef69c6c43",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:06.921739+00:00"
+  }
+ }
+}

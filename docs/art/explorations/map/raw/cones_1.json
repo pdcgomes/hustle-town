@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   28,
+   20
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One striped roadworks barrier with an orange traffic cone on each side for a town map, seen from the front and slightly above. Orange and cream stripes, one small yellow warning lamp. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "1931d206-6f08-4432-acef-a166ec4cd615",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:28.324862+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 28,
+   "action": "Removing background",
+   "height": 20,
+   "images": [
+    {
+     "type": "base64",
+     "width": 28,
+     "base64": "<image>",
+     "height": 20
+    }
+   ],
+   "prompt": "One striped roadworks barrier with an orange traffic cone on each side for a town map, seen from the front and slightly above. Orange and cream stripes, one small yellow warning lamp. Straight front view. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "f25fa4af-a595-551b-8146-d70a64c1e762",
+   "image_id": "f25fa4af-a595-551b-8146-d70a64c1e762",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/f25fa4af-a595-551b-8146-d70a64c1e762/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151249Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=c7b8082ee27e515c60464ebd6d7245eac01b6331f25e236105f807a61348ea60",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "1fd06797-7509-4913-8711-5b72f35d54a2",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 28,
+     "base64": "<image>",
+     "height": 20
+    }
+   ],
+   "source_image_id": "f25fa4af-a595-551b-8146-d70a64c1e762",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:28.379992+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

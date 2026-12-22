@@ -23,6 +23,8 @@ import board_ring as br  # noqa: E402
 import board_ring_q as bq  # noqa: E402
 import board_v2b as v  # noqa: E402
 import board_paint as bp  # noqa: E402
+import board_lot as lot  # noqa: E402
+import board_shops  # noqa: E402
 from scene import Canvas, chk, ci  # noqa: E402
 
 DX, SAFE_W, SAFE_H, HUD = 24, 234, 256, 11
@@ -57,6 +59,7 @@ v.RIVER = at([(262, 121, 9), (240, 122, 9), (212, 124, 9), (190, 127, 9), (165, 
 ROOM = (57, 65, 120, 113)              # the room window, safe frame: it covers the square and stops short of the paths
 CLOCK_AT = (106, 104)                  # clock tower: left, ground line
 bp._flow.clear()
+lot.on()
 bp.BREEZES.clear()
 bp.BREEZES.update({
     "breeze-north": ((60, 78), (112, 90), 18, 149),
@@ -65,7 +68,7 @@ bp.BREEZES.update({
     "breeze-south": ((196, 178), (146, 212), 18, 211),
 })
 EVENTS = {k: bp.EVENTS[k] for k in ("bank-light", "kiosk-screen", "kiosk-eyes", "fish", "ducks", "club-neon", "club-dancers", "blocks-lights",
-                                      "blocks-neighbour", "mum-telly", "mum-curtain")}
+                                      "blocks-neighbour", "mum-telly", "mum-curtain", *board_shops.EVENTS)}
 EVENTS |= {"lamps": (1, [0] * 117 + [1] + [0] * 2 + [1], 110)}
 EVENTS |= {k: (bp.PUFF, [0] * rest + list(range(1, bp.PUFF + 1)), 190) for k, (_, _, _, rest) in bp.BREEZES.items()}
 
@@ -82,33 +85,32 @@ def square(cv):
             cv.b[y, x] = ci("stone0" if (x + y) % 5 else "ink5")
 
 
-def bridge(cv, pm, wm, x0, x1, kind):
-    """A bridge on a north-south path, seen from above: deck, two parapets, end posts, its shadow on the water."""
-    rail, lit, dark, deck, joint = {"stone": ("stone0", "stone2", "ink4", "stone1", "stone0"),
-                                    "iron": ("coral2", "coral3", "coral1", "gold2", "gold1"),
-                                    "wood": ("gold3", "gold4", "gold1", "gold2", "gold1")}[kind]
+def bridge(cv, pm, wm, x0, x1, name, narrow=0):
+    """A painted bridge on a north-south path, stretched or trimmed plank by plank to span the water."""
     m = pm & wm
     m[:, :x0] = False; m[:, x1:] = False
     ys, xs = np.nonzero(m)
-    y0, y1, a, b = ys.min() - 2, ys.max() + 2, xs.min() - 1, xs.max() + 1
-    for y in range(y0 + 2, y1 + 3):                       # shadow falls on the water, down-right
-        for x in range(b + 2, b + 5):
+    y0, y1, cx = ys.min() - 5, ys.max() + 4, (xs.min() + xs.max() + 1) / 2
+    s = bp.solid(bp.spr(name))
+    if name == "bridgens_2":                              # plain old stone: no orange in it
+        h, w = s.b.shape
+        s.swap(0, 0, w, h, {**{k: "stone2" for k in ("gold6", "gold7", "tan4", "tan5")}, **{k: "stone1" for k in ("gold4", "gold5", "tan2", "tan3", "brad4", "skin1", "skin2")}})
+    if narrow:
+        s = bp.drop(s, 1, s.b.shape[1] // 2 - narrow // 2, narrow)
+    need = y1 - y0 + 1
+    if s.b.shape[0] > need:
+        s = bp.drop(s, 0, 13, s.b.shape[0] - need)
+    while s.b.shape[0] < need:
+        k = min(4, need - s.b.shape[0])
+        c = Canvas(s.b.shape[1], s.b.shape[0] + k, None)
+        c.b[:16] = s.b[:16]; c.b[16:16 + k] = s.b[12:12 + k]; c.b[16 + k:] = s.b[16:]; s = c
+    h, w = s.b.shape
+    ox = int(round(cx - w / 2))
+    for y in range(y0 + 3, y1 + 3):                       # shadow falls on the water, down-right
+        for x in range(ox + w, ox + w + 3):
             if wm[y, x]:
                 cv.b[y, x] = ci("cyan0")
-    for y in range(y0, y1 + 1):
-        for x in range(a, b + 1):
-            if kind == "stone":
-                cv.b[y, x] = ci("stone2" if (x // 3 + y // 3) % 2 else deck)
-            else:
-                cv.b[y, x] = ci(joint if y % 3 == 2 else deck)
-    for x, l in ((a - 1, True), (b + 1, False)):
-        cv.vline(x - 1, y0, y1 - y0 + 1, "ink0"); cv.vline(x + 1, y0, y1 - y0 + 1, "ink0")
-        cv.vline(x, y0, y1 - y0 + 1, lit if l else rail)
-        for y in range(y0 + 2, y1, 4):
-            cv.px(x, y, dark)
-        for y in (y0 - 1, y1 - 1):
-            cv.rect(x - 1, y - 2, 3, 5, "ink0"); cv.px(x, y - 1, lit); cv.vline(x, y, 2, rail)
-    return y0, y1, a, b
+    cv.blit(s, ox, y0)
 
 
 def plaza_lamp(cv, x, g):
@@ -153,12 +155,8 @@ def props(cv, sprites, mild):
     a(187, lambda: v.duck(cv, T(86), 180)); a(142, lambda: v.duck(cv, T(160), 133)); a(143, lambda: v.duckling(cv, T(167), 137))
     a(200, lambda: v.goose(cv, T(58), 188))
     # by the paths and the doors
-    # the bleed: a tree line, so other screen shapes see woods and not an edge
-    for x, g, r in ((-10, 84, 6), (-9, 150, 6), (-12, 182, 5), (-9, 240, 6), (245, 60, 6), (246, 92, 5), (245, 152, 6),
-                    (247, 200, 6), (245, 244, 5), (6, 296, 6), (34, 290, 5), (70, 298, 6), (108, 291, 5), (140, 299, 6),
-                    (178, 291, 6), (214, 298, 5), (236, 292, 6), (-12, 290, 5), (-8, 326, 6), (26, 330, 5), (52, 322, 6), (90, 332, 6), (124, 326, 5),
-                    (160, 334, 6), (196, 324, 6), (230, 330, 5), (250, 318, 6)):
-        a(g, lambda x=x, g=g, r=r: bp.tree(cv, T(x) if T(x) not in (12, 376) else T(x) + 1, g, r, 1))
+    for g, fn in lot.things([]):
+        a(g, lambda fn=fn: fn(cv))
 
 
 def fish(cv):
@@ -184,9 +182,9 @@ def render(mild=False):
     walk = [np.array([[117.5 + DX, y + .5] for y in np.arange(a, b, .5)]) for a, b in ((57, 80), (122, 262))]
     pm = bp.path_surface(cv, loop, spurs + walk)
     square(cv)
-    bridge(cv, pm, wm, 174 + DX, 200 + DX, "stone")
-    bridge(cv, pm, wm, 108 + DX, 127 + DX, "wood")
-    bridge(cv, pm, wm, 36 + DX, 58 + DX, "iron")
+    bridge(cv, pm, wm, 174 + DX, 200 + DX, "bridgens_2")
+    bridge(cv, pm, wm, 108 + DX, 127 + DX, "bridgens_1", 4)
+    bridge(cv, pm, wm, 36 + DX, 58 + DX, "bridgens_1")
     fish(cv)
     for r in range(14):
         v.cast(cv, B[r])

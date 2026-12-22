@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   36,
+   48
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A short old stone bridge for a town map, seen from above and slightly from the front, running straight up and down the picture. Pale grey cobbled roadway, a low thick stone parapet along the left side and another along the right side, a square pillar at each of the four corners. Nothing else, no water. Tall and narrow. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "eebad811-15c0-4153-8209-c3aa3b805e34",
+  "status": "completed",
+  "created_at": "2026-12-22T15:12:50.018541+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 36,
+   "action": "Removing background",
+   "height": 48,
+   "images": [
+    {
+     "type": "base64",
+     "width": 36,
+     "base64": "<image>",
+     "height": 48
+    }
+   ],
+   "prompt": "A short old stone bridge for a town map, seen from above and slightly from the front, running straight up and down the picture. Pale grey cobbled roadway, a low thick stone parapet along the left side and another along the right side, a square pillar at each of the four corners. Nothing else, no water. Tall and narrow. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "594a29a8-1176-5df6-9d12-2afbb2499d0e",
+   "image_id": "594a29a8-1176-5df6-9d12-2afbb2499d0e",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/594a29a8-1176-5df6-9d12-2afbb2499d0e/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T151313Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=54c2fe4ab5cc9bad68fb707ed22d91d0af77ad1f904ca158f5b449769f892d55",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "89b65d61-0300-4458-bc40-6891d89881b1",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 36,
+     "base64": "<image>",
+     "height": 48
+    }
+   ],
+   "source_image_id": "594a29a8-1176-5df6-9d12-2afbb2499d0e",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:12:50.059842+00:00"
+  }
+ }
+}
