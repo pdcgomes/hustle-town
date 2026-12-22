@@ -335,7 +335,7 @@ def front(mild=False) -> Canvas:
     chip = from_image(Image.open(CAST / "chip.png"))
     cv.blit(chip, 199, H - 5 - chip.h)
     ak.deorphan(cv)
-    cv.rect(123, G + 8, 20, 7, "ink2"); cv.text("HONK", 125, G + 9, "stone4", None)  # after deorphan, which would fill the H
+    cv.rect(119, G + 8, 24, 7, "ink2"); cv.text("HONK", 125, G + 9, "stone4", None)  # after deorphan, which would fill the H
     return cv
 
 
