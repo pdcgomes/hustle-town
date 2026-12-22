@@ -7,7 +7,7 @@ import { Deals } from './Deals';
 import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
-import { GROUPS, candidates, mischief, times, wearingOut, weekEnd, whereAfter, type Cand, type Mischief } from '../planning';
+import { GROUPS, candidates, mischief, nearlyDone, times, wearingOut, weekEnd, whatFits, whereAfter, type Cand, type Mischief } from '../planning';
 import { IX, buyNote, cfg, effectBits, failText, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 
@@ -89,12 +89,13 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
   const fails = pv.steps.filter((s) => s.fail).length;
   const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   return (
-<Panel dataRef="panel:steps" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'warn' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
-    <Bar value={pv.hoursUsed} max={me.hours} tone={pv.hoursLeft <= 0 ? 'warn' : undefined} />
+<Panel dataRef="panel:steps" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'good' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
+    <Bar value={pv.hoursUsed} max={me.hours} />
     {me.freeClasses > 0 && <p className="small good" data-ref="line:free-classes">Free class credits: <b>{me.freeClasses}</b>. The next course you start costs $0 (hours still count).</p>}
     <p className="small muted" data-ref="line:cash-after">Cash {money(me.stats.cash)} → <b>{money(pv.cashAfter)}</b> (before dice) · {pv.hoursLeft}h left</p>
     <p className={`small ${end.warn ? 'why' : 'good'}`} data-ref={`line:week-end food:${pv.outlook.food}`}>{end.text}</p>
     {worn && <p className="small why" data-ref={`line:wearing-out item:${worn.item}`}>{itemName(worn.item, mode)}: {worn.weeks} week{worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.</p>}
+    {nearlyDone(pv) && <LastHours state={state} me={me} plan={plan} pv={pv} setPlan={setPlan} />}
     <ol className="steps" data-ref="list:steps">
       <li className="start small muted" data-ref="step:start">Start: {locName(me.location, mode)}</li>
       {plan.map((s, i) => {
@@ -102,7 +103,7 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
         return (
           <li key={i} data-ref={`step:${i + 1} ${stepRef(s)}`} className={ps?.fail ? 'fail' : ''}>
             <div className="step-main">
-              <b>{stepLabel(s, mode, names)}</b>
+              <b>{stepLabel(s, mode, names, ps?.short ? ps.hours - ps.travel : undefined)}</b>
               <span className="small muted">{ps?.fail ? '' : `hr ${ps?.startHour}–${(ps?.startHour ?? 0) + (ps?.hours ?? 0)}${ps && ps.travel ? ` (${ps.travel}h travel)` : ''} · ${money(ps?.cashAfter ?? 0)} after`}</span>
               {ps?.free && <span className="small good" data-ref="tag:free-class">Free class: credit pays the fee ($0)</span>}
               {ps?.fail && <span className="why">Will fail: {failText(ps.fail, s, me).toLowerCase()}. Costs no time.</span>}
@@ -137,11 +138,37 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
   );
 }
 
+/** The end of the week: how many hours are left, everything that still fits, and that locking in is fine. */
+export function LastHours({ state, me, plan, pv, setPlan }: { state: GameState; me: PlayerState; plan: PlanStep[]; pv: PlanPreview; setPlan: (p: PlanStep[]) => void }) {
+  const mode = useMode();
+  const [all, setAll] = useState(false);
+  const fits = useMemo(() => whatFits(state, me.id, plan, pv), [state, me.id, plan, pv]);
+  const n = pv.hoursLeft, shown = all ? fits : fits.slice(0, 5);
+  if (n <= 0) return <p className="small good" data-ref="line:week-full">Your week is full. Lock it in when you're ready.</p>;
+  return (
+    <div className="group lasthours" data-ref="panel:last-hours">
+      <h3>{n} hour{n === 1 ? '' : 's'} left</h3>
+      <p className="small muted">{fits.length ? 'These still fit. ' : 'Nothing else fits. '}Spare hours don't carry over, so it's fine to lock in now.</p>
+      {fits.length > 0 && <ul className="opts">
+        {shown.map((f) => (
+          <li key={`${f.at}:${f.c.key}`} className="opt" data-ref={`fit:${stepRef(f.c.step)}`}>
+            <button type="button" className="btn ghost opt-btn" data-ref={`button:fit ${stepRef(f.c.step)}`} onClick={() => setPlan([...plan, ...(f.here ? [] : [{ do: 'go', to: f.at } as PlanStep]), f.c.step])}>
+              <span>{stepLabel(f.c.step, mode, undefined, f.c.short)}</span>
+              <span className="small muted">{[f.here ? '' : `at ${locName(f.at, mode)}`, `${f.hours}h`, f.c.free ? 'free class' : f.c.spend > 0 ? `−${money(f.c.spend)}` : f.c.spend < 0 ? `+${money(-f.c.spend)}` : ''].filter(Boolean).join(' · ')}</span>
+            </button>
+          </li>
+        ))}
+      </ul>}
+      {fits.length > shown.length && <Btn dataRef="button:fits-all" onClick={() => setAll(true)}>Show {fits.length - shown.length} more</Btn>}
+    </div>
+  );
+}
+
 export function Option({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
   const mode = useMode();
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
-  const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names);
+  const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names, c.short);
   const meta = [buyNote(s, me), c.hours ? `${c.hours}h` : '', c.free ? 'free class credit · $0' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
   const go = () => {
     if (c.qty && s.do === 'action') {

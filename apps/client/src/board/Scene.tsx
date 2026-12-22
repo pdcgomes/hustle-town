@@ -387,26 +387,26 @@ export function MenuPop({ onClose, items }: { onClose: () => void; items: MenuIt
 }
 
 /** A pixel-styled button: gold bevel, short pixel text. */
-export function PButton({ label, dataRef, onClick, rect, disabled, on, kind, font = 'F7' }: { label: string; dataRef: string; onClick: () => void; rect: Rect; disabled?: boolean; on?: boolean; kind?: 'go'; font?: FontId }) {
+export function PButton({ label, dataRef, onClick, rect, disabled, on, kind, lit, font = 'F7' }: { lit?: boolean; label: string; dataRef: string; onClick: () => void; rect: Rect; disabled?: boolean; on?: boolean; kind?: 'go'; font?: FontId }) {
   const s = useScale();
   return (
-    <button type="button" data-hit="ui" data-ref={dataRef} className={`pbtn${on ? ' on' : ''}${kind ? ' ' + kind : ''}`} disabled={disabled} aria-label={label}
+    <button type="button" data-hit="ui" data-ref={dataRef} className={`pbtn${on ? ' on' : ''}${kind ? ' ' + kind : ''}${lit ? ' lit' : ''}`} disabled={disabled} aria-label={label}
       onClick={(e) => { e.stopPropagation(); onClick(); }} style={{ ...rectStyle(rect, s), paddingTop: font === 'F7' ? s : 0 }}>
-      <PixelText text={label} font={font} color={kind === 'go' ? COL.neon5 : COL.gold7} />
+      <PixelText text={label} font={font} color={lit ? '#ffffff' : kind === 'go' ? COL.neon5 : COL.gold7} />
     </button>
   );
 }
 
-export interface RowBtn { label: string; dataRef: string; onClick: () => void; disabled?: boolean; on?: boolean; kind?: 'go' }
+export interface RowBtn { label: string; dataRef: string; onClick: () => void; disabled?: boolean; on?: boolean; kind?: 'go'; lit?: boolean }
 /** Phone held upright: a row of thumb-sized buttons across the panel, each as wide as its word needs. */
 export function PRow({ btns }: { btns: RowBtn[] }) {
   const s = useScale();
   return (
     <div className="prow">
       {btns.map((b) => (
-        <button key={b.dataRef} type="button" data-hit="ui" data-ref={b.dataRef} className={`pbtn${b.on ? ' on' : ''}${b.kind ? ' ' + b.kind : ''}`} disabled={b.disabled} aria-label={b.label}
+        <button key={b.dataRef} type="button" data-hit="ui" data-ref={b.dataRef} className={`pbtn${b.on ? ' on' : ''}${b.kind ? ' ' + b.kind : ''}${b.lit ? ' lit' : ''}`} disabled={b.disabled} aria-label={b.label}
           onClick={(e) => { e.stopPropagation(); b.onClick(); }} style={{ flex: `${textWidth(b.label, 'F5') + 9} 1 0` }}>
-          <PixelText text={b.label} font="F5" color={b.kind === 'go' ? COL.neon5 : COL.gold7} />
+          <PixelText text={b.label} font="F5" color={b.lit ? '#ffffff' : b.kind === 'go' ? COL.neon5 : COL.gold7} />
         </button>
       ))}
     </div>

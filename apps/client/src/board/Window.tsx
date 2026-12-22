@@ -2,7 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { placeMenu, times, wearingOut, weekEnd, type Cand } from '../planning';
+import { nearlyDone, placeMenu, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
 import { IX, buyNote, cfg, failText, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
 import { bark } from '../story';
@@ -101,7 +101,7 @@ function MenuRow({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id
   const [qty, setQty] = useState(st.do === 'action' ? String(st.qty ?? 1) : '1');
   // money rows: the amount is in the box, so the label is just the verb
   const cash = c.qty && st.do === 'action' && (st.action === 'deposit' || st.action === 'withdraw');
-  const label = cash ? (st.action === 'deposit' ? 'Deposit' : 'Withdraw') : stepLabel(c.qty && st.do === 'action' ? { ...st, qty: Number(qty) || 0 } : st, mode, names);
+  const label = cash ? (st.action === 'deposit' ? 'Deposit' : 'Withdraw') : stepLabel(c.qty && st.do === 'action' ? { ...st, qty: Number(qty) || 0 } : st, mode, names, c.short);
   const go = () => {
     if (c.qty && st.do === 'action') {
       const n = Math.trunc(Number(qty));
@@ -287,6 +287,9 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
   const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   const care = end.warn ? end.text : worn ? `${itemName(worn.item, mode)}: ${worn.weeks} week${worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.` : null;
+  // the last few hours: the news line makes way for how to end the week
+  const last = nearlyDone(pv), n = pv.hoursLeft;
+  const ending = !last ? null : n > 0 ? `${n} hour${n === 1 ? '' : 's'} left. Tap to see what fits, or lock in.` : 'Your week is full. Lock it in!';
   const used = pv.hoursUsed, total = me.hours;
   const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
   const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
@@ -325,9 +328,10 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
             })}
           </div>
           <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
-          <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
-          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 27)}><Ticker text={headline} /></div>
-          {onLast && <button type="button" className="newsbtn" data-hit="ui" data-ref="button:last-week-news" aria-label="Last week's report" onClick={(e) => { e.stopPropagation(); onLast(); }} style={abs(I.headline, s)} />}
+          <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={ending ? 'TIME' : 'NEWS'} font="F5" color={ending ? COL.cyan4 : COL.coral3} /></div>
+          <div className="idle-text news" data-ref={ending ? 'line:ending' : 'line:headline'} title={ending ?? headline} style={lab(I.headline, 27)}><Ticker text={ending ?? headline} /></div>
+          {ending ? <button type="button" className="newsbtn" data-hit="ui" data-ref="button:what-fits" aria-label={ending} onClick={(e) => { e.stopPropagation(); onTab('plan'); }} style={abs(I.headline, s)} />
+          : onLast && <button type="button" className="newsbtn" data-hit="ui" data-ref="button:last-week-news" aria-label="Last week's report" onClick={(e) => { e.stopPropagation(); onLast(); }} style={abs(I.headline, s)} />}
           <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text={care ? 'YOU' : 'CHIP'} font="F5" color={care ? COL.coral3 : COL.neon4} /></div>
           <div className="idle-text idle-chip" data-ref={care ? 'line:care' : 'bark:chip'} title={care ?? chip} style={lab(I.chip, 27)}><Ticker text={care ?? chip} /></div>
         </div>
@@ -338,14 +342,14 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
         { label: 'ME', dataRef: 'button:me', onClick: () => onTab('me') },
         { label: 'TOWN', dataRef: 'button:town', onClick: () => onTab('town') },
         { label: 'WALK', dataRef: 'button:preview-walk', onClick: onPreview, on: previewing, disabled: plan.length === 0 },
-        { label: submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP'), dataRef: 'button:lock-in', onClick: onSubmit, kind: 'go' },
+        { label: submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP'), dataRef: 'button:lock-in', onClick: onSubmit, kind: 'go', lit: last },
       ]} /> : <>
       <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />
       <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />
       <PButton font="F5" label="ME" dataRef="button:me" rect={B(left0 + 62, 20)} onClick={() => onTab('me')} />
       <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 83, 24)} onClick={() => onTab('town')} />
       <PButton font="F5" label="WALK" dataRef="button:preview-walk" rect={B(right0 - 58, 24)} on={previewing} disabled={plan.length === 0} onClick={onPreview} />
-      <PButton font="F5" label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" rect={B(right0 - 33, 33)} onClick={onSubmit} />
+      <PButton font="F5" label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" lit={last} rect={B(right0 - 33, 33)} onClick={onSubmit} />
       </>}
     </>
   );

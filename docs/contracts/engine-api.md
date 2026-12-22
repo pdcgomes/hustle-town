@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.3.9 — locked candidate
+# Contract: Engine API — v0.3.11 — locked candidate
+
+> **v0.3.11 (short shifts; approved by the Director 2026-12-22):** a `work-shift` that would run past the week is cut to the hours left after the trip, if there is at least one: pay, experience and vibes are paid in proportion (rounded toward zero), burnout included. Shifts that fit are unchanged, and no other action is cut. `StepPreview.short: true` and `{e:'action', short: hours}` mark it. (v0.3.10 changed only start cash and head starts.)
 
 > **v0.3.9 (food, doctor, work outfits; `docs/decisions.md` 2026-12-22; approved by the Director):**
 > - **Week end, step 3b, per player:** `ate` this week, else one week of `groceries` from the fridge (an item with `keepsFood`), else hungry: event `hungry{hours}`, −`hungerVibes`, and next week starts `hungerHours` short. Groceries without a fridge are lost: `food-spoiled{weeks}`, −`spoiledVibes`. Then at most one doctor roll (`doctorSpoiledPct` or `doctorHungryPct`): `doctor{cause,hours,cost}`, `doctorHours` off next week, −`doctorVibes`, and up to `doctorCost`, never more than the player's cash. Low vibes never cause a visit.

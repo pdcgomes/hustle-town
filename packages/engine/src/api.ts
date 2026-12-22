@@ -287,7 +287,7 @@ export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Co
   plan.forEach((step, i) => {
     const out = runStep(ctx, me, step, i, clock);
     if (out.ok) {
-      steps.push({ i, startHour: clock, hours: out.hours, travel: out.travel, at: me.location, cashAfter: me.stats.cash, ...(out.rolls ? { rolls: out.rolls } : {}), ...(out.free ? { free: true as const } : {}) });
+      steps.push({ i, startHour: clock, hours: out.hours, travel: out.travel, at: me.location, cashAfter: me.stats.cash, ...(out.rolls ? { rolls: out.rolls } : {}), ...(out.free ? { free: true as const } : {}), ...(out.short ? { short: true as const } : {}) });
       clock += out.hours;
     } else steps.push({ i, startHour: clock, hours: 0, travel: 0, at: me.location, cashAfter: me.stats.cash, fail: out.why });
   });

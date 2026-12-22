@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T20:17:29+00:00",
+  "updated": "2026-12-22T20:46:25+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,7 +94,7 @@
     }
   ],
   "now": {
-    "doing": "Food, the doctor and work clothes are in: eat every week (takeaway, or groceries once you own a fridge), go hungry and lose 20 hours, replace a worn-out outfit or miss your shifts. The planning screen shows fed or hungry and where your vibes will end the week. Everyone now starts on $200.",
+    "doing": "Food, the doctor and work clothes are in: eat every week (takeaway, or groceries once you own a fridge), go hungry and lose 20 hours, replace a worn-out outfit or miss your shifts. The planning screen shows fed or hungry and where your vibes will end the week. Everyone now starts on $200. Spare hours at the end of a week can be worked as a short shift, and the board says when to lock in.",
     "detail": "Gym Rat, Zen Master and Life of the Party now ask for real visits. All three lengths were retested with bots: usually about 8, 11 and 14 weeks.",
     "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the go-live checklist done."
@@ -807,6 +807,12 @@
       "decision": "Start on $200 at every length and halve the bonus cash",
       "why": "The opening was too rich to feel like starting from nothing",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-22T20:46:25+00:00",
+      "decision": "Leftover hours can be worked as a short shift; regular shifts stay",
+      "why": "Two spare hours had no obvious use",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1073,6 +1079,11 @@
     {
       "at": "2026-12-22T20:17:29+00:00",
       "text": "Leaner start: $200 for everyone, half the bonus cash for hard goals, all three lengths rebalanced",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-22T20:46:25+00:00",
+      "text": "Short shifts for leftover hours, and a clear end-of-week prompt with everything that still fits",
       "who": "Co-Producer"
     }
   ]

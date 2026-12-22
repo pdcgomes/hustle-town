@@ -11,7 +11,7 @@ export const GROUPS: [Group, string][] = [
   ['home', 'Home'], ['gigs', 'Gigs'], ['here', 'Around here'], ['mischief', 'Mischief'],
 ];
 
-export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean; /** shifts: how many more fit in the week, `SHIFT_MAX` at most */ most?: number }
+export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean; /** shifts: how many more fit in the week, `SHIFT_MAX` at most */ most?: number; /** a short shift: the hours it takes up */ short?: number }
 export const SHIFT_MAX = 5;
 
 export const groupOf = (s: PlanStep): Group => {
@@ -71,7 +71,8 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
       hours: last?.hours ?? 0, spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter),
       ...(last?.fail ? { fail: last.fail } : {}),
       ...(last?.free ? { free: true } : {}),
-      ...(step.do === 'action' && step.action === 'work-shift' ? { most: previewPlan(state, who, [...plan, ...times(step, SHIFT_MAX)]).steps.slice(plan.length).filter((x) => !x.fail).length } : {}),
+      ...(last?.short ? { short: last.hours - last.travel } : {}),
+      ...(step.do === 'action' && step.action === 'work-shift' && !last?.short ? { most: previewPlan(state, who, [...plan, ...times(step, SHIFT_MAX)]).steps.slice(plan.length).filter((x) => !x.fail && !x.short).length } : {}),
       ...(step.do === 'action' && ['deposit', 'withdraw', 'trade-asset'].includes(step.action) ? { qty: true } : {}),
     };
     return cand;
@@ -83,6 +84,30 @@ export function goalPoints(state: GameState, who: string, goal: string): number 
   if (state.players.find((p) => p.id === who)?.met.includes(goal)) return 10000;   // once met, met for good
   const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
   return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
+}
+
+/** From here down the week counts as nearly over, and the board says so. */
+export const LAST_HOURS = 6;
+export const nearlyDone = (pv: PlanPreview): boolean => pv.hoursUsed > 0 && pv.hoursLeft <= LAST_HOURS;
+export interface Fit { at: string; here: boolean; hours: number; c: Cand }
+/** Everything that takes time and still fits: where the plan leaves the player first, then the places in reach (the trip is in `hours`). */
+export function whatFits(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Fit[] {
+  if (pv.hoursLeft <= 0) return [];
+  const at = whereAfter(state, who, pv);
+  const useful = (c: Cand) => c.hours > 0 && !c.fail && c.step.do === 'action' && c.step.action !== 'apply-job';
+  const seen = new Set<string>();
+  const out: Fit[] = [];
+  for (const loc of [at, ...[...IX.loc.keys()].filter((l) => l !== at)]) {
+    const here = loc === at;
+    const trip = here ? 0 : previewPlan(state, who, [...plan, { do: 'go', to: loc }]).steps.at(-1);
+    if (typeof trip === 'object' && (trip.fail || trip.travel >= pv.hoursLeft)) continue;
+    for (const c of placeMenu(state, who, plan, pv, loc).cands) {
+      if (!useful(c) || seen.has(c.key)) continue; // a phone gig works from anywhere: list it once
+      seen.add(c.key);
+      out.push({ at: loc, here, hours: c.hours + (typeof trip === 'object' ? trip.travel : 0), c });
+    }
+  }
+  return out.sort((a, b) => Number(b.here) - Number(a.here) || Number(!!b.c.short) - Number(!!a.c.short) || a.hours - b.hours);
 }
 
 export interface WeekEnd {

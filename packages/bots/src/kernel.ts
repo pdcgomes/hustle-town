@@ -336,6 +336,8 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
       const sh = wk(job.shiftHours);
       while (left >= sh && shifts < P.maxShifts && r.vib + job.vibesPerShift >= P.vmin) { r.steps.push(act('work-shift')); left -= sh; shifts++; r.vib += job.vibesPerShift; }
     }
+    // hours that would go to waste: a short shift takes whatever is left (sharp players only; easy bots leave slack on purpose)
+    if (job && !P.idle && P.maxShifts > 0 && left > travel(ix, s, disc, r.at, job.location) && r.vib + job.vibesPerShift >= P.vmin) r.steps.push(act('work-shift'));
     return r.steps;
   };
 

@@ -99,7 +99,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
     { text: shortName(me.name, 14).toUpperCase(), color: PLAYER_COLOURS[idx % 6] },
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(pv.cashAfter), color: pv.cashAfter < 0 ? COL.coral3 : COL.cyan4 },
-    { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.coral3 : COL.cyan4 },
+    { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.green2 : COL.cyan4 },
     { text: end.food, color: end.hungry ? COL.coral3 : COL.green2 },
     { text: `VIBES ${end.vibes}`, color: end.burnout ? COL.coral3 : COL.stone3 },
   ];

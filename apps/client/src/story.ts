@@ -99,7 +99,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         const a = ev.arg;
         const text = ((): string => {
           switch (ev.action) {
-            case 'work-shift': return `${who} clocks in at ${locName(ev.at, m)}.`;
+            case 'work-shift': return ev.short ? `${who} squeezes in ${ev.short} hour${ev.short === 1 ? '' : 's'} at ${locName(ev.at, m)}.` : `${who} clocks in at ${locName(ev.at, m)}.`;
             case 'apply-job': return `${who} applies to be a ${jobTitle(a ?? '', m)}.`;
             case 'take-class': return `${who} sits through a class: ${courseName(a ?? '', m)}.`;
             case 'buy-item': return `${who} buys ${itemName(a ?? '', m)}.`;

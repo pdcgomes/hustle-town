@@ -165,6 +165,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 }
 .pbtn:hover:not(:disabled), .pbtn.on { background: #4a1f5e; } .pbtn:active:not(:disabled) { background: #6a2d80; } .pbtn:disabled { filter: saturate(.4) brightness(.65); cursor: not-allowed; }
 .pbtn.go { background: #7a1f55; box-shadow: inset 0 0 0 calc(var(--s) * 1px) #ff4fa3, inset calc(var(--s) * -1px) calc(var(--s) * -1px) 0 calc(var(--s) * 1px) #14081c; }
+.pbtn.go.lit { background: #d02f86; animation: lit 1.6s steps(2) infinite; } @keyframes lit { 50% { background: #a3246c; } } @media (prefers-reduced-motion: reduce) { .pbtn.go.lit { animation: none; } }
 .pbtn:focus-visible, .stage button:focus-visible { outline: 2px solid #7ae8f0; outline-offset: 1px; }
 
 /* window and sheet: dark plum theme, high-res text sized from the board scale */

@@ -68,7 +68,7 @@ export interface EngineError { why: 'phase' | 'player' | 'shape' | 'rule'; detai
 export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'cmd-rejected'; cmd: string; why: 'phase' | 'player' | 'shape' | 'rule' }
   | { e: 'moved'; from: Id; to: Id }
-  | { e: 'action'; action: Id; at: Id; arg?: Id }
+  | { e: 'action'; action: Id; at: Id; arg?: Id; /** a short shift: the hours worked */ short?: number }
   | { e: 'rolled'; outcome: number; text: Txt } | { e: 'say'; text: Txt }
   | { e: 'stat'; stat: StatId; delta: number; reason: string }
   | { e: 'item'; item: Id; gained: boolean }
@@ -98,6 +98,7 @@ export interface StepPreview {
   i: number; startHour: number; hours: number; travel: number; cashAfter: number;
   at: Id; // where the player stands after this step
   free?: true; // a free class credit pays this class's fee (cashAfter already shows $0)
+  short?: true; // a shift cut to the hours left: paid for `hours - travel` of them
   fail?: Why; rolls?: Odds[][];
 }
 export interface PlanPreview {

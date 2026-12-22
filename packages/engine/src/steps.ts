@@ -6,14 +6,17 @@ import { applyEffects, changeStat, emit, type Ctx } from './effects';
 import { pickIndex, rng, type Rng } from './rng';
 import type { Odds, PlanStep, PlayerState, Why } from './types';
 
-export type StepOut = { ok: true; hours: number; travel: number; at: string; rolls?: Odds[][]; free?: true } | { ok: false; why: Why };
+export type StepOut = { ok: true; hours: number; travel: number; at: string; rolls?: Odds[][]; free?: true; short?: true } | { ok: false; why: Why };
 
 interface Prep {
   loc: string; work: number;
   closedX?: boolean; limitKey?: string; limit?: number; onceKey?: string;
   unq?: boolean; full?: boolean; broke?: boolean; free?: boolean;
   rolls?: Odds[][]; act?: { action: string; arg?: string };
-  run: (r: Rng, hour: number) => void;
+  /** Can be cut short to the hours left (a shift). */
+  flex?: true;
+  /** `part` = share of the full job done: `of` is the full length in this player's hours. */
+  run: (r: Rng, hour: number, part: { did: number; of: number }) => void;
 }
 type PrepResult = { fail: Why } | Prep;
 const INVALID: PrepResult = { fail: 'invalid' };
@@ -64,13 +67,14 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       if (!job) return { fail: 'unqualified' };
       if (!atOk(job.location)) return INVALID;
       return {
-        loc: job.location, work: job.shiftHours, act: { action: 'work-shift' }, unq: missingOutfit(ix, p, job) !== undefined, // no outfit, no shift
-        run(_r, hour) {
+        loc: job.location, work: job.shiftHours, flex: true, act: { action: 'work-shift' }, unq: missingOutfit(ix, p, job) !== undefined, // no outfit, no shift
+        run(_r, hour, { did, of }) {
+          const share = (n: number): number => Math.trunc((n * did) / of) || 0; // a short shift pays, teaches and tires in proportion
           let pay = job.wage * job.shiftHours;
           pay += pct(pay, wagePctFor(ix, s, job.id));
-          changeStat(ctx, p, 'cash', pay, 'work-shift', hour);
-          changeStat(ctx, p, 'experience', job.xpPerShift, 'work-shift', hour);
-          changeStat(ctx, p, 'vibes', job.vibesPerShift, 'work-shift', hour);
+          changeStat(ctx, p, 'cash', share(pay), 'work-shift', hour);
+          changeStat(ctx, p, 'experience', share(job.xpPerShift), 'work-shift', hour);
+          changeStat(ctx, p, 'vibes', share(job.vibesPerShift), 'work-shift', hour);
           use(p, 'work-shift');
         },
       };
@@ -242,17 +246,20 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
   if (pr.full) return fail('job-full');
   if (pr.broke) return fail('broke');
   const travel = pr.loc === p.location ? 0 : travelHours(ix, s, p, pr.loc);
-  const work = p.burnout && pr.work > 0 ? ceilDiv(pr.work * s.config.burnoutHoursPct, 100) : pr.work;
+  const full = p.burnout && pr.work > 0 ? ceilDiv(pr.work * s.config.burnoutHoursPct, 100) : pr.work;
+  const room = p.hours - clock - travel;
+  const short = !!pr.flex && room >= 1 && room < full;
+  const work = short ? room : full;
   const hours = travel + work;
   if (clock + hours > p.hours) return fail('no-time');
-  const out: StepOut = { ok: true, hours, travel, at: pr.loc, ...(pr.rolls ? { rolls: pr.rolls } : {}), ...(pr.free ? { free: true as const } : {}) };
+  const out: StepOut = { ok: true, hours, travel, at: pr.loc, ...(pr.rolls ? { rolls: pr.rolls } : {}), ...(pr.free ? { free: true as const } : {}), ...(short ? { short: true as const } : {}) };
   if (!exec) return out;
   if (pr.loc !== p.location) {
     emit(ctx, { e: 'moved', from: p.location, to: pr.loc }, p.id, clock);
     p.location = pr.loc;
   }
-  if (pr.act) emit(ctx, { e: 'action', action: pr.act.action, at: pr.loc, ...(pr.act.arg ? { arg: pr.act.arg } : {}) }, p.id, clock);
+  if (pr.act) emit(ctx, { e: 'action', action: pr.act.action, at: pr.loc, ...(pr.act.arg ? { arg: pr.act.arg } : {}), ...(short ? { short: work } : {}) }, p.id, clock);
   const r = ctx.dry ? { next: () => 0 } : rng(s.seed, ctx.salt, s.week, 'step', p.id, idx);
-  pr.run(r, clock);
+  pr.run(r, clock, { did: work, of: full });
   return out;
 }

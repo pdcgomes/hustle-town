@@ -55,10 +55,10 @@ describe('work-shift & apply-job', () => {
     expect(r.state.jobs['fry-cook']!.filled).not.toContain(A);
     expect(r.state.jobs['stock-shelver']!.filled).toContain(A);
   });
-  it('shifts stop when the clock runs out (no-time) and fail costs nothing', () => {
+  it('shifts stop when the clock runs out (the last one is cut short, then no-time) and fail costs nothing', () => {
     const r = solo(started(2), [act('apply-job', 'fry-cook'), ...Array(10).fill(act('work-shift'))]);
-    expect(player(r.state, A).used['work-shift']).toBe(7); // 3 + 7×8 = 59 ≤ 60
-    expect(fails(r.events)).toEqual(['no-time', 'no-time', 'no-time']);
+    expect(player(r.state, A).used['work-shift']).toBe(8); // 3 + 7×8 = 59, then one short hour
+    expect(fails(r.events)).toEqual(['no-time', 'no-time']);
   });
   it('closed workplaces fail closed (modifier ai-replaced-burger-flippers)', () => {
     let s = edit(base(), (x) => { x.world.active.push({ event: 'ai-replaced-burger-flippers', until: 2 }); });

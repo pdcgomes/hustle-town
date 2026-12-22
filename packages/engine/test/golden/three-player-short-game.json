@@ -634,24 +634,33 @@
     },
     {
      "do": "go",
+     "to": "content-house"
+    },
+    {
+     "do": "go",
      "to": "swole-gym"
     }
    ]
   },
   {
    "t": "close-week",
-   "salt": "705b4ea816c108ad"
+   "salt": "05b4ea816c108ad1"
   },
   {
    "t": "next-week"
   },
   {
    "t": "submit-plan",
-   "p": "ann-id1",
+   "p": "cy-id1",
    "plan": [
     {
+     "do": "action",
+     "action": "take-class",
+     "arg": "trainer-cert"
+    },
+    {
      "do": "go",
-     "to": "the-blocks"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
@@ -663,21 +672,7 @@
     },
     {
      "do": "go",
-     "to": "club-velvet-hangover"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "cy-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "gig-o-matic-hq"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
@@ -685,7 +680,25 @@
     },
     {
      "do": "go",
-     "to": "content-house"
+     "to": "polytechnic"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "bob-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
     },
     {
      "do": "go",
@@ -694,10 +707,24 @@
     {
      "do": "go",
      "to": "bank-of-mild-regret"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "ann-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "kombucha-loft"
     },
     {
      "do": "go",
-     "to": "megamart"
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
     },
     {
      "do": "go",
@@ -705,38 +732,22 @@
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "interact",
+     "interaction": "cv-typo-prank",
+     "target": "cy-id1"
     },
     {
      "do": "action",
-     "action": "buy-item",
-     "arg": "kombucha-shot"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "kombucha-shot"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "kombucha-shot"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "kombucha-shot"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "kombucha-shot"
+     "action": "complain-at-support-kiosk"
     }
    ]
   },
   {
    "t": "close-week",
-   "salt": "5ef242d18bc4edc9"
+   "salt": "ef242d18bc4edc95"
   }
  ],
  "hashes": [
@@ -744,12 +755,12 @@
   "cca8775f12bda2fd",
   "629bef9687075671",
   "0e6afee85f713a68",
-  "c08d74abce9c9164",
-  "bb96bfe5489f8f19"
+  "d76f991d0eb5852a",
+  "9bd0ae819a8631a9"
  ],
  "winners": [
-  "bob-id1"
+  "ann-id1"
  ],
- "finalHash": "bb96bfe5489f8f19",
+ "finalHash": "9bd0ae819a8631a9",
  "weeks": 6
 }

@@ -102,12 +102,12 @@ export function buyNote(step: PlanStep, p: PlayerState): string {
 }
 
 /** One-line label for a plan step (also used in the story log). */
-export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string = (id) => id): string {
+export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string = (id) => id, short?: number): string {
   if (step.do === 'go') return `Go to ${locName(step.to, m)}`;
   if (step.do === 'interact') return `${tx(IX.inter.get(step.interaction)?.label, m)} (${names(step.target)})`;
   const arg = step.arg ?? '';
   switch (step.action) {
-    case 'work-shift': return 'Work a shift';
+    case 'work-shift': return short ? `Work ${short} hour${short === 1 ? '' : 's'}` : 'Work a shift';
     case 'apply-job': return `Apply: ${jobTitle(arg, m)}`;
     case 'take-class': return `Class: ${courseName(arg, m)}`;
     case 'buy-item': return `Buy ${itemName(arg, m)}`;
