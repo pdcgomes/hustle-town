@@ -27,7 +27,7 @@ describe('week report hold', () => {
     expect(t.net.room.game!.week).toBe(2);
     const opened = t.net.room.log.filter((e) => e.t === 'WeekOpened').pop()!;
     expect(opened.ts - at).toBeGreaterThanOrEqual(24_000);
-    expect(t.net.room.game!.deadline! - opened.ts).toBe(120_000);
+    expect(t.net.room.game!.deadline! - opened.ts).toBe(180_000);
   });
 
   it('opens as soon as everyone is ready, not before', () => {
@@ -54,7 +54,7 @@ describe('week report hold', () => {
 
   it('an untimed room waits for everyone, or for the Host', () => {
     const { t } = atReport({ timed: false });
-    t.net.run(120_000);
+    t.net.run(180_000);
     expect(t.net.room.stage).toBe('between');
     expect(t.clients[0]!.secondsToNext).toBeNull();
     t.clients.find((c) => c.isHost)!.closeWeek();

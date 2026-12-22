@@ -3,7 +3,7 @@
 // it orders messages into an append-only log, holds plans and life goals until they may be revealed, runs the
 // week timer and the Host epoch. `rnd` is the one impure input (fresh entropy: 16 lowercase hex chars).
 import { GAME_LENGTHS, content, isGameLength } from '@hustle/content';
-import type { BotLevel, Command } from '@hustle/engine';
+import { MAX_ACTS, isStep, type BotLevel, type Command } from '@hustle/engine';
 import {
   CHAT_BURST, CHAT_KEEP, CHAT_MAX, CHAT_WINDOW_MS, CLOSE, CODE_RE, DEFAULT_TIMING, MAX_HELD_DEALS, MAX_MEMBERS, MAX_SEATS, MIN_SEATS, PID_RE, PROTOCOL_V, isObj,
   type ClientMsg, type DealCmd, type GameInfo, type Input, type LogEntry, type Out, type RoomState, type RoomView, type SeatInfo,
@@ -130,7 +130,7 @@ function startGame(r: RoomState, now: number, rnd: Rnd): void {
   r.stage = 'draft';
   const length = r.length ?? 'standard';
   r.game = { maxWeeks: GAME_LENGTHS[length].maxWeeks ?? content.config.maxWeeks, week: 0, deadline: deadlineFor(r, now, 1), betweenAt: null, closedWeeks: 0, closeSeq: 0 };
-  r.heldGoals = {}; r.heldPlans = {}; r.hashes = {}; r.takeRequests = {}; r.heldDeals = []; r.verified = null;
+  r.heldGoals = {}; r.heldPlans = {}; r.acts = {}; r.hashes = {}; r.takeRequests = {}; r.heldDeals = []; r.verified = null;
   const build = r.build ?? { engine: '', ruleset: '' };
   append(r, now, {
     t: 'GameStarted',
@@ -167,10 +167,10 @@ function closeWeek(r: RoomState, now: number, rnd: Rnd): void {
     if (held && held.week === g.week) {
       submitted.push(s.id);
       append(r, now, { t: 'PlanSubmitted', body: { week: g.week, p: s.id, plan: held.plan } });
-    } else botted.push(s.id);
+    } else if (s.kind !== 'human' || !r.acts?.[s.id]) botted.push(s.id);   // out of time after doing something: it stands as it is
   }
   append(r, now, { t: 'WeekClosed', body: { week: g.week, salt: rnd(), submitted, botted } });
-  r.heldPlans = {}; r.hashes = {};
+  r.heldPlans = {}; r.acts = {}; r.hashes = {};
   g.closeSeq = r.seq; r.paused = false; r.pausedLeft = null;
   g.betweenAt = now; g.deadline = null; g.closedWeeks += 1; r.stage = 'between';
   holdReport(r, now);
@@ -466,6 +466,17 @@ function handle(r: RoomState, conn: string, msg: ClientMsg, now: number, rnd: Rn
       if (r.stage !== 'draft' || !s) { err('phase'); return false; }
       if (!Array.isArray(goals) || goals.length > 8 || !goals.every((x) => typeof x === 'string' && x.length < 64)) { err('shape'); return false; }
       r.heldGoals[s.id] = goals as string[];
+      return true;
+    }
+    case 'act': {
+      const m = msg as Extract<ClientMsg, { t: 'act' }>;
+      const s = seatOf(r, pid);
+      if (r.stage !== 'planning' || r.paused || !s || !r.game || m.week !== r.game.week || r.heldPlans[s.id]) { err('phase'); return false; }
+      const n = r.acts?.[s.id] ?? 0;
+      if (m.n !== n) return false;   // said twice (already in the log), or out of step: the log puts the client right
+      if (!isStep(m.step) || n >= MAX_ACTS) { err('shape'); return false; }
+      append(r, now, { t: 'Acted', body: { week: m.week, p: s.id, n, step: m.step, salt: rnd() } });
+      r.acts = { ...r.acts, [s.id]: n + 1 };
       return true;
     }
     case 'submitPlan': {

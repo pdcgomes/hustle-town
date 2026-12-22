@@ -32,10 +32,6 @@ export interface SceneProps {
   runKey: string;
   animate: boolean;
   activePlayer?: string;
-  /** Numbered stops of the plan, drawn as badges. */
-  badges?: { stop: string; n: number }[];
-  /** Planned route, drawn dotted. */
-  route?: Pt[];
   selected?: string | null;
   onStop: (s: Stop) => void;
   onBackground?: () => void;
@@ -90,7 +86,7 @@ function Pops({ p, pos, slot, sinceMs, width }: { p: SceneProps; pos: Record<str
   }));
 }
 
-/** Everything drawn on the town in native coordinates (art, clock, route, outlines, badges, pawns), at the current ScaleCtx. */
+/** Everything drawn on the town in native coordinates (art, clock, outlines, pawns), at the current ScaleCtx. */
 function TownLayers({ p, hover, pos, sinceMs }: { p: SceneProps; hover: string | null; pos: Record<string, Pt>; sinceMs: (d: number) => number }) {
   const s = useScale();
   const mild = useMode() === 'mild';
@@ -106,18 +102,8 @@ function TownLayers({ p, hover, pos, sinceMs }: { p: SceneProps; hover: string |
       <img className="art" data-ref="board:art" alt="" draggable={false} src={boardImage(town, mild)} />
       <Ambient town={town} />
       {town.clock && clockImage(p.state.week) && <img className="art clockart" data-ref="board:clock" alt={`Week ${p.state.week}`} draggable={false} src={clockImage(p.state.week)} style={rectStyle(town.clock, s)} />}
-      {p.route && p.route.length > 1 && (
-        <svg className="route" data-ref="board:route" viewBox={`0 0 ${town.size[0]} ${town.size[1]}`} shapeRendering="crispEdges">
-          <polyline points={p.route.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#14081c" strokeWidth="3" strokeLinejoin="round" opacity=".5" />
-          <polyline points={p.route.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#ffe27a" strokeWidth="1" strokeDasharray="2 2" strokeLinejoin="round" />
-        </svg>
-      )}
       {hover && hover !== p.selected && outline(hover, 'hover')}
       {outline(p.selected, 'sel')}
-      {p.badges?.map((b) => {
-        const st = stops.find((x) => x.id === b.stop);
-        return st ? <div key={`${b.stop}${b.n}`} className="badge" data-ref={`badge:${b.stop} step:${b.n}`} style={{ left: (st.x + 3) * s, top: (st.y - 9) * s }}><PixelText text={String(b.n)} color="#14081c" shadow="#ffe27a" /></div> : null;
-      })}
       {p.state.players.map((pl, i) => {
         const at = pos[pl.id] ?? [stops.find((x) => x.id === pl.location)?.x ?? 0, stops.find((x) => x.id === pl.location)?.y ?? 0];
         const off = slot[pl.id] ?? [0, 0];

@@ -4,13 +4,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { content } from '@hustle/content';
 import { deserialize, rulesetHash } from '@hustle/engine';
-import type { Command, PlanStep } from '@hustle/engine';
+import type { Command } from '@hustle/engine';
 import { RoomClient, WsTransport, driveBots, realTimers, type DealCmd, cleanCode, defaultBuild, isCode, joinLink, wsUrl, type Transport } from '@hustle/net';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { Draft } from './Draft';
 import { LENGTH_OPTIONS, lengthNote } from '../length';
 import { useChatPing } from '../audio/hooks';
-import { PlanScreen as Plan, ResolveScreen } from './PlanScreen';
+import { TurnScreen as Turn, ResolveScreen } from './TurnScreen';
 import { useView } from '../view';
 import { Board } from './Board';
 import { Over } from './Over';
@@ -90,7 +90,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
       <div className="hero" data-ref="panel:hero">
         <Art name="online" />
         <h1>{t(mode, 'Hustle together', 'Play together')}</h1>
-        <p>{t(mode, 'Everyone plans in secret. The week closes. The town sorts out who was bluffing.', 'Everyone plans in secret. The week closes. Then everyone finds out how it went.')}</p>
+        <p>{t(mode, 'Everyone hustles at once, live, on the same streets. First to the good job gets it.', 'Everyone plays at the same time, live, in the same town. First come, first served.')}</p>
       </div>
       <Panel dataRef="panel:online-start" title="Play online">
         <div className="row" data-ref="field:your-name">
@@ -158,7 +158,7 @@ function RoomScreen({ code, name, base, transportFor, spectate, onLeave }: { cod
       {down && c && c.link !== 'denied' && c.finalCode === null && (
         <p className="banner" role="status" data-ref="banner:link">
           <b>{c.link === 'connecting' ? t(mode, 'Dialling in…', 'Connecting…') : t(mode, 'Lost the signal. Redialling…', 'Connection lost. Trying again…')}</b>{' '}
-          {c.replica.state ? t(mode, 'Your seat and your plan are safe in the room.', 'Your seat and plan are saved in the room.') : ''}
+          {c.replica.state ? t(mode, 'Your seat and your week so far are safe in the room.', 'Your seat and your week so far are saved in the room.') : ''}
         </p>
       )}
       {c?.mismatch && <p className="banner warn" role="alert" data-ref="banner:rehost-mismatch">{t(mode, "This re-hosted game doesn't match the copy on your device. Somebody's copy is off. Check with the host before you play on.", "This re-hosted game does not match your device's copy. Check with the host before you play on.")}</p>}
@@ -245,9 +245,9 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       </Panel>
       <Panel dataRef="panel:room-rules" title="Week timer">
         {c.isHost
-          ? <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed (120 s, then 90 s)' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
-          : <p data-ref="line:timer-rule">{v.timed ? 'Timed: 120 seconds a week for the first three, then 90.' : 'Untimed: the week closes when everyone has played, or the host says so.'}</p>}
-        <p className="muted small">{t(mode, "Anyone who dawdles past the buzzer gets an autopilot plan: careful, modest, a bit dull.", 'Anyone who runs out of time gets a careful autopilot plan.')}</p>
+          ? <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed (180 s, then 150 s)' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
+          : <p data-ref="line:timer-rule">{v.timed ? 'Timed: 180 seconds a week for the first three, then 150.' : 'Untimed: the week closes when everyone has played, or the host says so.'}</p>}
+        <p className="muted small">{t(mode, "Dawdle past the buzzer and your week ends where it stands. Do nothing at all and the autopilot plays it for you.", 'When time runs out your week ends as it stands. If you did nothing, the autopilot plays it.')}</p>
       </Panel>
       {c.isHost
         ? <Btn dataRef="button:start-online" kind="primary" wide disabled={seated.length < 2 || !seated.some((s) => s.kind === 'human')} onClick={() => c.start()}>
@@ -280,11 +280,8 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const v = c.view!;
   const seatId = c.seatId;
   const me = s?.players.find((p) => p.id === seatId);
-  const [plan, setPlan] = useState<{ week: number; plan: PlanStep[] }>({ week: 0, plan: [] });
-  const [editing, setEditing] = useState(false);
   const [story, setStory] = useState<{ week: number; shown: boolean }>({ week: 0, shown: false });
-  useEffect(() => { setEditing(false); }, [s?.week]);
-  // last week's report, to read again while planning (nothing to show if this device joined after it)
+  // last week's report, to read again during your turn (nothing to show if this device joined after it)
   const closed = c.replica.lastClose;
   const last = useMemo(() => {
     if (!closed || !c.replica.events.some((e) => e.week === closed.week && e.e === 'week-summary')) return undefined;
@@ -326,10 +323,9 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const wait = (what: string, done: string[]) => (
     <main className="screen" data-ref={`screen:waiting what:${what}`}>
       <Panel dataRef="panel:waiting" title={`Week ${s.week || 1} · ${clock}`} aside={<span className="muted">{c.link === 'live' ? '● live' : '○ reconnecting'}</span>}>
-        <p>{t(mode, `Locked in. Now we wait on ${names(waitingOn(done)) || 'the clock'}.`, `Done. Waiting for ${names(waitingOn(done)) || 'the timer'}.`)}</p>
-        {what === 'plans' && <Btn dataRef="button:edit-plan" onClick={() => { setPlan({ week: s.week, plan: [] }); setEditing(true); }}>Change my plan</Btn>}
+        <p>{t(mode, `${what === 'plans' ? 'That was your week.' : 'Locked in.'} Now we wait on ${names(waitingOn(done)) || 'the clock'}.`, `Done. Waiting for ${names(waitingOn(done)) || 'the timer'}.`)}</p>
         {v.paused && <p className="banner warn" role="status" data-ref="banner:paused">{t(mode, 'The host froze the clock. Take your time.', 'The host paused the timer.')}</p>}
-        <p className="muted small">{t(mode, "Nobody sees anyone's plan until the week closes. Not even the host.", "Plans stay hidden until the week closes. That includes the host.")}</p>
+        <p className="muted small">{t(mode, "Life goals stay secret until the end. Not even the host can peek.", "Goals stay hidden until the end. That includes the host.")}</p>
       </Panel>
       {what === 'plans' && me && s.phase === 'planning' && <Deals state={s} me={me} bots={{}} onDeal={sendDeal} error={c.lastError?.startsWith('deal') || c.lastError === 'no-deal' ? c.lastError : null} />}
     </main>
@@ -352,14 +348,12 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   } else if (s.phase === 'goal-draft') {
     main = me && !c.goalsSent ? <Draft state={s} me={me} onPick={(g) => c.pickGoals(g)} /> : wait('picks', v.picked);
   } else if (s.phase === 'planning') {
-    if (me && (!c.planSent || editing)) {
-      const cur = plan.week === s.week ? plan.plan : [];
+    if (me && !c.planSent) {
       main = (
         <>
           {textView && <p className="muted small" data-ref="line:clock">{clock}{left !== null && left <= 15 ? t(mode, ' · hurry, the buzzer is warming up', ' · almost out of time') : ''}</p>}
-          <Plan last={last?.state.week === s.week - 1 ? last : undefined} state={s} me={me} plan={cur} setPlan={(p) => setPlan({ week: s.week, plan: p })} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} room={room} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
-            submitLabel={editing ? 'Lock in the new plan' : undefined}
-            onSubmit={() => { c.submitPlan(cur); setEditing(false); }} />
+          <Turn key={`${me.id}:${s.week}`} last={last?.state.week === s.week - 1 ? last : undefined} state={s} me={me} events={c.replica.events} busy={c.acting || v.paused || c.link !== 'live'} onAct={(steps) => c.act(steps)} error={c.lastError === 'no-deal' || c.lastError?.startsWith('deal') ? c.lastError : null} online note={clock} room={room} bots={{}} onDeal={sendDeal} onHandOver={() => {}}
+            onEnd={() => c.submitPlan([])} />
         </>
       );
       boardUp = !textView;
@@ -378,12 +372,12 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
           </div>
         </main>
       )
-      : <ResolveScreen state={s} events={c.replica.events} hears={hears} room={room} note={opens !== null ? `NEXT WEEK IN ${opens}S` : undefined} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} hears={hears} self={me?.id} room={room} note={opens !== null ? `NEXT WEEK IN ${opens}S` : undefined} onNext={() => setStory({ week: s.week, shown: true })} />;
     boardUp = !textView && !(story.week === s.week && story.shown);
   } else {
     main = story.week === -1 || story.shown
       ? <Over state={s} events={c.replica.events} cheer={!me || (s.winners ?? []).includes(me.id)} onStory={() => setStory({ week: -1, shown: false })} onNew={onLeave} />
-      : <ResolveScreen state={s} events={c.replica.events} hears={hears} over room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
+      : <ResolveScreen state={s} events={c.replica.events} hears={hears} self={me?.id} over room={room} onNext={() => setStory({ week: s.week, shown: true })} />;
     boardUp = !textView && !(story.week === -1 || story.shown);
   }
   if (boardUp) return <div data-ref="screen:online-game">{main}</div>;

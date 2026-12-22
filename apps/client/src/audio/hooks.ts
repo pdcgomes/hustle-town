@@ -28,8 +28,8 @@ export function useOpenSound(open: string | null): void {
   }, [open]);
 }
 
-/** Planning: your week starts, someone offers you a deal, something gets refused. */
-export function usePlanSounds(state: GameState, me: string, error: string | null): void {
+/** Your turn: the week starts, someone offers you a deal, something gets refused. */
+export function useTurnSounds(state: GameState, me: string, error: string | null): void {
   const offers = mine(state, me).incoming.length;
   const had = useRef(0);
   useEffect(() => { once('week', `${state.seed}:${state.week}:${me}`, () => sfx('week-start')); }, [state.seed, state.week, me]);

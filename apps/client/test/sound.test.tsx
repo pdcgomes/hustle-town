@@ -43,15 +43,15 @@ describe('sound settings', () => {
 
 describe('cues', () => {
   it('maps buttons to effects that exist', () => {
-    expect(buttonSound('button:add action:buy-item item:x')).toBe('buy');
-    expect(buttonSound('button:add action:buy-item item:x', true)).toBe('blocked');
-    expect(buttonSound('button:add go to:bank')).toBe('arrive');
+    expect(buttonSound('button:do action:buy-item item:x')).toBe('buy');
+    expect(buttonSound('button:do action:buy-item item:x', true)).toBe('blocked');
+    expect(buttonSound('button:do go to:bank')).toBe('tap');
     expect(buttonSound('button:add-bot easy seat:2')).toBe('tap');
     expect(buttonSound('button:close-now')).toBe('tap');
     expect(buttonSound('button:decline-deal')).toBe('deal-no');
     for (const r of ['button:new-game', 'button:options', 'button:play-online', 'button:building bank']) expect(buttonSound(r)).toBe('open');
     for (const r of ['button:back', 'button:menu-title', 'button:close-menu']) expect(buttonSound(r)).toBe('close');
-    for (const r of ['button:done', 'button:start', 'button:accept-deal', 'button:offer-deal', 'button:job-board', 'button:add action:work-shift', 'button:add action:take-class course:x', '']) expect(SFX_IDS).toContain(buttonSound(r));
+    for (const r of ['button:done', 'button:start', 'button:accept-deal', 'button:offer-deal', 'button:job-board', 'button:do action:work-shift', 'button:do action:take-class course:x', '']) expect(SFX_IDS).toContain(buttonSound(r));
   });
   it('a week report only sounds off about the people on this device', () => {
     const ev = [

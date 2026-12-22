@@ -52,8 +52,8 @@ export function autoplay(c: RoomClient, o: BrainOpts): () => void {
       planned = `${s.week}`;
       let plan = planWeek(s, id, level, content);
       if (validate(s, { t: 'submit-plan', p: id, plan }, content)) plan = [];
-      c.submitPlan(plan);
-    }
+      if (plan.length) c.act(plan); else c.submitPlan([]);   // one thing at a time, like a person
+    } else if (planned === `${s.week}` && s.phase === 'planning' && v.stage === 'planning' && v.week === s.week && !c.acting && !c.planSent) c.submitPlan([]);
   };
   return c.onChange(() => {
     if (pending) return;

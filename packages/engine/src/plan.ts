@@ -1,6 +1,8 @@
 import type { PlanStep } from './types';
 
 export const MAX_PLAN_STEPS = 64;
+/** Steps one player may take in a week, one at a time (hours run out long before; this stops free ones being spammed). */
+export const MAX_ACTS = 250;
 export const MAX_QTY = 1_000_000;
 const isStr = (x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 64;
 const keysOk = (o: object, allowed: string[]) => Object.keys(o).every((k) => allowed.includes(k));

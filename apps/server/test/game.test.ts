@@ -1,6 +1,6 @@
 import { SELF, env, evictDurableObject } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import { hashState, replay } from '@hustle/engine';
+import { MAX_ACTS, hashState, replay } from '@hustle/engine';
 import { ENGINE_VERSION, Replica } from '@hustle/net';
 import { FAST, RULESET, createRoom, join, pid, sleep, until, workerSocket, type Player } from './harness';
 
@@ -105,6 +105,18 @@ describe('full all-bot games through the local Worker over WebSocket', () => {
 });
 
 describe('the Worker', () => {
+  it('a week\'s worth of moves in one burst is fine; a flood is shut out', async () => {
+    const code = await createRoom();
+    const a = join(code, 0, { afk: () => true });
+    await until(() => a.client.link === 'live', 10_000, 'welcome');
+    const send = (n: number) => { for (let i = 0; i < n; i++) a.transport.send({ t: 'ping', lastSeq: 0 }); };
+    send(MAX_ACTS); await sleep(500);
+    expect(a.client.link).toBe('live');
+    send(400);
+    await until(() => a.client.link !== 'live', 5_000, 'shut out');
+    a.stop(); a.client.close();
+  });
+
   it('rejects foreign origins before waking a room, 404s unknown codes without creating them, 400s bad codes', async () => {
     expect((await SELF.fetch('http://localhost/api/room', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' })).status).toBe(403);
     expect((await SELF.fetch('http://localhost/ws/ABCDE', { headers: { Upgrade: 'websocket', Origin: 'https://evil.example' } })).status).toBe(403);

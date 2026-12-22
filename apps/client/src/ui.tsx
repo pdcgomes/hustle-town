@@ -60,7 +60,7 @@ export function ShiftTimes({ most, dataRef, onPick }: { most: number; dataRef: s
   return (
     <span className="times" role="group" aria-label="Several shifts at once">
       {Array.from({ length: SHIFT_MAX - 1 }, (_, i) => i + 2).map((n) => (
-        <button key={n} type="button" data-ref={`${dataRef} times:${n}`} aria-label={`Add ${n} shifts`} disabled={n > most} onClick={() => onPick(n)}>×{n}</button>
+        <button key={n} type="button" data-ref={`${dataRef} times:${n}`} aria-label={`Work ${n} shifts`} disabled={n > most} onClick={() => onPick(n)}>×{n}</button>
       ))}
     </span>
   );

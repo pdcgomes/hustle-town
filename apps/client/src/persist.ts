@@ -1,14 +1,11 @@
-import type { PlanStep } from '@hustle/engine';
 import type { Mode } from './text';
 
 const SAVE = 'hustle-town.save.v1';
 const PREFS = 'hustle-town.prefs.v1';
-const DRAFT = 'hustle-town.draft.v1';
 
 export interface Prefs { mode: Mode }
-export interface Draft { key: string; plan: PlanStep[] }
-/** Everything a republish must keep: the engine snapshot (JSON string), prefs, and the plan being built. */
-export interface Bundle { save?: string | null; prefs?: Prefs; draft?: Draft | null }
+/** Everything a republish must keep: the engine snapshot (JSON string) and prefs. */
+export interface Bundle { save?: string | null; prefs?: Prefs }
 
 function get(k: string): string | null {
   try { return localStorage.getItem(k); } catch { return null; }
@@ -26,7 +23,3 @@ export function loadPrefs(): Prefs {
   } catch { return { mode: 'spicy' }; }
 }
 export const storePrefs = (p: Prefs): void => put(PREFS, JSON.stringify(p));
-export function loadDraft(): Draft | null {
-  try { const d = JSON.parse(get(DRAFT) ?? 'null') as Draft | null; return d && Array.isArray(d.plan) ? d : null; } catch { return null; }
-}
-export const storeDraft = (d: Draft | null): void => put(DRAFT, d ? JSON.stringify(d) : null);

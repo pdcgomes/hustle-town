@@ -6,20 +6,20 @@ export { onSfx };
 
 /** First match wins; anything else that can be pressed gets the plain tap. */
 const BUTTONS: [RegExp, string][] = [
-  [/^button:add go /, 'arrive'],
-  [/^button:add action:(buy-item|trade-asset|move-in)\b/, 'buy'],
-  [/^button:add action:(work-shift|gig)\b/, 'work'],
-  [/^button:add action:take-class\b/, 'class'],
+  [/^button:do go /, 'tap'],
+  [/^button:do action:(buy-item|trade-asset|move-in)\b/, 'buy'],
+  [/^button:do action:(work-shift|gig)\b/, 'work'],
+  [/^button:do action:take-class\b/, 'class'],
   [/^option:action:apply-job\b/, 'arrive'],
-  [/^button:(done|close-menu|close-sheet|undo|clear|cancel|back|online-back|leave-|menu-title)/, 'close'],
+  [/^button:(done|close-menu|close-sheet|cancel|back|online-back|leave-|menu-title)/, 'close'],
   [/^button:(building|job-board|new-game|play-online|options|menu)$|^button:building\b/, 'open'],
-  [/^button:(start|start-online|resume|lock-in|submit-plan|confirm-goals)$/, 'arrive'],
+  [/^button:(start|start-online|resume|end-week|confirm-goals)$/, 'arrive'],
   [/^button:offer-deal$/, 'deal-offer'],
   [/^button:accept-deal$/, 'deal-yes'],
   [/^button:decline-deal$/, 'deal-no'],
 ];
 export function buttonSound(ref: string, locked = false): string {
-  if (locked && /^(button:add |option:action:)/.test(ref)) return 'blocked';
+  if (locked && /^(button:do |option:action:)/.test(ref)) return 'blocked';
   return BUTTONS.find(([re]) => re.test(ref))?.[1] ?? 'tap';
 }
 
@@ -34,7 +34,7 @@ export function listenForButtons(): () => void {
   return () => document.removeEventListener('click', f, true);
 }
 
-/** Runs `f` unless this same moment was the last one announced (screens remount when you re-read or change a plan). */
+/** Runs `f` unless this same moment was the last one announced (screens remount when you re-read). */
 const said = new Map<string, string>();
 export function once(kind: string, key: string, f: () => void): void {
   if (said.get(kind) === key) return;

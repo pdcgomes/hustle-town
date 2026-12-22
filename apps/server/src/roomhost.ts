@@ -24,7 +24,8 @@ export interface HostDeps { store: Store; sockets(): Sock[]; now(): number; rnd(
 export const MAX_MESSAGE_BYTES = 16 * 1024;
 /** A snapshot upload carries the game state, so it may be larger (and is Host-only, one every few weeks). */
 export const MAX_SNAPSHOT_BYTES = SNAP_MAX + 6 * 1024;
-const BUCKET = { cap: 40, perSec: 8 };
+/** Messages a connection may send: every step of a week is one, so a burst covers a week's most (MAX_ACTS, 250) and then some. Over it means closed for good. */
+export const BUCKET = { cap: 300, perSec: 20 };
 
 /** The room as stored, without what changes on every ping. */
 const metaKey = (m: Meta): string => JSON.stringify({ ...m, members: Object.fromEntries(Object.entries(m.members).map(([k, v]) => [k, { ...v, lastSeen: 0 }])), lastActivity: 0 });

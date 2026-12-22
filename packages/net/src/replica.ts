@@ -81,6 +81,7 @@ export class Replica {
       case 'WeekOpened':
         if (this.state?.phase === 'week-end') this.cmd({ t: 'next-week' });
         return null;
+      case 'Acted': this.cmd({ t: 'act', p: e.body.p, step: e.body.step, salt: e.body.salt }); return null;
       case 'PlanSubmitted': this.cmd({ t: 'submit-plan', p: e.body.p, plan: e.body.plan }); return null;
       case 'DealProposed': case 'DealAnswered': this.cmd(e.body.cmd); return null;
       case 'WeekClosed': {

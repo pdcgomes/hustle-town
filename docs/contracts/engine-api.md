@@ -1,4 +1,8 @@
-# Contract: Engine API — v0.3.11 — locked candidate
+# Contract: Engine API — v0.4.0 — locked candidate
+
+> **v0.4.0 (live turns; decided by the Director 2026-12-22):** people no longer plan a week and then watch it. `{t:'act', p, step, salt?}` does one step at once and for good; `salt` (16 hex, from the room) is required in simultaneous games and seeds that step's dice, sequential games derive it. A step that can't be done emits `step-failed` and costs nothing. `{t:'submit-plan', p, plan}` now means "do this with the rest of my week, then end it": people send an empty plan, bots their whole week. `PlayerState.clock` (hours used this week) and `.acts` (steps taken, the dice index, at most `MAX_ACTS`) reset at the week start. `previewPlan` and bots start from `clock`. A seat that acted but never ended its week keeps what it did when the week closes; an untouched one gets the autopilot. The same steps taken one by one or handed in together give the same week.
+>
+> Online: `act {week, n, step}` → log entry `Acted {week, p, n, step, salt}`, live to everyone, in the order the room heard them. `n` makes repeats harmless. Weeks are timed at 180 s, then 150 s.
 
 > **v0.3.11 (short shifts; approved by the Director 2026-12-22):** a `work-shift` that would run past the week is cut to the hours left after the trip, if there is at least one: pay, experience and vibes are paid in proportion (rounded toward zero), burnout included. Shifts that fit are unchanged, and no other action is cut. `StepPreview.short: true` and `{e:'action', short: hours}` mark it. (v0.3.10 changed only start cash and head starts.)
 

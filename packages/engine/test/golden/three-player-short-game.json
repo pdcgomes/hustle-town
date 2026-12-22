@@ -751,16 +751,16 @@
   }
  ],
  "hashes": [
-  "ce96467a9c866a39",
-  "cca8775f12bda2fd",
-  "629bef9687075671",
-  "0e6afee85f713a68",
-  "d76f991d0eb5852a",
-  "9bd0ae819a8631a9"
+  "71215316f44f460a",
+  "bbf5bd77d9518096",
+  "27ddcea3a356a1b0",
+  "eb163def92c0b758",
+  "6e53f6b63d81fcdc",
+  "d943f49e88370837"
  ],
  "winners": [
   "ann-id1"
  ],
- "finalHash": "9bd0ae819a8631a9",
+ "finalHash": "d943f49e88370837",
  "weeks": 6
 }

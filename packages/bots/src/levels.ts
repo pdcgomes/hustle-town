@@ -164,8 +164,11 @@ export function paramsFor(s: GameState, me: PlayerState, level: BotKind, c: Cont
  * With `social` (default) the bot may add a sabotage step (see social.ts); `{ social: false }` plays the pure economy.
  */
 export function planWeek(state: GameState, playerId: PlayerId, level: BotKind, content: Content = bundled, opts: { social?: boolean } = {}): PlanStep[] {
-  const me = state.players.find((q) => q.id === playerId);
-  if (!me) throw new Error(`unknown player ${playerId}`);
+  const found = state.players.find((q) => q.id === playerId);
+  if (!found) throw new Error(`unknown player ${playerId}`);
+  // taking over part-way through a week: plan what is left of it as if it were a short week
+  const me = found.clock > 0 ? { ...found, hours: found.hours - found.clock, clock: 0 } : found;
+  if (me !== found) state = { ...state, players: state.players.map((q) => (q === found ? me : q)) };
   const P = paramsFor(state, me, level, content);
   const sab = opts.social === false ? [] : pickSabotage(state, playerId, level, content);
   // keep room for the mischief: its hours plus a rough trip

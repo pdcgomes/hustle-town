@@ -40,24 +40,29 @@ export function startWeek(ctx: Ctx): void {
     p.hours = Math.max(0, s.config.hoursPerWeek + delta - p.owedHours);
     p.owedHours = 0;
     p.burnout = p.stats.vibes < s.config.burnoutThreshold;
-    p.used = {};
+    p.used = {}; p.clock = 0; p.acts = 0;
     p.ate = false;
   }
   s.pending = { plans: {}, deals: [] };
   s.phase = 'planning';
 }
 
+/** One step of a player's week, from where their clock stands. A step that fails costs no time. */
+export function takeStep(ctx: Ctx, p: PlayerState, step: PlanStep): void {
+  const out = runStep(ctx, p, step, p.acts, p.clock);
+  p.acts += 1;
+  if (out.ok) p.clock += out.hours;
+}
+
 /** The loop: lowest clock first, ties by priority. `plans` lists every player taking part, any order. */
 export function runPlans(ctx: Ctx, plans: Map<string, PlanStep[]>): void {
   const order = priority(ctx.s).filter((p) => plans.has(p.id));
-  const st = order.map((p) => ({ p, steps: plans.get(p.id) as PlanStep[], i: 0, clock: 0 }));
+  const st = order.map((p) => ({ p, steps: plans.get(p.id) as PlanStep[], i: 0 }));
   for (;;) {
     let next: (typeof st)[number] | undefined;
-    for (const x of st) if (x.i < x.steps.length && (!next || x.clock < next.clock)) next = x;
+    for (const x of st) if (x.i < x.steps.length && (!next || x.p.clock < next.p.clock)) next = x;
     if (!next) return;
-    const idx = next.i++;
-    const out = runStep(ctx, next.p, next.steps[idx] as PlanStep, idx, next.clock);
-    if (out.ok) next.clock += out.hours;
+    takeStep(ctx, next.p, next.steps[next.i++] as PlanStep);
   }
 }
 

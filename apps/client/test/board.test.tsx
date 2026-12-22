@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { content } from '@hustle/content';
-import type { PlanStep } from '@hustle/engine';
-import { newSession, play, playerOf } from '../src/session';
-import { TownPlan } from '../src/board/TownPlan';
+import { newSession } from '../src/session';
+import { Live, me, now, table } from './live';
 import { BOARD, TALL } from '../src/board/data';
 import { hitStop } from '../src/board/hit';
 import { indexRun, journeyPolyline, legPolyline, pointAlong, polyLength } from '../src/board/path';
@@ -124,20 +121,11 @@ describe('speech bubble paging', () => {
   });
 });
 
-function Harness({ onSubmit }: { onSubmit?: () => void }) {
-  let s = newSession({ seed: 'board-1', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true }] });
-  const me0 = s.state.players[0]!;
-  const fams = new Set<string>(); const goals: string[] = [];
-  for (const id of me0.offered) { const f = content.goals.find((g) => g.id === id)?.family; if (f && fams.has(f)) continue; if (f) fams.add(f); goals.push(id); if (goals.length === content.config.goalKeep) break; }
-  s = play(s, { t: 'pick-goals', p: me0.id, goals });
-  const me = playerOf(s.state, 'p1');
-  const [plan, setPlan] = useState<PlanStep[]>([]);
-  return <TownPlan state={s.state} me={me} plan={plan} setPlan={setPlan} onSubmit={onSubmit ?? (() => {})} error={null} onHandOver={() => {}} onDeal={() => {}} bots={s.botLevels} />;
-}
+const Harness = () => <Live start={table('board-1', { stats: { cash: 500 } as never })} />;
 const q = (ref: string) => document.querySelector(`[data-ref="${ref}"]`) as HTMLElement | null;
 
 describe('town board screen', () => {
-  it('shows the idle centre, opens a location window on a building tap, adds a step, and Done closes it', () => {
+  it('a tap on a building walks you there at once, opens its window, and costs the trip', () => {
     render(<Harness />);
     expect(q('board:town')).not.toBeNull();
     expect(q('window:idle')).not.toBeNull();
@@ -146,32 +134,75 @@ describe('town board screen', () => {
     const stage = q('board:town')!;
     stage.getBoundingClientRect = () => ({ left: 0, top: 0, width: 384 * 5, height: 216 * 5, right: 1920, bottom: 1080, x: 0, y: 0, toJSON() {} });
     const stop = BOARD.stops.find((x) => x.id === 'burger-bunker')!;
-    fireEvent.click(stage, { clientX: (stop.hit.x + 3) * 5, clientY: (stop.hit.y + 3) * 5 });
+    const tap = () => fireEvent.click(stage, { clientX: (stop.hit.x + 3) * 5, clientY: (stop.hit.y + 3) * 5 });
+    tap();
+    expect(me().location).toBe('burger-bunker');
+    const spent = me().clock;
+    expect(spent).toBeGreaterThan(0);
     expect(q('window:location burger-bunker')).not.toBeNull();
     expect(q('window:idle')).toBeNull();
-    // the trip there is offered with its hours; adding it puts a numbered badge on the board
-    const go = q('button:add go to:burger-bunker')!;
-    expect(q('option:go to:burger-bunker')!.textContent).toMatch(/\dh/);
-    fireEvent.click(go);
-    expect(document.querySelector('[data-ref^="badge:burger-bunker"]')).not.toBeNull();
-    // a tap on empty plaza leaves the window; Done does too
+    // Done goes back to the town; you are still there, so going in again is free
     fireEvent.click(q('button:done')!);
     expect(q('window:idle')).not.toBeNull();
+    tap();
+    expect(q('window:location burger-bunker')).not.toBeNull();
+    expect(me().clock).toBe(spent);
     fireEvent.click(stage, { clientX: 190 * 5, clientY: 115 * 5 });
     expect(q('window:idle')).not.toBeNull();
   });
 
-  it('the plan sheet lists the plan and the buttons reach deals, goals and town', () => {
+  it('what you tap inside happens there and then, says how it went, and cannot be undone', () => {
     render(<Harness />);
-    fireEvent.click(q('button:plan')!);
-    expect(q('panel:steps')).not.toBeNull();
+    fireEvent.click(q('button:building burger-bunker')!);
+    const row = document.querySelector('[data-ref^="button:do action:buy-item"]') as HTMLElement;
+    fireEvent.click(row);
+    expect(me().stats.cash).toBeLessThan(500);
+    expect(me().ate).toBe(true);
+    expect(q('line:result')!.textContent).toMatch(/Hu buys .*Cash −\$/);
+    expect(document.body.textContent).not.toMatch(/undo|lock in/i);
+  });
+
+  it('something you cannot do says why and changes nothing', () => {
+    render(<Live start={table('board-1', { hours: 1, stats: { cash: 0 } as never })} />);
+    fireEvent.click(q('button:building burger-bunker')!);
+    expect(q('text:error')!.textContent).toMatch(/not enough hours/i);
+    expect(me()).toMatchObject({ clock: 0, acts: 0 });
+  });
+
+  it('ending early asks first; ending a finished week does not', async () => {
+    render(<Harness />);
+    fireEvent.click(q('button:end-week')!);
+    expect(q('dialog:end-week')!.textContent).toContain('60 hours left');
+    fireEvent.click(q('button:cancel')!);
+    expect(now.ended).toBe(0);
+    fireEvent.click(q('button:end-week')!); fireEvent.click(q('button:confirm-end')!);
+    expect(now.ended).toBe(1);
+    cleanup();
+    render(<Live start={table('board-1', { job: 'fry-cook', location: 'burger-bunker', hours: 8 })} />);
+    fireEvent.click(q('button:building burger-bunker')!);
+    fireEvent.click(q('button:do action:work-shift')!);
+    expect(me().clock).toBe(8);
+    fireEvent.click(q('button:end-week')!);   // offered right there in the window, but not to a double tap
+    expect(now.ended).toBe(0);
+    await new Promise((r) => setTimeout(r, 650));
+    fireEvent.click(q('button:end-week')!);
+    expect(q('dialog:end-week')).toBeNull();
+    expect(now.ended).toBe(1);
+  });
+
+  it('the week sheet lists what you did, and the buttons reach deals, goals and town', () => {
+    render(<Harness />);
+    fireEvent.click(q('button:building burger-bunker')!);
+    fireEvent.click(q('button:done')!);
+    fireEvent.click(q('button:week')!);
+    expect(q('list:done')!.textContent).toContain('Hu heads to Burger Bunker');
     fireEvent.click(document.querySelector('[data-ref="tabs:sheet"] [data-ref="option:deals"]')!);
     expect(q('tab:deals') ?? q('deal:none') ?? document.querySelector('[data-ref^="panel:"]')).not.toBeNull();
     fireEvent.click(q('button:close-sheet')!);
     expect(q('window:idle')).not.toBeNull();
   });
 
-  it('Text mode switches to the plain plan screen', () => {
+  it('Text mode switches to the plain screen', () => {
     render(<Harness />);
     fireEvent.click(q('button:menu')!);
     expect(q('button:text-mode')).not.toBeNull();
@@ -284,12 +315,12 @@ describe('phone held upright', () => {
     expect(q('[data-ref="board:viewport"]')).toBeTruthy();
     expect(q('[data-ref="board:dock"] [data-ref="window:idle"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:building megamart"]')!);
-    expect(q('[data-ref="board:dock"] [data-ref="window:location megamart"] [data-ref="button:add go to:megamart"]')).toBeTruthy();
+    expect(q('[data-ref="board:dock"] [data-ref="window:location megamart"] [data-ref^="button:do action:buy-item"]')).toBeTruthy();
     expect(q('[data-ref="board:viewport"] [data-ref="room:megamart"] [data-ref^="portrait:"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:done"]')!);
     expect(q('[data-ref="room:megamart"]')).toBeNull();
-    fireEvent.click(q('[data-ref="button:plan"]')!);
-    expect(q('.bsheet.psheet [data-ref="button:submit-plan"]')).toBeTruthy();
+    fireEvent.click(q('[data-ref="button:week"]')!);
+    expect(q('.bsheet.psheet [data-ref="button:end-week"]')).toBeTruthy();
     fireEvent.click(q('[data-ref="button:close-sheet"]')!);
   });
   it('landscape keeps the single stage', () => {

@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T20:46:25+00:00",
+  "updated": "2026-12-22T22:49:38+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,10 +94,10 @@
     }
   ],
   "now": {
-    "doing": "Food, the doctor and work clothes are in: eat every week (takeaway, or groceries once you own a fridge), go hungry and lose 20 hours, replace a worn-out outfit or miss your shifts. The planning screen shows fed or hungry and where your vibes will end the week. Everyone now starts on $200. Spare hours at the end of a week can be worked as a short shift, and the board says when to lock in.",
-    "detail": "Gym Rat, Zen Master and Life of the Party now ask for real visits. All three lengths were retested with bots: usually about 8, 11 and 14 weeks.",
+    "doing": "Your week now happens live: tap a building and you walk there, tap an action and it happens. No plan, no undo. Next: the university (enrol, then modules).",
+    "detail": "Ending a week early asks first. A double tap can't end your week by accident. Online weeks are 180 seconds, then 150.",
     "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Fix what you spot in the menus; then a real online game with friends, which needs the go-live checklist done."
+    "next": "The university: enrol for a fee, tap modules like shifts, get certified, unlock new courses and jobs. Then all three game lengths get retested."
   },
   "needsYou": [
     {
@@ -813,6 +813,12 @@
       "decision": "Leftover hours can be worked as a short shift; regular shifts stay",
       "why": "Two spare hours had no obvious use",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-22T22:49:38+00:00",
+      "decision": "Actions happen immediately and can't be undone; the planning phase is gone",
+      "why": "Planning then watching was the weaker experience; mistakes should cost",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1084,6 +1090,11 @@
     {
       "at": "2026-12-22T20:46:25+00:00",
       "text": "Short shifts for leftover hours, and a clear end-of-week prompt with everything that still fits",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-22T22:49:38+00:00",
+      "text": "Live turns: you walk when you tap, actions count at once, and online everyone plays at the same time",
       "who": "Co-Producer"
     }
   ]

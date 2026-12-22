@@ -134,7 +134,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       case 'course-done': push('good', `${who} finishes ${courseName(ev.course, m)}.`, `event:course-done course:${ev.course}`); break;
       case 'step-failed': {
         const st = plans[ev.p ?? '']?.[ev.step];
-        push('bad', `${who}'s step ${ev.step + 1}${st ? ` (${stepLabel(st, m, name)})` : ''} fell through: ${failText(ev.why, st, state.players.find((p) => p.id === ev.p)).toLowerCase()}.`, `event:step-failed why:${ev.why}`);
+        push('bad', `${st ? `${who}'s plan (${stepLabel(st, m, name)}) fell through` : `${who} is turned away`}: ${failText(ev.why, st, state.players.find((p) => p.id === ev.p)).toLowerCase()}.`, `event:step-failed why:${ev.why}`);
         break;
       }
       case 'hungry': push('bad', `${who} went hungry: ${ev.hours} hours gone from next week.`, 'event:hungry'); break;

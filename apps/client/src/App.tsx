@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { priority } from '@hustle/engine';
-import type { PlanStep } from '@hustle/engine';
 import { Btn, Dialog, MenuCtx, ModeCtx, Seg } from './ui';
 import { Title, type ResumeInfo } from './screens/Title';
 import { Options } from './screens/Options';
@@ -8,17 +7,17 @@ import { Setup } from './screens/Setup';
 import { useMenuVars } from './board/hooks';
 import { Pass } from './screens/Pass';
 import { Draft } from './screens/Draft';
-import { PlanScreen as Plan, ResolveScreen as Resolve } from './screens/PlanScreen';
+import { TurnScreen as Turn, ResolveScreen as Resolve } from './screens/TurnScreen';
 import { Board } from './screens/Board';
 import { Framed } from './board/Framed';
 import { Over } from './screens/Over';
 import { Online } from './screens/Online';
 import { lastRoom, lastSurface, rememberSurface } from './online/device';
 import { codeFromLocation } from '@hustle/net';
-import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, routeOf, takeBack, toJson, type BotLevel, type Session, type Setup as SetupT } from './session';
+import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, run, routeOf, takeBack, toJson, type BotLevel, type Session, type Setup as SetupT } from './session';
 import { bark } from './story';
 import { shortName } from './board/pixfont';
-import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
+import { loadPrefs, loadSave, storePrefs, storeSave, type Bundle } from './persist';
 import { BUILD_ID, hitTest } from './refs';
 import { t, type Mode } from './text';
 
@@ -38,7 +37,6 @@ export function App({ initial }: { initial: Bundle }) {
   const [page, setPage] = useState<Page>('title'); // shown while no game is open
   const vars = useMenuVars();
   const [stage, setStage] = useState<Stage>(boot.saved?.state.phase === 'game-over' ? 'board' : 'story');
-  const [draft, setDraft] = useState<{ key: string; plan: PlanStep[] }>(initial.draft ?? loadDraft() ?? { key: '', plan: [] });
   const [error, setError] = useState<string | null>(null);
   const [replace, setReplace] = useState<SetupT | null>(null);
   // online play: a join link (`#/r/CODE`) opens it straight away
@@ -47,7 +45,7 @@ export function App({ initial }: { initial: Bundle }) {
 
   // hot-republish snapshot always reads the latest values
   const latest = useRef<Bundle>({});
-  latest.current = { save: sess ? toJson(sess) : saved ? toJson(saved) : null, prefs: { mode }, draft };
+  latest.current = { save: sess ? toJson(sess) : saved ? toJson(saved) : null, prefs: { mode } };
   useEffect(() => { window.claude?.hot?.snapshot?.(() => latest.current); }, []);
   useEffect(() => {
     window.__hustle = { hitTest, build: BUILD_ID, state: () => sess?.state, log: () => sess?.log };
@@ -55,12 +53,10 @@ export function App({ initial }: { initial: Bundle }) {
 
   const setMode = (m: Mode) => { setModeState(m); storePrefs({ mode: m }); };
   const commit = (s: Session) => { setSess(s); setSaved(s); storeSave(toJson(s)); };
-  const setPlan = (plan: PlanStep[], key: string) => { const d = { key, plan }; setDraft(d); storeDraft(d); };
 
   const startGame = (setup: SetupT) => {
     const s = newSession(setup);
     setReplace(null); setError(null); setUnlocked(''); setStage('story');
-    setPlan([], '');
     commit(s);
   };
   const tryStart = (setup: SetupT) => (saved && saved.state.phase !== 'game-over' ? setReplace(setup) : startGame(setup));
@@ -74,6 +70,8 @@ export function App({ initial }: { initial: Bundle }) {
     ? { week: saved.state.week, phase: saved.state.phase, names: saved.state.players.map((p) => p.name), over: saved.state.phase === 'game-over' }
     : null;
 
+  const people = sess ? sess.state.players.filter((p) => !isBotSeat(sess.state, p.id, sess.botLevels)) : [];
+  const alone = people.length === 1 ? people[0]!.id : undefined;   // they have just watched their own week
   const hears = (id: string) => !!sess && !isBotSeat(sess.state, id, sess.botLevels);
   const act = (fn: () => Session) => {
     try { commit(fn()); setError(null); } catch (e) { setError(e instanceof Rejected ? e.message : String(e)); }
@@ -98,22 +96,22 @@ export function App({ initial }: { initial: Bundle }) {
           bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'plan') {
     const me = playerOf(state, route.who);
-    const plan = draft.key === key ? draft.plan : [];
     body = isUnlocked
-      ? <Plan last={sess.lastWeek && { state: sess.lastWeek, events: sess.events }} state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
-          onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
-      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} /></Framed>;
+      ? <Turn key={key} last={sess.lastWeek && { state: sess.lastWeek, events: sess.events }} state={state} me={me} events={sess.events} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setStage('story'); return s; })} error={error}
+          onAct={(steps) => act(() => steps.reduce((s, step) => run(s, { t: 'act', p: me.id, step }), sess))}
+          onEnd={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan: [] }); setStage('story'); return s; })} />
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Week ${state.week} is yours. Everything you do counts, so choose well.`} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'weekEnd') {
     const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'
-      ? <Resolve state={state} events={sess.events} hears={hears} onNext={() => setStage('board')} />
+      ? <Resolve state={state} events={sess.events} hears={hears} self={alone} onNext={() => setStage('board')} />
       : <Framed title={`Scoreboard, week ${state.week}`}><main className="screen" data-ref={`screen:scoreboard week:${state.week}`}>
           <Board state={state} bots={sess.botLevels} onHand={(id, l) => act(() => handOver(sess, id, l))} onTake={(id) => act(() => takeBack(sess, id))} nextName={nextHuman?.name} onNext={() => act(() => { const s = play(sess, { t: 'next-week' }); setStage('story'); return s; })}
             extra={<Btn dataRef="button:re-read" onClick={() => setStage('story')}>Re-read</Btn>} />
         </main></Framed>;
   } else {
     body = stage === 'story'
-      ? <Resolve state={state} events={sess.events} hears={hears} over onNext={() => setStage('board')} />
+      ? <Resolve state={state} events={sess.events} hears={hears} self={alone} over onNext={() => setStage('board')} />
       : <Framed title="Game over"><Over state={state} events={sess.events} cheer={(state.winners ?? []).some(hears)} onStory={() => setStage('story')} onNew={() => leave('setup')} /></Framed>;
   }
 

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { resetView, setView } from '../src/view';
 import { App } from '../src/App';
 import { hitTest, refChainOf } from '../src/refs';
-import { fromJson, newSession, play, playOn, routeOf, toJson } from '../src/session';
+import { fromJson, handOver, newSession, play, playOn, routeOf, run, toJson } from '../src/session';
 
 beforeEach(() => { localStorage.clear(); resetView(); setView({ text: true }); });
 afterEach(cleanup);
@@ -22,7 +22,7 @@ describe('UI state layer', () => {
     expect(back?.events.length).toBe(s.events.length);
   });
 
-  it('a human can pick goals and submit a plan; the bot plays around them', () => {
+  it('a human can pick goals and end a week; the bot plays around them', () => {
     let s = newSession({ seed: 'smoke-2', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true }] });
     const r = routeOf(s.state);
     expect(r).toMatchObject({ kind: 'draft', who: 'p1' });
@@ -51,7 +51,24 @@ function pickLegal(offered: string[]): string[] {
 }
 
 describe('UI', () => {
-  it('human seat: privacy screen, goals, builds and submits a plan, sees the story', () => {
+  it('a half-played week survives a reload', () => {
+    let s = newSession({ seed: 'smoke-3', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true }] });
+    s = play(s, { t: 'pick-goals', p: 'p1', goals: pickLegal(s.state.players[0]!.offered) });
+    s = run(s, { t: 'act', p: 'p1', step: { do: 'go', to: 'burger-bunker' } });
+    const back = fromJson(toJson(s))!;
+    expect(back.state.players[0]).toMatchObject({ location: 'burger-bunker', acts: 1 });
+    expect(back.state.players[0]!.clock).toBeGreaterThan(0);
+    expect(routeOf(back.state, back.botLevels)).toMatchObject({ kind: 'plan', who: 'p1' });
+  });
+  it('a bot can take over half-way through a week', () => {
+    let s = newSession({ seed: 'smoke-4', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
+    s = play(s, { t: 'pick-goals', p: 'p1', goals: pickLegal(s.state.players[0]!.offered) });
+    s = run(s, { t: 'act', p: 'p1', step: { do: 'go', to: 'burger-bunker' } });
+    s = handOver(s, 'p1', 'sharp');
+    expect(s.state.phase).toBe('week-end');
+    expect(s.events.filter((e) => e.e === 'step-failed' && e.p === 'p1')).toEqual([]);
+  });
+  it('human seat: privacy screen, goals, plays a week and ends it, sees the story', () => {
     render(<App initial={{}} />);
     fireEvent.click(document.querySelector('[data-ref="button:new-game"]')!);
     fireEvent.click(screen.getByText('Start game'));
@@ -67,18 +84,16 @@ describe('UI', () => {
     fireEvent.click(screen.getByText('Lock in my goals'));
     // plan privacy screen
     fireEvent.click(screen.getByText(/I'm Alex/));
-    expect(document.querySelector('[data-ref^="screen:plan"]')).toBeTruthy();
-    // add the first travel option, then work-ish step if any
-    const opt = document.querySelector('[data-ref="group:go"] button') as HTMLButtonElement;
-    fireEvent.click(opt);
-    expect(document.querySelectorAll('[data-ref="list:steps"] li[data-ref^="step:1"]').length).toBe(1);
-    // refs: every step carries a semantic chain
-    const chain = refChainOf(document.querySelector('[data-ref^="step:1"]'));
-    expect(chain.join(' > ')).toMatch(/^app > screen:plan.* > panel:steps > list:steps > step:1 go to:/);
-    expect(hitTest(1, 1)).toEqual([]); // jsdom has no layout: must not throw
-    fireEvent.click(screen.getByText('Undo'));
+    expect(document.querySelector('[data-ref^="screen:turn"]')).toBeTruthy();
+    // one tap and you are there
     fireEvent.click(document.querySelector('[data-ref="group:go"] button')!);
-    fireEvent.click(screen.getByText('Lock in plan'));
+    const did = document.querySelector('[data-ref="list:done"] [data-ref^="event:moved"]');
+    expect(did).toBeTruthy();
+    // refs: everything done carries a semantic chain
+    expect(refChainOf(did).join(' > ')).toMatch(/^app > screen:turn.* > panel:week > list:done > event:moved to:/);
+    expect(hitTest(1, 1)).toEqual([]); // jsdom has no layout: must not throw
+    fireEvent.click(document.querySelector('[data-ref="button:end-week"]')!);
+    fireEvent.click(document.querySelector('[data-ref="button:confirm-end"]')!);
     // resolution story, then scoreboard, then next week pass screen
     expect(screen.getByText(/what happened/)).toBeTruthy();
     fireEvent.click(screen.getByText('Scoreboard'));

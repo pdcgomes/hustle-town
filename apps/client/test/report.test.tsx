@@ -109,7 +109,7 @@ describe('report screens', () => {
     expect(document.querySelector('[data-ref^="panel:story"]')).toBeNull();
   });
 
-  it('last week can be read again while planning, also after a reload', () => {
+  it('last week can be read again during your turn, also after a reload', () => {
     let s: Session = newSession({ seed: 'lw-1', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
     s = play(s, { t: 'pick-goals', p: 'p1', goals: legal(s.state.players[0]!.offered) });
     s = play(s, { t: 'submit-plan', p: 'p1', plan: [] });
@@ -121,8 +121,8 @@ describe('report screens', () => {
     if (q('button:ready')) fireEvent.click(q('button:ready')!);
     fireEvent.click(q('button:last-week')!);
     expect(q('screen:resolve week:1')).not.toBeNull();
-    fireEvent.click(screen.getByText('Back to planning'));
-    expect(q('screen:plan who:p1')).not.toBeNull();
+    fireEvent.click(screen.getByText('Back to your week'));
+    expect(q('screen:turn who:p1')).not.toBeNull();
   });
 });
 

@@ -112,9 +112,9 @@ describe('Sequencer: hidden plans and goals', () => {
     clients.forEach((c, i) => c.claimSeat(i));
     clients[0]!.start();
     clients.forEach((c, i) => c.pickGoals(c.replica.state!.players[i]!.offered.slice(0, 3)));
-    expect(hub.room.game!.deadline).toBe(clock.now() + 120_000);
+    expect(hub.room.game!.deadline).toBe(clock.now() + 180_000);
     clients[0]!.submitPlan([]);
-    clock.advance(119_000, () => hub.tick());
+    clock.advance(179_000, () => hub.tick());
     expect(hub.room.stage).toBe('planning');
     clock.advance(1_000, () => hub.tick());
     const closed = hub.room.log.find((e) => e.t === 'WeekClosed');
@@ -125,7 +125,7 @@ describe('Sequencer: hidden plans and goals', () => {
     expect(clients[0]!.replica.events.some((e) => e.p === pidOf(1) && e.e !== 'cmd-rejected')).toBe(true);
   });
 
-  it('week timer: 120 s in weeks 1–3, 90 s from week 4; untimed has no deadline and waits for the Host', () => {
+  it('week timer: 180 s in weeks 1–3, 150 s from week 4; untimed has no deadline and waits for the Host', () => {
     const { hub, clients, clock } = setup(2);
     clients.forEach((c, i) => c.claimSeat(i));
     clients[0]!.setTimed(false);
@@ -141,7 +141,7 @@ describe('Sequencer: hidden plans and goals', () => {
     expect(hub.room.log.some((e) => e.t === 'WeekClosed')).toBe(true);
     // timed weeks follow the table
     const r = createRoom('ABCDE', 0);
-    expect(r.timing).toMatchObject({ weekSec: 120, weekLateSec: 90, lateFromWeek: 4 });
+    expect(r.timing).toMatchObject({ weekSec: 180, weekLateSec: 150, lateFromWeek: 4 });
   });
 });
 

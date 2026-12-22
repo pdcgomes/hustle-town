@@ -4,7 +4,7 @@ import type { BotLevel, Command, PlanStep, PlayerId } from '@hustle/engine';
 
 export const PROTOCOL_V = 1;
 /** Pinned into `GameStarted`; a client on another build is told to refresh. Bump with the engine contract. */
-export const ENGINE_VERSION = 'engine-0.3.11';
+export const ENGINE_VERSION = 'engine-0.4.0';
 export const MAX_SEATS = 6;
 export const MIN_SEATS = 2;
 export const MAX_MEMBERS = 12;
@@ -26,7 +26,7 @@ export interface Timing {
 }
 export const DEFAULT_TIMING: Timing = {
   pingMs: 10_000, deadMs: 25_000, hostGraceMs: 20_000, hashWaitMs: 10_000, readMs: 25_000,
-  weekSec: 120, weekLateSec: 90, lateFromWeek: 4, ttlMs: ROOM_TTL_MS,
+  weekSec: 180, weekLateSec: 150, lateFromWeek: 4, ttlMs: ROOM_TTL_MS,
 };
 
 export type Build = { engine: string; ruleset: string };
@@ -98,7 +98,8 @@ export interface RoomState {
   log: LogEntry[];
   game: GameInfo | null;
   heldGoals: Record<string, string[]>;      // seat id → picks, until the draft closes
-  heldPlans: Record<string, { week: number; plan: PlanStep[] }>;   // seat id → plan, until the week closes
+  heldPlans: Record<string, { week: number; plan: PlanStep[] }>;   // seat id → how it ends its week (people send an empty plan), until the week closes
+  acts?: Record<string, number>;             // seat id → steps taken in the open week (absent = none)
   hashes: Record<string, { week: number; hash: string; phase: string }>;   // seat id → report for `game.week`
   heldDeals: DealCmd[];                      // this week's propose/answer commands, in arrival order, until the week closes
   chat: ChatLine[];
@@ -139,6 +140,8 @@ export type LogEntry =
   | Entry<'GoalsPicked', { p: PlayerId; goals: string[] }>
   | Entry<'DraftClosed', Record<string, never>>
   | Entry<'WeekOpened', { week: number; deadline: number | null }>
+  /** One thing done, live, with the room's dice for it. `n` = how many the seat had done before it this week. */
+  | Entry<'Acted', { week: number; p: PlayerId; n: number; step: PlanStep; salt: string }>
   | Entry<'PlanSubmitted', { week: number; p: PlayerId; plan: PlanStep[] }>
   | Entry<'DealProposed', { week: number; cmd: DealCmd }>
   | Entry<'DealAnswered', { week: number; cmd: DealCmd }>
@@ -182,6 +185,9 @@ export type ClientMsg =
   | { t: 'setLength'; epoch: number; length: GameLength }
   | { t: 'start'; epoch: number }
   | { t: 'pickGoals'; goals: string[] }
+  /** Do this now. `n` = steps this seat has already taken this week, so a repeat of a lost message counts once. */
+  | { t: 'act'; week: number; n: number; step: PlanStep }
+  /** End my week (after `plan`, for simulated players that hand in a whole week). */
   | { t: 'submitPlan'; week: number; plan: PlanStep[] }
   | { t: 'hash'; week: number; hash: string; phase: string }
   | { t: 'closeDraft'; epoch: number }

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { Resolve } from '../screens/Resolve';
 import { PButton, PRow, Scene, type HudItem } from './Scene';
-import { Sheet, stopPoly } from './TownPlan';
+import { Sheet, stopPoly } from './TownTurn';
+import { weekJourneys } from './walks';
 import type { Pt } from './path';
 import { PLAYER_COLOURS } from './Token';
 import { useMode } from '../ui';
@@ -10,23 +11,11 @@ import { locName, t } from '../text';
 import { prefersReducedMotion, useMenuVars, usePortraitPhone, useTown, walkTime } from './hooks';
 import { POP_MS, weekPops } from './pops';
 
-/** Each player's walk this week, from the `moved` events: stop ids in order. */
-export function weekJourneys(events: GameEvent[], week: number): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
-  for (const e of events) {
-    if (e.week !== week || e.e !== 'moved' || !e.p) continue;
-    const j = out[e.p] ?? (out[e.p] = [e.from]);
-    if (j[j.length - 1] !== e.from) j.push(e.from);
-    j.push(e.to);
-  }
-  return out;
-}
-
 /** The whole table's week is walked in at most this long (online the report is up for 25 s in all). */
 export const WEEK_WALK_MS = 7000;
 
-/** Week report on the board: first everyone walks their week, with what they made popping up on the way; then the headlines slide over it. */
-export function TownResolve({ state, events, onNext, over, room, note }: { state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean; room?: React.ReactNode; note?: string }) {
+/** Week report on the board: first everyone walks their week, with what they made popping up on the way; then the headlines slide over it. `self`: whoever has just played theirs on this screen and needn't see it again. */
+export function TownResolve({ state, events, onNext, over, room, note, self }: { self?: string; state: GameState; events: GameEvent[]; onNext: () => void; over?: boolean; room?: React.ReactNode; note?: string }) {
   const [panel, setPanel] = useState<'report' | 'room' | null>(null);
   const [seen, setSeen] = useState(false);   // the first walk is over (or was skipped)
   const sheet = panel === 'report';
@@ -40,11 +29,11 @@ export function TownResolve({ state, events, onNext, over, room, note }: { state
     for (const p of state.players) {
       const w = walks[p.id];
       const last = town.stops.find((x) => x.id === p.location);
-      j[p.id] = w && w.length > 1 ? stopPoly(town, w) : [[last?.x ?? 0, last?.y ?? 0]];
+      j[p.id] = w && w.length > 1 && p.id !== self ? stopPoly(town, w) : [[last?.x ?? 0, last?.y ?? 0]];
     }
     return j;
-  }, [state.players, walks, town]);
-  const pops = useMemo(() => weekPops(events, state.week, (ids) => stopPoly(town, ids), mode), [events, state.week, town, mode]);
+  }, [state.players, walks, town, self]);
+  const pops = useMemo(() => weekPops(self ? events.filter((e) => e.p !== self) : events, state.week, (ids) => stopPoly(town, ids), mode), [events, state.week, town, mode, self]);
   const report = () => { setSeen(true); setPanel('report'); };
   const { total } = walkTime(journeys, WEEK_WALK_MS);
   const wait = prefersReducedMotion() || total <= 0 ? 0 : total + POP_MS;

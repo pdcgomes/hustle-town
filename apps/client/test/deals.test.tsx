@@ -50,24 +50,26 @@ describe('deals (UI, two humans)', () => {
     for (let i = 0; i < 2; i++) { fireEvent.click(document.querySelector('[data-ref="button:ready"]')!); pickGoals(); }
     // first player: offer a collab video to the other
     fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
-    const first = document.querySelector('[data-ref^="screen:plan"]')!.getAttribute('data-ref')!;
-    fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:deals"]')!);
+    const first = document.querySelector('[data-ref^="screen:turn"]')!.getAttribute('data-ref')!;
+    fireEvent.click(document.querySelector('[data-ref="tabs:turn"] [data-ref="option:deals"]')!);
     expect(document.querySelector('[data-ref="deal:none"]')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-ref^="button:partner"]')!);
     fireEvent.click(document.querySelector('[data-ref="button:pick-deal collab-video"]')!);
     fireEvent.click(document.querySelector('[data-ref="button:offer-deal"]')!);
     expect(document.querySelector('[data-ref^="deal:"][data-ref$="status:open"]')).toBeTruthy();
-    fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:plan"]')!);
-    fireEvent.click(screen.getByText('Skip the week'));
+    fireEvent.click(document.querySelector('[data-ref="tabs:turn"] [data-ref="option:week"]')!);
+    fireEvent.click(document.querySelector('[data-ref="button:end-week"]')!);
+    fireEvent.click(document.querySelector('[data-ref="button:confirm-end"]')!);
     // second player sees only their offer, accepts it
     fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
-    expect(document.querySelector('[data-ref^="screen:plan"]')!.getAttribute('data-ref')).not.toBe(first);
+    expect(document.querySelector('[data-ref^="screen:turn"]')!.getAttribute('data-ref')).not.toBe(first);
     expect(document.querySelector('[data-ref="banner:offers"]')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-ref="button:see-offers"]')!);
     fireEvent.click(document.querySelector('[data-ref="button:accept-deal"]')!);
     expect(document.querySelector('[data-ref$="status:accepted"]')).toBeTruthy();
-    fireEvent.click(document.querySelector('[data-ref="tabs:plan"] [data-ref="option:plan"]')!);
-    fireEvent.click(screen.getByText('Skip the week'));
+    fireEvent.click(document.querySelector('[data-ref="tabs:turn"] [data-ref="option:week"]')!);
+    fireEvent.click(document.querySelector('[data-ref="button:end-week"]')!);
+    fireEvent.click(document.querySelector('[data-ref="button:confirm-end"]')!);
     // a headline says so, and the full story tells it
     expect(document.querySelectorAll('[data-ref="headline:deal"]').length).toBe(2);
     fireEvent.click(document.querySelector('[data-ref="button:full-story"]')!);

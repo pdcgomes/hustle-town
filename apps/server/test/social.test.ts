@@ -60,7 +60,7 @@ describe('the milestone gate', () => {
 });
 
 describe('sabotage online', () => {
-  it('a sabotage step in a plan travels like any plan: hidden until close, then it lands for everyone', async () => {
+  it('sabotage lands live, on every device at once', async () => {
     const quick = { ...FAST, weekSec: 0, weekLateSec: 0 };   // untimed: the test closes the week itself
     const code = await createRoom(quick);
     const players = Array.from({ length: 3 }, (_, i) => join(code, i, { afk: () => true, timing: quick }));
@@ -77,14 +77,10 @@ describe('sabotage online', () => {
     const [A, B, C] = [a!.client.seatId!, b!.client.seatId!, c!.client.seatId!];
     const plan: PlanStep[] = [{ do: 'interact', interaction: 'slander-post', target: B }];
     expect(previewPlan(state, A, plan).steps.some((s) => s.fail)).toBe(false);
-    a!.client.submitPlan(plan);
-    b!.client.submitPlan([]);
-    await until(() => a!.client.view!.planned.length === 2, 10_000, 'plans held');
-    // nobody has seen the plan: not in the log, not in anyone's state
-    expect(a!.client.replica.entries.some((e) => e.t === 'PlanSubmitted')).toBe(false);
-    expect(JSON.stringify(c!.client.replica.state!.pending)).not.toContain('slander-post');
-    expect(JSON.stringify(c!.client.view)).not.toContain('slander-post');
-    c!.client.submitPlan([]);
+    a!.client.act(plan);
+    await until(() => players.every((p) => p.client.replica.events.some((e) => e.e === 'interacted')), 10_000, 'landed');
+    expect(a!.client.replica.state!.phase).toBe('planning');
+    for (const p of players) p.client.submitPlan([]);
     await until(() => players.every((p) => p.client.replica.entries.some((e) => e.t === 'WeekClosed')), 20_000, 'week closed');
     for (const p of players) {
       const hit = p.client.replica.events.find((e) => e.e === 'interacted' && e.p === A);

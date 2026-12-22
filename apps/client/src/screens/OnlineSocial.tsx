@@ -86,14 +86,14 @@ export function HostTools({ c, phase }: { c: RoomClient; phase: GameState['phase
   );
 }
 
-/** A spectator sees the town and the scores, never anyone's plans or goals (the room holds those until they are public). */
+/** A spectator sees the town and the scores, live, but never anyone's goals. */
 export function Watching({ c, state }: { c: RoomClient; state: GameState }) {
   const mode = useMode();
   const left = c.secondsLeft;
   return (
     <main className="screen" data-ref={`screen:watching week:${state.week}`}>
       <Panel dataRef="panel:spectating" title={`Watching · Week ${state.week || 1}${c.view?.paused ? ' · paused' : left !== null ? ` · ${left}s left` : ''}`} aside={<span className="muted">{c.link === 'live' ? '● live' : '○ reconnecting'}</span>}>
-        <p>{t(mode, 'You are in the cheap seats. Plans and life goals stay secret until the week closes.', 'You are watching. Plans and goals stay hidden until the week closes.')}</p>
+        <p>{t(mode, 'You are in the cheap seats. You see every move, but their life goals stay secret.', 'You are watching live. Goals stay hidden until the end.')}</p>
       </Panel>
       <Board state={state} />
     </main>

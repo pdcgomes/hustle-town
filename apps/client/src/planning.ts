@@ -1,4 +1,4 @@
-// Plan-builder helpers: candidate steps from the engine's legalSteps, annotated with previewPlan.
+// What a player can do from where they stand: the engine's legalSteps, annotated with previewPlan.
 import { content } from '@hustle/content';
 import { legalSteps, previewPlan, scores } from '@hustle/engine';
 import type { InteractionDef } from '@hustle/content';
@@ -31,16 +31,17 @@ export const groupOf = (s: PlanStep): Group => {
 /** The same step n times over. */
 export const times = (s: PlanStep, n: number): PlanStep[] => Array.from({ length: n }, () => s);
 
-export const whereAfter = (state: GameState, who: string, pv: PlanPreview): string =>
-  pv.steps.length ? pv.steps[pv.steps.length - 1]!.at : state.players.find((p) => p.id === who)!.location;
+/** The week as it stands: hours used and left, cash, and how it would end from here. */
+export const nowOf = (state: GameState, who: string): PlanPreview => previewPlan(state, who, []);
 
 /**
- * legalSteps judges against start-of-week cash, so a second pass with a fat wallet finds the buys the plan
- * could afford after earning; previewPlan then flags the ones that still fail. Deposits are synthesised so
- * their amount follows the plan's predicted cash.
+ * A second pass with a fat wallet finds the buys the player can't afford yet; previewPlan then flags them.
+ * `at`: look at another place as if the player had just walked there.
  */
-export function candidates(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Cand[] {
-  const at = whereAfter(state, who, pv);
+export function candidates(state: GameState, who: string, at = state.players.find((p) => p.id === who)!.location): Cand[] {
+  const first: PlanStep[] = at === state.players.find((p) => p.id === who)!.location ? [] : [{ do: 'go', to: at }];
+  const pv = previewPlan(state, who, first), plan = first;
+  if (pv.steps.some((x) => x.fail)) return [];
   const used = pv.hoursUsed;
   const rich: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, stats: { ...p.stats, cash: p.stats.cash + 1_000_000 } } : p)) };
   const seen = new Set<string>();
@@ -58,10 +59,8 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
     if (pv.cashAfter > 0) add({ do: 'action', action: 'deposit', qty: pv.cashAfter });
     if (me.stats.savings > 0) add({ do: 'action', action: 'withdraw', qty: me.stats.savings });
   }
-  // hired earlier in this very plan: the shift is plannable even though legalSteps can't see it yet
-  const hiredHere = plan.some((s, i) => s.do === 'action' && s.action === 'apply-job' && !pv.steps[i]?.fail && IX.job.get(s.arg ?? '')?.location === at);
-  // and a shift stays on the menu when the outfit for it is gone, so the player sees why
-  if (hiredHere || (me.job && IX.job.get(me.job)?.location === at)) add({ do: 'action', action: 'work-shift' });
+  // a shift stays on the menu when the outfit for it is gone, so the player sees why
+  if (me.job && IX.job.get(me.job)?.location === at) add({ do: 'action', action: 'work-shift' });
 
   return out.map((step) => {
     const next = previewPlan(state, who, [...plan, step]);
@@ -90,18 +89,19 @@ export function goalPoints(state: GameState, who: string, goal: string): number 
 export const LAST_HOURS = 6;
 export const nearlyDone = (pv: PlanPreview): boolean => pv.hoursUsed > 0 && pv.hoursLeft <= LAST_HOURS;
 export interface Fit { at: string; here: boolean; hours: number; c: Cand }
-/** Everything that takes time and still fits: where the plan leaves the player first, then the places in reach (the trip is in `hours`). */
-export function whatFits(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Fit[] {
+/** Everything that takes time and still fits: where the player stands first, then the places in reach (the trip is in `hours`). */
+export function whatFits(state: GameState, who: string): Fit[] {
+  const pv = nowOf(state, who);
   if (pv.hoursLeft <= 0) return [];
-  const at = whereAfter(state, who, pv);
+  const at = state.players.find((p) => p.id === who)!.location;
   const useful = (c: Cand) => c.hours > 0 && !c.fail && c.step.do === 'action' && c.step.action !== 'apply-job';
   const seen = new Set<string>();
   const out: Fit[] = [];
   for (const loc of [at, ...[...IX.loc.keys()].filter((l) => l !== at)]) {
     const here = loc === at;
-    const trip = here ? 0 : previewPlan(state, who, [...plan, { do: 'go', to: loc }]).steps.at(-1);
+    const trip = here ? 0 : previewPlan(state, who, [{ do: 'go', to: loc }]).steps.at(-1);
     if (typeof trip === 'object' && (trip.fail || trip.travel >= pv.hoursLeft)) continue;
-    for (const c of placeMenu(state, who, plan, pv, loc).cands) {
+    for (const c of candidates(state, who, loc)) {
       if (!useful(c) || seen.has(c.key)) continue; // a phone gig works from anywhere: list it once
       seen.add(c.key);
       out.push({ at: loc, here, hours: c.hours + (typeof trip === 'object' ? trip.travel : 0), c });
@@ -113,10 +113,10 @@ export function whatFits(state: GameState, who: string, plan: PlanStep[], pv: Pl
 export interface WeekEnd {
   /** Short word for the status strip. */ food: string; hungry: boolean;
   vibes: number; burnout: boolean;
-  /** Full sentence for the plan sheet; `warn` when something needs doing before locking in. */
+  /** Full sentence for the week sheet; `warn` when something needs doing before the week ends. */
   text: string; warn: boolean;
 }
-/** Where this plan leaves the player on Sunday night: fed or not, and whether next week starts burnt out. Dice, news and other players can still move the vibes. */
+/** How the week ends for the player from here: fed or not, and whether next week starts burnt out. Dice, news and other players can still move the vibes. */
 export function weekEnd(state: GameState, me: PlayerState, pv: PlanPreview, m: Mode): WeekEnd {
   const o = pv.outlook, hungry = o.food === 'hungry', burnout = o.vibes < state.config.burnoutThreshold;
   const fed = hungry
@@ -138,48 +138,24 @@ export interface Mischief {
   hours: number; travel: number; spend: number; fail?: Why;
   /** the target holds the item that stops it: the hours and the fee are still spent */
   blockedBy?: string;
-  /** this plan already targets them: one sabotage per player a week */
+  /** they have been hit by this player already: one sabotage per player a week */
   already?: boolean;
 }
-/** Every sabotage × every other seat, previewed as the next step of the plan. */
-export function mischief(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview): Mischief[] {
+/** Every sabotage × every other seat, as the next thing to do. */
+export function mischief(state: GameState, who: string): Mischief[] {
+  const me = state.players.find((p) => p.id === who)!;
   const out: Mischief[] = [];
   for (const it of IX.inter.values()) {
     if (it.kind !== 'sabotage') continue;
     for (const t of state.players) {
       if (t.id === who) continue;
       const step: PlanStep = { do: 'interact', interaction: it.id, target: t.id };
-      const next = previewPlan(state, who, [...plan, step]);
+      const next = previewPlan(state, who, [step]);
       const last = next.steps[next.steps.length - 1];
       if (!last || last.fail === 'invalid') continue;
       const blockedBy = it.counteredBy && t.items.some((i) => i.id === it.counteredBy) ? it.counteredBy : undefined;
-      out.push({ it, target: t.id, step, hours: last.hours, travel: last.travel, spend: pv.cashAfter - last.cashAfter, ...(last.fail ? { fail: last.fail } : {}), ...(blockedBy ? { blockedBy } : {}), ...(plan.some((x) => x.do === 'interact' && x.target === t.id) ? { already: true } : {}) });
+      out.push({ it, target: t.id, step, hours: last.hours, travel: last.travel, spend: me.stats.cash - last.cashAfter, ...(last.fail ? { fail: last.fail } : {}), ...(blockedBy ? { blockedBy } : {}), ...((me.used[`@hit:${t.id}`] ?? 0) > 0 ? { already: true } : {}) });
     }
   }
   return out;
-}
-
-export interface PlaceMenu {
-  /** The player already stands here after the plan so far. */
-  here: boolean;
-  /** Trip to add first when they don't. */
-  go: Cand | null;
-  /** Everything doable at the place (travel and mischief excluded); adding one when `!here` adds the trip first. */
-  cands: Cand[];
-}
-
-/** What the board's location window offers: the trip there and the actions available once there, previewed as plan steps. */
-export function placeMenu(state: GameState, who: string, plan: PlanStep[], pv: PlanPreview, loc: string): PlaceMenu {
-  const at = whereAfter(state, who, pv);
-  if (at === loc) return { here: true, go: null, cands: candidates(state, who, plan, pv).filter((c) => c.group !== 'go') };
-  const goStep: PlanStep = { do: 'go', to: loc };
-  const withGo = [...plan, goStep];
-  const pv2 = previewPlan(state, who, withGo);
-  const last = pv2.steps[pv2.steps.length - 1];
-  const go: Cand = {
-    key: JSON.stringify(goStep), step: goStep, group: 'go', hours: (last?.hours ?? 0) + (last?.travel ?? 0),
-    spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter), ...(last?.fail ? { fail: last.fail } : {}),
-  };
-  const cands = last?.fail ? [] : candidates(state, who, withGo, pv2).filter((c) => c.group !== 'go');
-  return { here: false, go: last?.fail === 'invalid' ? null : go, cands };
 }

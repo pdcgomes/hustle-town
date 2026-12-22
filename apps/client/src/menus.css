@@ -118,7 +118,7 @@
 .px .banner { border: calc(var(--u) * 2) solid transparent; border-image: var(--ui-panel) 5 fill / calc(var(--u) * 5) stretch; image-rendering: pixelated; background: none; padding: .3em .6em; margin: 0; } .px .banner.warn { border-image-source: var(--ui-bad); }
 .px .mono { font-family: inherit; } .px .roomcode { font-size: 3em; font-weight: 700; letter-spacing: .15em; color: #FFC83D; text-shadow: 0 var(--u) 0 #74301F; line-height: 1.1; -webkit-user-select: text; user-select: text; }
 .px .dot { width: calc(var(--u) * 6); height: calc(var(--u) * 6); border: var(--u) solid #0B0716; border-radius: 0; flex: none; }
-.px .plan-grid { grid-template-columns: 1fr; gap: .6em; } @container (min-width: 44em) { .px .plan-grid { grid-template-columns: 1fr 1fr; } }
+.px .turn-grid { grid-template-columns: 1fr; gap: .6em; } @container (min-width: 44em) { .px .turn-grid { grid-template-columns: 1fr 1fr; } }
 .px .plain .bigpawn { margin-right: .5em; } .px .plain li { overflow-wrap: anywhere; } .px .split { align-items: center; justify-content: flex-start; } .px .split > b { flex: 1; } .px .split > .ico { width: calc(var(--u) * 24); height: calc(var(--u) * 24); }
 .px .hero { background: none; border: 0; padding: 0; color: inherit; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .3em; } .px .hero h1 { font-size: 2em; color: #FFC83D; } .px .hero p { margin: 0; font-weight: 400; } .px .hero .eyebrow { font-weight: 700; }
 .px .chat { max-height: 14em; }

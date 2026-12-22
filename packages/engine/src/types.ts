@@ -17,6 +17,8 @@ export interface PlayerState {
   offered: Id[]; goals: Id[]; met: Id[];
   flags: Record<Id, number>;
   hours: number; burnout: boolean;
+  /** Hours of this week already spent, and how many steps they took (both 0 at the week start). */
+  clock: number; acts: number;
   owedHours: number;
   /** Free class credits: each waives the fee of the next course you start (hours still apply). */
   freeClasses: number;
@@ -58,6 +60,9 @@ export type Command =
   | { t: 'close-draft' }
   | { t: 'propose-deal'; p: PlayerId; deal: string; interaction: Id; target: PlayerId }
   | { t: 'answer-deal'; p: PlayerId; deal: string; accept: boolean }
+  /** Do one thing now. It counts at once and cannot be taken back. `salt`: the room's dice for it (simultaneous games). */
+  | { t: 'act'; p: PlayerId; step: PlanStep; salt?: string }
+  /** End your week, after doing `plan` with what is left of it (people send an empty one; bots play their whole week this way). */
   | { t: 'submit-plan'; p: PlayerId; plan: PlanStep[] }
   | { t: 'close-week'; salt?: string }
   | { t: 'next-week' }

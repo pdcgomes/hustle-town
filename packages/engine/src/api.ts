@@ -6,9 +6,9 @@ import { clampVibes, holds, holdsAll, netWorth, priority, progress, sumMod } fro
 import type { Ctx } from './effects';
 import { emit } from './effects';
 import { ixOf, type Ix } from './ix';
-import { isPlan } from './plan';
+import { MAX_ACTS, isPlan, isStep } from './plan';
 import { rng } from './rng';
-import { grantHeadStart, larder, runPlans, startWeek, weekEnd } from './resolve';
+import { grantHeadStart, larder, runPlans, startWeek, takeStep, weekEnd } from './resolve';
 import { derivedSalt, derivedSaltFor } from './salt';
 import { runStep } from './steps';
 import type {
@@ -66,7 +66,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
       stats: { cash: config.startCash, savings: 0, vibes: config.startVibes, clout: 0, experience: 0 },
       idleWeeks: 0, housing: ix.tier1.id, items: [], courses: {}, holdings: {},
       offered: offerFor(c, config.goalOffer, config.goalKeep, opts.seed, o.id), goals: [], met: [], flags: {},
-      hours: config.hoursPerWeek, burnout: false, owedHours: 0, freeClasses: 0, used: {},
+      hours: config.hoursPerWeek, clock: 0, acts: 0, burnout: false, owedHours: 0, freeClasses: 0, used: {},
       ate: false, groceries: 0, hungry: false, sick: false, did: {},
     };
   });
@@ -141,11 +141,17 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
       if (x.accept && (n(d.from) >= 2 || n(d.to) >= 2)) return e('rule', 'too many accepted deals');
       return null;
     }
-    case 'submit-plan': {
-      if (!isStr(x.p) || !isPlan(x.plan)) return e('shape', 'plan');
+    case 'act': case 'submit-plan': {
+      if (!isStr(x.p) || !(x.t === 'act' ? isStep(x.step) : isPlan(x.plan))) return e('shape', x.t === 'act' ? 'step' : 'plan');
       const bad = planning();
       if (bad) return bad;
-      if (!seat(x.p)) return e('player', 'not seated');
+      const who = seat(x.p);
+      if (!who) return e('player', 'not seated');
+      if (x.t === 'act') {
+        if (state.mode === 'simultaneous' && !SALT.test((x.salt as string) ?? '')) return e('shape', 'salt must be 16 hex chars');
+        if (has(state.pending.plans, x.p)) return e('rule', 'already played this week');
+        if (who.acts >= MAX_ACTS) return e('rule', 'too many steps this week');
+      }
       if (state.mode === 'sequential') {
         if (has(state.pending.plans, x.p)) return e('rule', 'already played this week');
         for (const q of priority(state)) {
@@ -178,6 +184,7 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
 export function normalize(x: GameState, c: Content = bundled): GameState {
   for (const p of x.players) {
     if (!Number.isSafeInteger(p.freeClasses)) p.freeClasses = 0;
+    if (!Number.isSafeInteger(p.clock)) { p.clock = 0; p.acts = 0; } // before v0.4.0
     if (!Number.isSafeInteger(p.groceries)) Object.assign(p, { ate: false, groceries: 0, hungry: false, sick: false, did: {} }); // before v0.3.9
   }
   const d = c.config as unknown as Record<string, unknown>, cf = x.config as unknown as Record<string, unknown>;
@@ -221,15 +228,17 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
       emit(ctx, { e: 'deal-answered', deal: cmd.deal, accept: cmd.accept }, cmd.p);
       break;
     }
+    case 'act':
+      if (s.mode === 'simultaneous') ctx.salt = cmd.salt as string;
+      else { ctx.salt = derivedSalt(s); botsBefore(ctx, cmd.p); }
+      takeStep(ctx, me(cmd.p), clone(cmd.step));
+      break;
     case 'submit-plan': {
       const plan = clone(cmd.plan); // never keep a reference to the caller's array
       if (s.mode === 'simultaneous') s.pending.plans[cmd.p] = plan;
       else {
         ctx.salt = derivedSalt(s);
-        for (const q of priority(s)) {
-          if (q.id === cmd.p) break;
-          if (!has(s.pending.plans, q.id)) playBot(ctx, q);
-        }
+        botsBefore(ctx, cmd.p);
         s.pending.plans[cmd.p] = plan;
         runPlans(ctx, new Map([[cmd.p, plan]]));
       }
@@ -241,14 +250,15 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
         const plans = new Map<string, PlanStep[]>();
         for (const q of priority(s)) {
           const stored = has(s.pending.plans, q.id) ? s.pending.plans[q.id] : undefined;
-          const plan = stored ?? botPlan(s, q.id, q.bot ?? 'autopilot', c, ctx.salt);
+          // out of time: someone who already did something keeps it at that; an empty chair gets the autopilot
+          const plan = stored ?? (q.acts > 0 && !q.bot ? [] : botPlan(s, q.id, q.bot ?? 'autopilot', c, ctx.salt));
           s.pending.plans[q.id] = plan;
           plans.set(q.id, plan);
         }
         runPlans(ctx, plans);
       } else {
         ctx.salt = derivedSaltFor(s.seed, s.week);
-        for (const q of priority(s)) if (!has(s.pending.plans, q.id)) playBot(ctx, q);
+        for (const q of priority(s)) if (!has(s.pending.plans, q.id)) { if (q.acts > 0 && !q.bot) s.pending.plans[q.id] = []; else playBot(ctx, q); }
       }
       weekEnd(ctx);
       break;
@@ -268,6 +278,14 @@ export function apply(state: GameState, cmd: Command, c: Content = bundled): { s
   return { state: s, events: ctx.ev };
 }
 
+/** Hot seat: engine bots ahead of `p` in the week's order play before `p` does anything. */
+function botsBefore(ctx: Ctx, p: string): void {
+  for (const q of priority(ctx.s)) {
+    if (q.id === p) return;
+    if (!has(ctx.s.pending.plans, q.id)) playBot(ctx, q);
+  }
+}
+
 function playBot(ctx: Ctx, q: PlayerState): void {
   const plan = botPlan(ctx.s, q.id, q.bot ?? 'autopilot', ctx.c, ctx.salt);
   ctx.s.pending.plans[q.id] = plan;
@@ -278,12 +296,12 @@ function playBot(ctx: Ctx, q: PlayerState): void {
 export function previewPlan(state: GameState, p: string, plan: PlanStep[], c: Content = bundled): PlanPreview {
   const me0 = state.players.find((q) => q.id === p);
   if (!me0) throw new Error(`unknown player ${p}`);
-  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: 0, hoursLeft: me0.hours, cashAfter: me0.stats.cash, gigPay: 'base', outlook: outlook(ixOf(c), state, me0) };
+  if (!isPlan(plan)) return { valid: false, steps: [], hoursUsed: me0.clock, hoursLeft: me0.hours - me0.clock, cashAfter: me0.stats.cash, gigPay: 'base', outlook: outlook(ixOf(c), state, me0) };
   const s = normalize(clone(state), c);
   const ctx: Ctx = { c, ix: ixOf(c), s, ev: [], salt: '', dry: true };
   const me = s.players.find((q) => q.id === p) as PlayerState;
   const steps: StepPreview[] = [];
-  let clock = 0;
+  let clock = me.clock;
   plan.forEach((step, i) => {
     const out = runStep(ctx, me, step, i, clock);
     if (out.ok) {

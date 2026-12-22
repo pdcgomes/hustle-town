@@ -47,6 +47,7 @@ export class RoomClient {
   private overlay: { key: string; state: GameState } | null = null;
   private copied = 0;
   private wasHost = false;
+  private acts: { week: number; n: number; step: PlanStep }[] = [];
   private myPlan: { week: number; plan: PlanStep[] } | null = null;
   private myGoals: string[] | null = null;
   private doneReading = 0;
@@ -137,6 +138,34 @@ export class RoomClient {
   }
   private hasDeal(c: DealCmd): boolean { return this.deals.some((d) => d.t === c.t && d.p === c.p && d.deal === c.deal) || this.outbox.some((o) => o.cmd.t === c.t && o.cmd.p === c.p && o.cmd.deal === c.deal); }
   pickGoals(goals: string[]): void { this.myGoals = goals; this.send({ t: 'pickGoals', goals }); }
+  /** Do these things now, in order. Each goes to the room once the one before it is in the log; a lost one is sent again. */
+  act(steps: PlanStep[]): void {
+    const me = this.mySeat, week = this.view?.week ?? 0;
+    if (!me || this.view?.stage !== 'planning') return;
+    const from = this.acts.length ? this.acts[this.acts.length - 1]!.n + 1 : me.acts;
+    steps.forEach((step, i) => this.acts.push({ week, n: from + i, step }));
+    this.pushActs();
+    this.changed();
+  }
+  /** Is something this device did still on its way to the table? */
+  get acting(): boolean { return this.acts.length > 0; }
+  private get mySeat() { const id = this.seatId; return this.replica.state?.players.find((p) => p.id === id); }
+  private actSent = '';
+  private pushActs(): void {
+    const me = this.mySeat, v = this.view;
+    this.acts = !me || !v || v.stage !== 'planning' ? [] : this.acts.filter((a) => a.week === v.week && a.n >= me.acts);
+    const a = this.acts[0];
+    if (!a || a.n !== me!.acts || this.actSent === `${a.week}:${a.n}`) return;
+    const key = this.actSent = `${a.week}:${a.n}`;
+    this.send({ t: 'act', week: a.week, n: a.n, step: a.step });
+    // not in the log a moment later: it, or the answer, was lost
+    this.tm.later(() => {
+      if (this.actSent !== key || this.link === 'closed' || this.link === 'denied') return;
+      this.actSent = '';
+      this.send({ t: 'ping', lastSeq: this.replica.lastSeq });
+      this.pushActs();
+    }, 1500);
+  }
   submitPlan(plan: PlanStep[]): void {
     const week = this.view?.week ?? this.replica.state?.week ?? 0;
     this.myPlan = { week, plan };
@@ -221,7 +250,7 @@ export class RoomClient {
       case 'chat':
         if (!this.chat.some((l) => l.n === m.line.n)) this.chat = [...this.chat, m.line].slice(-60);
         this.changed(); return;
-      case 'log': this.ingest(m.entries); if (m.entries.length) this.lastError = null; this.reconcile(); this.changed(); return;
+      case 'log': this.ingest(m.entries); if (m.entries.some((e) => e.t !== 'Acted' || e.body.p === this.seatId)) this.lastError = null; /* someone else's move says nothing about yours */ this.reconcile(); this.changed(); return;
       case 'view':
         if (!this.view || m.view.seq >= this.view.seq) this.view = m.view;   // an older view overtaken on the wire is dropped
         this.skew = m.now - this.tm.now();
@@ -279,6 +308,7 @@ export class RoomClient {
       const goals = this.myGoals;
       this.throttled('goals', 1500, () => this.send({ t: 'pickGoals', goals }));
     }
+    this.pushActs();
     if (v.stage === 'planning' && this.myPlan && this.myPlan.week === v.week && !v.planned.includes(id) && this.replica.lastSeq >= v.seq) {
       const { week, plan } = this.myPlan;
       this.throttled('plan', 1500, () => this.send({ t: 'submitPlan', week, plan }));

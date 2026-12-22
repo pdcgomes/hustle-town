@@ -60,7 +60,7 @@ export function botPlan(state: GameState, p: PlayerId, _level: BotLevel = 'autop
   if (target !== cur) { plan.push({ do: 'action', action: 'apply-job', arg: target.id }); used += 1; }
   used += travelHours(ix, state, me, target.location);
   const shift = me.burnout ? ceilDiv(target.shiftHours * state.config.burnoutHoursPct, 100) : target.shiftHours;
-  const n = Math.max(0, Math.floor((me.hours - used - (meal ? travelHours(ix, state, { ...me, location: target.location }, meal.at) : 0)) / shift));
+  const n = Math.max(0, Math.floor((me.hours - me.clock - used - (meal ? travelHours(ix, state, { ...me, location: target.location }, meal.at) : 0)) / shift));
   for (let i = 0; i < n; i++) plan.push({ do: 'action', action: 'work-shift' });
   return [...plan, ...eat];
 }

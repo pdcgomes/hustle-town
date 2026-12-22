@@ -74,7 +74,7 @@ export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, anima
   const { total, speed } = walkTime(journeys, maxMs);
   const raf = useRef(0);
   useEffect(() => {
-    if (instant || total <= 0) return;
+    if (instant || total + tailMs <= 0) return;
     const t0 = performance.now();
     setSt({ key: runKey, ms: 0 });
     const tick = (now: number) => {

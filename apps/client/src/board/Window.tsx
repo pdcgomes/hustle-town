@@ -2,10 +2,11 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { nearlyDone, placeMenu, times, wearingOut, weekEnd, type Cand } from '../planning';
+import { candidates, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
-import { IX, buyNote, cfg, failText, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
+import { IX, buyNote, cfg, failText, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
 import { bark } from '../story';
+import type { Outcome } from './live';
 import { useMode } from '../ui';
 import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Stop } from './data';
 import { COL, PixelText, ScaleCtx, canvasOk, useScale } from './Pix';
@@ -93,7 +94,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
 }
 
 /** One menu row: label left, cost / pay / hours right (10 native px tall). */
-function MenuRow({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
+function MenuRow({ c, me, names, onDo }: { c: Cand; me: PlayerState; names: (id: string) => string; onDo: (s: PlanStep, n?: number) => void }) {
   const s = useScale();
   const portrait = useContext(PortraitCtx);
   const mode = useMode();
@@ -106,17 +107,17 @@ function MenuRow({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id
     if (c.qty && st.do === 'action') {
       const n = Math.trunc(Number(qty));
       if (!n || (st.action !== 'trade-asset' && n < 0)) return;
-      onAdd({ ...st, qty: n });
-    } else onAdd(st);
+      onDo({ ...st, qty: n });
+    } else onDo(st);
   };
   const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : buyNote(st, me);
-  const ref = `option:${stepRefSafe(st)}`, ref2 = `button:add ${stepRefSafe(st)}`;
+  const ref = `option:${stepRefSafe(st)}`, ref2 = `button:do ${stepRefSafe(st)}`;
   return (
     <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
-      <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
+      <button type="button" className="mrow-btn" data-ref={ref2} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
         <span className="lab">{label}{note && <>{' '}<span className="note" data-ref="text:note">{note}</span></>}</span>
       </button>
-      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onAdd(st, n)} />}
+      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onDo(st, n)} />}
       {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: portrait ? 28 : 10 * s }} />}
       <span className="meta" style={{ paddingRight: 2 * s }}>
         {cash ? null : c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
@@ -127,8 +128,15 @@ function MenuRow({ c, me, names, onAdd }: { c: Cand; me: PlayerState; names: (id
 }
 
 export interface PlaceProps {
-  state: GameState; me: PlayerState; plan: PlanStep[]; pv: PlanPreview; stop: Stop;
-  setPlan: (p: PlanStep[]) => void; onClose: () => void; onSheet: (tab: 'mischief') => void;
+  state: GameState; me: PlayerState; stop: Stop;
+  /** How the last thing went, until the next one. */
+  result: Outcome | null; hoursLeft: number;
+  onAct: (steps: PlanStep[]) => void; onEnd: () => void; onClose: () => void; onSheet: (tab: 'mischief') => void;
+}
+
+/** How the last thing went: a line and its numbers. */
+function ResultLine({ r }: { r: Outcome }) {
+  return <>{r.text}{r.chips.map((c) => <b key={c.text} className={`rchip ${c.good ? 'good' : 'bad'}`}>{c.text}</b>)}</>;
 }
 
 /** The panel's free space, measured, for content that needs its size in pixels. The job board is laid out 232 native px wide. */
@@ -139,13 +147,13 @@ function PanelBox({ children }: { children: (w: number, h: number, z: number) =>
   return <div ref={ref} className="pbox">{children(d.w, d.h, d.w / 232)}</div>;
 }
 
-/** The location window in the centre of the board: frame, title, vignette, keeper, speech bubble, the rows you can add, Done. */
-export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, onSheet }: PlaceProps) {
+/** The location window in the centre of the board: frame, title, vignette, keeper, speech bubble, what you can do here, Done. */
+export function LocationWindow({ state, me, stop, result, hoursLeft, onAct, onEnd, onClose, onSheet }: PlaceProps) {
   const s = useScale();
   const mode = useMode();
   const W = BOARD.window;
   const loc = IX.loc.get(stop.id);
-  const menu = useMemo(() => placeMenu(state, me.id, plan, pv, stop.id), [state, me.id, plan, pv, stop.id]);
+  const cands = useMemo(() => candidates(state, me.id).filter((c) => c.group !== 'go'), [state, me.id]);
   const names = (id: string) => playerName(state, id);
   const [line, setLine] = useState(0);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -154,8 +162,11 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const greet = (greetings.length ? tx(greetings[(state.week + line) % greetings.length], mode) : '') || (loc ? tx(loc.blurb, mode) : '');
   const name = locName(stop.id, mode);
   const keeper = loc ? tx(loc.keeper.name, mode) : '';
-  const add = (st: PlanStep, n = 1) => setPlan([...plan, ...(menu.here ? [] : [{ do: 'go', to: stop.id } as PlanStep]), ...times(st, n)]);
-  const closed = !!menu.go?.fail;
+  const add = (st: PlanStep, n = 1) => onAct(times(st, n));
+  // the way out appears where the last action was: a quick second tap must not end the week
+  const spentAt = useRef(0);
+  useEffect(() => { spentAt.current = performance.now(); }, [hoursLeft]);
+  const end = () => { if (performance.now() - spentAt.current > 600) onEnd(); };
   const [talk, setTalk] = useState(0);
   // the place on the left, its keeper on the right; what doesn't fit loses its tail at a natural break ("Gerald Overdraft, Branch Manager" -> "Gerald Overdraft")
   const room = W.title.w - 12;
@@ -175,21 +186,22 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const row = { minHeight: portrait ? 34 : 10 * s };
   const rows = (
     <>
-      {menu.go && (
-        <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={row}>
-          <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={pad}>
-            <span className="lab">{stepLabel(menu.go.step, mode, names)}</span>
-          </button>
-          <span className="meta" style={{ paddingRight: 2 * s }}><b className="mc hrs">{menu.go.hours}h</b>{menu.go.fail ? <b className="mc bad">{whyText(menu.go.fail)}</b> : null}</span>
+      {/* always there, at one height, so nothing moves under a finger when it changes */}
+      <div className={`mrow result${result?.bad ? ' bad' : ''}${result ? '' : ' quiet'}`} role="status" data-ref={result ? 'line:result' : 'line:arrived'} style={{ ...row, ...pad }}>
+        <span className="lab">{result ? <ResultLine r={result} /> : t(mode, `You're in. ${hoursLeft} hour${hoursLeft === 1 ? '' : 's'} to burn.`, `You're here. ${hoursLeft} hour${hoursLeft === 1 ? '' : 's'} left this week.`)}</span>
+      </div>
+      {hoursLeft <= 0 && (
+        <div className="mrow endrow" data-ref="option:end-week" style={row}>
+          <button type="button" className="mrow-btn" data-ref="button:end-week" onClick={end} style={pad}><span className="lab">No hours left. End your week</span></button>
         </div>
       )}
-      {hub && !closed && (
+      {hub && (
         <div className="mrow" data-ref="option:job-board" style={row}>
           <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={pad}><span className="lab">{'Job board'}</span></button>
         </div>
       )}
-      {!closed && menu.cands.map((c) => <MenuRow key={c.key} c={c} me={me} names={names} onAdd={add} />)}
-      {!menu.cands.length && !menu.go && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
+      {cands.map((c) => <MenuRow key={c.key} c={c} me={me} names={names} onDo={add} />)}
+      {!cands.length && hoursLeft > 0 && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
       <div className="mrow" data-ref="option:mischief" style={row}>
         <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={pad}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
       </div>
@@ -271,10 +283,10 @@ function Ticker({ text }: { text: string }) {
   return <span ref={ref} className={run ? 'ticker' : undefined} style={run ? { ['--run' as string]: `${run}px`, animationDuration: `${Math.round(run / s / 14) + 4}s` } : undefined}>{text}</span>;
 }
 
-/** The centre of the board when no building is open (the art's idle panel), plus the plan buttons just below it. */
-export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPreview, previewing, submitLabel, onLast }: {
-  state: GameState; me: PlayerState; pv: PlanPreview; plan: PlanStep[]; offers: number;
-  onTab: (t: 'plan' | 'deals' | 'me' | 'town') => void; onSubmit: () => void; onPreview: () => void; previewing: boolean; submitLabel?: string;
+/** The centre of the board when no building is open (the art's idle panel), plus the week's buttons just below it. */
+export function IdleWindow({ state, me, pv, used, result, offers, onTab, onEnd, onLast }: {
+  state: GameState; me: PlayerState; pv: PlanPreview; /** hours used, as the clock shows them (it ticks along with a walk) */ used: number; result: Outcome | null; offers: number;
+  onTab: (t: 'week' | 'deals' | 'me' | 'town') => void; onEnd: () => void;
   /** Opens last week's report (from week 2). */
   onLast?: () => void;
 }) {
@@ -287,16 +299,17 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
   const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   const care = end.warn ? end.text : worn ? `${itemName(worn.item, mode)}: ${worn.weeks} week${worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.` : null;
+  const news = result ? `${result.text} ${result.chips.map((c) => c.text).join(', ')}` : null;
   // the last few hours: the news line makes way for how to end the week
   const last = nearlyDone(pv), n = pv.hoursLeft;
-  const ending = !last ? null : n > 0 ? `${n} hour${n === 1 ? '' : 's'} left. Tap to see what fits, or lock in.` : 'Your week is full. Lock it in!';
-  const used = pv.hoursUsed, total = me.hours;
+  const ending = !last ? null : n > 0 ? `${n} hour${n === 1 ? '' : 's'} left. Tap to see what fits, or end your week.` : 'No hours left. End your week!';
+  const total = me.hours;
   const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
   const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
   const up = me.name.toUpperCase(), sn = shortName(me.name).toUpperCase();
-  const who = firstFit([`${up} PLANS`, `${sn} PLANS`, sn], I.player.w - 5);
+  const who = firstFit([`${up} IS UP`, `${sn} IS UP`, sn], I.player.w - 5);
   const lab = (r: Rect, w: number) => ({ left: (r.x + w) * s, top: r.y * s, width: (r.w - w) * s, height: r.h * s });
-  // plan buttons: two groups in the plaza strip under the panel, either side of the fountain
+  // the week's buttons: two groups in the plaza strip under the panel, either side of the fountain
   const by = I.y + I.h + 1;
   const B = (x: number, w: number): Rect => ({ x, y: by, w, h: 10 });
   const portrait = useContext(PortraitCtx);
@@ -309,7 +322,7 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
           <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
-          <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-plan" /></div></div>
+          <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-turn" /></div></div>
           <div style={{ position: 'absolute', left: (I.x + 6) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
           <div className="hbar" data-ref="meter:hours" style={{ ...abs(I.hours, s), background: 'transparent', boxShadow: 'none' }}>
             <i style={{ width: `${fill * 100}%`, background: used > total ? COL.coral3 : COL.cyan2, boxShadow: `inset 0 ${s}px 0 ${used > total ? COL.coral2 : COL.cyan4}` }} />
@@ -330,26 +343,24 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
           <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
           <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={ending ? 'TIME' : 'NEWS'} font="F5" color={ending ? COL.cyan4 : COL.coral3} /></div>
           <div className="idle-text news" data-ref={ending ? 'line:ending' : 'line:headline'} title={ending ?? headline} style={lab(I.headline, 27)}><Ticker text={ending ?? headline} /></div>
-          {ending ? <button type="button" className="newsbtn" data-hit="ui" data-ref="button:what-fits" aria-label={ending} onClick={(e) => { e.stopPropagation(); onTab('plan'); }} style={abs(I.headline, s)} />
+          {ending ? <button type="button" className="newsbtn" data-hit="ui" data-ref="button:what-fits" aria-label={ending} onClick={(e) => { e.stopPropagation(); onTab('week'); }} style={abs(I.headline, s)} />
           : onLast && <button type="button" className="newsbtn" data-hit="ui" data-ref="button:last-week-news" aria-label="Last week's report" onClick={(e) => { e.stopPropagation(); onLast(); }} style={abs(I.headline, s)} />}
-          <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text={care ? 'YOU' : 'CHIP'} font="F5" color={care ? COL.coral3 : COL.neon4} /></div>
-          <div className="idle-text idle-chip" data-ref={care ? 'line:care' : 'bark:chip'} title={care ?? chip} style={lab(I.chip, 27)}><Ticker text={care ?? chip} /></div>
+          <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text={care || news ? 'YOU' : 'CHIP'} font="F5" color={care ? COL.coral3 : COL.neon4} /></div>
+          <div className="idle-text idle-chip" data-ref={care ? 'line:care' : news ? 'line:result' : 'bark:chip'} title={care ?? news ?? chip} style={lab(I.chip, 27)}><Ticker text={care ?? news ?? chip} /></div>
         </div>
       </div>
       {portrait ? <PRow btns={[
-        { label: `PLAN ${plan.length}`, dataRef: 'button:plan', onClick: () => onTab('plan') },
+        { label: 'WEEK', dataRef: 'button:week', onClick: () => onTab('week') },
         { label: offers ? `DEALS ${offers}` : 'DEALS', dataRef: 'button:deals', onClick: () => onTab('deals') },
         { label: 'ME', dataRef: 'button:me', onClick: () => onTab('me') },
         { label: 'TOWN', dataRef: 'button:town', onClick: () => onTab('town') },
-        { label: 'WALK', dataRef: 'button:preview-walk', onClick: onPreview, on: previewing, disabled: plan.length === 0 },
-        { label: submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP'), dataRef: 'button:lock-in', onClick: onSubmit, kind: 'go', lit: last },
+        { label: 'END WEEK', dataRef: 'button:end-week', onClick: onEnd, kind: 'go', lit: last },
       ]} /> : <>
-      <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />
+      <PButton font="F5" label="WEEK" dataRef="button:week" rect={B(left0, 28)} onClick={() => onTab('week')} />
       <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />
       <PButton font="F5" label="ME" dataRef="button:me" rect={B(left0 + 62, 20)} onClick={() => onTab('me')} />
-      <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 83, 24)} onClick={() => onTab('town')} />
-      <PButton font="F5" label="WALK" dataRef="button:preview-walk" rect={B(right0 - 58, 24)} on={previewing} disabled={plan.length === 0} onClick={onPreview} />
-      <PButton font="F5" label={submitLabel ?? (plan.length ? 'LOCK IN' : 'SKIP')} dataRef="button:lock-in" kind="go" lit={last} rect={B(right0 - 33, 33)} onClick={onSubmit} />
+      <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 72, 26)} onClick={() => onTab('town')} />
+      <PButton font="F5" label="END WEEK" dataRef="button:end-week" kind="go" lit={last} rect={B(right0 - 45, 45)} onClick={onEnd} />
       </>}
     </>
   );

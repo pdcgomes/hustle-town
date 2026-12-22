@@ -20,8 +20,10 @@ describe('Host admin', () => {
     t.clients.find((c) => c !== host && c !== victim)!.kick(victim.pid);
     t.net.run(500);
     expect(t.net.room.members[victim.pid]).toBeDefined();   // only the Host may
+    t.afk.add(t.clients.indexOf(host)); t.net.run(2_000);   // their own moves landing would clear the message
     host.kick(host.pid); t.net.run(500);
     expect(host.lastError).toBe('no-such-member');
+    t.afk.clear();
     host.kick(victim.pid);
     t.net.run(1000);
     expect(victim.link).toBe('denied');                      // told for good: no reconnect
