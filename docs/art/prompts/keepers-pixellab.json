@@ -1,0 +1,83 @@
+{
+ "about": "Keepers (48x52) and rooms (112x52) for the location window, PixelLab Pro Flash, in the look of Gerald and the bank. Words and price tags are drawn by script (tools/art/refine_rooms.py). Run: gen_map.py docs/art/prompts/keepers-pixellab.json docs/art/explorations/keepers <job>",
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "jobs": {
+  "gristle_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A gruff old army sergeant turned fry cook. Broad square head, brown skin, heavy frowning white eyebrows, big white walrus moustache, stubble, white folded paper cook's cap, a golden potato fry held in the corner of his mouth like a cigar. Green army jacket over a grease-stained cream apron. Head and shoulders portrait filling the canvas, facing slightly left. Exaggerated comic caricature, mouth closed and clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "brad_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "An enormous nightclub bouncer. Tiny shaved head on a very thick neck, brown skin, black sunglasses, square jaw, small gold earring, curly earpiece wire, thin gold chain, tight dark plum t-shirt, huge bare arms folded across his chest at the bottom. Magenta neon light on his left edge, cyan neon light on his right edge. Stern but secretly soft. Head and shoulders portrait filling the canvas, facing slightly left. Exaggerated comic caricature, mouth closed and clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "vinnie_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A sly pawnbroker sizing you up. Round face, tan skin, thin greasy dark hair combed over a bald head, a brass jeweller's loupe over one eye, the other eye squinting, crooked closed smile with a toothpick, thick gold necklace, loud green hawaiian shirt with yellow flowers, one hand raised holding a blank cream price tag. Head and shoulders portrait filling the canvas, facing slightly left. Exaggerated comic caricature, mouth closed and clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "bunker_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "The kitchen of a burger bar built inside an old army bunker: a big steel deep fat fryer with glowing orange oil, two hanging fry baskets and a steel extractor hood, olive green ammo crates and sandbags beside it, riveted green steel counter in front, rough concrete wall, red alarm lamp. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing, no signs.",
+   "seed": 11
+  },
+  "club_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A seedy small nightclub: a back bar with glowing rows of bottles lit magenta from below, a mirror ball throwing dots of light, a brass pole post with a red velvet rope, dark plum brick wall, sticky dark floor with pink and cyan reflections. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing, no signs.",
+   "seed": 11
+  },
+  "pawn_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A cluttered pawn shop: a wall with three acoustic guitars hanging in a row and an old brass clock, a glass display counter below full of glinting gold rings and watches, a green banker's lamp, a stack of old televisions, dark brown wood panelling. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing, no signs.",
+   "seed": 11
+  },
+  "bunker_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "Interior background for a small game window, wide and short, flat frontal back wall seen straight on. Left half: one very large steel deep fat fryer, the size of a car, with a wide open vat of bright glowing orange oil, two wire fry baskets full of golden fries hanging above it, and a big steel extractor hood over the top. It stands in an old army bunker: grey concrete wall, a low stack of tan sandbags at the far left, olive green riveted steel. Right half: only a plain dark green calm wall with a low riveted green steel counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing, no signs.",
+   "seed": 11
+  }
+ }
+}

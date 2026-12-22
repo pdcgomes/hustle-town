@@ -86,7 +86,7 @@
     }
   ],
   "now": {
-    "doing": "All 14 buildings are painted on both maps, set in a concrete strip mall with lamps, cars and street clutter round a green park",
+    "doing": "All 14 buildings are painted on both maps, set in a concrete strip mall with lamps, cars and street clutter round a green park. Painted keepers and rooms: Gerald, Sgt. Gristle, Bouncer Brad and Vinnie done, 10 to go. A game designer is reviewing pace, economy and fun.",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."

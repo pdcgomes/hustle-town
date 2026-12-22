@@ -31,8 +31,9 @@ BOARD = ["MUM'S", "CEO", "BUNKER", "25 HRS", "MEGAMART", "-50%", "M", "PAWN", "C
          ("HUSTLE", S), ("TOWN", S), "KOMBUCHA", "SWOLE", "VELVET", "HANGOVER", "LIVE", "CONTENT"]
 ROOMS = {  # location: (words in the room, words on the keeper)
     "moms-basement": (["TAX", "PLAN", "8"], []),
+    "burger-bunker": (["0 DAYS", "NO FIRE"], []),
     "megamart": (["RETURNS"], ["DEB"]),
-    "pawn-and-prosper": (["40"], [("$", V), "40"]),
+    "pawn-and-prosper": (["40"], ["$40"]),
     "crypto-kiosk": (["-99%"], []),
     "bank-of-mild-regret": (["SAFE", "0.01%"], []),
     "polytechnic": (["PROBABLY"], []),

@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 from kit import Sprite  # noqa: E402
 from pixmap import upscale  # noqa: E402
 from archkit import deorphan  # noqa: E402
+import refine_rooms  # noqa: E402  (painted keepers; the scripted versions of them below are the earlier art)
 import refine_bank  # noqa: E402  (the painted Gerald; gerald() below is the earlier scripted one)
 from fonts import glyph  # noqa: E402
 from scene import from_image  # noqa: E402
@@ -1022,7 +1023,7 @@ KEEPERS = {
     "swole-gym": ("Coach Brick Deltoid", brick),
     "club-velvet-hangover": ("Bouncer Brad", brad),
     "content-house": ("Kenzie Klout", kenzie),
-}
+} | refine_rooms.KEEPERS
 MILD = {}
 
 

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archkit as ak  # noqa: E402
 import vigkit as vk  # noqa: E402
+import refine_rooms  # noqa: E402
 import refine_bank  # noqa: E402  (the painted bank; bank() below is the earlier scripted one)
 from vigkit import P, Pi, VW, VH, WALL_FLOOR, STAGE  # noqa: E402
 from scene import Canvas, upscale  # noqa: E402
@@ -828,7 +829,7 @@ VIGNETTES = {
     "swole-gym": swole,
     "club-velvet-hangover": club,
     "content-house": content,
-}
+} | refine_rooms.ROOMS
 MILD = {"moms-basement": "heart boxers on the washing line become a pair of socks"}
 
 

@@ -161,6 +161,7 @@ def main():
     print(vignettes_sheet())
     import board_town as bt
     import board_v2b as b2         # the live board (v2 B) under the staged windows
+    import board_lot; board_lot.on()                 # with the painted buildings and the strip mall
     plate, loop, total, stops, spurs, B = b2.render(False)
     b2.contract(loop, total, stops, B)
     bt.WIN = b2.WIN

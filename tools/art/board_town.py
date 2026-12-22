@@ -546,14 +546,9 @@ def guides(plate, doc, path=None):
 
 
 def main():
-    import vignettes
-    import keepers
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "window").mkdir(exist_ok=True)
     (PLATE / "clock").mkdir(parents=True, exist_ok=True)
-    keepers.main()
-    v = vignettes.bunker()
-    v.save(ROOT / "art/locations/burger-bunker/vignette.png")
     cv, loop, total, stops, spurs, B = render(False)
     cm, *_ = render(True)
     diff = np.argwhere(cv.b != cm.b)

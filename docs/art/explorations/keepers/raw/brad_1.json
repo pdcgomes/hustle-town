@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "An enormous nightclub bouncer. Tiny shaved head on a very thick neck, brown skin, black sunglasses, square jaw, small gold earring, curly earpiece wire, thin gold chain, tight dark plum t-shirt, huge bare arms folded across his chest at the bottom. Magenta neon light on his left edge, cyan neon light on his right edge. Stern but secretly soft. Head and shoulders portrait filling the canvas, facing slightly left. Exaggerated comic caricature, mouth closed and clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "7e94a5ee-a223-4321-b10f-b0a09d6a5e2d",
+  "status": "completed",
+  "created_at": "2026-12-22T15:28:19.151850+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "An enormous nightclub bouncer. Tiny shaved head on a very thick neck, brown skin, black sunglasses, square jaw, small gold earring, curly earpiece wire, thin gold chain, tight dark plum t-shirt, huge bare arms folded across his chest at the bottom. Magenta neon light on his left edge, cyan neon light on his right edge. Stern but secretly soft. Head and shoulders portrait filling the canvas, facing slightly left. Exaggerated comic caricature, mouth closed and clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "d0d8ac45-b71a-5cd1-a6c5-c669beaada26",
+   "image_id": "d0d8ac45-b71a-5cd1-a6c5-c669beaada26",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/d0d8ac45-b71a-5cd1-a6c5-c669beaada26/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T152832Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=b3d7ec227484009fb7d621dd7d24221bdfe81fb8c1aba538ef2352d858e5cdaf",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "1fdff7ce-cd00-4507-8233-3da5983589b5",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "d0d8ac45-b71a-5cd1-a6c5-c669beaada26",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:28:19.192691+00:00"
+  }
+ }
+}
