@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, createGame, deserialize, previewPlan, serialize } from '../src';
+import { apply, createGame, deserialize, headStartFor, previewPlan, serialize } from '../src';
 import { C, act, edit, evs, ids, opts, player, started as startedRaw, weekC, go } from './util';
 import type { CreateOpts } from '../src';
 
@@ -34,8 +34,21 @@ describe('Rule B: head start', () => {
     const z = apply(createGame(C, opts(2, { config: { headStart: {} } })), { t: 'close-draft' }).state;
     for (const p of z.players) { expect(p.stats.cash).toBe(200); expect(p.freeClasses).toBe(0); }
   });
+  it('a goal can carry its own head start: it replaces the difficulty row and can include passed courses', () => {
+    const base = createGame(C, opts(2, { config: { personalEventPct: 0 } }));
+    const g = C.goals.find((x) => player(base, A).offered.includes(x.id))!;
+    const table = { ...TABLE, [g.id]: { experience: 9, courses: ['business-admin'] } };
+    const s = createGame(C, opts(2, { config: { headStart: table, personalEventPct: 0, goalKeep: 1 } }));
+    const r = apply(s, { t: 'pick-goals', p: A, goals: [g.id] });
+    const p = player(r.state, A);
+    expect(p.stats).toMatchObject({ cash: 200, experience: 9 });
+    expect(p.courses).toEqual({ 'business-admin': C.courses.find((c) => c.id === 'business-admin')!.classesNeeded });
+    expect(evs(r.events, 'head-start').map((e: any) => e.grant)).toEqual([{ experience: 9, courses: ['business-admin'] }]);
+    expect(headStartFor(s.config, { id: 'some-other-goal', difficulty: 1 })).toEqual({ cash: 11 });
+  });
   it('rejects a bad table', () => {
     expect(() => createGame(C, opts(2, { config: { headStart: { '9': { cash: 1 } } } }))).toThrow();
+    expect(() => createGame(C, opts(2, { config: { headStart: { '2': { courses: ['no-such-course'] } } } }))).toThrow();
     expect(() => createGame(C, opts(2, { config: { headStart: { '2': { cash: 1.5 } } } }))).toThrow();
   });
 });

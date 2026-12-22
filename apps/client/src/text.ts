@@ -1,6 +1,7 @@
 // Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
 import { content as C } from '@hustle/content';
-import type { ActionDef, Condition, Effect, EventDef, Modifiers, Txt } from '@hustle/content';
+import { headStartFor } from '@hustle/engine';
+import type { ActionDef, Condition, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
 import type { GameState, PlanStep } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
@@ -119,18 +120,18 @@ export function eventText(e: EventDef, m: Mode): { head: string; body: string } 
 export const playerName = (s: GameState, id: string): string => s.players.find((p) => p.id === id)?.name ?? id;
 
 /** "$1,500, +250 clout, 2 free classes" for a head-start grant. */
-export function describeGrant(g: { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number }): string {
+export function describeGrant(g: { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number; courses?: string[] }, mode: Mode = 'mild'): string {
   const bits: string[] = [];
   if (g.cash) bits.push(money(g.cash));
   if (g.vibes) bits.push(`+${g.vibes} vibes`);
   if (g.clout) bits.push(`+${g.clout} clout`);
   if (g.experience) bits.push(`+${g.experience} XP`);
   if (g.freeClasses) bits.push(`${g.freeClasses} free class${g.freeClasses > 1 ? 'es' : ''}`);
+  if (g.courses?.length) bits.push(`${g.courses.length} courses already passed (${g.courses.map((c) => tx(IX.course.get(c)?.name, mode)).join(', ')})`);
   return bits.join(', ');
 }
-/** Head start for a goal by its difficulty, from config. */
-export const headStartOf = (goal: string): { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number } =>
-  cfg.headStart[String(IX.goal.get(goal)?.difficulty ?? 0)] ?? {};
+/** Head start a goal gives in this game. */
+export const headStartOf = (s: GameState, goal: string): HeadStart => { const g = IX.goal.get(goal); return g ? headStartFor(s.config, g) : {}; };
 
 /** "+130 clout, −2 vibes, +$45" for the plain stat effects of an interaction (dice and items don't occur in them). */
 export function effectBits(effects: Effect[]): string {

@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 import type { Mode } from './text';
 import { useView } from './view';
+import { SHIFT_MAX } from './planning';
 
 export const ModeCtx = createContext<Mode>('spicy');
 export const useMode = (): Mode => useContext(ModeCtx);
@@ -53,3 +54,14 @@ export function Dialog({ dataRef, title, children }: { dataRef: string; title: s
 /** Lets the board's menu reach the app-level controls (spicy/mild, new game, online) that live in the header of the text screens. */
 export interface MenuApi { setMode?: (m: Mode) => void; actions: { ref: string; icon: string; label: string; run: () => void }[] }
 export const MenuCtx = createContext<MenuApi>({ actions: [] });
+
+/** Two to five of the same shift in one tap; what doesn't fit in the week is off. The row itself adds one. */
+export function ShiftTimes({ most, dataRef, onPick }: { most: number; dataRef: string; onPick: (n: number) => void }) {
+  return (
+    <span className="times" role="group" aria-label="Several shifts at once">
+      {Array.from({ length: SHIFT_MAX - 1 }, (_, i) => i + 2).map((n) => (
+        <button key={n} type="button" data-ref={`${dataRef} times:${n}`} aria-label={`Add ${n} shifts`} disabled={n > most} onClick={() => onPick(n)}>×{n}</button>
+      ))}
+    </span>
+  );
+}

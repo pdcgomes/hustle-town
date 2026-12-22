@@ -6,4 +6,5 @@ export type { Rng } from './rng';
 export { canonical } from './canon';
 export { pct, tr, netWorth, priority, travelHours } from './core';
 export { isPlan, isStep, MAX_PLAN_STEPS } from './plan';
+export { headStartFor } from './resolve';
 export * from './helpers';

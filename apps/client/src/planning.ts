@@ -11,7 +11,8 @@ export const GROUPS: [Group, string][] = [
   ['home', 'Home'], ['gigs', 'Gigs'], ['here', 'Around here'], ['mischief', 'Mischief'],
 ];
 
-export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean }
+export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean; /** shifts: how many more fit in the week, `SHIFT_MAX` at most */ most?: number }
+export const SHIFT_MAX = 5;
 
 export const groupOf = (s: PlanStep): Group => {
   if (s.do === 'go') return 'go';
@@ -26,6 +27,9 @@ export const groupOf = (s: PlanStep): Group => {
     default: return 'here';
   }
 };
+
+/** The same step n times over. */
+export const times = (s: PlanStep, n: number): PlanStep[] => Array.from({ length: n }, () => s);
 
 export const whereAfter = (state: GameState, who: string, pv: PlanPreview): string =>
   pv.steps.length ? pv.steps[pv.steps.length - 1]!.at : state.players.find((p) => p.id === who)!.location;
@@ -66,6 +70,7 @@ export function candidates(state: GameState, who: string, plan: PlanStep[], pv: 
       hours: last?.hours ?? 0, spend: pv.cashAfter - (last?.cashAfter ?? pv.cashAfter),
       ...(last?.fail ? { fail: last.fail } : {}),
       ...(last?.free ? { free: true } : {}),
+      ...(step.do === 'action' && step.action === 'work-shift' ? { most: previewPlan(state, who, [...plan, ...times(step, SHIFT_MAX)]).steps.slice(plan.length).filter((x) => !x.fail).length } : {}),
       ...(step.do === 'action' && ['deposit', 'withdraw', 'trade-asset'].includes(step.action) ? { qty: true } : {}),
     };
     return cand;

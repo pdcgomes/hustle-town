@@ -44,15 +44,16 @@ export function barkKey(ev: GameEvent): string | null {
   }
 }
 
-/** Each goal pays its own head start; the player hears about it once, added up. */
+/** Each goal pays its own head start; the player hears about it once, added up. Passed courses are left out: they would tell the table which kind of goal it is. */
 export function mergeHeadStarts(events: GameEvent[]): GameEvent[] {
   const first = new Map<string, Extract<GameEvent, { e: 'head-start' }>>();
   const out: GameEvent[] = [];
   for (const ev of events) {
     if (ev.e !== 'head-start') { out.push(ev); continue; }
+    const { courses: _secret, ...grant } = ev.grant;
     const had = first.get(ev.p ?? '');
-    if (!had) { const copy = { ...ev, grant: { ...ev.grant } }; first.set(ev.p ?? '', copy); out.push(copy); continue; }
-    for (const [k, v] of Object.entries(ev.grant) as [keyof typeof had.grant, number][]) had.grant[k] = (had.grant[k] ?? 0) + v;
+    if (!had) { const copy = { ...ev, grant }; first.set(ev.p ?? '', copy); out.push(copy); continue; }
+    for (const [k, v] of Object.entries(grant) as [keyof typeof grant, number][]) had.grant[k] = (had.grant[k] ?? 0) + v;
   }
   return out;
 }

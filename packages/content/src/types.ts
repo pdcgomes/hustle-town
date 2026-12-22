@@ -83,7 +83,7 @@ export interface InteractionDef {
   requires?: Condition[]; targetEffects: Effect[]; selfEffects: Effect[]; counteredBy?: Id;
 }
 export interface BarkDef { trigger: string; lines: Txt[]; weight?: number }
-export interface HeadStart { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number }
+export interface HeadStart { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number; /** courses already passed on day one */ courses?: Id[] }
 export interface Config {
   /** Location id of the central job centre: `apply-job` for any job is also valid here (and still at the job's own workplace). */
   jobCentre: string;
@@ -93,7 +93,7 @@ export interface Config {
   /** Catch-up (week end, from this week): the player furthest behind gets `catchUpCredits` free class credits (stack to `catchUpCreditCap`), a nudge toward their closest unmet stat goal (`catchUpNudgePct` % of the gap; career goals: +`catchUpXp` experience) and a small cash/vibes part. */
   catchUpFromWeek: number; catchUpCredits: number; catchUpCreditCap: number; catchUpNudgePct: number; catchUpXp: number; catchUpClasses: number; catchUpNudges: number;
   catchUpCash: number; catchUpVibes: number;
-  /** One-time grant per kept goal, keyed by the goal's difficulty ("1".."3"). */
+  /** One-time grant per kept goal, keyed by goal id, else by the goal's difficulty ("1".."3"). */
   headStart: Record<string, HeadStart>;
   weekTimerSec: number; weekTimerLateSec: number; weekTimerLateFromWeek: number;
 }

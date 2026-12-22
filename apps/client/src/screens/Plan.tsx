@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { previewPlan, scores } from '@hustle/engine';
 import type { Command, GameEvent, GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { Btn, Panel, Bar, Seg, useMode } from '../ui';
+import { Btn, Panel, Bar, Seg, ShiftTimes, useMode } from '../ui';
 import type { BotLevel, BotLevels } from '../session';
 import { Deals } from './Deals';
 import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
-import { GROUPS, candidates, mischief, whereAfter, type Cand, type Mischief } from '../planning';
+import { GROUPS, candidates, mischief, times, whereAfter, type Cand, type Mischief } from '../planning';
 import { IX, cfg, effectBits, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 
@@ -30,7 +30,7 @@ export function Plan({ state, me, plan, setPlan, onSubmit, error, onHandOver, on
   const at = whereAfter(state, me.id, pv);
   const loc = IX.loc.get(at)!;
   const nw = scores(state).find((s) => s.p === me.id)?.netWorth ?? 0;
-  const add = (s: PlanStep) => setPlan([...plan, s]);
+  const add = (s: PlanStep, n = 1) => setPlan([...plan, ...times(s, n)]);
 
   if (again && last) return <Resolve state={last.state} events={last.events} nextLabel="Back to planning" onNext={() => setAgain(false)} />;
   return (
@@ -134,7 +134,7 @@ export function StepsPanel({ state, me, plan, pv, setPlan, onSubmit, error, onli
   );
 }
 
-export function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
+export function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
   const mode = useMode();
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
@@ -157,6 +157,7 @@ export function Option({ c, names, onAdd }: { c: Cand; names: (id: string) => st
         <span>{label}</span>
         <span className="small muted">{meta}{c.fail ? ` · ${whyText(c.fail).toLowerCase()} (yet)` : ''}</span>
       </button>
+      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={`button:add ${stepRef(s)}`} onPick={(n) => onAdd(s, n)} />}
     </li>
   );
 }

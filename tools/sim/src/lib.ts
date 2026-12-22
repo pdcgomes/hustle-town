@@ -1,4 +1,5 @@
 import { cpus } from 'node:os';
+import { GAME_LENGTHS, isGameLength } from '@hustle/content';
 import { rng } from '@hustle/engine';
 import { PERSONAS, type BotKind } from '@hustle/bots';
 import { playGame, type GameRec } from './play';
@@ -19,6 +20,7 @@ export function parseArgs(argv: string[]): Args {
     else if (k === '--rotate') a.rotate = true;
     else if (k === '--workers') a.workers = Math.max(1, Number(nx()));
     else if (k === '--config') for (const kv of nx().split(',')) { const [n, v] = kv.split('='); a.config[n!] = Number(v); }
+    else if (k === '--length') { const l = nx(); if (!isGameLength(l)) throw new Error(`unknown length ${l}`); Object.assign(a.config, GAME_LENGTHS[l]); }
     else if (k === '--head') a.config.headStart = JSON.parse(nx());
     else if (k === '--sequential') a.mode = 'sequential';
     else if (k === '--no-social') a.social = false;

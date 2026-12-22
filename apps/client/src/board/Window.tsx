@@ -2,7 +2,8 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { placeMenu, type Cand } from '../planning';
+import { placeMenu, times, type Cand } from '../planning';
+import { ShiftTimes } from '../ui';
 import { IX, cfg, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, whyText, t } from '../text';
 import { bark } from '../story';
 import { useMode } from '../ui';
@@ -92,7 +93,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
 }
 
 /** One menu row: label left, cost / pay / hours right (10 native px tall). */
-function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep) => void }) {
+function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; onAdd: (s: PlanStep, n?: number) => void }) {
   const s = useScale();
   const portrait = useContext(PortraitCtx);
   const mode = useMode();
@@ -108,12 +109,13 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
       onAdd({ ...st, qty: n });
     } else onAdd(st);
   };
-  const ref = `option:${stepRefSafe(st)}`;
+  const ref = `option:${stepRefSafe(st)}`, ref2 = `button:add ${stepRefSafe(st)}`;
   return (
     <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
       <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
         <span className="lab">{label}</span>
       </button>
+      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onAdd(st, n)} />}
       {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: portrait ? 28 : 10 * s }} />}
       <span className="meta" style={{ paddingRight: 2 * s }}>
         {cash ? null : c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
@@ -151,7 +153,7 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const greet = (greetings.length ? tx(greetings[(state.week + line) % greetings.length], mode) : '') || (loc ? tx(loc.blurb, mode) : '');
   const name = locName(stop.id, mode);
   const keeper = loc ? tx(loc.keeper.name, mode) : '';
-  const add = (st: PlanStep) => setPlan(menu.here ? [...plan, st] : [...plan, { do: 'go', to: stop.id }, st]);
+  const add = (st: PlanStep, n = 1) => setPlan([...plan, ...(menu.here ? [] : [{ do: 'go', to: stop.id } as PlanStep]), ...times(st, n)]);
   const closed = !!menu.go?.fail;
   const [talk, setTalk] = useState(0);
   // the place on the left, its keeper on the right; what doesn't fit loses its tail at a natural break ("Gerald Overdraft, Branch Manager" -> "Gerald Overdraft")

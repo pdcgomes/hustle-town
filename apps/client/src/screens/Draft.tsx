@@ -29,7 +29,7 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
           const g = IX.goal.get(id)!;
           const on = sel.includes(id);
           const blocker = blockedBy(id);
-          const head = describeGrant(headStartOf(id));
+          const head = describeGrant(headStartOf(state, id), mode);
           return (
             <li key={id}>
               <button type="button" data-ref={`goal:${id}${g.family ? ` family:${g.family}` : ''}`} aria-pressed={on} disabled={!!blocker} className={`card goal fam-${g.family ?? 'mixed'}${on ? ' on' : ''}`} onClick={() => toggle(id)}>

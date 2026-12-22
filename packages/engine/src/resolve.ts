@@ -1,4 +1,4 @@
-import type { EventDef } from '@hustle/content';
+import type { Config, EventDef, HeadStart, LifeGoalDef } from '@hustle/content';
 import {
   closedSet, cmpProgress, courseComplete, holdsAll, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
 } from './core';
@@ -7,22 +7,28 @@ import { chance, pickIndex, rng } from './rng';
 import { runStep } from './steps';
 import type { PlanStep, PlayerState } from './types';
 
-/** Head start (contract v0.3.2): once per kept goal, the grant for its difficulty. Call right after a seat's goals are set. */
+/** The head start a goal gives in this game (contract v0.3.8): the config entry for the goal itself, else the one for its difficulty. */
+export function headStartFor(config: Config, goal: Pick<LifeGoalDef, 'id' | 'difficulty'>): HeadStart {
+  const table = config.headStart ?? {};
+  for (const k of [goal.id, String(goal.difficulty)]) if (Object.hasOwn(table, k)) return table[k]!;
+  return {};
+}
+
+/** Head start: once per kept goal (`headStartFor`). Call right after a seat's goals are set. */
 export function grantHeadStart(ctx: Ctx, p: PlayerState): void {
   const { s, ix } = ctx;
-  const table = s.config.headStart ?? {};
   for (const g of p.goals) {
-    const d = ix.goal.get(g)?.difficulty;
-    const grant = d === undefined || !Object.hasOwn(table, String(d)) ? undefined : table[String(d)];
-    if (!grant) continue;
-    const { cash = 0, vibes = 0, clout = 0, experience = 0, freeClasses = 0 } = grant;
-    if (!(cash || vibes || clout || experience || freeClasses)) continue;
+    const def = ix.goal.get(g);
+    if (!def) continue;
+    const { cash = 0, vibes = 0, clout = 0, experience = 0, freeClasses = 0, courses = [] } = headStartFor(s.config, def);
+    if (!(cash || vibes || clout || experience || freeClasses || courses.length)) continue;
     changeStat(ctx, p, 'cash', cash, 'head-start');
     changeStat(ctx, p, 'vibes', vibes, 'head-start');
     changeStat(ctx, p, 'clout', clout, 'head-start');
     changeStat(ctx, p, 'experience', experience, 'head-start');
     p.freeClasses = (p.freeClasses ?? 0) + freeClasses;
-    emit(ctx, { e: 'head-start', goal: g, grant: { ...(cash ? { cash } : {}), ...(vibes ? { vibes } : {}), ...(clout ? { clout } : {}), ...(experience ? { experience } : {}), ...(freeClasses ? { freeClasses } : {}) } }, p.id);
+    for (const id of courses) p.courses[id] = ix.course.get(id)?.classesNeeded ?? 0;
+    emit(ctx, { e: 'head-start', goal: g, grant: { ...(cash ? { cash } : {}), ...(vibes ? { vibes } : {}), ...(clout ? { clout } : {}), ...(experience ? { experience } : {}), ...(freeClasses ? { freeClasses } : {}), ...(courses.length ? { courses: [...courses] } : {}) } }, p.id);
   }
 }
 

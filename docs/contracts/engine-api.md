@@ -1,5 +1,7 @@
-# Contract: Engine API — v0.3.6 — locked candidate
+# Contract: Engine API — v0.3.8 — locked candidate
 
+> **v0.3.8 (head starts, `docs/decisions.md` 2026-12-22; approved by the Director):** `config.headStart` may also be keyed by a goal id; that entry replaces the one for the goal's difficulty. A grant may list `courses`: they count as completed from the start (no hours, no fee, no `course-done` event). `headStartFor(config, goal)` returns the grant that applies. Used by the Quick length only. `PlayerState.courses` is public, so clients should not announce these courses: they hint at the kind of goal.
+>
 > **v0.3.7 (goals stay met, `docs/decisions.md` 2026-12-22; approved by the Director):** a kept goal that has held at a week end stays met for the rest of the game, whatever happens to the stats behind it. `progress` counts `PlayerState.met`; the win check needs every kept goal in `met`, not all of them at once. How many goals each player has met is public; which ones is not. No new commands, events or fields.
 >
 > **v0.3.6 (no engine change, `docs/decisions.md` 2026-12-22):** game lengths are `config` overrides passed to `createGame` (`GAME_LENGTHS` in `@hustle/content`). Read `maxWeeks`, `goalKeep` and `goalOffer` from `state.config`, never from the bundled content. Changelog: v0.3.6 added game lengths.
@@ -172,7 +174,7 @@ A goal scores 10000 if met (in `met`: once met it stays met), else `trunc(Σ its
 3. A small part: `+catchUpCash` cash, `+catchUpVibes` vibes.
 → `catch-up { credits, nudges: ({stat, delta} | {course})[], cash, vibes }` (`credits` = credits actually added). The event is emitted even when everything is zero.
 
-**Head start** (when a seat's goals are set: `pick-goals`, `close-draft`, `set-bot`, bot seats at `createGame`). For each kept goal, `config.headStart[String(goal.difficulty)]` (if present) is granted once: `cash`, `vibes`, `clout`, `experience` through `stat` events (reason `head-start`) and `freeClasses` added to the credits (no cap). → one `head-start { goal, grant }` per goal that grants anything, in goal order, at week 0. Events of bot seats created inside `createGame` are not returned (the state shows the result).
+**Head start** (when a seat's goals are set: `pick-goals`, `close-draft`, `set-bot`, bot seats at `createGame`). For each kept goal, `config.headStart[goal.id]`, else `config.headStart[String(goal.difficulty)]` (if present), is granted once: `courses` set to completed, `cash`, `vibes`, `clout`, `experience` through `stat` events (reason `head-start`) and `freeClasses` added to the credits (no cap). → one `head-start { goal, grant }` per goal that grants anything, in goal order, at week 0. Events of bot seats created inside `createGame` are not returned (the state shows the result).
 
 **Free class preview.** `previewPlan` runs the same step logic: a class a credit pays shows no fee in `cashAfter` and `StepPreview.free: true`; an unaffordable first class passes the `broke` check when a credit covers it.
 

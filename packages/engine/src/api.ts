@@ -53,7 +53,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   const config = { ...c.config, ...(opts.config ?? {}) };
   for (const [k, v] of Object.entries(config)) if (k !== 'headStart' && k !== 'jobCentre' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
   for (const [d, grant] of Object.entries(config.headStart ?? {})) {
-    if (!['1', '2', '3'].includes(d) || !isObj(grant) || Object.entries(grant).some(([k, v]) => !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0)) throw new Error(`config.headStart.${d} is not a valid grant`);
+    if (!(['1', '2', '3'].includes(d) || c.goals.some((g) => g.id === d)) || !isObj(grant) || Object.entries(grant).some(([k, v]) => (k === 'courses' ? !Array.isArray(v) || !v.every((x) => ix.course.has(x as Id)) : !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0))) throw new Error(`config.headStart.${d} is not a valid grant`);
   }
   if (config.goalOffer > c.goals.length || config.goalKeep > config.goalOffer) throw new Error('bad goalOffer/goalKeep');
   const ids = new Set<string>();
