@@ -7,7 +7,7 @@
 type Message = { type: string; [key: string]: any };
 type Receive = (message: Message) => void;
 
-export function makePost(title: string, repo: string, receive: Receive) {
+export function makePost(title: string, repo: string, receive: Receive, getState: () => Record<string, unknown> = () => ({}), keepsTicks = false) {
   let thread: string | null = null;
   let queue: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -49,6 +49,34 @@ export function makePost(title: string, repo: string, receive: Receive) {
     hide = setTimeout(() => (box.style.display = 'none'), 7000);
   };
 
+  // A checklist's ticks live in the artifact's database (`checks/<item id>`), so they last and follow the viewer between devices.
+  let ticks: any = null;
+  let known: Record<string, boolean> = {};
+  const ticksP: Promise<any> = keepsTicks ? Promise.resolve((window as any).claude?.use?.('db')).catch(() => null) : Promise.resolve(null);
+  if (keepsTicks) ticksP.then((db) => {
+    if (!db) return;
+    ticks = db.collection('checks');
+    const slow = setTimeout(() => toast('Your saved ticks are slow to arrive. They will appear by themselves.'), 10_000);
+    ticks.onSnapshot((snap: any) => {
+      if (!snap.metadata.fromCache) clearTimeout(slow);
+      known = Object.fromEntries(snap.docs.map((d: any) => [d.id, d.data()?.done === true]));
+      receive({ type: 'state', state: { ...getState(), checks: { ...known } } });
+    }, () => { clearTimeout(slow); toast('Saved ticks are not available right now. Reload the page to try again.'); });
+  });
+  const saving = new Map<string, Promise<unknown>>();
+  function saveTicks(now: Record<string, boolean | null>) {
+    for (const id of new Set([...Object.keys(now), ...Object.keys(known)])) {
+      const done = now[id] === true;
+      if (done === (known[id] === true)) continue;
+      known[id] = done;
+      const write = (saving.get(id) ?? Promise.resolve()).then(async () => {
+        if (!(await ticksP)) throw new Error('no store');
+        await ticks.doc(id).set({ done, at: new Date().toISOString() });
+      }).catch(() => toast('That tick was not saved. Check your connection, then tick it again.'));
+      saving.set(id, write);
+    }
+  }
+
   async function flush() {
     const lines = queue;
     queue = [];
@@ -82,6 +110,7 @@ export function makePost(title: string, repo: string, receive: Receive) {
   return function post(m: Message) {
     switch (m.type) {
       case 'set-state': {
+        if (keepsTicks && m.key === 'checks') return saveTicks((m.value ?? {}) as Record<string, boolean | null>);
         if (m.key === 'needsYou' && m.value && typeof m.value === 'object') {
           for (const [id, mark] of Object.entries(m.value as Record<string, any>)) {
             const key = `${id}|${mark?.state}|${mark?.at}`;

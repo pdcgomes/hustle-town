@@ -22,7 +22,9 @@ Open `http://localhost:8787`, press **Play online**. A client served from anothe
 `ALLOW_TEST_TIMING=1` (tests only, set in `wrangler.test.toml`) lets a create request shrink the timers; the production config does not set it.
 
 ## Deploy (target decided 2026-12-19: the existing Cloudflare account, free plan, `hustle-rooms.pdcgomes-uk.workers.dev`)
-Do this from the Director's machine, not from an agent session.
+**From a phone or any browser (the plan since 2026-12-22):** connect the GitHub repository in Cloudflare (Workers & Pages → Create application → GitHub). The Director's checklist is `.atelier/go-live.canvas.json`. Settings: project name `hustle-rooms`, branch `main`, root directory `apps/server`, build command `pnpm --filter @hustle/client build`, deploy command `npx wrangler deploy`. No key is needed; Cloudflare makes its own token. After that **every push to `main` goes live**, so don't push during a game night, and exclude `docs/*` and `.atelier/*` under Build watch paths. Rehearsed from a clean clone on Node 24 with `--dry-run`.
+
+**From a terminal**, on the Director's machine, not from an agent session:
 1. `pnpm install && pnpm --filter @hustle/client build`
 2. `pnpm --filter @hustle/server exec wrangler login` (or export `CLOUDFLARE_API_TOKEN` with "Workers Scripts: Edit"; never commit it).
 3. Check the name: `wrangler.toml` says `name = "hustle-rooms"`. **Never** reuse Alfama's Worker name (`alfama-cups`): an upload replaces the whole Worker and closes its sockets.

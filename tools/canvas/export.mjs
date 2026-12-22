@@ -2,6 +2,7 @@
 // Stop-gap until `atelier export` exists upstream (pdcgomes/atelier).
 //
 // Buttons post comments to the artifact (tools/canvas/bridge.ts); the artifact must declare `comments: {}`.
+// A checklist's ticks are saved in the artifact's database; that artifact must also declare `db: {}`.
 // Usage: REPO_URL=https://github.com/<owner>/<repo> ATELIER_DIR=/path/to/atelier node tools/canvas/export.mjs .atelier/hustle-town.canvas.json dist/canvas/index.html [theme-id]
 // Needs an atelier checkout with `npm install` done (for esbuild, react and the kit).
 import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
@@ -20,14 +21,14 @@ const dir = mkdtempSync(join(tmpdir(), 'canvas-export-'));
 const boot = join(dir, 'boot.tsx');
 writeFileSync(boot, `
 import { start } from ${JSON.stringify(join(atelier, 'packages/kit/src/runtime.tsx'))};
-import { receive } from ${JSON.stringify(join(atelier, 'packages/kit/src/bridge.ts'))};
+import { receive, getState } from ${JSON.stringify(join(atelier, 'packages/kit/src/bridge.ts'))};
 import themes from ${JSON.stringify(join(atelier, 'packages/themes/themes.json'))};
 const data = ${JSON.stringify(data)};
 const repo = ${JSON.stringify(process.env.REPO_URL ?? '')};
 const theme = (themes as any[]).find((t) => t.id === ${JSON.stringify(theme)});
 import { makePost } from ${JSON.stringify(fileURLToPath(new URL('./bridge.ts', import.meta.url)))};
 (globalThis as any).__atRepo = repo;
-const post = makePost(data.title ?? 'Canvas', repo, receive);
+const post = makePost(data.title ?? 'Canvas', repo, receive, getState, data.template === 'checklist');
 start(post, { canvas: { kind: 'template', template: data.template, data }, theme, state: {}, sessions: [] }, async () => ({}));
 `);
 // The claude.ai viewer opens only real <a href> taps; a script-made click does nothing.
@@ -59,7 +60,13 @@ const r = await build({
   nodePaths: [join(atelier, 'node_modules')], loader: { '.json': 'json' }, logLevel: 'error',
 });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+// Checklists are used on phones: thumb-sized ticks and copy buttons, readable detail.
+const css = data.template !== 'checklist' ? '' : `<style>
+body .at-check{font-size:15px;line-height:1.4;min-height:44px}body .at-check input{width:24px;height:24px;border-width:2px}body .at-check input[type=checkbox]:checked::after{font-size:16px}
+body .at-codeblock pre{font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}body .at-codeblock-head span{visibility:hidden}body .at-codeblock-head button{min-height:44px;min-width:64px;font-size:14px}
+body a.at-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px}body .at-panel{font-size:14px}
+</style>`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const search = data.search ?? `Progress board for ${data.title ?? 'a project'}, drawn from an Atelier canvas: milestones, deliverables and their states, what needs the owner, roles, decisions and a log. A dark, monospace production dashboard in the style of a studio tracker or kanban.`;
-writeFileSync(out, `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(data.title ?? 'Canvas')}</title><meta name="claude:search" content="${esc(search)}"></head><body><div id="root"></div><script>${js}</script></body></html>\n`);
+writeFileSync(out, `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(data.title ?? 'Canvas')}</title><meta name="claude:search" content="${esc(search)}">${css}</head><body><div id="root"></div><script>${js}</script></body></html>\n`);
 console.log(out, (js.length / 1024).toFixed(0) + ' KB');

@@ -1,0 +1,243 @@
+{
+  "template": "checklist",
+  "title": "Hustle Town: go live",
+  "summary": "Put the online rooms on your Cloudflare account, then play a real game with friends. Everything works in a phone browser: no laptop, no keys to copy, and it runs on the free plan. Cloudflare reads the game from GitHub and builds it for you.",
+  "search": "A checklist for putting an online game's server live: signing in, connecting GitHub to Cloudflare, build settings to copy, testing the live address and planning a first game night. The reader ticks off steps and the ticks are saved. A dark, monospace launch checklist or setup guide.",
+  "updated": "2026-12-22T17:52:00+00:00",
+  "links": [
+    {
+      "label": "Cloudflare dashboard",
+      "href": "https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+    },
+    {
+      "label": "The game (private preview)",
+      "href": "https://claude.ai/artifact/PTRxYdL8yxq8hcMxTun9LK"
+    },
+    {
+      "label": "Studio board",
+      "href": "https://claude.ai/artifact/KWBfmxpuEnWCm5Dkdor81R"
+    }
+  ],
+  "groups": [
+    {
+      "name": "1. Before you start",
+      "note": "Stay in one browser for all of this, so both sign-ins carry through.",
+      "items": [
+        {
+          "id": "rehearsal",
+          "title": "Rehearse Cloudflare's build",
+          "who": "agent",
+          "detail": "Built from a clean copy of the repository with the same settings as in part 3. It worked.",
+          "done": true
+        },
+        {
+          "id": "cf-in",
+          "title": "Sign in to Cloudflare",
+          "who": "you",
+          "detail": "Use the account that already runs the Alfama Fighter rooms. The new server sits beside them and does not touch them.",
+          "link": {
+            "label": "Open Cloudflare",
+            "href": "https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+          }
+        },
+        {
+          "id": "gh-in",
+          "title": "Sign in to GitHub",
+          "who": "you",
+          "detail": "As pdcgomes, in the same browser.",
+          "link": {
+            "label": "Open GitHub",
+            "href": "https://github.com/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Connect the repository",
+      "items": [
+        {
+          "id": "create",
+          "title": "In Workers & Pages, choose Create application",
+          "who": "you",
+          "detail": "Start from the main Workers & Pages page. Don't open alfama-cups.",
+          "link": {
+            "label": "Open Workers & Pages",
+            "href": "https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+          }
+        },
+        {
+          "id": "github",
+          "title": "Choose GitHub, and approve Cloudflare when GitHub asks",
+          "who": "you",
+          "detail": "GitHub may ask two things: to authorise Cloudflare, and which repositories it may see. Choose \"Only select repositories\" and pick hustle-town."
+        },
+        {
+          "id": "repo",
+          "title": "Pick hustle-town from the list",
+          "who": "you",
+          "detail": "Not in the list? Open the link, choose Configure beside Cloudflare Workers and Pages, add hustle-town, save, then go back and refresh.",
+          "link": {
+            "label": "GitHub: what Cloudflare can see",
+            "href": "https://github.com/settings/installations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Fill in the settings",
+      "note": "Copy each value exactly. Cloudflare may tuck some of these under an \"Advanced\" heading.",
+      "items": [
+        {
+          "id": "name",
+          "title": "Project name",
+          "who": "you",
+          "detail": "It must be exactly this. Never use alfama-cups: that would replace the Alfama rooms.",
+          "command": "hustle-rooms"
+        },
+        {
+          "id": "build",
+          "title": "Build command",
+          "who": "you",
+          "command": "pnpm --filter @hustle/client build"
+        },
+        {
+          "id": "deploy",
+          "title": "Deploy command",
+          "who": "you",
+          "detail": "This is usually filled in already.",
+          "command": "npx wrangler deploy"
+        },
+        {
+          "id": "root",
+          "title": "Root directory",
+          "who": "you",
+          "detail": "The one that's easiest to miss. Without it, the build can't find the server.",
+          "command": "apps/server"
+        },
+        {
+          "id": "rest",
+          "title": "Leave everything else as it is",
+          "who": "you",
+          "detail": "The branch is main. If there is an API token box, let Cloudflare create the token itself."
+        },
+        {
+          "id": "save",
+          "title": "Tap Save and Deploy",
+          "who": "you",
+          "detail": "Then give it a few minutes. You can leave the page and come back."
+        }
+      ]
+    },
+    {
+      "name": "4. Check that it works",
+      "items": [
+        {
+          "id": "green",
+          "title": "The build finishes without an error",
+          "who": "you",
+          "detail": "If it fails, don't fix it yourself: send me a screenshot of the last lines of the log in our chat. You'll find it under Deployments, then View build history.",
+          "link": {
+            "label": "Open Workers & Pages",
+            "href": "https://dash.cloudflare.com/?to=/:account/workers-and-pages"
+          }
+        },
+        {
+          "id": "open",
+          "title": "Open the live game",
+          "who": "you",
+          "detail": "You should see the Hustle Town title screen. If the address is different, Cloudflare shows the right one on the hustle-rooms page. A brand new address can take a few minutes to start working.",
+          "link": {
+            "label": "hustle-rooms.pdcgomes-uk.workers.dev",
+            "href": "https://hustle-rooms.pdcgomes-uk.workers.dev"
+          }
+        },
+        {
+          "id": "tell",
+          "title": "Tell me it's live",
+          "who": "you",
+          "detail": "A message in our chat, or a comment on this page."
+        },
+        {
+          "id": "probe",
+          "title": "Check the live server from here",
+          "who": "agent",
+          "detail": "I'll ask your permission to reach the new address, then create a room and play a week in it with two test players."
+        },
+        {
+          "id": "two",
+          "title": "Play one week on two devices",
+          "who": "you",
+          "detail": "Phone and iPad: Play online, Create a room, Copy link, open the link on the other device, take a seat on each, then start the game."
+        }
+      ]
+    },
+    {
+      "name": "5. Tidy up",
+      "note": "Worth doing, but the game works without it. In hustle-rooms, open Settings, then Build.",
+      "items": [
+        {
+          "id": "previews",
+          "title": "Turn off Enable Preview Builds (optional)",
+          "who": "you",
+          "detail": "Under Branch control. We only need the main version."
+        },
+        {
+          "id": "paths",
+          "title": "Skip rebuilds when only documents change (optional)",
+          "who": "you",
+          "detail": "Under Build watch paths, add this to the excluded paths. Otherwise every note I save restarts the live server.",
+          "command": "docs/*"
+        },
+        {
+          "id": "paths-board",
+          "title": "Skip rebuilds when only the boards change (optional)",
+          "who": "you",
+          "detail": "Same place: add this one too, then save.",
+          "command": ".atelier/*"
+        }
+      ]
+    },
+    {
+      "name": "6. The first game night",
+      "note": "Two to six people, each on their own device. Bots can fill empty seats.",
+      "items": [
+        {
+          "id": "date",
+          "title": "Pick an evening and tell me when",
+          "who": "you",
+          "detail": "Anything I push to the main version goes live straight away, so I'll hold updates while you play."
+        },
+        {
+          "id": "length",
+          "title": "Choose a length (optional)",
+          "who": "you",
+          "detail": "Quick is the best first game: two goals, usually about 7 weeks. The host picks it in the room."
+        },
+        {
+          "id": "invite",
+          "title": "Send friends the room link",
+          "who": "you",
+          "detail": "Create the room on the night and share its link. The address is public, so anyone who has it can open the game, but nobody can join your room without its link or code. Warn them about the humour; each player can switch to mild."
+        },
+        {
+          "id": "play",
+          "title": "Play a whole game",
+          "who": "you",
+          "detail": "For a relaxed first go, choose Untimed: a week then waits for everybody."
+        },
+        {
+          "id": "notes",
+          "title": "Write down three things",
+          "who": "you",
+          "detail": "When did someone laugh? When was someone lost? When did people wait too long? Send me those, however rough."
+        },
+        {
+          "id": "review",
+          "title": "Turn your notes into the next fixes",
+          "who": "agent",
+          "detail": "I'll sort what you send me and suggest what to change first."
+        }
+      ]
+    }
+  ]
+}

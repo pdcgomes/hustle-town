@@ -5,6 +5,10 @@
   "updated": "2026-12-22T03:00:00+00:00",
   "links": [
     {
+      "label": "Go-live checklist",
+      "href": "https://claude.ai/artifact/4AasakWyn3jYG68kDZQS33"
+    },
+    {
       "label": "Play the greybox",
       "href": "https://claude.ai/artifact/PTRxYdL8yxq8hcMxTun9LK"
     },
@@ -92,8 +96,8 @@
   "now": {
     "doing": "All 14 buildings are painted on both maps, set in a concrete strip mall with lamps, cars and street clutter round a green park. All 14 keepers and rooms are painted and talking. Pace and fairness fixes from the design review are in: held online report, walk then headlines, goal scoreboard, new wages, two people a device, several shifts in one tap, fairer Quick games.",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
-    "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."
+    "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
+    "next": "Fix what you spot in the menus; then a real online game with friends, which needs the go-live checklist done."
   },
   "needsYou": [
     {
@@ -113,8 +117,8 @@
     },
     {
       "id": "cf-token",
-      "title": "Cloudflare API token for the first deploy",
-      "detail": "When you're at a computer: I'll show the secure form for an API token scoped to Workers on your account (no Alfama changes; the Worker is hustle-rooms). Then I deploy and send you a link to start a room.",
+      "title": "Put the online server live (checklist)",
+      "detail": "Works from a phone, with no key to copy: connect GitHub to Cloudflare and tick the steps off on the separate go-live canvas (linked at the top of this board).",
       "unblocks": "Playing online with friends (M3 gate)"
     },
     {
