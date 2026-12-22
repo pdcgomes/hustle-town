@@ -243,11 +243,6 @@
      "do": "interact",
      "interaction": "slander-post",
      "target": "cy-id1"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "verified-badge"
     }
    ]
   },
@@ -322,11 +317,11 @@
     },
     {
      "do": "go",
-     "to": "content-house"
+     "to": "club-velvet-hangover"
     },
     {
      "do": "action",
-     "action": "film-a-video"
+     "action": "dance-it-off"
     },
     {
      "do": "go",
@@ -339,16 +334,11 @@
     },
     {
      "do": "go",
-     "to": "polytechnic"
+     "to": "bank-of-mild-regret"
     },
     {
-     "do": "action",
-     "action": "take-class",
-     "arg": "intro-adulting"
-    },
-    {
-     "do": "action",
-     "action": "study-group-selfie"
+     "do": "go",
+     "to": "the-blocks"
     }
    ]
   },
@@ -356,6 +346,10 @@
    "t": "submit-plan",
    "p": "di-id1",
    "plan": [
+    {
+     "do": "go",
+     "to": "polytechnic"
+    },
     {
      "do": "go",
      "to": "gig-o-matic-hq"
@@ -384,7 +378,7 @@
     },
     {
      "do": "go",
-     "to": "pawn-and-prosper"
+     "to": "swole-gym"
     }
    ]
   },
@@ -489,7 +483,7 @@
    "plan": [
     {
      "do": "go",
-     "to": "swole-gym"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
@@ -501,19 +495,16 @@
     },
     {
      "do": "go",
-     "to": "gig-o-matic-hq"
+     "to": "polytechnic"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
     },
     {
      "do": "action",
-     "action": "complain-at-support-kiosk"
-    },
-    {
-     "do": "go",
-     "to": "rent-a-hovel"
-    },
-    {
-     "do": "go",
-     "to": "the-blocks"
+     "action": "take-class",
+     "arg": "marketing-cert"
     }
    ]
   },
@@ -521,6 +512,10 @@
    "t": "submit-plan",
    "p": "ann-id1",
    "plan": [
+    {
+     "do": "go",
+     "to": "content-house"
+    },
     {
      "do": "go",
      "to": "megamart"
@@ -531,28 +526,21 @@
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "content-house"
     },
     {
-     "do": "go",
-     "to": "content-house"
+     "do": "action",
+     "action": "buy-item",
+     "arg": "verified-badge"
     },
     {
      "do": "go",
      "to": "club-velvet-hangover"
     },
     {
-     "do": "go",
-     "to": "content-house"
-    },
-    {
-     "do": "interact",
-     "interaction": "slander-post",
-     "target": "bob-id1"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
+     "do": "action",
+     "action": "apply-job",
+     "arg": "coat-check"
     }
    ]
   },
@@ -560,6 +548,14 @@
    "t": "submit-plan",
    "p": "bob-id1",
    "plan": [
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
+    },
     {
      "do": "go",
      "to": "crypto-kiosk"
@@ -576,28 +572,6 @@
     {
      "do": "go",
      "to": "swole-gym"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "queue-stander"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "the-blocks"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "dog-walk"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
     }
    ]
   },
@@ -607,27 +581,28 @@
    "plan": [
     {
      "do": "go",
-     "to": "crypto-kiosk"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "action",
-     "action": "club-selfie"
-    },
-    {
-     "do": "go",
-     "to": "pawn-and-prosper"
-    },
-    {
-     "do": "go",
      "to": "bank-of-mild-regret"
     },
     {
      "do": "go",
      "to": "crypto-kiosk"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "kiosk-attendant"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
+    },
+    {
+     "do": "go",
+     "to": "kombucha-loft"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
     },
     {
      "do": "go",
@@ -636,7 +611,7 @@
     {
      "do": "interact",
      "interaction": "cv-typo-prank",
-     "target": "bob-id1"
+     "target": "di-id1"
     }
    ]
   },
@@ -647,22 +622,17 @@
    "t": "next-week"
   },
   {
-   "t": "propose-deal",
-   "p": "cy-id1",
-   "deal": "deal-4-26",
-   "interaction": "collab-video",
-   "target": "ann-id1"
-  },
-  {
-   "t": "answer-deal",
-   "p": "ann-id1",
-   "deal": "deal-4-26",
-   "accept": true
-  },
-  {
    "t": "submit-plan",
    "p": "ann-id1",
    "plan": [
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
+    },
     {
      "do": "go",
      "to": "swole-gym"
@@ -671,6 +641,102 @@
      "do": "go",
      "to": "club-velvet-hangover"
     },
+    {
+     "do": "go",
+     "to": "moms-basement"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "bob-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "action",
+     "action": "gig",
+     "arg": "mystery-ride"
+    },
+    {
+     "do": "action",
+     "action": "dance-it-off"
+    },
+    {
+     "do": "interact",
+     "interaction": "wallet-lift",
+     "target": "ann-id1"
+    },
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "dull-and-sons-bonds",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "pickle-futures",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "pickle-futures",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "sock-drawer-holdings",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "sock-drawer-holdings",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "pickle-futures",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "pickle-futures",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "gourd-coin",
+     "qty": 1
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "gourd-coin",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "cy-id1",
+   "plan": [
     {
      "do": "go",
      "to": "megamart"
@@ -681,109 +747,16 @@
     },
     {
      "do": "go",
-     "to": "content-house"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "clip-intern"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "ring-light"
-    },
-    {
-     "do": "interact",
-     "interaction": "slander-post",
-     "target": "cy-id1"
-    },
-    {
-     "do": "action",
-     "action": "take-class",
-     "arg": "marketing-cert"
-    },
-    {
-     "do": "action",
-     "action": "buy-item",
-     "arg": "verified-badge"
-    },
-    {
-     "do": "go",
-     "to": "moms-basement"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "bob-id1",
-   "plan": [
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "mystery-ride"
-    },
-    {
-     "do": "go",
-     "to": "pawn-and-prosper"
-    },
-    {
-     "do": "action",
-     "action": "take-class",
-     "arg": "appraisal-cert"
-    },
-    {
-     "do": "go",
      "to": "moms-basement"
     },
     {
      "do": "go",
-     "to": "content-house"
-    },
-    {
-     "do": "interact",
-     "interaction": "slander-post",
-     "target": "ann-id1"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "cy-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "go",
-     "to": "swole-gym"
-    },
-    {
-     "do": "go",
-     "to": "the-blocks"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
+     "to": "rent-a-hovel"
     },
     {
      "do": "action",
-     "action": "take-class",
-     "arg": "intro-adulting"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
-    },
-    {
-     "do": "action",
-     "action": "deposit",
-     "qty": 1510
+     "action": "move-in",
+     "arg": "roommate-room"
     }
    ]
   },
@@ -796,27 +769,46 @@
      "to": "club-velvet-hangover"
     },
     {
-     "do": "action",
-     "action": "take-class",
-     "arg": "mixology"
-    },
-    {
      "do": "go",
-     "to": "burger-bunker"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "shift-supervisor"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "fry-cook"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
      "to": "the-blocks"
+    },
+    {
+     "do": "go",
+     "to": "polytechnic"
+    },
+    {
+     "do": "go",
+     "to": "the-blocks"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "go",
+     "to": "megamart"
+    },
+    {
+     "do": "action",
+     "action": "buy-item",
+     "arg": "rusty-bike"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "stock-shelver"
+    },
+    {
+     "do": "action",
+     "action": "sample-crawl"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
     }
    ]
   },
@@ -825,6 +817,90 @@
   },
   {
    "t": "next-week"
+  },
+  {
+   "t": "submit-plan",
+   "p": "bob-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "the-blocks"
+    },
+    {
+     "do": "go",
+     "to": "polytechnic"
+    },
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "action",
+     "action": "dance-it-off"
+    },
+    {
+     "do": "go",
+     "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "cy-id1",
+   "plan": [
+    {
+     "do": "interact",
+     "interaction": "noise-complaint",
+     "target": "bob-id1"
+    },
+    {
+     "do": "go",
+     "to": "the-blocks"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "interact",
+     "interaction": "wallet-lift",
+     "target": "di-id1"
+    },
+    {
+     "do": "go",
+     "to": "kombucha-loft"
+    },
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "go",
+     "to": "moms-basement"
+    },
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "action",
+     "action": "trade-asset",
+     "arg": "sock-drawer-holdings",
+     "qty": 1
+    },
+    {
+     "do": "go",
+     "to": "pawn-and-prosper"
+    }
+   ]
   },
   {
    "t": "close-week"
@@ -837,24 +913,20 @@
    "p": "cy-id1",
    "plan": [
     {
-     "do": "go",
-     "to": "bank-of-mild-regret"
+     "do": "action",
+     "action": "haggle-mystery-box"
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
-     "to": "swole-gym"
+     "to": "polytechnic"
     },
     {
      "do": "go",
-     "to": "burger-bunker"
-    },
-    {
-     "do": "go",
-     "to": "moms-basement"
+     "to": "pawn-and-prosper"
     },
     {
      "do": "go",
@@ -864,27 +936,6 @@
      "do": "interact",
      "interaction": "noise-complaint",
      "target": "bob-id1"
-    },
-    {
-     "do": "go",
-     "to": "gig-o-matic-hq"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
-    },
-    {
-     "do": "go",
-     "to": "pawn-and-prosper"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "bank-teller"
     }
    ]
   },
@@ -894,7 +945,11 @@
    "plan": [
     {
      "do": "go",
-     "to": "rent-a-hovel"
+     "to": "content-house"
+    },
+    {
+     "do": "go",
+     "to": "polytechnic"
     },
     {
      "do": "go",
@@ -911,7 +966,7 @@
     {
      "do": "action",
      "action": "deposit",
-     "qty": 148
+     "qty": 102
     },
     {
      "do": "go",
@@ -927,12 +982,16 @@
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "swole-gym"
     },
     {
      "do": "action",
      "action": "apply-job",
-     "arg": "barista-brewer"
+     "arg": "gym-front-desk"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
     }
    ]
   },
@@ -942,11 +1001,15 @@
    "plan": [
     {
      "do": "go",
-     "to": "crypto-kiosk"
+     "to": "moms-basement"
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "pawn-and-prosper"
+    },
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
@@ -981,15 +1044,12 @@
     },
     {
      "do": "go",
-     "to": "polytechnic"
-    },
-    {
-     "do": "action",
-     "action": "study-group-selfie"
-    },
-    {
-     "do": "go",
      "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "interact",
+     "interaction": "cv-typo-prank",
+     "target": "di-id1"
     }
    ]
   },
@@ -999,12 +1059,16 @@
    "plan": [
     {
      "do": "go",
+     "to": "megamart"
+    },
+    {
+     "do": "go",
      "to": "gig-o-matic-hq"
     },
     {
      "do": "action",
      "action": "gig",
-     "arg": "mystery-ride"
+     "arg": "rent-a-friend"
     },
     {
      "do": "action",
@@ -1014,7 +1078,116 @@
     {
      "do": "action",
      "action": "gig",
-     "arg": "mystery-ride"
+     "arg": "rent-a-friend"
+    },
+    {
+     "do": "action",
+     "action": "gig",
+     "arg": "cold-fry-courier"
+    }
+   ]
+  },
+  {
+   "t": "close-week"
+  },
+  {
+   "t": "next-week"
+  },
+  {
+   "t": "submit-plan",
+   "p": "di-id1",
+   "plan": [
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "fry-cook"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "action",
+     "action": "club-selfie"
+    },
+    {
+     "do": "interact",
+     "interaction": "wallet-lift",
+     "target": "ann-id1"
+    },
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "go",
+     "to": "kombucha-loft"
+    },
+    {
+     "do": "go",
+     "to": "pawn-and-prosper"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "counter-clerk"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "ann-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
+    },
+    {
+     "do": "go",
+     "to": "moms-basement"
+    },
+    {
+     "do": "go",
+     "to": "kombucha-loft"
+    },
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "go",
+     "to": "polytechnic"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "bob-id1",
+   "plan": [
+    {
+     "do": "action",
+     "action": "gig",
+     "arg": "rent-a-friend"
     },
     {
      "do": "action",
@@ -1024,7 +1197,7 @@
     {
      "do": "action",
      "action": "gig",
-     "arg": "mystery-ride"
+     "arg": "rent-a-friend"
     },
     {
      "do": "action",
@@ -1032,12 +1205,31 @@
      "arg": "cold-fry-courier"
     },
     {
+     "do": "action",
+     "action": "gig",
+     "arg": "dog-walk"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "cy-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "go",
+     "to": "megamart"
+    },
+    {
      "do": "go",
      "to": "kombucha-loft"
     },
     {
-     "do": "action",
-     "action": "guided-breathing"
+     "do": "go",
+     "to": "club-velvet-hangover"
     }
    ]
   },
@@ -1049,46 +1241,20 @@
   },
   {
    "t": "submit-plan",
-   "p": "di-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "rent-a-hovel"
-    },
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "go",
-     "to": "crypto-kiosk"
-    },
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "go",
-     "to": "swole-gym"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
    "p": "ann-id1",
    "plan": [
     {
      "do": "go",
-     "to": "polytechnic"
+     "to": "pawn-and-prosper"
     },
     {
      "do": "action",
      "action": "apply-job",
-     "arg": "lab-assistant"
+     "arg": "counter-clerk"
     },
     {
      "do": "go",
-     "to": "club-velvet-hangover"
+     "to": "rent-a-hovel"
     },
     {
      "do": "go",
@@ -1096,23 +1262,20 @@
     },
     {
      "do": "go",
-     "to": "kombucha-loft"
+     "to": "megamart"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "stock-shelver"
     },
     {
      "do": "go",
-     "to": "club-velvet-hangover"
+     "to": "pawn-and-prosper"
     },
     {
      "do": "go",
-     "to": "the-blocks"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "crypto-kiosk"
+     "to": "burger-bunker"
     }
    ]
   },
@@ -1123,7 +1286,11 @@
     {
      "do": "action",
      "action": "gig",
-     "arg": "mystery-ride"
+     "arg": "flatpack-assembly"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
     },
     {
      "do": "action",
@@ -1131,9 +1298,123 @@
      "arg": "queue-stander"
     },
     {
+     "do": "go",
+     "to": "burger-bunker"
+    },
+    {
      "do": "action",
      "action": "gig",
      "arg": "mystery-ride"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "fry-cook"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "cy-id1",
+   "plan": [
+    {
+     "do": "action",
+     "action": "take-class",
+     "arg": "mixology"
+    },
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "di-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "interact",
+     "interaction": "noise-complaint",
+     "target": "bob-id1"
+    },
+    {
+     "do": "go",
+     "to": "burger-bunker"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
+    },
+    {
+     "do": "go",
+     "to": "club-velvet-hangover"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
+    }
+   ]
+  },
+  {
+   "t": "close-week"
+  },
+  {
+   "t": "next-week"
+  },
+  {
+   "t": "propose-deal",
+   "p": "bob-id1",
+   "deal": "deal-9-54",
+   "interaction": "collab-video",
+   "target": "di-id1"
+  },
+  {
+   "t": "answer-deal",
+   "p": "di-id1",
+   "deal": "deal-9-54",
+   "accept": true
+  },
+  {
+   "t": "close-week"
+  },
+  {
+   "t": "next-week"
+  },
+  {
+   "t": "submit-plan",
+   "p": "cy-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "pawn-and-prosper"
+    },
+    {
+     "do": "go",
+     "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
+     "to": "kombucha-loft"
     },
     {
      "do": "action",
@@ -1141,111 +1422,33 @@
      "arg": "barista-brewer"
     },
     {
+     "do": "go",
+     "to": "rent-a-hovel"
+    },
+    {
+     "do": "go",
+     "to": "pawn-and-prosper"
+    },
+    {
+     "do": "go",
+     "to": "swole-gym"
+    },
+    {
+     "do": "action",
+     "action": "gym-selfie"
+    },
+    {
+     "do": "action",
+     "action": "gym-selfie"
+    },
+    {
      "do": "action",
      "action": "buy-item",
-     "arg": "kombucha-shot"
+     "arg": "gym-pass"
     },
-    {
-     "do": "go",
-     "to": "rent-a-hovel"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "cy-id1",
-   "plan": [
     {
      "do": "go",
      "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "pawn-and-prosper"
-    },
-    {
-     "do": "go",
-     "to": "crypto-kiosk"
-    },
-    {
-     "do": "action",
-     "action": "shill-your-bags"
-    }
-   ]
-  },
-  {
-   "t": "close-week"
-  },
-  {
-   "t": "next-week"
-  },
-  {
-   "t": "close-week"
-  },
-  {
-   "t": "next-week"
-  },
-  {
-   "t": "submit-plan",
-   "p": "bob-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "action",
-     "action": "work-shift"
-    },
-    {
-     "do": "action",
-     "action": "work-shift"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "cold-fry-courier"
-    },
-    {
-     "do": "go",
-     "to": "swole-gym"
-    },
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "mystery-ride"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "cold-fry-courier"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "cy-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "coat-check"
-    },
-    {
-     "do": "go",
-     "to": "rent-a-hovel"
-    },
-    {
-     "do": "go",
-     "to": "moms-basement"
     }
    ]
   },
@@ -1255,7 +1458,7 @@
    "plan": [
     {
      "do": "go",
-     "to": "polytechnic"
+     "to": "pawn-and-prosper"
     },
     {
      "do": "go",
@@ -1263,123 +1466,15 @@
     },
     {
      "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
      "to": "the-blocks"
-    },
-    {
-     "do": "go",
-     "to": "swole-gym"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
     },
     {
      "do": "go",
      "to": "pawn-and-prosper"
-    },
-    {
-     "do": "action",
-     "action": "take-class",
-     "arg": "appraisal-cert"
-    },
-    {
-     "do": "action",
-     "action": "take-class",
-     "arg": "appraisal-cert"
-    },
-    {
-     "do": "go",
-     "to": "gig-o-matic-hq"
-    }
-   ]
-  },
-  {
-   "t": "close-week"
-  },
-  {
-   "t": "next-week"
-  },
-  {
-   "t": "submit-plan",
-   "p": "cy-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "megamart"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
-    },
-    {
-     "do": "go",
-     "to": "rent-a-hovel"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "the-blocks"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
-    },
-    {
-     "do": "action",
-     "action": "apply-job",
-     "arg": "bank-teller"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "di-id1",
-   "plan": [
-    {
-     "do": "interact",
-     "interaction": "cv-typo-prank",
-     "target": "cy-id1"
-    },
-    {
-     "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
-    },
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "go",
-     "to": "polytechnic"
-    },
-    {
-     "do": "action",
-     "action": "study-group-selfie"
-    }
-   ]
-  },
-  {
-   "t": "submit-plan",
-   "p": "ann-id1",
-   "plan": [
-    {
-     "do": "go",
-     "to": "kombucha-loft"
-    },
-    {
-     "do": "go",
-     "to": "bank-of-mild-regret"
     },
     {
      "do": "go",
@@ -1397,20 +1492,52 @@
     {
      "do": "action",
      "action": "trade-asset",
-     "arg": "gourd-coin",
+     "arg": "stonkr-index",
      "qty": 1
     },
     {
      "do": "go",
-     "to": "club-velvet-hangover"
-    },
-    {
-     "do": "go",
-     "to": "burger-bunker"
+     "to": "content-house"
     },
     {
      "do": "go",
      "to": "megamart"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
+     "to": "megamart"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "stock-shelver"
+    }
+   ]
+  },
+  {
+   "t": "submit-plan",
+   "p": "ann-id1",
+   "plan": [
+    {
+     "do": "go",
+     "to": "content-house"
+    },
+    {
+     "do": "action",
+     "action": "apply-job",
+     "arg": "clip-intern"
+    },
+    {
+     "do": "go",
+     "to": "bank-of-mild-regret"
+    },
+    {
+     "do": "go",
+     "to": "content-house"
     }
    ]
   },
@@ -1420,25 +1547,20 @@
    "plan": [
     {
      "do": "go",
-     "to": "rent-a-hovel"
-    },
-    {
-     "do": "go",
-     "to": "megamart"
+     "to": "gig-o-matic-hq"
     },
     {
      "do": "action",
      "action": "gig",
-     "arg": "cold-fry-courier"
-    },
-    {
-     "do": "action",
-     "action": "gig",
-     "arg": "cold-fry-courier"
+     "arg": "flatpack-assembly"
     },
     {
      "do": "go",
      "to": "kombucha-loft"
+    },
+    {
+     "do": "go",
+     "to": "crypto-kiosk"
     },
     {
      "do": "action",
@@ -1446,12 +1568,27 @@
      "arg": "dog-walk"
     },
     {
-     "do": "go",
-     "to": "rent-a-hovel"
+     "do": "action",
+     "action": "gig",
+     "arg": "cold-fry-courier"
     },
     {
      "do": "go",
      "to": "the-blocks"
+    },
+    {
+     "do": "action",
+     "action": "gig",
+     "arg": "cold-fry-courier"
+    },
+    {
+     "do": "go",
+     "to": "gig-o-matic-hq"
+    },
+    {
+     "do": "action",
+     "action": "gig",
+     "arg": "cold-fry-courier"
     }
    ]
   },
@@ -1460,20 +1597,20 @@
   }
  ],
  "hashes": [
-  "89b15a5babf98302",
-  "60f7ec6d9cfe1e3d",
-  "459e4be10561fb0b",
-  "f03abb00a4c9140e",
-  "29b8b7197b6fdc1a",
-  "2536caa146c0f0ee",
-  "b6a3f9a4c3dd9898",
-  "c2c02b5cff79c548",
-  "2ca0801d34bebc95",
-  "931439559003b472"
+  "30d14393083e7f44",
+  "a0e3dce8facc511e",
+  "b2f3ae538e823ed3",
+  "5e8b38f9daacaccd",
+  "1bd104d5707828d9",
+  "320faaa3b5f4d99b",
+  "f494ef54cd6339b5",
+  "e10419932845ffdf",
+  "e83fb3e7fa175e66",
+  "f4c847b43e094b1d"
  ],
  "winners": [
   "bob-id1"
  ],
- "finalHash": "931439559003b472",
+ "finalHash": "f4c847b43e094b1d",
  "weeks": 10
 }

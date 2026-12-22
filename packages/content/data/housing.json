@@ -41,7 +41,7 @@
   },
   "tier": 4,
   "rent": 25,
-  "deposit": 1500,
+  "deposit": 1200,
   "vibesPerWeek": 3,
   "homeLocation": "megamart",
   "eventPool": "van-life",
@@ -54,7 +54,7 @@
   },
   "tier": 5,
   "rent": 160,
-  "deposit": 2200,
+  "deposit": 2000,
   "vibesPerWeek": 7,
   "homeLocation": "rent-a-hovel",
   "equity": 3000

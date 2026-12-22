@@ -54,13 +54,13 @@ describe('Quick head starts', () => {
   const state = working();
   const quick = { ...state, config: { ...state.config, ...GAME_LENGTHS.quick } };
   it('the goal card says what is already passed, in Quick only', () => {
-    expect(describeGrant(headStartOf(quick, 'big-brain'))).toMatch(/^\$300, \+40 XP, 3 courses already passed \(.+, .+, .+\)$/);
+    expect(describeGrant(headStartOf(quick, 'big-brain'))).toMatch(/^\$150, \+40 XP, 3 courses already passed \(.+, .+, .+\)$/);
     expect(describeGrant(headStartOf(quick, 'top-brass'))).toContain('2 courses already passed');
-    expect(describeGrant(headStartOf(state, 'big-brain'))).toBe('$300, +40 XP');
+    expect(describeGrant(headStartOf(state, 'big-brain'))).toBe('$150, +40 XP');
   });
   it('the weekly report never mentions them: they would give the goal away', () => {
     const ev = [{ week: 0, p: 'p1', e: 'head-start', goal: 'big-brain', grant: headStartOf(quick, 'big-brain') }, { week: 0, p: 'p1', e: 'head-start', goal: 'x', grant: { cash: 100 } }] as unknown as GameEvent[];
-    expect(mergeHeadStarts(ev)).toMatchObject([{ grant: { cash: 400, experience: 40 } }]);
+    expect(mergeHeadStarts(ev)).toMatchObject([{ grant: { cash: 250, experience: 40 } }]);
     expect(JSON.stringify(mergeHeadStarts(ev))).not.toContain('courses');
   });
 });

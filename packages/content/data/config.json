@@ -37,11 +37,11 @@
  "headStart": {
   "1": {},
   "2": {
-   "cash": 300,
+   "cash": 150,
    "experience": 40
   },
   "3": {
-   "cash": 1500,
+   "cash": 750,
    "clout": 250,
    "experience": 150,
    "freeClasses": 2

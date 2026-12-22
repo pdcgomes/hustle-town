@@ -233,7 +233,7 @@
       },
       {
         "stat": "savings",
-        "gte": 4800
+        "gte": 4200
       }
     ],
     "difficulty": 2
@@ -432,11 +432,11 @@
       },
       {
         "stat": "vibes",
-        "gte": 75
+        "gte": 60
       },
       {
         "stat": "savings",
-        "gte": 2800
+        "gte": 2000
       }
     ],
     "difficulty": 2
@@ -577,7 +577,7 @@
       },
       {
         "stat": "vibes",
-        "gte": 75
+        "gte": 70
       }
     ],
     "difficulty": 2
@@ -599,7 +599,7 @@
       },
       {
         "stat": "netWorth",
-        "gte": 6600
+        "gte": 6200
       }
     ],
     "difficulty": 3

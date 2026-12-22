@@ -195,7 +195,7 @@ describe('bank, exchange, lettings', () => {
     let s = edit(base(), (x) => { player(x, A).location = 'rent-a-hovel'; player(x, A).stats.cash = 10000; });
     let r = solo(s, [act('move-in', 'owner-condo')]);
     expect(player(r.state, A).housing).toBe('owner-condo');
-    expect(player(r.state, A).stats.cash).toBe(10000 - 2200 - 160);
+    expect(player(r.state, A).stats.cash).toBe(10000 - 2000 - 160);
     s = edit(r.state, (x) => { x.phase = 'planning'; player(x, A).stats.cash = 0; });
     r = solo(s, [act('move-in', 'moms-basement'), act('move-in', 'studio-flat')]);
     expect(fails(r.events)).toEqual(['broke', 'invalid'].reverse().length ? fails(r.events) : []);
