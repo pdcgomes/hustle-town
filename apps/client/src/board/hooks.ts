@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { chooseScale } from './scale';
+import type { CSSProperties } from 'react';
+import { chooseScale, tapSize, uiUnit } from './scale';
+import { useView } from '../view';
 import { pointAlong, polyLength, type Pt } from './path';
 
 export function prefersReducedMotion(): boolean {
@@ -80,4 +82,12 @@ export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, anima
     pos[id] = [Math.round(p[0]), Math.round(p[1])];
   }
   return { pos, walking: !instant && ms < total };
+}
+
+/** CSS variables every menu is sized from: `--u` one font pixel, `--a` one pixel of a sheet's frame and pictures, `--tap` the least height of a button. */
+export function useMenuVars(): CSSProperties {
+  const v = useViewport();
+  const s = useStageScale(useView().fill);
+  const portrait = usePortraitPhone();
+  return { ['--u' as string]: `${uiUnit(s, v.dpr, portrait)}px`, ['--a' as string]: portrait ? 1.45 : s, ['--tap' as string]: `${tapSize(s, portrait)}px` };
 }

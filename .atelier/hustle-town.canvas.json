@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T01:30:00+00:00",
+  "updated": "2026-12-22T03:00:00+00:00",
   "links": [
     {
       "label": "Play the greybox",
@@ -86,10 +86,10 @@
     }
   ],
   "now": {
-    "doing": "Menus with artwork",
-    "detail": "Games can now be Quick, Standard or Long, on one device or online. Next up: the start screen, menus and between-week screens get proper artwork and a readable pixel typeface.",
+    "doing": "Waiting for the Director's look at the new menus",
+    "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Menu artwork for you to look at; then the locations and characters."
+    "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."
   },
   "needsYou": [
     {
@@ -535,8 +535,8 @@
             },
             {
               "title": "Menus: artwork for the start screen, menus and between-week screens",
-              "state": "doing",
-              "note": "asked for by the Director"
+              "state": "done",
+              "note": "live in the game; waiting for your verdict"
             }
           ]
         }
@@ -1025,6 +1025,11 @@
       "at": "2026-12-22T01:30:00+00:00",
       "text": "Game length is in: Quick (about 8 weeks), Standard (12), Long (15), tuned with bot games",
       "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-22T03:00:00+00:00",
+      "text": "Menus reworked with artwork and a new in-house typeface; the old one made 2 and 5 look like S and 8",
+      "who": "Art Director"
     }
   ]
 }

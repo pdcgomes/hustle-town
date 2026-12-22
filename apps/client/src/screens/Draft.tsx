@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Btn, useMode } from '../ui';
 import type { GameState, PlayerState } from '@hustle/engine';
+import { BigPawn, Ico } from '../board/art';
 import { describeConds, describeGrant, headStartOf, IX, tx } from '../text';
 
 const FAMILY: Record<string, string> = { wealth: 'Wealth', education: 'Education', career: 'Career', clout: 'Clout' };
@@ -18,6 +19,7 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
   };
   const toggle = (id: string) => setSel((a) => (a.includes(id) ? a.filter((x) => x !== id) : a.length < keep && !blockedBy(id) ? [...a, id] : a));
   const ready = sel.length === keep;
+  const seat = state.players.findIndex((p) => p.id === me.id);
   return (
     <main data-ref={`screen:draft who:${me.id}`} className="screen draft">
       <h1>{me.name}: pick {keep} life goals</h1>
@@ -30,9 +32,9 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
           const head = describeGrant(headStartOf(id));
           return (
             <li key={id}>
-              <button type="button" data-ref={`goal:${id}${g.family ? ` family:${g.family}` : ''}`} aria-pressed={on} disabled={!!blocker} className={`card goal${on ? ' on' : ''}`} onClick={() => toggle(id)}>
-                <span className="card-h"><b>{tx(g.name, mode)}</b><span className="dots" title={`Difficulty ${g.difficulty}`}>{'●'.repeat(g.difficulty)}{'○'.repeat(3 - g.difficulty)}</span></span>
-                <span className="tags">{g.family ? <span className="tag">{FAMILY[g.family]}</span> : <span className="tag alt">Mixed</span>}{head && <span className="small good" data-ref="head-start">Head start: {head}</span>}</span>
+              <button type="button" data-ref={`goal:${id}${g.family ? ` family:${g.family}` : ''}`} aria-pressed={on} disabled={!!blocker} className={`card goal fam-${g.family ?? 'mixed'}${on ? ' on' : ''}`} onClick={() => toggle(id)}>
+                <span className="card-h"><Ico n={`fam-${g.family ?? 'mixed'}`} /><b>{tx(g.name, mode)}</b><span className="dots" title={`Difficulty ${g.difficulty}`}>{'●'.repeat(g.difficulty)}{'○'.repeat(3 - g.difficulty)}</span></span>
+                <span className="tags">{g.family ? <span className="tag">{FAMILY[g.family]}</span> : <span className="tag alt">Mixed</span>}{on && <span className="picked">✓ Picked</span>}{head && <span className="small good" data-ref="head-start">Head start: {head}</span>}</span>
                 <span className="req">{describeConds(g.target, mode)}</span>
                 <span className="flavor">{tx(g.flavor, mode)}</span>
                 {blocker && <span className="why">One {FAMILY[fam(id)!]} goal only: untick “{blocker}” to swap.</span>}
@@ -42,7 +44,7 @@ export function Draft({ state, me, onPick }: { state: GameState; me: PlayerState
         })}
       </ul>
       <div className="bfoot" data-ref="panel:confirm">
-        <p className="bfoot-note"><b>{sel.length}/{keep}</b> picked<span className="bfoot-rule"> · one per family · first to hit all {keep} wins</span></p>
+        <p className="bfoot-note"><BigPawn seat={seat} /><span className="pips" aria-hidden="true">{'●'.repeat(sel.length)}{'○'.repeat(Math.max(0, keep - sel.length))}</span> <b>{sel.length}/{keep}</b> picked<span className="bfoot-rule"> · one per family · first to hit all {keep} wins</span></p>
         <Btn dataRef="button:confirm-goals" kind="primary" disabled={!ready} onClick={() => onPick(sel)}>Lock in my goals</Btn>
       </div>
     </main>

@@ -54,14 +54,14 @@ function Vignette({ stop, rect }: { stop: Stop; rect: Rect }) {
   );
 }
 
-const BUBBLE_FONT = 8; // native px; the line pitch is 10
+const BUBBLE_FONT = 10; // Velvet 7: the em is ten font pixels, so this is native size
 let ctx2d: CanvasRenderingContext2D | null | undefined;
 /** Width in CSS px of a string in the bubble font. */
 function measureFor(px: number): (s: string) => number {
   if (ctx2d === undefined) ctx2d = canvasOk() ? document.createElement('canvas').getContext('2d') : null;
   const c = ctx2d;
   if (!c) return (s) => s.length * px * 0.5;
-  c.font = `${px}px "Pixelify Sans", ui-monospace, monospace`;
+  c.font = `${px}px "Velvet 7", ui-monospace, monospace`;
   return (s) => c.measureText(s).width;
 }
 
@@ -103,7 +103,7 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
   };
   const ref = `option:${stepRefSafe(st)}`;
   return (
-    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ height: 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
+    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: 10 * s }} title={c.fail ? `${whyText(c.fail)} (yet)` : undefined}>
       <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
         <span className="lab">{label}</span>
       </button>
@@ -162,11 +162,11 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
         {!showBoard && <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />}
         {showBoard && <>
           <JobBoard state={state} me={me} hub={stop.id} rect={{ x: W.x + 4, y: W.vignette.y, w: W.w - 8, h: 56 }} onApply={applyAt} />
-          <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 4) * s, top: 135 * s, width: 112 * s, height: 28 * s, fontSize: 7 * s, lineHeight: `${9 * s}px` }}>{recruiter}</div>
+          <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 4) * s, top: 135 * s, width: 112 * s, height: 30 * s, fontSize: 10 * s, lineHeight: `${10 * s}px` }}>{recruiter}</div>
         </>}
         {!showBoard && <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
           {menu.go && (
-            <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={{ height: 10 * s }}>
+            <div className={`mrow${menu.go.fail ? ' locked' : ''}`} data-ref={`option:go to:${stop.id}`} style={{ minHeight: 10 * s }}>
               <button type="button" className="mrow-btn" data-ref={`button:add go to:${stop.id}`} onClick={() => setPlan([...plan, menu.go!.step])} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
                 <span className="lab">{stepLabel(menu.go.step, mode, names)}</span>
               </button>
@@ -191,6 +191,21 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
       </div>
     </div>
   );
+}
+
+/** One line that scrolls past, like a news ticker, when it is longer than its slot (with reduced motion: cut with an ellipsis; the full text is in the title). */
+function Ticker({ text }: { text: string }) {
+  const s = useScale();
+  const ref = useRef<HTMLSpanElement>(null);
+  const [run, setRun] = useState(0);
+  useEffect(() => {
+    const fit = () => { const el = ref.current, box = el?.parentElement; setRun(el && box && !prefersReducedMotion() && el.offsetWidth > box.clientWidth + 1 ? el.offsetWidth : 0); };
+    setRun(0);
+    const id = requestAnimationFrame(fit);
+    void document.fonts?.ready?.then(fit);
+    return () => cancelAnimationFrame(id);
+  }, [text, s]);
+  return <span ref={ref} className={run ? 'ticker' : undefined} style={run ? { ['--run' as string]: `${run}px`, animationDuration: `${Math.round(run / s / 22) + 5}s` } : undefined}>{text}</span>;
 }
 
 const nameFit = (label: string, max: number): string => fitText(label, max);
@@ -243,9 +258,9 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
           </div>
           <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
           <div style={{ position: 'absolute', left: I.headline.x * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
-          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 25)}>{headline}</div>
+          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 25)}><Ticker text={headline} /></div>
           <div style={{ position: 'absolute', left: I.chip.x * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
-          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 25)}>{chip}</div>
+          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 25)}><Ticker text={chip} /></div>
         </div>
       </div>
       <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />

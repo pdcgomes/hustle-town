@@ -31,3 +31,17 @@ export interface Box { left: number; top: number; width: number; height: number 
 export function toNative(clientX: number, clientY: number, box: Box, nw = NATIVE_W, nh = NATIVE_H): { x: number; y: number } {
   return { x: ((clientX - box.left) * nw) / box.width, y: ((clientY - box.top) * nh) / box.height };
 }
+
+/**
+ * Size of one font pixel in the menus (Velvet 7 is 10 of them to the em), in CSS px. Six tenths of the board scale, so sheets
+ * hold more than the board does, but never too small to read. Whole device pixels when that is close, so the type stays crisp.
+ */
+export function uiUnit(s: number, dpr = 1, portrait = false): number {
+  const d = dpr > 0 && Number.isFinite(dpr) ? dpr : 1;
+  const want = portrait ? 1.5 : Math.max(1.3, s * 0.6);
+  if (d < 1.5) return Math.max(want < 1.4 ? 1.3 : 2, Math.round(want));
+  const snapped = Math.round(want * d) / d;
+  return !portrait && Math.abs(snapped - want) <= want * 0.13 ? snapped : want; // upright, the next step up is too wide for the sheets
+}
+/** Smallest comfortable height of something you press, in CSS px: a thumb upright, a little less on a phone's side, where height is scarce. */
+export const tapSize = (s: number, portrait: boolean): number => (portrait ? 42 : s < 2.5 ? 34 : 36);

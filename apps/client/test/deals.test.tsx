@@ -38,6 +38,7 @@ describe('deals (session layer)', () => {
 describe('deals (UI, two humans)', () => {
   it('proposing → accepting → settled shows in the story', () => {
     render(<App initial={{}} />);
+    fireEvent.click(document.querySelector('[data-ref="button:new-game"]')!);
     fireEvent.click(document.querySelector('[data-ref="toggle:seat-kind seat:2"] [data-ref="option:human"]')!);
     fireEvent.click(screen.getByText('Start game'));
     const pickGoals = () => {

@@ -23,9 +23,6 @@ importers:
 
   apps/client:
     dependencies:
-      '@fontsource/pixelify-sans':
-        specifier: 5.3.1
-        version: 5.3.1
       '@hustle/bots':
         specifier: workspace:*
         version: link:../../packages/bots
@@ -503,9 +500,6 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
-
-  '@fontsource/pixelify-sans@5.3.1':
-    resolution: {integrity: sha512-K0LXKpITSpGAGUhmIDyfyKG0ooPwqeunFn871emxD98YwWGIPWBMmfPwjObnbShxSQeq56BNvYP/ZGgUXPWtKA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2204,8 +2198,6 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
-
-  '@fontsource/pixelify-sans@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

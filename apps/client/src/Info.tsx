@@ -2,6 +2,7 @@ import { content as C } from '@hustle/content';
 import { scores } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
 import { Bar, Panel, useMode } from './ui';
+import { BigPawn, Ico } from './board/art';
 import { goalPoints } from './planning';
 import {
   IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, tx,
@@ -31,7 +32,7 @@ export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerStat
         const met = pts >= 10000;
         return (
           <li key={g} data-ref={`goal:${g}`}>
-            <div className="split"><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
+            <div className="split"><Ico n={`fam-${def.family ?? 'mixed'}`} /><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
             <Bar value={pts} max={10000} />
             <span className="muted small">{describeConds(def.target, mode)}{reveal && p.met.includes(g) ? ' · held at a week end' : ''}</span>
           </li>
@@ -48,7 +49,7 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
   const home = IX.housing.get(me.housing);
   return (
     <div className="stack" data-ref="tab:me">
-      <Panel dataRef="panel:my-stats" title="You">
+      <Panel dataRef="panel:my-stats" title={<><BigPawn seat={state.players.findIndex((p) => p.id === me.id)} />You</>}>
         <StatGrid p={me} netWorth={nw} />
         <p className="muted small">At {locName(me.location, mode)}. {me.hours} hours this week{me.burnout ? ' (burnout: actions take twice as long)' : ''}{me.owedHours ? `, after ${me.owedHours} owed to deals` : ''}.</p>
       </Panel>
@@ -83,7 +84,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
       <Panel dataRef="panel:rivals" title="The competition">
         <ul className="plain">
           {state.players.filter((p) => p.id !== me.id).map((p) => (
-            <li key={p.id} data-ref={`player:${p.id}`}><b>{p.name}</b>{p.bot ? ' (bot)' : ''} · {locName(p.location, mode)} · {money(p.stats.cash)} cash · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
+            <li key={p.id} data-ref={`player:${p.id}`}><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{p.bot ? ' (bot)' : ''} · {locName(p.location, mode)} · {money(p.stats.cash)} cash · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
           ))}
         </ul>
       </Panel>

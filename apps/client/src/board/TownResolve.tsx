@@ -6,6 +6,7 @@ import { PButton, Scene, type HudItem } from './Scene';
 import { Sheet, stopPoly } from './TownPlan';
 import { useScale } from './Pix';
 import type { Pt } from './path';
+import { useMenuVars } from './hooks';
 
 /** Each player's walk this week, from the `moved` events: stop ids in order. */
 export function weekJourneys(events: GameEvent[], week: number): Record<string, string[]> {
@@ -38,9 +39,9 @@ export function TownResolve({ state, events, onNext, over, room }: { state: Game
   }, [state.players, walks]);
   const hud: HudItem[] = [{ text: `WEEK ${state.week} OF ${state.config.maxWeeks}`, color: '#ffe27a' }, { text: over ? 'GAME OVER' : 'WHAT HAPPENED' }];
   return (
-    <div className="boardscreen" data-ref={`screen:resolve week:${state.week}`}>
+    <div className="boardscreen px" style={useMenuVars()} data-ref={`screen:resolve week:${state.week}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`resolve:${state.week}:${run}`} animate steps={panel === null} onStop={() => {}} dock={panel === null ? { x: 120, y: 92, w: 144, h: 36 } : null}
-        menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => setPanel('room') }] : []}>
+        menuItems={room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => setPanel('room') }] : []}>
         {panel === 'room' && <Sheet title="Table" onClose={() => setPanel(null)}>{room}</Sheet>}
         {panel === 'room' ? null : sheet ? (
           <Sheet title="Week report" onClose={() => setPanel(null)}>

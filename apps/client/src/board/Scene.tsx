@@ -1,14 +1,15 @@
 import { RotateHint } from './RotateHint';
 import { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameState } from '@hustle/engine';
-import { useMode, MenuCtx } from '../ui';
-import { setView, useView } from '../view';
+import { Btn, useMode, MenuCtx } from '../ui';
+import { useView } from '../view';
 import { BOARD, boardImage, clockImage, type Rect, type Stop } from './data';
 import { hitStop } from './hit';
 import { COL, PixelText, ScaleCtx, useScale } from './Pix';
 import { textWidth, type FontId } from './pixfont';
 import { Token } from './Token';
-import { SoundControls } from './SoundControls';
+import { OptionsList } from '../screens/Options';
+import { Ico } from './art';
 import { useWalkSound } from '../audio/hooks';
 import { usePortraitPhone, useStageScale, useViewport, useWalkers } from './hooks';
 import { EDGE_SLACK, FLING_HOLD_MS, FLING_MAX, FLING_MIN, centreOn, clampView, flingStep, isTap, screenToNative, startView, zoomAt, type View } from './panzoom';
@@ -21,7 +22,7 @@ import type { Pt } from './path';
 export const rectStyle = (r: Rect, s: number): CSSProperties => ({ position: 'absolute', left: r.x * s, top: r.y * s, width: r.w * s, height: r.h * s });
 
 export interface HudItem { text: string; color?: string }
-export interface MenuItem { ref: string; label: string; run: () => void }
+export interface MenuItem { ref: string; icon?: string; label: string; run: () => void }
 
 export interface SceneProps {
   state: GameState;
@@ -370,10 +371,10 @@ export function Hud({ hud, onMenu, w }: { hud: HudItem[]; onMenu: () => void; w?
   let x = rightEdge;
   const placed = [...rest].reverse().map((h) => { x -= textWidth(h.text); const at = x; x -= 8; return { h, at }; }).reverse();
   return (
-    <div className="hud" data-ref="hud" style={{ ...rectStyle(r, s), overflow: 'hidden' }}>
+    <div className="hud" data-ref="hud" style={rectStyle(r, s)}>
       {first && <div style={{ position: 'absolute', left: 3 * s, top: 2 * s }}><PixelText text={first.text} color={first.color ?? COL.neon4} dataRef="hud:player" /></div>}
       {placed.map(({ h, at }, i) => <div key={i} style={{ position: 'absolute', left: at * s, top: 2 * s }}><PixelText text={h.text} color={h.color ?? COL.stone3} dataRef={`hud:${h.text.split(/[ :$]/)[0]?.toLowerCase() || i}`} /></div>)}
-      <button type="button" data-hit="ui" data-ref="button:menu" className="pbtn" aria-label="Menu" onClick={(e) => { e.stopPropagation(); onMenu(); }}
+      <button type="button" data-hit="ui" data-ref="button:menu" className="pbtn menubtn" aria-label="Menu" onClick={(e) => { e.stopPropagation(); onMenu(); }}
         style={{ position: 'absolute', left: (r.w - mw - 2) * s, top: 1 * s, width: mw * s, height: (r.h - 3) * s }}>
         <PixelText text="MENU" font="F5" color={COL.gold6} />
       </button>
@@ -381,23 +382,16 @@ export function Hud({ hud, onMenu, w }: { hud: HudItem[]; onMenu: () => void; w?
   );
 }
 
+/** The MENU popover: this device's options on one side, where to go on the other. */
 export function MenuPop({ onClose, items }: { onClose: () => void; items: MenuItem[] }) {
-  const view = useView();
-  const mode = useMode();
   const api = useContext(MenuCtx);
   return (
     <div className="menupop" data-ref="panel:menu" role="dialog" aria-label="Menu" onClick={(e) => e.stopPropagation()}>
-      {api.setMode && (
-        <div className="seg" role="group" data-ref="toggle:text-mode-board">
-          {(['spicy', 'mild'] as const).map((m) => <button key={m} type="button" data-ref={`option:${m}`} aria-pressed={mode === m} className={mode === m ? 'on' : ''} onClick={() => api.setMode!(m)}>{m === 'spicy' ? 'Spicy' : 'Mild'}</button>)}
-        </div>
-      )}
-      <SoundControls />
-      <button type="button" className="btn ghost" data-ref="button:text-mode" aria-pressed={view.text} onClick={() => { setView({ text: !view.text }); onClose(); }}>Text mode (plain screens)</button>
-      <button type="button" className="btn ghost" data-ref="button:fill-screen" aria-pressed={view.fill} onClick={() => setView({ fill: !view.fill })}>Fill screen: {view.fill ? 'on' : 'off'}</button>
-      {items.map((a) => <button key={a.ref} type="button" className="btn ghost" data-ref={a.ref} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
-      {api.actions.map((a) => <button key={a.ref} type="button" className="btn ghost" data-ref={a.ref} onClick={() => { onClose(); a.run(); }}>{a.label}</button>)}
-      <button type="button" className="btn ghost" data-ref="button:close-menu" onClick={onClose}>Close</button>
+      <div className="menubar"><h2>Menu</h2><Btn dataRef="button:close-menu" onClick={onClose}>Close</Btn></div>
+      <OptionsList onPlain={onClose} />
+      <div className="menuacts" data-ref="panel:menu-actions">
+        {[...items, ...api.actions].map((a) => <Btn key={a.ref} dataRef={a.ref} onClick={() => { onClose(); a.run(); }}>{a.icon && <Ico n={a.icon} />}{a.label}</Btn>)}
+      </div>
     </div>
   );
 }

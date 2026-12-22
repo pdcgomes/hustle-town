@@ -57,6 +57,19 @@ python3 tools/art/check.py art        # the new files must pass (zero off-palett
 - `variants.json` (only where a gag is risqué) maps a file to its mild twin: `{"vignette.png": {"mild": "vignette-mild.png"}}`. Today only moms-basement has one.
 - Review: `art/sheets/keepers@3x.png`, `art/sheets/vignettes@3x.png`, `art/board/staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`.
 
+## Menus (shipping): `art/ui/`, `art/fonts/velvet7-*.woff2`
+```sh
+python3 tools/art/ui_title.py         # art/ui/title/: the title scene in layers + title.json (rects), staged@3x
+python3 tools/art/ui_menus.py         # art/ui/{chrome,icon,pawn,scene}/, review sheet art/sheets/ui-menus@2x.png
+python3 tools/art/webfont.py --proof  # Velvet 7 as a webfont, regular and bold (needs `pip install fonttools brotli`), proof in art/sheets/
+python3 tools/art/check.py art        # must say "0 failing"
+```
+- `title/`: draw `sky`, `blimp` (slides), `front` (+ `front-mild` patch), then `bulbs` and `dead` (the failing T) toggled, `trolley` (rolls). `title.json` holds each rect, `menu` (empty wall for the buttons) and `scene` (the crop for upright phones); `wall` tiles City Hall's brick.
+- `chrome/`: 16×16 9-slices with 5 px corners (`card*`, `paper` 24×24 with 8 px; `note` has its tail on the left). Buttons are `btn|go|bad` × rest, `-hover`, `-down`; `on` is the chosen state. The sheet frame is `art/board/window/nine.png`.
+- `icon/`: goal families 24×24, medals 13×17, one-colour glyphs 13×12. `pawn/`: `p0`–`p5` 28×36 in seat order, plus `crown`, `shades`, `blind` overlays on the same box.
+- `scene/`: `pass` (the active pawn goes at 118,27), `winner` (pawns on the podium steps in `PODIUM`), `masthead`, `scores`, `online`, `chip`.
+- The webfont is 10 font pixels to the em: at 10 px × a whole number it lands on the pixel grid.
+
 ## Art reset (review only, not shipped)
 ```sh
 python3 tools/art/blockout.py         # art/reset/: board A/B/C + bunker greybox, guides@3x, colour blocks, stops

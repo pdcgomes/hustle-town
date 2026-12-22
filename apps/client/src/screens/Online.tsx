@@ -18,6 +18,7 @@ import { Deals } from './Deals';
 import { Chat, HostTools, Watching } from './OnlineSocial';
 import { createRoomOnServer, loadCopy, loadDevice, lastRoom, probeRoom, rememberRoom, saveCopy, saveName, serverBase, ServerSaid } from '../online/device';
 import { cfg, t } from '../text';
+import { Art, BigPawn } from '../board/art';
 
 const RULESET = rulesetHash(content);
 
@@ -87,6 +88,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
   return (
     <main className="screen" data-ref="screen:online">
       <div className="hero" data-ref="panel:hero">
+        <Art name="online" />
         <h1>{t(mode, 'Hustle together', 'Play together')}</h1>
         <p>{t(mode, 'Everyone plans in secret. The week closes. The town sorts out who was bluffing.', 'Everyone plans in secret. The week closes. Then everyone finds out how it went.')}</p>
       </div>
@@ -214,10 +216,11 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
                 <span className="muted">Open seat</span>
                 {mine < 0 && !c.isSpectator && <Btn dataRef={`button:take-seat seat:${i + 1}`} onClick={() => c.claimSeat(i)}>Take this seat</Btn>}
                 {c.isHost && <>
-                  <Btn dataRef={`button:add-bot easy seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>+ Easy bot</Btn>
-                  <Btn dataRef={`button:add-bot sharp seat:${i + 1}`} onClick={() => c.setBot(i, 'sharp')}>+ Sharp bot</Btn>
+                  <Btn dataRef={`button:add-bot easy seat:${i + 1}`} onClick={() => c.setBot(i, 'easy')}>+ Easy bot</Btn>
+                  <Btn dataRef={`button:add-bot sharp seat:${i + 1}`} onClick={() => c.setBot(i, 'sharp')}>+ Sharp bot</Btn>
                 </>}
               </>}
+              {s.kind !== 'empty' && <BigPawn seat={seated.indexOf(s)} />}
               {s.kind === 'human' && <>
                 <b>{s.name}</b>{s.pid === c.pid && <span className="tag">you</span>}{s.pid === v.host && <span className="tag">host</span>}
                 {!s.online && <span className="muted small">offline</span>}
@@ -244,7 +247,7 @@ function Lobby({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
         {c.isHost
           ? <Seg dataRef="toggle:timed" value={v.timed ? 'timed' : 'untimed'} options={[{ v: 'timed', label: 'Timed (120 s, then 90 s)' }, { v: 'untimed', label: 'Untimed' }]} onChange={(x) => c.setTimed(x === 'timed')} />
           : <p data-ref="line:timer-rule">{v.timed ? 'Timed: 120 seconds a week for the first three, then 90.' : 'Untimed: the week closes when everyone has played, or the host says so.'}</p>}
-        <p className="muted small">{t(mode, "Anyone who dawdles past the buzzer gets an autopilot Jones plan: careful, modest, a bit dull.", 'Anyone who runs out of time gets a careful autopilot plan.')}</p>
+        <p className="muted small">{t(mode, "Anyone who dawdles past the buzzer gets an autopilot plan: careful, modest, a bit dull.", 'Anyone who runs out of time gets a careful autopilot plan.')}</p>
       </Panel>
       {c.isHost
         ? <Btn dataRef="button:start-online" kind="primary" wide disabled={seated.length < 2 || !seated.some((s) => s.kind === 'human')} onClick={() => c.start()}>

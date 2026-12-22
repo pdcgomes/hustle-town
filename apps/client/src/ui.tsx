@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ReactNode, ButtonHTMLAttributes } from 'react';
 import type { Mode } from './text';
+import { useView } from './view';
 
 export const ModeCtx = createContext<Mode>('spicy');
 export const useMode = (): Mode => useContext(ModeCtx);
@@ -38,12 +39,12 @@ export function Seg<T extends string>({ dataRef, value, options, onChange }: { d
 
 export function Dialog({ dataRef, title, children }: { dataRef: string; title: string; children: ReactNode }) {
   return (
-    <div className="scrim" data-ref={`dialog:${dataRef}`}>
+    <div className={`scrim${useView().text ? '' : ' px'}`} data-ref={`dialog:${dataRef}`}>
       <div className="dialog" role="dialog" aria-label={title}><h2>{title}</h2>{children}</div>
     </div>
   );
 }
 
 /** Lets the board's menu reach the app-level controls (spicy/mild, new game, online) that live in the header of the text screens. */
-export interface MenuApi { setMode?: (m: Mode) => void; actions: { ref: string; label: string; run: () => void }[] }
+export interface MenuApi { setMode?: (m: Mode) => void; actions: { ref: string; icon: string; label: string; run: () => void }[] }
 export const MenuCtx = createContext<MenuApi>({ actions: [] });

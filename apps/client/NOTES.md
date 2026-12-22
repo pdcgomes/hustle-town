@@ -24,14 +24,18 @@ Vite + React + TS, built to ONE `dist/index.html` (vite-plugin-singlefile; no ne
 ## Town board (main screen, `src/board/`)
 - Planning and the week report render as the pixel-art board by default (`screens/PlanScreen.tsx` picks board vs text; MENU → "Text mode" is the accessible fallback; `src/view.ts` stores text/fill prefs). Data-driven from `art/board/board.json` (rects in native px) + `window/*`, `clock/*`, `art/keepers/<id>/`, `art/locations/<id>/vignette.png` (all inlined via `import.meta.glob`; missing assets fall back to a board crop / silhouette).
 - Native 384×216, integer nearest-neighbour fit (`scale.ts`), optional Fill screen; hit-testing in native coords (`hit.ts`); pawns walk `path.points` (`path.ts`, `hooks.ts`, reduced-motion = jump).
-- HUD/title text is Velvet 7 / Sign 5 from `art/fonts/*.{png,json}` (exported by `tools/art/export_fonts.py`; `pixfont.ts`, `Pix.tsx`). Long text (bubble, menu rows, headline, sheets) is Pixelify Sans. The bubble wraps to its rect and pages three lines at a time (tap).
+- HUD/title text is Velvet 7 / Sign 5 from `art/fonts/*.{png,json}` (exported by `tools/art/export_fonts.py`; `pixfont.ts`, `Pix.tsx`). Long text (bubble, menu rows, headline, sheets, dialogs) is the same Velvet 7 as a webfont (`tools/art/webfont.py`). The bubble wraps to its rect and pages three lines at a time (tap).
 - Location window = frame art + vignette + portrait (talk/blink) + bubble + menu rows from `placeMenu` (planning.ts) + Done. Plan list, Deals, Me, Town, Mischief (and online "Table": chat, seat requests, host tools, Leave) are tabs of a big sheet; online also reaches the Table from MENU.
 - Plan buttons (PLAN/DEALS/ME/TOWN/WALK/LOCK IN) sit in the plaza strip under the idle panel: not in the art schema.
 
+## Menus (`src/menus.css`, `src/board/art.tsx`, `screens/Title.tsx`, `screens/Options.tsx`)
+- With no game open the app shows the title (`App` `page`: title → setup / options). A saved game on reload, a join link and the last online room still skip it. MENU → Main menu goes back to it; Continue resumes.
+- All pixel chrome is scoped under `.px`; text mode never has that class, so it stays plain. Sizes: `useMenuVars()` sets `--u` (one font pixel; 1em = 10), `--a` (one pixel of frames and pictures), `--tap` (least button height).
+- 9-slices are referenced once, as custom properties in `:root`, so each PNG is inlined once.
+- Phones on their side (`max-height: 500px`): title, new game with 2 seats, pass and MENU fit without scrolling; `.bfoot` keeps the next-step button in view elsewhere.
+
 ## Not done / next
 - Hand-over UI: "Let a bot finish for me" lives in the plan sheet (Plan tab); per-seat hand over/take back is still under the text scoreboard.
-- Scoreboard, goal draft, setup and online lobby are still text screens (not on the board).
-- Menu rows use Pixelify Sans, not Velvet 7, so long labels ellipsise instead of wrapping.
 - No touch-specific hover handling beyond tap; no feedback-mode UI yet (data-refs are in place).
 - Bundle ≈ 1 MB (two board plates, fonts); mild plate and 16 clock frames are inlined.
 - Scoreboard is public stats only; a player's goal progress lives on their own planning screen (Me & goals tab).

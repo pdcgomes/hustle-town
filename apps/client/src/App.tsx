@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { priority } from '@hustle/engine';
 import type { PlanStep } from '@hustle/engine';
 import { Btn, Dialog, MenuCtx, ModeCtx, Seg } from './ui';
-import { Setup, type ResumeInfo } from './screens/Setup';
+import { Title, type ResumeInfo } from './screens/Title';
+import { Options } from './screens/Options';
+import { Setup } from './screens/Setup';
+import { useMenuVars } from './board/hooks';
 import { Pass } from './screens/Pass';
 import { Draft } from './screens/Draft';
 import { PlanScreen as Plan, ResolveScreen as Resolve } from './screens/PlanScreen';
@@ -16,9 +19,10 @@ import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, ro
 import { bark } from './story';
 import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
 import { BUILD_ID, hitTest } from './refs';
-import { cfg, type Mode } from './text';
+import { t, type Mode } from './text';
 
 type Stage = 'story' | 'board';
+type Page = 'title' | 'setup' | 'options';
 
 export function App({ initial }: { initial: Bundle }) {
   const boot = useMemo(() => {
@@ -30,6 +34,8 @@ export function App({ initial }: { initial: Bundle }) {
   const [sess, setSess] = useState<Session | null>(boot.saved);
   const [mode, setModeState] = useState<Mode>(initial.prefs?.mode ?? loadPrefs().mode);
   const [unlocked, setUnlocked] = useState<string>('');
+  const [page, setPage] = useState<Page>('title'); // shown while no game is open
+  const vars = useMenuVars();
   const [stage, setStage] = useState<Stage>(boot.saved?.state.phase === 'game-over' ? 'board' : 'story');
   const [draft, setDraft] = useState<{ key: string; plan: PlanStep[] }>(initial.draft ?? loadDraft() ?? { key: '', plan: [] });
   const [error, setError] = useState<string | null>(null);
@@ -72,17 +78,22 @@ export function App({ initial }: { initial: Bundle }) {
     try { commit(fn()); setError(null); } catch (e) { setError(e instanceof Rejected ? e.message : String(e)); }
   };
 
+  const leave = (to: Page) => { setSess(null); setOnline(null); setPage(to); };
+
   let body;
   if (online) {
     body = <Framed title="Online"><Online initialCode={online.code} onExit={() => setOnline(null)} /></Framed>;
   } else if (!sess || !state || !route) {
-    body = <Framed title="HUSTLE TOWN" size="m"><Setup onStart={tryStart} resume={resumeInfo} onMode={setMode} onOnline={() => setOnline({ code: null })}
-      onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} /></Framed>;
+    const home = () => setPage('title');
+    body = page === 'setup' ? <Framed title="New game" onBack={home}><Setup onStart={tryStart} /></Framed>
+      : page === 'options' ? <Framed title="Options" size="s" onBack={home}><Options /></Framed>
+      : <Title resume={resumeInfo} onNew={() => setPage('setup')} onOnline={() => setOnline({ code: null })} onOptions={() => setPage('options')}
+          onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
   } else if (route.kind === 'draft') {
     const me = playerOf(state, route.who);
     body = isUnlocked
       ? <Framed title={`${me.name}: pick your goals`}><Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} /></Framed>
-      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Pick your ${state.config.goalKeep} life goals. They stay secret until the end.`}
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Pick your ${state.config.goalKeep} life goals. They stay secret until the end.`}
           bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'plan') {
     const me = playerOf(state, route.who);
@@ -90,7 +101,7 @@ export function App({ initial }: { initial: Bundle }) {
     body = isUnlocked
       ? <Plan state={state} me={me} plan={plan} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setPlan([], ''); setStage('story'); return s; })} setPlan={(p) => setPlan(p, key)} error={error}
           onSubmit={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan }); setPlan([], ''); setStage('story'); return s; })} />
-      : <Framed title="Pass the device" size="m"><Pass who={me.name} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} /></Framed>;
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Week ${state.week} planning. Your plan stays hidden from everyone else.`} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'weekEnd') {
     const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'
@@ -102,14 +113,15 @@ export function App({ initial }: { initial: Bundle }) {
   } else {
     body = stage === 'story'
       ? <Resolve state={state} events={sess.events} hears={hears} over onNext={() => setStage('board')} />
-      : <Framed title="Game over"><Over state={state} events={sess.events} cheer={(state.winners ?? []).some(hears)} onStory={() => setStage('story')} onNew={() => setSess(null)} /></Framed>;
+      : <Framed title="Game over"><Over state={state} events={sess.events} cheer={(state.winners ?? []).some(hears)} onStory={() => setStage('story')} onNew={() => leave('setup')} /></Framed>;
   }
 
   const menuApi = useMemo(() => ({
     setMode,
     actions: [
-      { ref: 'button:menu-online', label: online ? 'Back to hot-seat' : 'Play online', run: () => setOnline(online ? null : { code: null }) },
-      ...(sess && !online ? [{ ref: 'button:menu-new-game', label: 'New game', run: () => setSess(null) }] : []),
+      ...(sess && !online ? [{ ref: 'button:menu-new-game', icon: 'dice', label: 'New game', run: () => leave('setup') }] : []),
+      { ref: 'button:menu-online', icon: online ? 'back' : 'globe', label: online ? 'Back to hot-seat' : 'Play online', run: () => setOnline(online ? null : { code: null }) },
+      { ref: 'button:menu-title', icon: 'house', label: 'Main menu', run: () => leave('title') },
     ],
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [online, sess]);
@@ -117,19 +129,20 @@ export function App({ initial }: { initial: Bundle }) {
   return (
     <ModeCtx.Provider value={mode}>
       <MenuCtx.Provider value={menuApi}>
-      <div className="app" data-ref="app" data-variant={mode} data-build={BUILD_ID}>
+      <div className="app" data-ref="app" data-variant={mode} data-build={BUILD_ID} style={vars}>
         <header className="bar-top" data-ref="header">
           <b className="logo" data-ref="logo">Hustle Town</b>
           <div className="spacer" />
           <Seg dataRef="toggle:text-mode-header" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={setMode} />
           <Btn dataRef="button:menu-online" onClick={() => setOnline(online ? null : { code: null })}>{online ? 'Hot-seat' : 'Online'}</Btn>
-          {sess && !online && <Btn dataRef="button:menu-new-game" onClick={() => setSess(null)}>New game</Btn>}
+          {sess && !online && <Btn dataRef="button:menu-new-game" onClick={() => leave('setup')}>New game</Btn>}
+          {(sess || online || page !== 'title') && <Btn dataRef="button:menu-title" onClick={() => leave('title')}>Main menu</Btn>}
         </header>
         {body}
         <footer className="foot" data-ref="footer">build {BUILD_ID}</footer>
         {replace && (
           <Dialog dataRef="replace-game" title="Replace the game in progress?">
-            <p>Starting a new game overwrites the saved one. The old one is gone for good.</p>
+            <p>{t(mode, 'Starting a new game bins the saved one. No séance will bring it back.', 'Starting a new game overwrites the saved one. The old one is gone for good.')}</p>
             <div className="row">
               <Btn dataRef="button:cancel" onClick={() => setReplace(null)}>Keep old game</Btn>
               <Btn dataRef="button:replace" kind="danger" onClick={() => startGame(replace)}>Start new game</Btn>

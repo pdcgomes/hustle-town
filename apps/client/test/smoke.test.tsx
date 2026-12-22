@@ -53,6 +53,7 @@ function pickLegal(offered: string[]): string[] {
 describe('UI', () => {
   it('human seat: privacy screen, goals, builds and submits a plan, sees the story', () => {
     render(<App initial={{}} />);
+    fireEvent.click(document.querySelector('[data-ref="button:new-game"]')!);
     fireEvent.click(screen.getByText('Start game'));
     // pass screen then draft
     expect(screen.getByText(/Pass the device to/)).toBeTruthy();
@@ -89,6 +90,7 @@ describe('UI', () => {
 
   it('all-bot table runs to game over through the UI', () => {
     render(<App initial={{}} />);
+    fireEvent.click(document.querySelector('[data-ref="button:new-game"]')!);
     // flip seat 1 to bot
     const seatBtn = document.querySelector('[data-ref="toggle:seat-kind seat:1"] [data-ref="option:bot"]') as HTMLButtonElement;
     fireEvent.click(seatBtn);

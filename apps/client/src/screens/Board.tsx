@@ -3,6 +3,7 @@ import type { GameState } from '@hustle/engine';
 import { useState, type ReactNode } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
 import { isBotSeat, type BotLevel, type BotLevels } from '../session';
+import { Art, BigPawn, Ico } from '../board/art';
 import { housingName, jobTitle, locName, money } from '../text';
 
 export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTake, extra }: {
@@ -13,20 +14,23 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
   const [asking, setAsking] = useState<string | null>(null);
   const mode = useMode();
   const sc = scores(state);
-  const rows = state.players.map((p) => ({ p, s: sc.find((x) => x.p === p.id)! })).sort((a, b) => b.s.netWorth - a.s.netWorth);
+  const won = (id: string) => (state.winners?.includes(id) ? 1 : 0); // the final table agrees with the podium
+  const rows = state.players.map((p) => ({ p, s: sc.find((x) => x.p === p.id)! }))
+    .sort((a, b) => (reveal ? won(b.p.id) - won(a.p.id) : 0) || b.s.netWorth - a.s.netWorth);
   return (
     <Panel dataRef="panel:scoreboard" title={reveal ? 'Final standings' : `Scoreboard · after week ${state.week}`}>
+      {!reveal && <Art name="scores" />}
       <div className="scroll">
         <table className="board" data-ref="table:scoreboard">
           <thead><tr><th>#</th><th>Player</th><th>Net worth</th><th>Cash</th><th>Savings</th><th>Vibes</th><th>Clout</th><th>XP</th>{reveal && <th>Goals met</th>}</tr></thead>
           <tbody>
             {rows.map(({ p, s }, i) => (
               <tr key={p.id} data-ref={`row:player:${p.id}`} className={state.winners?.includes(p.id) ? 'win' : ''}>
-                <td>{i + 1}</td>
-                <td className="who"><b>{p.name}</b>{isBotSeat(state, p.id, bots) ? ` (${bots[p.id] ?? 'bot'} bot)` : ''}<div className="small muted">{locName(p.location, mode)} · {p.job ? jobTitle(p.job, mode) : 'no job'} · {housingName(p.housing, mode)}</div></td>
-                <td>{money(s.netWorth)}</td><td>{money(p.stats.cash)}</td><td>{money(p.stats.savings)}</td>
-                <td>{p.stats.vibes}</td><td>{p.stats.clout}</td><td>{p.stats.experience}</td>
-                                {reveal && <td>{s.met}/{state.config.goalKeep}</td>}
+                <td className="rank">{i < 3 ? <Ico n={`medal-${i + 1}`} /> : null}<span>{i + 1}</span></td>
+                <td className="who"><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{isBotSeat(state, p.id, bots) ? ` (${bots[p.id] ?? 'bot'} bot)` : ''}<div className="small muted">{locName(p.location, mode)} · {p.job ? jobTitle(p.job, mode) : 'no job'} · {housingName(p.housing, mode)}</div></td>
+                <td className="worth" data-label="Worth">{money(s.netWorth)}</td><td data-label="Cash">{money(p.stats.cash)}</td><td data-label="Savings">{money(p.stats.savings)}</td>
+                <td data-label="Vibes">{p.stats.vibes}</td><td data-label="Clout">{p.stats.clout}</td><td data-label="XP">{p.stats.experience}</td>
+                {reveal && <td className="goalsmet" data-label="Goals met">{s.met}/{state.config.goalKeep}</td>}
               </tr>
             ))}
           </tbody>

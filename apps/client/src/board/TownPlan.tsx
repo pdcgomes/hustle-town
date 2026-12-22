@@ -14,10 +14,11 @@ import { IdleWindow, LocationWindow } from './Window';
 import { PortraitCtx, Scene, type HudItem } from './Scene';
 import { journeyPolyline, type Pt } from './path';
 import { rectStyle } from './Scene';
-import { ScaleCtx, useScale } from './Pix';
+import { useScale } from './Pix';
 import { PLAYER_COLOURS } from './Token';
-import { COL, PixelText } from './Pix';
+import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
+import { useMenuVars } from './hooks';
 
 export type SheetTab = 'plan' | 'deals' | 'me' | 'town' | 'mischief' | 'room';
 
@@ -37,16 +38,17 @@ const stopById = (id: string): Stop | undefined => BOARD.stops.find((s) => s.id 
 export const stopPoly = (ids: string[]): Pt[] => journeyPolyline(BOARD.path.points, ids.map((i) => stopById(i)).filter((x): x is Stop => !!x));
 
 /** A big, high-resolution sheet over the board for the long stuff: plan list, deals, goals, town info, mischief, the week report. */
-export function Sheet({ children, onClose, tabs, tab, onTab, title, rect = { x: 8, y: 14, w: 368, h: 192 } }: { children: React.ReactNode; onClose?: () => void; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string; rect?: Rect }) {
+export function Sheet({ children, onClose, closeRef = 'button:close-sheet', closeLabel = 'Close', tabs, tab, onTab, title, rect }: { children: React.ReactNode; onClose?: () => void; closeRef?: string; closeLabel?: string; tabs?: { v: string; label: string }[]; tab?: string; onTab?: (v: string) => void; title: string; rect?: Rect }) {
   const s = useScale();
   const portrait = useContext(PortraitCtx);
+  const r = rect ?? (s < 2.5 ? { x: 2, y: 12, w: 380, h: 203 } : { x: 8, y: 14, w: 368, h: 198 });
   return (
-    <div className={`bsheet${portrait ? ' psheet' : ''}`} data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={portrait ? undefined : rectStyle(rect, s)}>
+    <div className={`bsheet${portrait ? ' psheet' : ''}${tabs ? ' tabbed' : ''}`} data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={portrait ? undefined : rectStyle(r, s)}>
       <div className="bsheet-bar">
-        <span className="sheet-title" data-ref="text:sheet-title"><ScaleCtx.Provider value={portrait ? 2 : s}><PixelText text={title} color={COL.gold6} /></ScaleCtx.Provider></span>
+        <h2 className="sheet-title" data-ref="text:sheet-title">{title}</h2>
         {tabs && tab && onTab && <Seg dataRef="tabs:sheet" value={tab} options={tabs.map((x) => ({ v: x.v, label: x.label }))} onChange={onTab} />}
         <span className="spacer" />
-        {onClose && <Btn dataRef="button:close-sheet" onClick={onClose}>Close</Btn>}
+        {onClose && <Btn dataRef={closeRef} onClick={onClose}>{closeLabel}</Btn>}
       </div>
       <div className="bsheet-body">{children}</div>
     </div>
@@ -56,6 +58,7 @@ export function Sheet({ children, onClose, tabs, tab, onTab, title, rect = { x: 
 /** The planning screen as the town board (spec: the main screen). Same props and behaviour as the text `Plan`. */
 export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver, onDeal, bots, online, submitLabel, note, room }: TownPlanProps) {
   const mode = useMode();
+  const vars = useMenuVars();
   const pv = useMemo(() => previewPlan(state, me.id, plan), [state, me.id, plan]);
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetTab | null>(null);
@@ -104,10 +107,10 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
   const pranks = useMemo(() => mischief(state, me.id, plan, pv), [state, me.id, plan, pv]);
 
   return (
-    <div className="boardscreen" data-ref={`screen:plan who:${me.id}`}>
+    <div className="boardscreen px" style={vars} data-ref={`screen:plan who:${me.id}`}>
       <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${run}`} animate={run > 0} steps={!sheet} activePlayer={me.id}
         route={plan.length ? full : undefined} badges={badges} selected={open} dock={sheet ? null : stop ? BOARD.window : IDLE_DOCK}
-        menuItems={room ? [{ ref: 'button:open-room', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
+        menuItems={room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []}
         onStop={(s) => { setOpen(s.id); setSheet(null); }} onBackground={() => setOpen(null)}>
         {!sheet && (stop
           ? <LocationWindow state={state} me={me} plan={plan} pv={pvAll} stop={stop} setPlan={setPlan} onClose={() => setOpen(null)} onSheet={(x) => setSheet(x)} />

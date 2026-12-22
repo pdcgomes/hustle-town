@@ -187,6 +187,8 @@ describe('town board screen', () => {
 describe('framed flow and resume', () => {
   it('setup is framed on the board art; a saved game resumes past setup', () => {
     render(<App initial={{}} />);
+    expect(q('screen:title')).not.toBeNull();
+    fireEvent.click(q('button:new-game')!);
     expect(q('screen:framed')).not.toBeNull();
     expect(q('screen:setup')).not.toBeNull();
     expect(q('button:start')).not.toBeNull();

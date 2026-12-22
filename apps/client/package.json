@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "5.3.1",
     "@hustle/bots": "workspace:*",
     "@hustle/content": "workspace:*",
     "@hustle/engine": "workspace:*",

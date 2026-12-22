@@ -4,12 +4,12 @@ import { App } from './App';
 import type { Bundle } from './persist';
 import { onSfx, soundState, startSound } from './audio/player';
 import { listenForButtons } from './audio/cues';
-import '@fontsource/pixelify-sans/latin-400.css';
-import '@fontsource/pixelify-sans/latin-600.css';
 import './styles.css';
+import './menus.css';
 
 function start(data: unknown): void {
   startSound();
+  for (const w of [400, 700]) void document.fonts?.load?.(`${w} 10px "Velvet 7"`); // ready before the first bubble is measured
   window.__sound = { state: soundState, onSfx };
   listenForButtons();
   const el = document.getElementById('root')!;

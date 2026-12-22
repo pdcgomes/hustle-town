@@ -13,6 +13,7 @@ afterEach(cleanup);
 for (const length of ['quick', 'standard', 'long'] as const) {
   it(`starts a ${length} game with its goals and week limit`, () => {
     render(<App initial={{}} />);
+    fireEvent.click(q('button:new-game'));
     fireEvent.click(q('toggle:length').querySelector(`[data-ref="option:${length}"]`)!);
     const want = { ...content.config, ...GAME_LENGTHS[length] };
     expect(q('line:length').textContent).toContain(`${want.goalKeep} goals`);
