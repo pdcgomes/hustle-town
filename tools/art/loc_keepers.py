@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 from kit import Sprite  # noqa: E402
 from pixmap import upscale  # noqa: E402
 from archkit import deorphan  # noqa: E402
+import refine_bank  # noqa: E402  (the painted Gerald; gerald() below is the earlier scripted one)
 from fonts import glyph  # noqa: E402
 from scene import from_image  # noqa: E402
 
@@ -1012,7 +1013,7 @@ KEEPERS = {
     "megamart": ("Deb", deb),
     "pawn-and-prosper": ("Vinnie Lowball", vinnie),
     "crypto-kiosk": ("Blaze Chainsworth", blaze),
-    "bank-of-mild-regret": ("Gerald Overdraft", gerald),
+    "bank-of-mild-regret": ("Gerald Overdraft", lambda f="portrait", mild=False: refine_bank.gerald(f)),
     "polytechnic": ("Dean Cornelius Credential", dean),
     "gig-o-matic-hq": ("GIGI", gigi),
     "the-blocks": ("Trev the Caretaker", trev),

@@ -54,6 +54,8 @@ python3 tools/art/check.py art        # must say "0 failing"
 python3 tools/art/loc_sheets.py       # 13 vignettes + keepers (burger-bunker is board_town.py's), sheets, 3 staged windows
 python3 tools/art/check.py art        # the new files must pass (zero off-palette, zero orphans)
 ```
+
+The bank and Gerald are painted by PixelLab and finished by `tools/art/refine_bank.py` (sources in `docs/art/explorations/bakeoff/snapped/`); `loc_sheets.py` picks them up from there.
 - Same contract as the bunker: `vignette.png` 112×51 opaque; keeper frames `portrait|mouth1|mouth2|blink.png` 48×51 transparent. `@6x`/`sheet@6x` are review only.
 - `variants.json` (only where a gag is risqué) maps a file to its mild twin: `{"vignette.png": {"mild": "vignette-mild.png"}}`. Today only moms-basement has one.
 - Review: `art/sheets/keepers@3x.png`, `art/sheets/vignettes@3x.png`, `art/board/staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`.

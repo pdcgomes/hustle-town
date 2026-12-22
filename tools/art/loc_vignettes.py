@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import archkit as ak  # noqa: E402
 import vigkit as vk  # noqa: E402
+import refine_bank  # noqa: E402  (the painted bank; bank() below is the earlier scripted one)
 from vigkit import P, Pi, VW, VH, WALL_FLOOR, STAGE  # noqa: E402
 from scene import Canvas, upscale  # noqa: E402
 
@@ -818,7 +819,7 @@ VIGNETTES = {
     "megamart": megamart,
     "pawn-and-prosper": pawn,
     "crypto-kiosk": crypto,
-    "bank-of-mild-regret": bank,
+    "bank-of-mild-regret": refine_bank.room,
     "polytechnic": polytechnic,
     "gig-o-matic-hq": gig,
     "the-blocks": blocks,

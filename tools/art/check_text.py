@@ -32,7 +32,7 @@ ROOMS = {  # location: (words in the room, words on the keeper)
     "megamart": (["RETURNS"], ["DEB"]),
     "pawn-and-prosper": (["40"], [("$", V), "40"]),
     "crypto-kiosk": (["-99%"], []),
-    "bank-of-mild-regret": (["SAFE", "0.01%"], [("$", V)]),
+    "bank-of-mild-regret": (["SAFE", "0.01%"], []),
     "polytechnic": (["PROBABLY"], []),
     "gig-o-matic-hq": (["FLEX", ("GIG", ("F7", 2))], []),
     "the-blocks": (["LIFT"], [("$", V), "5"]),
