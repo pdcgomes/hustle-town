@@ -104,3 +104,7 @@ python3 tools/art/board_v2b.py        # also: v2/b/{board,board-mild}.png, board
 ```
 - The Director's pick from the v2 blockouts, painted to final quality in the v1 camera and kit (board_ring_q), then adopted as the live board. `art/board/v2/b/` is the same output kept beside the blockouts; the sheet compares it with retired v1. Window and idle rects are unchanged from v1; the clock sits at x325 y19 (same 19x28 overlay frames).
 - Mild differs only in Mum's washing line, as on the live board. The script fails if a hit rect is < 28 px, overlaps another, the window or the HUD, or the path enters the window.
+
+## The painted board
+
+`python3 tools/art/board_v2b.py` (or `board_paint.py`) writes the live board. Layout, taps and signs stay in `board_v2b.py`; `board_paint.py` swaps in PixelLab sprites (`docs/art/explorations/map/raw/`, prompts in `docs/art/prompts/map-pixellab.json`, made with `gen_map.py`), richer ground and water, and everything that moves: `art/board/anim/*.png` + `anim.json` (one ongoing loop plus small events, each with its own running order). The client plays them in `apps/client/src/board/Ambient.tsx`; nothing moves when the player's device asks for reduced motion.

@@ -1,0 +1,59 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "edit-image-pro-flash",
+  "image": "docs/art/explorations/map/refs/corner.png",
+  "text": "Repaint this town map corner as polished, richly detailed pixel art. Keep every building, the bridge, the river, the path and the clock tower in exactly the same place, size and viewing angle. Give the bank a weathered slate roof with cornice and dome, deep shadows between marble columns and a lamplit bronze door. Give the kiosk a sagging striped awning with folds and glowing screens. Textured stone bridge, rippling dark river with reflections, cobbled path, lush grass. Light from the upper left."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "989ef56e-10c2-4f61-88d9-12e41004b2eb",
+  "status": "completed",
+  "created_at": "2026-12-22T13:16:45.775157+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "edit_image_pro_flash",
+   "width": 160,
+   "action": "Correcting pixels",
+   "height": 56,
+   "images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "prompt": "Repaint this town map corner as polished, richly detailed pixel art. Keep every building, the bridge, the river, the path and the clock tower in exactly the same place, size and viewing angle. Give the bank a weathered slate roof with cornice and dome, deep shadows between marble columns and a lamplit bronze door. Give the kiosk a sagging striped awning with folds and glowing screens. Textured stone bridge, rippling dark river with reflections, cobbled path, lush grass. Light from the upper left. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "4e076991-03d2-5bc6-8220-b05214323209",
+   "image_id": "4e076991-03d2-5bc6-8220-b05214323209",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/4e076991-03d2-5bc6-8220-b05214323209/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131707Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ab4a21736a1f99d9ba25b91c6f4a326492e0b0c486e7ea7ccda331ad3ecf3a29",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "d19c79fd-538a-4d89-be7d-c772df94945b",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "source_image_id": "4e076991-03d2-5bc6-8220-b05214323209",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:16:45.867176+00:00"
+  }
+ }
+}

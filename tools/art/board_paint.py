@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""board_paint.py: the painted board. Layout, taps and signs come from board_v2b.py; this swaps in PixelLab
+sprites (docs/art/explorations/map/raw/), richer ground and water, and exports everything that moves.
+
+  python3 tools/art/board_paint.py          -> the live board (art/board/) + art/board/anim/{ambient,<event>}.png + anim.json
+  python3 tools/art/board_paint.py draft X  -> just the plate, to X
+
+Movement: STATE["t"] is the ambient frame (0..N-1: water, wind); STATE[<event>] is an event frame. Each patch is the
+painted board minus the still plate, so depth and shadows are always right.
+"""
+from __future__ import annotations
+
+import json
+import math
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import archkit as ak  # noqa: E402
+import board_organic as bo2  # noqa: E402
+import board_v2b as v  # noqa: E402
+from scene import Canvas, chk, ci, from_image  # noqa: E402
+
+ROOT = v.ROOT
+RAW = ROOT / "docs/art/explorations/map/raw"
+ANIM = ROOT / "art/board/anim"
+W, H, HUD = v.W, v.H, v.HUD
+N, MS = 12, 170
+STATE: dict = {"t": 0}
+# event -> (number of frames beyond rest, order of frames with rests, ms per step). 0 = the still plate.
+EVENTS = {
+    "bank-light": (4, [0] * 30 + [1] * 5 + [2, 3, 4] + [1] * 8 + [4, 3, 2] + [1] * 3, 260),
+    "kiosk-screen": (3, [0, 0, 1, 1, 2, 2, 3, 3, 3], 420),
+    "kiosk-eyes": (2, [0] * 9 + [1] + [0] * 6 + [2] * 5 + [1], 300),
+    "lamps": (1, [0] * 41 + [1] + [0] * 2 + [1] + [0] * 17, 110),
+    "fish": (4, [0] * 46 + [1, 2, 3, 4], 170),
+}
+_cache: dict = {}
+
+
+def spr(name):
+    if name not in _cache:
+        im = Image.open(RAW / f"{name}.png").convert("RGBA")
+        _cache[name] = from_image(im.crop(im.getchannel("A").getbbox()))
+    return _cache[name].copy()
+
+
+def drop(cv, axis, a, n):
+    """Remove n rows (axis 0) or columns (1) starting at a: fits a sprite to its plot without resampling."""
+    out = np.delete(cv.b, slice(a, a + n), axis=axis)
+    c = Canvas(out.shape[1], out.shape[0], None); c.b[:] = out
+    return c
+
+
+def noise(x, y, s, seed):
+    gx, gy = x / s, y / s
+    x0, y0 = math.floor(gx), math.floor(gy)
+    fx, fy = gx - x0, gy - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    h = lambda i, j: ak.h32(i, j, seed) / 65535
+    return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy
+
+
+def gust(x, y, k=0):
+    """Wind at a spot this frame: 0 or 1 px to the right, rolling across town from the west."""
+    return 1 if math.sin((STATE["t"] / N - (x + y * .4) / 130) * math.tau - k) > .25 else 0
+
+
+# ============================================================================== ground
+def grass(cv):
+    cv.rect(0, 0, W, H, "green0")
+    for y in range(HUD, H):
+        for x in range(W):
+            n = noise(x, y * 1.7, 26, 5) * .7 + noise(x, y * 1.7, 9, 6) * .3
+            if n < .33 or (n < .41 and chk(x, y)):
+                cv.b[y, x] = ci("cyan1")                      # cool hollows
+    for i in range(0, W, 5):
+        for j in range(HUD + 4, H, 4):
+            h = ak.h32(i, j, 21)
+            x, y = i + h % 5, j + (h >> 4) % 3
+            if x + 3 >= W or y >= H:
+                continue
+            lush = noise(x, y * 1.7, 22, 9)
+            if (h >> 7) % 100 > 24 + 60 * lush:
+                continue
+            g, k = gust(x, y), (h >> 9) % 8
+            tone = "green1" if lush > .42 or k == 1 else "green0"
+            cv.px(x, y, tone); cv.px(x + 2, y, tone); cv.px(x + 1, y, "cyan1")
+            cv.px(x + g, y - 1, "green1" if tone == "green0" else "green1")
+            cv.px(x + 2 + g, y - 1, tone)
+            if lush > .6:
+                cv.px(x + 1 + g, y - 2, "green2")
+            if k == 7 and (h >> 12) % 3 == 0:
+                cv.px(x + 1 + g, y - 2, ("gold6", "neon4", "stone3", "neon5")[(h >> 3) % 4])
+
+
+def path_surface(cv, loop, spurs):
+    m = bo2.stroke_mask(loop, v.PATH_R)
+    for s in spurs:
+        m |= bo2.stroke_mask(s, v.SPUR_R)
+    m[:HUD + 2] = False
+    v.paint_mask(cv, m, "stone0", "stone1", "ink3", drop="ink1")
+    for y, x in zip(*[a.tolist() for a in np.nonzero(m)]):
+        if cv.b[y, x] != ci("stone0"):
+            continue
+        r = y // 3
+        cx = (x + (r % 2) * 2) // 4
+        h = ak.h32(cx, r, 4)
+        px_ = (x + (r % 2) * 2) % 4
+        if px_ == 3 and y % 3 != 2 or y % 3 == 2 and px_ in (0, 1) and h % 4:
+            cv.b[y, x] = ci("ink4")
+        elif y % 3 == 0 and h % 3 == 0:
+            cv.b[y, x] = ci("stone1")
+    return m
+
+
+_flow: dict = {}
+
+
+def water(cv, wm):
+    """The river's banks from v2b, then deep water and a current that really runs."""
+    keep = ak.h32
+    v.ak.h32 = lambda x, y, s=0: 1 if s == 17 else keep(x, y, s)   # v2b's painted-on streaks off: ours move
+    try:
+        face = v2_water(cv, wm)
+    finally:
+        v.ak.h32 = keep
+    if "f" not in _flow:
+        _flow["f"] = v.flow_field(wm)
+    tx, ty = _flow["f"]
+    surf = wm & (cv.b == ci("cyan1"))
+    for y, x in zip(*[a.tolist() for a in np.nonzero(surf)]):
+        n = noise(x * 1.3, y, 11, 31)
+        if n < .36 or (n < .45 and chk(x, y)):
+            cv.b[y, x] = ci("cyan0")
+    for y in range(HUD, H, 2):
+        for x in range(0, W, 2):
+            h = keep(x, y, 17)
+            if not surf[y, x] or h % 9:
+                continue
+            fx, fy, pts = float(x), float(y), []
+            for _ in range(N + 3):
+                ix, iy = int(round(fx)), int(round(fy))
+                if not (0 <= ix < W and 0 <= iy < H and surf[iy, ix]):
+                    break
+                pts.append((ix, iy)); fx += tx[iy, ix]; fy += ty[iy, ix]
+            if len(pts) < 6:
+                continue
+            head = (STATE["t"] + h) % N
+            for k in range(3 + h % 2):
+                p = head - k
+                if 0 <= p < len(pts):
+                    edge = p == 0 or head > N - 3
+                    cv.px(*pts[p], "cyan2" if k or edge else ("cyan4" if h % 5 == 0 else "cyan3"))
+    return face
+
+
+# ============================================================================== plants
+def sway(s, x, y, solid=0):
+    """Lean a plant sprite with the wind: upper rows first, the bottom `solid` rows stay put."""
+    out = Canvas(s.b.shape[1] + 1, s.b.shape[0], None)
+    hh = s.b.shape[0]
+    for j in range(hh):
+        d = gust(x, y, k=j / hh * 1.6) if j < hh - solid else 0
+        out.b[j, d:d + s.b.shape[1]] = s.b[j]
+    return out
+
+
+def tree(cv, x, g, r=6, seed=0, ramp="green"):
+    if r < 5 or x in (12, 376):                   # tight spots beside a sign keep the small drawn tree
+        return v2_tree(cv, x, g, r, seed, ramp)
+    s = spr("tree_1")
+    if r < 6:                                     # a younger tree: same clumps, fewer rows
+        s = drop(drop(s, 0, 9, 4), 1, 9, 3)
+    h, w = s.b.shape
+    v.shadow_ellipse(cv, x + 4, g, r + 3, r * .5)
+    cv.blit(sway(s, x, g, 7), x - w // 2, g - h + 1)
+
+
+def willow(cv, x, g):
+    s = spr("willow_1")
+    h, w = s.b.shape
+    v.shadow_ellipse(cv, x + 3, g - 1, 12, 3)
+    out = Canvas(w + 1, h, None)
+    for j in range(h):                            # hanging fronds: the tips move most
+        d = gust(x, g, k=(1 - j / h) * 2) if 8 < j < h - 7 else 0
+        out.b[j, d:d + w] = s.b[j]
+    cv.blit(out, x - w // 2, g - h + 1)
+
+
+# ============================================================================== buildings
+def p_bank(cv, b, mild=False):
+    s = drop(spr("bank_1"), 0, 24, 2)              # two rows shorter so the coin clears the top bar
+    s.rect(4, 7, 34, 7, "stone3"); s.hline(4, 7, 34, "stone4"); s.hline(4, 13, 34, "stone1")
+    s.text_c("BANK", 21, 8, "ink2", None)
+    e = STATE.get("bank-light", 0)
+    fx, fy, fw, fh = 16, 16, 10, 3                # the fanlight over the door
+    s.rect(fx - 1, fy - 1, fw + 2, fh + 2, "ink0"); s.rect(fx, fy, fw, fh, "gold5" if e else "cyan1")
+    if e:
+        s.hline(fx, fy, fw, "gold7")
+        if e > 1:                                 # somebody is still up, counting
+            k = fx + (e - 2) * 3
+            s.rect(k, fy + 1, 3, 2, "ink1"); s.px(k + 1, fy, "ink1")
+    w = s.b.shape[1]
+    cv.blit(s, b["x0"] + (b["x1"] - b["x0"] + 1 - w) // 2, b["g"] - s.b.shape[0])
+    v.spill(cv, (b["x0"] + b["x1"]) // 2 + 1, b["g"], 9)
+
+
+def p_crypto(cv, b, mild=False):
+    x0, x1, g, rt = b["x0"], b["x1"], b["g"], b["roof_top"]
+    s = drop(drop(spr("crypto_3"), 1, 13, 9), 0, 1, 2)       # one stripe pair and two awning rows narrower
+    h, w = s.b.shape
+    top = g - h
+    ox = x0 + (x1 - x0 + 1 - w) // 2
+    s.rect(1, 10, w - 2, 9, "ink0"); s.rect(2, 11, w - 4, 7, "ink1"); s.hline(2, 17, w - 4, "ink3")
+    s.text("CRYPTO", 2, 12, "cyan4", None)
+    e = STATE.get("kiosk-screen", 0)
+    s.rect(4, 20, 7, 5, "ink0"); s.rect(5, 20, 6, 4, ("cyan1", "cyan1", "cyan2", "coral0")[e])
+    pts = [(0, 2), (1, 1), (2, 2), (3, 1), (4, 0), (5, 1)] if e < 3 else [(0, 0), (1, 1), (2, 1), (3, 2), (4, 3), (5, 3)]
+    for i, (a, c) in enumerate(pts):
+        if e == 0 or e == 3 or i < e * 3:
+            s.px(5 + a, 20 + c, "green2" if e < 3 else "coral3")
+    k = STATE.get("kiosk-eyes", 0)                # Blaze, lurking: hood, two eyes
+    hx = 13 + (1 if k == 2 else 0)
+    s.rect(12, 19, 6, 6, "ink0"); s.rect(hx, 20, 4, 5, "ink3"); s.hline(hx + 1, 19, 2, "ink3")
+    if k != 1:
+        s.px(hx + 1, 21, "cyan5"); s.px(hx + 3, 21, "cyan5")
+    s.rect(3, h - 8, w - 6, 7, "ink0")
+    s.text_c("-99%", w // 2, h - 7, "coral3", None)
+    cv.blit(s, ox, top)
+    v.spill(cv, ox + w // 2, g, 9, "cyan")
+    # the chart sign: green climb off the roof, coral crash into the bin
+    r = ox + w
+    for a, c in zip([(r - 4, top + 3), (r, top), (r + 2, top + 2)], [(r, top), (r + 2, top + 2), (r + 5, top - 2)]):
+        cv.line(*a, *c, "green2"); cv.line(a[0], a[1] + 1, c[0], c[1] + 1, "green0")
+    for a, c in zip([(r + 5, top - 2), (r + 7, g - 14)], [(r + 7, g - 14), (r + 7, g - 8)]):
+        cv.line(*a, *c, "coral3"); cv.line(a[0] + 1, a[1], c[0] + 1, c[1], "coral1")
+    bx = r + 3
+    v.shadow_ellipse(cv, bx + 7, g + 1, 4, 1.5)
+    cv.rect(bx, g - 6, 9, 6, "ink0"); cv.rect(bx + 1, g - 5, 7, 5, "stone0"); cv.vline(bx + 1, g - 5, 5, "stone1"); cv.vline(bx + 5, g - 5, 5, "ink4")
+    cv.ellipse(bx + 4.5, g - 6, 5, 2, "ink0"); cv.ellipse(bx + 4.5, g - 6, 3.6, 1.2, "ink2")
+    cv.stamp(bx + 3, g - 8, [".c.", "ccc"], {"c": "coral3"})
+
+
+def regret_bridge(cv, pm, wm):
+    """v2b's deck, piers and lamps; the stonework is the painted bridge, column by column along the hump."""
+    wx = [x for x in range(280, 330) if wm[44:60, x].any()]
+    x0, x1 = min(wx) - 4, max(wx) + 4
+    D = v.deck_cols(pm, x0, x1, 38, 64)
+    out = v2_bridge(cv, pm, wm)
+    s = spr("bridge_1")
+    h, w = s.b.shape
+    base = max(bt for _, bt in D.values()) + 9
+    for x, (tp, bt) in D.items():
+        sx = min(w - 1, round((x - x0) / (x1 - x0) * (w - 1)))
+        if x0 + 1 < x < x1 - 1:
+            for j in range(3):
+                c = s.b[j, max(5, min(w - 6, sx))]
+                if c >= 0:
+                    cv.b[tp - 3 + j, x] = c
+        for j in range(6, h):
+            y, c = bt - 7 + j, s.b[j, sx]
+            if c >= 0 and y <= base and (j > 6 or c != ci("ink0")):
+                cv.b[y, x] = c
+        for y in range(bt + 1, base + 1):                # under the arch: dark water
+            if s.b[min(h - 1, y - bt + 7), sx] < 0 and x0 + 5 < x < x1 - 5:
+                cv.b[y, x] = ci("ink1" if y < base - 2 else "cyan0")
+    for px_ in (x0 - 2, x1 - 2):                         # end piers back on top
+        tp, bt = D[max(x0, min(x1, px_ + 1))]
+        cv.rect(px_ - 1, tp - 6, 6, bt - tp + 12, "ink0")
+        cv.rect(px_, tp - 5, 4, bt - tp + 10, "stone1"); cv.hline(px_, tp - 5, 4, "stone3"); cv.vline(px_ + 3, tp - 4, bt - tp + 9, "stone0")
+        for y in range(tp - 1, bt + 4, 3):
+            cv.hline(px_, y, 4, "stone0")
+        off = STATE.get("lamps", 0) and px_ > x0
+        cv.rect(px_ + 1, tp - 18, 2, 2, "gold3" if off else "gold7")
+    return out
+
+
+def props_list(B, mild):
+    P = [p for k, p in enumerate(v2_props(B, mild)) if p[0] != 26]      # the tree squeezed behind the Bank goes
+    P.append((40, fish))
+    return P
+
+
+def town_sign(cv, x, y):
+    cv.swap(x - 2, y - 1, 34, 18, {"cyan1": "green0"})          # an even lawn, or the letters run together
+    v2_sign(cv, x, y)
+
+
+def bush(cv, x, g, w=7):
+    if g == 106:                                  # low ones under the CEO sign
+        return v2_bush(cv, x, g, w)
+    s = spr("bush_1")
+    h, sw = s.b.shape
+    n = max(0, sw - (w + 6))
+    if n:
+        s = drop(s, 1, sw // 2 - n // 2, n)
+    h, sw = s.b.shape
+    v.shadow_ellipse(cv, x + w / 2 + 2, g, sw / 2, 1.8)
+    cv.blit(sway(s, x, g, 4), int(x + w / 2 - sw / 2), g - h + 1)
+
+
+def fish(cv):
+    e = STATE.get("fish", 0)
+    x, y = 311, 27
+    if e == 1:
+        cv.px(x, y, "cyan4")
+    if e == 2:
+        cv.hline(x, y - 3, 3, "stone2"); cv.px(x + 3, y - 4, "stone1"); cv.px(x, y, "cyan5"); cv.px(x + 2, y, "cyan4")
+    if e == 3:
+        cv.hline(x - 1, y, 5, "cyan4"); cv.px(x + 1, y - 1, "cyan5")
+    if e == 4:
+        cv.hline(x - 2, y, 2, "cyan3"); cv.hline(x + 3, y, 2, "cyan3")
+
+
+def duck(cv, x, y, flip=False):
+    v2_duck(cv, x, y + (1 if (STATE["t"] + x) % N < N // 2 else 0), flip)
+
+
+v2_bush, v2_sign = v.bush, v.town_sign
+v2_water, v2_tree, v2_bridge, v2_props, v2_duck = v.water, v.tree, v.regret_bridge, v.props_list, v.duck
+for _n in ("grass", "path_surface", "water", "tree", "regret_bridge", "props_list", "duck", "bush", "town_sign"):
+    setattr(v, _n, globals()[_n])
+v.PAINTERS["bank-of-mild-regret"] = p_bank
+v.PAINTERS["crypto-kiosk"] = p_crypto
+
+
+# ============================================================================== movement
+def frame(job):
+    STATE.clear(); STATE["t"] = 0
+    STATE.update(job)
+    return v.render(False)[0].b.copy()
+
+
+def patch(base, f):
+    c = Canvas(W, H, None)
+    m = f != base
+    c.b[m] = f[m]
+    return c
+
+
+def export():
+    ANIM.mkdir(parents=True, exist_ok=True)
+    for old in ANIM.glob("*.png"):
+        old.unlink()
+    jobs = [{"t": t} for t in range(N)] + [{e: k} for e, (n, _, _) in EVENTS.items() for k in range(1, n + 1)]
+    with ProcessPoolExecutor(4) as ex:
+        F = list(ex.map(frame, jobs))
+    base = F[0]
+    layers = []
+
+    def strip(name, frames, order, ms):
+        ch = np.any([f != base for f in frames], axis=0)
+        ys, xs = np.nonzero(ch)
+        x, y, w, h = int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
+        st = Canvas(w, h * len(frames), None)
+        for k, f in enumerate(frames):
+            st.b[k * h:(k + 1) * h] = np.where(ch, f, -1)[y:y + h, x:x + w]
+        st.save(ANIM / f"{name}.png")
+        layers.append({"name": name, "x": x, "y": y, "w": w, "h": h, "frames": len(frames), "order": order, "ms": ms})
+    strip("ambient", F[:N], list(range(N)), MS)
+    i = N
+    for e, (n, order, ms) in EVENTS.items():
+        strip(e, [base] + F[i:i + n], order, ms); i += n
+    (ANIM / "anim.json").write_text(json.dumps({"layers": layers}, separators=(",", ":")) + "\n")
+    print("movement:", [(l["name"], l["w"], l["h"], l["frames"]) for l in layers])
+
+
+def main():
+    if sys.argv[1:2] == ["draft"]:
+        c = Canvas(W, H, None); c.b[:] = frame({}); c.save(sys.argv[2]); return
+    v.main()
+    export()
+
+
+if __name__ == "__main__":
+    main()

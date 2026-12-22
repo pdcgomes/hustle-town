@@ -1,0 +1,59 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "edit-image-pro-flash",
+  "image": "docs/art/explorations/map/refs/corner.png",
+  "text": "Same scene, same layout, same camera, redrawn by a master 1990s adventure game background artist. More tones in every surface, stronger light and shadow, worn textures, warm glowing windows at dusk. Do not move, resize, add or remove any building."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "f8fd4d05-f333-452d-a698-eafe1f15b22a",
+  "status": "completed",
+  "created_at": "2026-12-22T13:16:46.005240+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "edit_image_pro_flash",
+   "width": 160,
+   "action": "Correcting pixels",
+   "height": 56,
+   "images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "prompt": "Same scene, same layout, same camera, redrawn by a master 1990s adventure game background artist. More tones in every surface, stronger light and shadow, worn textures, warm glowing windows at dusk. Do not move, resize, add or remove any building. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "465b3dd4-c95c-5837-b76f-41b3baa8603f",
+   "image_id": "465b3dd4-c95c-5837-b76f-41b3baa8603f",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/465b3dd4-c95c-5837-b76f-41b3baa8603f/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131713Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=77161fc8b5126aa8a641af31a3cc92b813cbd20270bada5b9eeb8dd89a53f664",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "2b7a26e9-d03a-44ce-81a6-f5779750f3e2",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "source_image_id": "465b3dd4-c95c-5837-b76f-41b3baa8603f",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:16:46.247906+00:00"
+  }
+ }
+}

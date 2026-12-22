@@ -1,0 +1,59 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "edit-image-pro-flash",
+  "image": "docs/art/explorations/map/refs/corner-blank.png",
+  "text": "Repaint as polished, richly detailed pixel art at dusk. Keep every building, bridge, river, path and tower exactly where it is, same size, same camera from above and in front. Bank: grand but shabby marble, cracked slate roof, deep column shadows, lamplit bronze door. Kiosk: tatty striped awning with folds, neon glow. Rough stone bridge, dark rippling river, worn cobbled path, tufted grass. Leave the sign boards blank with no writing. Light from the upper left."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "c70e44db-eda3-47e7-9592-c0958619f3c8",
+  "status": "completed",
+  "created_at": "2026-12-22T13:16:46.058752+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "edit_image_pro_flash",
+   "width": 160,
+   "action": "Correcting pixels",
+   "height": 56,
+   "images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "prompt": "Repaint as polished, richly detailed pixel art at dusk. Keep every building, bridge, river, path and tower exactly where it is, same size, same camera from above and in front. Bank: grand but shabby marble, cracked slate roof, deep column shadows, lamplit bronze door. Kiosk: tatty striped awning with folds, neon glow. Rough stone bridge, dark rippling river, worn cobbled path, tufted grass. Leave the sign boards blank with no writing. Light from the upper left. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "23f542d6-3e1e-5054-9126-b19712d829b9",
+   "image_id": "23f542d6-3e1e-5054-9126-b19712d829b9",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/23f542d6-3e1e-5054-9126-b19712d829b9/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131709Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=4488e890134293a4cfab10c8430c5a9b3d6a95e5cd1439ea0354f3b0b111c335",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "7d323df4-d99c-4e40-b510-cbbe2c6a1a36",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 160,
+     "base64": "<image>",
+     "height": 56
+    }
+   ],
+   "source_image_id": "23f542d6-3e1e-5054-9126-b19712d829b9",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:16:46.193263+00:00"
+  }
+ }
+}

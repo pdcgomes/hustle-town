@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   24,
+   28
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A round leafy town tree for a town map, seen from the front and slightly above. Chunky clumps of teal green leaves in three clear tones, lit from the upper left, short plum brown trunk. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "0e44e4be-75bf-4dc9-80be-5ab318182d88",
+  "status": "completed",
+  "created_at": "2026-12-22T13:18:32.747036+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 24,
+   "action": "Removing background",
+   "height": 28,
+   "images": [
+    {
+     "type": "base64",
+     "width": 24,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "prompt": "A round leafy town tree for a town map, seen from the front and slightly above. Chunky clumps of teal green leaves in three clear tones, lit from the upper left, short plum brown trunk. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "1479e6c3-1bf1-558e-a3c8-99957cb09366",
+   "image_id": "1479e6c3-1bf1-558e-a3c8-99957cb09366",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/1479e6c3-1bf1-558e-a3c8-99957cb09366/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131901Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a9f0562b94ee72be3fdd3c88575c8b1a5c4c2ebf2ffd3dcd29a068af38386c68",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "6145f1fb-cf16-40d5-92b0-5d0cb49b99fa",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 24,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "source_image_id": "1479e6c3-1bf1-558e-a3c8-99957cb09366",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:18:34.182998+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

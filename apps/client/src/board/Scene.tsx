@@ -1,3 +1,4 @@
+import { Ambient } from './Ambient';
 import { RotateHint } from './RotateHint';
 import { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { GameState } from '@hustle/engine';
@@ -85,6 +86,7 @@ function TownLayers({ p, hover, pos }: { p: SceneProps; hover: string | null; po
   return (
     <>
       <img className="art" data-ref="board:art" alt="" draggable={false} src={boardImage(BOARD, mild)} />
+      <Ambient />
       {BOARD.clock && clockImage(p.state.week) && <img className="art clockart" data-ref="board:clock" alt={`Week ${p.state.week}`} draggable={false} src={clockImage(p.state.week)} style={rectStyle(BOARD.clock, s)} />}
       {p.route && p.route.length > 1 && (
         <svg className="route" data-ref="board:route" viewBox={`0 0 ${NATIVE_W} ${NATIVE_H}`} shapeRendering="crispEdges">

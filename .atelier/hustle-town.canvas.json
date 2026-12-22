@@ -86,7 +86,7 @@
     }
   ],
   "now": {
-    "doing": "New bank and Gerald are in the game: waiting for the Director's look on a phone, then the choice of image model for the other 13",
+    "doing": "Painted map, first corner is in the game (Bank, Crypto, bridge) with moving water, plants and lights: waiting for the Director's look, then the other 12 buildings",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."

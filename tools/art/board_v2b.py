@@ -1734,4 +1734,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import board_paint               # the painted board: same layout, richer art, and the moving layer
+    board_paint.main()

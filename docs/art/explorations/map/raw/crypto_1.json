@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   36
+  ],
+  "style_ref": true,
+  "text": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty teal and cream striped awning with sagging folds on top, a wide blank dark sign board under it, a counter with a glowing screen and a gold cash machine on the right. Purple walls. Fills the canvas edge to edge. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "1ded7eb8-7d1b-4b47-9dea-b7fbbf9087e7",
+  "status": "completed",
+  "created_at": "2026-12-22T13:17:08.957461+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 32,
+   "action": "Removing background",
+   "height": 36,
+   "images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 36
+    }
+   ],
+   "prompt": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty teal and cream striped awning with sagging folds on top, a wide blank dark sign board under it, a counter with a glowing screen and a gold cash machine on the right. Purple walls. Fills the canvas edge to edge. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "85f77f9c-7150-54cb-bcb0-ebc4dfef0124",
+   "image_id": "85f77f9c-7150-54cb-bcb0-ebc4dfef0124",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/85f77f9c-7150-54cb-bcb0-ebc4dfef0124/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131733Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a54458438d1a0f9c056a217488693d2c8e61c284ca67d05a0920b185a78d9de4",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "d5ad5b87-3609-409c-ac13-48d35d38e117",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 36
+    }
+   ],
+   "source_image_id": "85f77f9c-7150-54cb-bcb0-ebc4dfef0124",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:17:09.247786+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

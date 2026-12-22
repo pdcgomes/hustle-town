@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   40,
+   40
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty striped awning in teal and cream across the whole top, with a scalloped hem. Under it a wide, plain, dark blank sign board. Below, a counter with a glowing cyan screen on the left and a small gold cash machine on the right, plum purple walls. Few big clean shapes, not busy. Straight front view, square and symmetrical. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "a75cdd98-082c-428a-9c94-ec3304705c60",
+  "status": "completed",
+  "created_at": "2026-12-22T13:18:02.172859+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 40,
+   "action": "Removing background",
+   "height": 40,
+   "images": [
+    {
+     "type": "base64",
+     "width": 40,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "prompt": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty striped awning in teal and cream across the whole top, with a scalloped hem. Under it a wide, plain, dark blank sign board. Below, a counter with a glowing cyan screen on the left and a small gold cash machine on the right, plum purple walls. Few big clean shapes, not busy. Straight front view, square and symmetrical. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "52247700-9a11-5f52-8699-e16bfc838a7d",
+   "image_id": "52247700-9a11-5f52-8699-e16bfc838a7d",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/52247700-9a11-5f52-8699-e16bfc838a7d/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T131825Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=21748547ea9826dcdf8ac221eaf6209e74696273aa8daefd34d80dbe0c32047d",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "c380b8e4-f8f3-47fd-810d-fd189d1059b8",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 40,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "source_image_id": "52247700-9a11-5f52-8699-e16bfc838a7d",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T13:18:02.424569+00:00"
+  }
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "note": "Map repaint test: the north-east corner (Crypto, Bank, Regret Bridge). Crop is board x188..347, y11..66.",
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "jobs": {
+  "corner_edit_1": {
+   "endpoint": "edit-image-pro-flash",
+   "image": "docs/art/explorations/map/refs/corner.png",
+   "text": "Repaint this town map corner as polished, richly detailed pixel art. Keep every building, the bridge, the river, the path and the clock tower in exactly the same place, size and viewing angle. Give the bank a weathered slate roof with cornice and dome, deep shadows between marble columns and a lamplit bronze door. Give the kiosk a sagging striped awning with folds and glowing screens. Textured stone bridge, rippling dark river with reflections, cobbled path, lush grass. Light from the upper left."
+  },
+  "corner_edit_2": {
+   "endpoint": "edit-image-pro-flash",
+   "image": "docs/art/explorations/map/refs/corner.png",
+   "text": "Same scene, same layout, same camera, redrawn by a master 1990s adventure game background artist. More tones in every surface, stronger light and shadow, worn textures, warm glowing windows at dusk. Do not move, resize, add or remove any building."
+  },
+  "corner_edit_3": {
+   "endpoint": "edit-image-pro-flash",
+   "image": "docs/art/explorations/map/refs/corner-blank.png",
+   "text": "Repaint as polished, richly detailed pixel art at dusk. Keep every building, bridge, river, path and tower exactly where it is, same size, same camera from above and in front. Bank: grand but shabby marble, cracked slate roof, deep column shadows, lamplit bronze door. Kiosk: tatty striped awning with folds, neon glow. Rough stone bridge, dark rippling river, worn cobbled path, tufted grass. Leave the sign boards blank with no writing. Light from the upper left."
+  },
+  "bank_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    40
+   ],
+   "style_ref": true,
+   "text": "One small bank building for a town map, seen from the front and slightly above so the roof shows as a shallow band on top. Grand but shabby: cream marble columns with deep plum shadows between them, wide blank stone sign band above the columns, slate roof with a gold coin ornament, bronze double door in the middle lit by lamps, two stone steps. Fills the canvas edge to edge. Light from the upper left. No writing."
+  },
+  "crypto_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    36
+   ],
+   "style_ref": true,
+   "text": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty teal and cream striped awning with sagging folds on top, a wide blank dark sign board under it, a counter with a glowing screen and a gold cash machine on the right. Purple walls. Fills the canvas edge to edge. Light from the upper left. No writing."
+  },
+  "crypto_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    36,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty striped awning in teal and cream across the whole top, with a scalloped hem. Under it a wide, plain, dark blank sign board. Below, a counter with a glowing cyan screen on the left and a small gold cash machine on the right, plum purple walls. Few big clean shapes, not busy. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "crypto_3": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    40,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One tiny market kiosk for a town map, seen from the front and slightly above. Tatty striped awning in teal and cream across the whole top, with a scalloped hem. Under it a wide, plain, dark blank sign board. Below, a counter with a glowing cyan screen on the left and a small gold cash machine on the right, plum purple walls. Few big clean shapes, not busy. Straight front view, square and symmetrical. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bridge_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    32
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A small old humpback stone footbridge for a town map, seen from the front and slightly above. It crosses left to right: low stone parapet at the back, a grey cobbled walkway on top, a front stone parapet, and one dark round arch below. Warm grey stones, a little moss. Nothing else, no water. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bridge_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    32
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A small old humpback stone footbridge for a town map, seen from the front and slightly above. It crosses left to right: low stone parapet at the back, a grey cobbled walkway on top, a front stone parapet, and one dark round arch below. Warm grey stones, a little moss. Nothing else, no water. Wide and low. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "clock_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A stocky square stone clock tower for a town map, seen from the front and slightly above. Small plum tiled roof on top, one very large plain cream round clock face with a gold rim and no hands filling most of the front, and a wide blank dark board at the bottom. Pale stone blocks. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "willow_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    36
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A lush weeping willow tree for a town map, seen from the front and slightly above. Teal green hanging fronds in three clear tones, dark gaps, short twisted trunk. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "tree_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    28
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A round leafy town tree for a town map, seen from the front and slightly above. Chunky clumps of teal green leaves in three clear tones, lit from the upper left, short plum brown trunk. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bush_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    20
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A low round flowering bush for a town map, seen from the front and slightly above. Teal green leaves in three tones with a few pink and gold flowers. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  }
+ }
+}
