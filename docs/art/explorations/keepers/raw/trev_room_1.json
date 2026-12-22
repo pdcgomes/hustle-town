@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "text": "The run-down lobby of an old tower block: a broken steel lift with its doors crossed out by yellow and black tape, a wall of small dented letter boxes, one flickering green strip light, cracked mint green tiles, a mop in a bucket and a small puddle. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "3d9ded04-13c4-4ff2-9477-3b97f22ff235",
+  "status": "completed",
+  "created_at": "2026-12-22T15:36:56.097511+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Correcting pixels",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "The run-down lobby of an old tower block: a broken steel lift with its doors crossed out by yellow and black tape, a wall of small dented letter boxes, one flickering green strip light, cracked mint green tiles, a mop in a bucket and a small puddle. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "20bedae7-bf1e-5d96-be65-34f24a2682a7",
+   "image_id": "20bedae7-bf1e-5d96-be65-34f24a2682a7",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/20bedae7-bf1e-5d96-be65-34f24a2682a7/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153715Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2825eeab639a395e25e67822eabc56b468012ad6340fa3191ba41de0d9e5d255",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "b00e7378-1c3f-43f1-ae28-f48435a6a3e6",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "20bedae7-bf1e-5d96-be65-34f24a2682a7",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:36:56.141411+00:00"
+  }
+ }
+}

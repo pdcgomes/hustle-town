@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "A weary old caretaker. Brown flat cap, pencil behind his ear, huge eye bags, long droopy face, pale skin, grey stubble, flat unimpressed closed mouth, brown warehouse coat with a big ring of keys, one hand holding a steaming white mug of tea. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "a62cc8e0-93f4-4e76-8a5e-3f4f8357dbdc",
+  "status": "completed",
+  "created_at": "2026-12-22T15:36:55.807255+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A weary old caretaker. Brown flat cap, pencil behind his ear, huge eye bags, long droopy face, pale skin, grey stubble, flat unimpressed closed mouth, brown warehouse coat with a big ring of keys, one hand holding a steaming white mug of tea. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "7b408076-05c3-5a52-b7b5-fc4020f261ce",
+   "image_id": "7b408076-05c3-5a52-b7b5-fc4020f261ce",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/7b408076-05c3-5a52-b7b5-fc4020f261ce/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153710Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=20ab6cb41618140adc743cddafb49b4cd926ac590e101be357c8615a99af71a6",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "f5a776da-f649-4f8b-9915-7bd8ac0e78c6",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "7b408076-05c3-5a52-b7b5-fc4020f261ce",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:36:55.834694+00:00"
+  }
+ }
+}

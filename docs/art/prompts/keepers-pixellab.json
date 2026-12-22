@@ -78,6 +78,314 @@
    "no_background": false,
    "text": "Interior background for a small game window, wide and short, flat frontal back wall seen straight on. Left half: one very large steel deep fat fryer, the size of a car, with a wide open vat of bright glowing orange oil, two wire fry baskets full of golden fries hanging above it, and a big steel extractor hood over the top. It stands in an old army bunker: grey concrete wall, a low stack of tan sandbags at the far left, olive green riveted steel. Right half: only a plain dark green calm wall with a low riveted green steel counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing, no signs.",
    "seed": 11
+  },
+  "mum_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A loving, nosy middle-aged mum. Curly ginger hair with big pink hair rollers under a red polka dot headscarf, reading glasses low on her nose, one eyebrow raised, small knowing closed smile, pale rosy skin, cosy teal cardigan, one hand raised holding a wooden spoon like a judge's hammer. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "mum_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A cosy cluttered basement turned bedroom: a childish red racing car bed with big black wheels in front, a round front-loading washing machine, wooden stairs coming down at the far left, an old computer glowing teal on a cardboard box desk, warm brown wood panelled wall with one bare light bulb. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "deb_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A tired customer service lady after 31 years on the job. Tall silver beehive hairdo, headset with a small microphone, cat-eye glasses on a bead chain, heavy half closed eyelids, unimpressed closed mouth with coral lipstick, brown skin, bright red shop waistcoat over a cream blouse, a blank cream name badge. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "deb_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "The returns desk of a cheap giant supermarket: tall shelves packed with colourful boxes and tins under a cold cyan strip light, a big mountain of returned junk with a toaster and a teddy bear on a red counter, an empty shopping trolley at the front. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "blaze_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A cocky young crypto salesman. Spiky bleached blond hair, dark wraparound sunglasses, orange fake tan skin, thin chin-strap beard, one diamond ear stud, smug closed-mouth grin, hot magenta polo shirt with the collar turned up, thick silver chain. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "blaze_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "The inside of a dodgy crypto trading booth: a large whiteboard with one simple red line falling steeply, three glowing dark computer screens with green and red bars, tangled cables, a cardboard cut-out of a red sports car, deep purple wall with cyan light. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "dean_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A pompous university dean. Very dark brown skin, black graduation cap with a gold tassel, enormous white eyebrows, gold monocle on a chain, neat white goatee, proud closed-mouth smile, black academic gown with a crimson hood, chest covered in gold medals and one teal rosette. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "dean_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A pretentious old college office: a huge carved dark wood trophy cabinet that is almost empty with one single small ribbon inside, a gold coat of arms shield on the wall above, tall bookshelves with crimson and green books, crimson wallpaper, a globe. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "gigi_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A relentlessly cheerful robot assistant: a chunky chrome computer tablet for a head on a bendy metal neck, dark screen with a simple glowing cyan face of two happy curved eyes and a wide smile, round speaker ears, small crack in one screen corner, one metal claw hand holding up a gold star. Magenta neon light on the left edge, cyan on the right. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "gigi_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "The office of a delivery app company: a big glowing pink and cyan vending machine full of energy drink cans behind an open door, a delivery bicycle with a square cyan box leaning beside it, dark glass walls, purple floor, small grey rain cloud under the ceiling. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "trev_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A weary old caretaker. Brown flat cap, pencil behind his ear, huge eye bags, long droopy face, pale skin, grey stubble, flat unimpressed closed mouth, brown warehouse coat with a big ring of keys, one hand holding a steaming white mug of tea. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "trev_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "The run-down lobby of an old tower block: a broken steel lift with its doors crossed out by yellow and black tape, a wall of small dented letter boxes, one flickering green strip light, cracked mint green tiles, a mop in a bucket and a small puddle. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "landon_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A smarmy young landlord. Slicked back wavy blond hair, very pale skin, far too wide toothy white smile, narrow greedy eyes, striped shirt, pastel pink jumper knotted over his shoulders, one hand raised dangling a single tiny house key on a ring. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "landon_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A seedy estate agent's office: a large cork wall board with three small framed pictures of shabby little houses, a big brown damp stain dripping from the ceiling into a blue bucket, a cheap wooden desk with a big glass jar full of coins, peeling beige striped wallpaper, a mouse hole in the skirting board. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "skye_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A serene start-up guru. Dark brown skin, giant purple-black topknot bun, round gold glasses, small gold nose ring, green leaf earrings, calm closed-mouth smile, mustard yellow turtleneck jumper, one hand raised holding a glass jar of glowing amber kombucha. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "skye_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A trendy co-working loft: exposed orange brick wall with hanging filament bulbs, a long wooden shelf of big glass jars of glowing amber and pink kombucha, one jar with a strange pale blob floating in it, a green hanging plant, a pink beanbag, a wooden bar counter. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "brick_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A ridiculously muscular gym coach. Tiny head on a mountain of neck muscle, tan brown skin, short flat-top black hair, red sweatband, thick eyebrows, square jaw clenched showing gritted white teeth, veins on the neck, silver whistle on a cord, plain coral red vest top, enormous bare shoulders. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "brick_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A sweaty old gym: a rack of heavy black dumbbells, a large barbell with big round red and black weight plates on a bench, a wall-size mirror with cool teal diagonal reflections, a treadmill with coats hanging over it, orange stripe on a dark wall. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "kenzie_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A bubbly young influencer filming herself. High bouncy brown ponytail with a big pink scrunchie, light brown skin, long eyelashes, huge sparkling eyes, pouting pink lips, small pink heart sticker on her cheek, gold hoop earrings, bright cyan hoodie, one hand raised holding a smartphone. Pink ring light glow. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 11
+  },
+  "kenzie_room_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "An influencer's bedroom studio: a large glowing white ring light on a tripod, a pink wall with a hanging heart-shaped neon light, a round fluffy pink rug, a pot plant with its own tiny ring light, a clothes rail of colourful outfits, a camera on a stand. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 11
+  },
+  "landon_room_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/keepers/snapped/pawn_1.png",
+   "no_background": false,
+   "text": "A seedy little estate agent's office, beige and peach coloured. Left half: a big square cork notice board hung with three framed pictures of tiny shabby houses, a big brown damp stain on peeling beige striped wallpaper dripping into a blue bucket on the floor, a cheap wooden desk with an old telephone and a big glass jar of coins. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 5
+  },
+  "dean_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A pompous old university dean with a very dark brown face and a clear, simple, large face. Flat black square graduation cap with one gold tassel hanging at the side. Two huge bushy white eyebrows raised high, two clearly visible eyes, a round gold monocle over one eye, big broad nose, short pointed white goatee under a proud closed smile. Black gown, crimson scarf collar, three gold medals on the chest. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 5
+  },
+  "dean_room_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/keepers/snapped/pawn_1.png",
+   "no_background": false,
+   "text": "A pretentious old college office, crimson and dark wood. Left half: one huge ornate glass-fronted trophy cabinet of carved dark wood, lit warm inside, its shelves almost completely empty with only one tiny silver cup in it, and beside it a tall bookshelf with red and green books and a big globe on the floor. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 5
+  },
+  "brick_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "text": "A muscular gym coach with a clear, simple, large face looking at the viewer. Tan brown skin, tall flat-top black haircut, bright red sweatband, thick angry black eyebrows, two clear eyes, broad nose, huge square jaw, wide mouth with clenched white teeth. Very thick neck, huge bare shoulders, plain coral red vest top, silver whistle on a black cord. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+   "seed": 5
+  },
+  "blaze_room_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/keepers/snapped/pawn_1.png",
+   "no_background": false,
+   "text": "The inside of a dodgy crypto trading booth, deep purple and cyan. Left half: one very large white board on an easel with a single thick red line that falls steeply from the top left to the bottom right, and below it a desk with two glowing computer screens showing green and red bars, tangled cables, a rocket shaped lamp. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 5
+  },
+  "kenzie_room_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/keepers/snapped/pawn_1.png",
+   "no_background": false,
+   "text": "An influencer's bedroom studio, hot pink and purple. Left half: one very large round glowing white ring light on a tripod standing in the middle, bright and simple, like a big glowing hoop, in front of a pink wall. A small rail of colourful clothes at the far left, a round fluffy pink rug on the floor, a small pot plant. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+   "seed": 5
+  },
+  "dean_room_3": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A pretentious old college office. On the left, very big: an ornate dark wood trophy cabinet with glass doors and warm light inside, holding only one tiny silver cup on its middle shelf. Next to it a tall bookshelf full of crimson and green books. A big brass globe on the floor. Crimson carpet. On the right, a plain dark teal wall above low dark wood panelling, empty. Flat frontal view, Few big clean shapes. No people, no writing.",
+   "seed": 8
+  },
+  "blaze_room_3": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    112,
+    52
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "text": "A dodgy crypto trading booth at night. On the left, very big: a white presentation board with one thick red zigzag line crashing down from top left to bottom right. Below it a desk with three glowing computer monitors showing red and green bars, and a tangle of cables. A cyan strip light on the ceiling, purple walls. On the right, a plain dark teal wall above a low dark counter, empty. Flat frontal view, Few big clean shapes. No people, no writing.",
+   "seed": 8
   }
  }
 }

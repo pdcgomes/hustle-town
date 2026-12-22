@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "text": "The inside of a dodgy crypto trading booth: a large whiteboard with one simple red line falling steeply, three glowing dark computer screens with green and red bars, tangled cables, a cardboard cut-out of a red sports car, deep purple wall with cyan light. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "d9e15f51-04ec-4567-afec-52b0ca311876",
+  "status": "completed",
+  "created_at": "2026-12-22T15:36:29.942834+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Correcting pixels",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "The inside of a dodgy crypto trading booth: a large whiteboard with one simple red line falling steeply, three glowing dark computer screens with green and red bars, tangled cables, a cardboard cut-out of a red sports car, deep purple wall with cyan light. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "6ad37247-f9b9-578d-971e-1a1d38782892",
+   "image_id": "6ad37247-f9b9-578d-971e-1a1d38782892",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/6ad37247-f9b9-578d-971e-1a1d38782892/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153651Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9cd524a80551639dc1ba0f245e4c8e9dcca3f812bea85ed75cd443c373c4419f",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "8a47a062-9221-441e-907e-df1b21588725",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "6ad37247-f9b9-578d-971e-1a1d38782892",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:36:29.973803+00:00"
+  }
+ }
+}

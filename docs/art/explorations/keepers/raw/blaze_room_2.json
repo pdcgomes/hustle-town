@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/keepers/snapped/pawn_1.png",
+  "no_background": false,
+  "text": "The inside of a dodgy crypto trading booth, deep purple and cyan. Left half: one very large white board on an easel with a single thick red line that falls steeply from the top left to the bottom right, and below it a desk with two glowing computer screens showing green and red bars, tangled cables, a rocket shaped lamp. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+  "seed": 5
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "ebb5534c-53c8-4c58-a764-dda3544bb812",
+  "status": "completed",
+  "created_at": "2026-12-22T15:38:37.420334+00:00",
+  "last_response": {
+   "seed": 5,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Generating image",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "The inside of a dodgy crypto trading booth, deep purple and cyan. Left half: one very large white board on an easel with a single thick red line that falls steeply from the top left to the bottom right, and below it a desk with two glowing computer screens showing green and red bars, tangled cables, a rocket shaped lamp. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ac4b48a8-5c89-54fa-bccc-43d5245eb3a3",
+   "image_id": "ac4b48a8-5c89-54fa-bccc-43d5245eb3a3",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ac4b48a8-5c89-54fa-bccc-43d5245eb3a3/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153851Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=423693f75ab432c40db43bbb440c6534cfef1dffa3901bc664884be66fe17f95",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "d64e35c4-d393-4c1d-bd51-388c2fa2c363",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "ac4b48a8-5c89-54fa-bccc-43d5245eb3a3",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:38:37.460617+00:00"
+  }
+ }
+}

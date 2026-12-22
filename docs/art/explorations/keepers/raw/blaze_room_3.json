@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "text": "A dodgy crypto trading booth at night. On the left, very big: a white presentation board with one thick red zigzag line crashing down from top left to bottom right. Below it a desk with three glowing computer monitors showing red and green bars, and a tangle of cables. A cyan strip light on the ceiling, purple walls. On the right, a plain dark teal wall above a low dark counter, empty. Flat frontal view, Few big clean shapes. No people, no writing.",
+  "seed": 8
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "64155f73-2e12-43ae-981b-57d529ba3494",
+  "status": "completed",
+  "created_at": "2026-12-22T15:39:18.243576+00:00",
+  "last_response": {
+   "seed": 8,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Generating image",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A dodgy crypto trading booth at night. On the left, very big: a white presentation board with one thick red zigzag line crashing down from top left to bottom right. Below it a desk with three glowing computer monitors showing red and green bars, and a tangle of cables. A cyan strip light on the ceiling, purple walls. On the right, a plain dark teal wall above a low dark counter, empty. Flat frontal view, Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "e8016ae2-c284-5f20-9892-8bab19d67322",
+   "image_id": "e8016ae2-c284-5f20-9892-8bab19d67322",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/e8016ae2-c284-5f20-9892-8bab19d67322/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153932Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7681e31431248fa4d31bb18222abb255fdc73b05c38464241974133ad0a85595",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "c618ca3c-3490-4385-b827-e3d9a8c4cd4a",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "e8016ae2-c284-5f20-9892-8bab19d67322",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:39:18.28046+00:00"
+  }
+ }
+}

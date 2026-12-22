@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "A smarmy young landlord. Slicked back wavy blond hair, very pale skin, far too wide toothy white smile, narrow greedy eyes, striped shirt, pastel pink jumper knotted over his shoulders, one hand raised dangling a single tiny house key on a ring. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "84d77e04-5cf0-4a35-8acf-5952b54393f5",
+  "status": "completed",
+  "created_at": "2026-12-22T15:37:04.988661+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A smarmy young landlord. Slicked back wavy blond hair, very pale skin, far too wide toothy white smile, narrow greedy eyes, striped shirt, pastel pink jumper knotted over his shoulders, one hand raised dangling a single tiny house key on a ring. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "c4ad703b-8d8b-5f48-a85e-70dcc8cc91c5",
+   "image_id": "c4ad703b-8d8b-5f48-a85e-70dcc8cc91c5",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/c4ad703b-8d8b-5f48-a85e-70dcc8cc91c5/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153722Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=84bc7e47e0ab62cadfb0e1b6824f0b94abfa11792ca86d269e931935cb6e894d",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "abeba398-e210-4c72-93df-5f4a33a236fb",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "c4ad703b-8d8b-5f48-a85e-70dcc8cc91c5",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:37:05.017104+00:00"
+  }
+ }
+}

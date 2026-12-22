@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "A loving, nosy middle-aged mum. Curly ginger hair with big pink hair rollers under a red polka dot headscarf, reading glasses low on her nose, one eyebrow raised, small knowing closed smile, pale rosy skin, cosy teal cardigan, one hand raised holding a wooden spoon like a judge's hammer. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "b4e1aa32-5aeb-4ed8-bca7-a664aa8759be",
+  "status": "completed",
+  "created_at": "2026-12-22T15:36:12.434072+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A loving, nosy middle-aged mum. Curly ginger hair with big pink hair rollers under a red polka dot headscarf, reading glasses low on her nose, one eyebrow raised, small knowing closed smile, pale rosy skin, cosy teal cardigan, one hand raised holding a wooden spoon like a judge's hammer. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "a41d0cc3-50c5-55e2-bd74-28d64d35576f",
+   "image_id": "a41d0cc3-50c5-55e2-bd74-28d64d35576f",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/a41d0cc3-50c5-55e2-bd74-28d64d35576f/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153628Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=e3d958212a1a839885ff3065fe06626f36d9ab59aa263cc71f466781ed0b060c",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "e4d4f481-f18c-40b8-9bbe-a3da2927190c",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "a41d0cc3-50c5-55e2-bd74-28d64d35576f",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:36:12.467265+00:00"
+  }
+ }
+}

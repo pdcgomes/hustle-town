@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "text": "An influencer's bedroom studio: a large glowing white ring light on a tripod, a pink wall with a hanging heart-shaped neon light, a round fluffy pink rug, a pot plant with its own tiny ring light, a clothes rail of colourful outfits, a camera on a stand. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "e5185240-4e3a-4f9f-8175-7faf7a202d2c",
+  "status": "completed",
+  "created_at": "2026-12-22T15:37:39.966537+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Correcting pixels",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "An influencer's bedroom studio: a large glowing white ring light on a tripod, a pink wall with a hanging heart-shaped neon light, a round fluffy pink rug, a pot plant with its own tiny ring light, a clothes rail of colourful outfits, a camera on a stand. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "427c076b-8d22-53b4-a006-41c3ca30b70d",
+   "image_id": "427c076b-8d22-53b4-a006-41c3ca30b70d",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/427c076b-8d22-53b4-a006-41c3ca30b70d/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153759Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=cfdfaeab418e28f2fe78993d2e6a4666c4690bfbc8973ef3c284752692d4eca0",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "dc79ab56-c2ae-49cf-8b8c-f38dd665f6ce",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "427c076b-8d22-53b4-a006-41c3ca30b70d",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:37:40.005911+00:00"
+  }
+ }
+}

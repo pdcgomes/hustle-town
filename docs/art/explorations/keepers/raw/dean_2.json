@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "A pompous old university dean with a very dark brown face and a clear, simple, large face. Flat black square graduation cap with one gold tassel hanging at the side. Two huge bushy white eyebrows raised high, two clearly visible eyes, a round gold monocle over one eye, big broad nose, short pointed white goatee under a proud closed smile. Black gown, crimson scarf collar, three gold medals on the chest. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 5
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "05cf9386-c3f6-4153-a067-c351bf4ace90",
+  "status": "completed",
+  "created_at": "2026-12-22T15:38:19.550514+00:00",
+  "last_response": {
+   "seed": 5,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A pompous old university dean with a very dark brown face and a clear, simple, large face. Flat black square graduation cap with one gold tassel hanging at the side. Two huge bushy white eyebrows raised high, two clearly visible eyes, a round gold monocle over one eye, big broad nose, short pointed white goatee under a proud closed smile. Black gown, crimson scarf collar, three gold medals on the chest. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "cad84bac-ebb1-5adf-a400-8e80b9032a4c",
+   "image_id": "cad84bac-ebb1-5adf-a400-8e80b9032a4c",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/cad84bac-ebb1-5adf-a400-8e80b9032a4c/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153835Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=655c5738be40064908a5978b479d9c18d8d7200df795223537fa98b9d98b967b",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "5c8f84e0-f918-4847-9b15-b5560ad04d7c",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "cad84bac-ebb1-5adf-a400-8e80b9032a4c",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:38:19.591836+00:00"
+  }
+ }
+}

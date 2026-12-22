@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "text": "A cocky young crypto salesman. Spiky bleached blond hair, dark wraparound sunglasses, orange fake tan skin, thin chin-strap beard, one diamond ear stud, smug closed-mouth grin, hot magenta polo shirt with the collar turned up, thick silver chain. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "01fa336e-e5d7-42e3-b6df-516c0bbaf6b9",
+  "status": "completed",
+  "created_at": "2026-12-22T15:36:29.915841+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A cocky young crypto salesman. Spiky bleached blond hair, dark wraparound sunglasses, orange fake tan skin, thin chin-strap beard, one diamond ear stud, smug closed-mouth grin, hot magenta polo shirt with the collar turned up, thick silver chain. Head and shoulders portrait filling the canvas, facing slightly left, the shoulders inside the picture with a small empty margin left and right. Exaggerated comic caricature, both eyes and the mouth clearly visible, gold light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "515815cf-7e08-5d46-b504-9711650c0e90",
+   "image_id": "515815cf-7e08-5d46-b504-9711650c0e90",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/515815cf-7e08-5d46-b504-9711650c0e90/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153645Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ca21cde2b4a857291dbdf5e4430501e6e6789c49a82b45bcdf349bb6fe7e960f",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "bcb91b22-f03d-40e6-b5b7-22682e558174",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "515815cf-7e08-5d46-b504-9711650c0e90",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:36:29.943598+00:00"
+  }
+ }
+}

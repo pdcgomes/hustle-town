@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   112,
+   52
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "text": "A seedy estate agent's office: a large cork wall board with three small framed pictures of shabby little houses, a big brown damp stain dripping from the ceiling into a blue bucket, a cheap wooden desk with a big glass jar full of coins, peeling beige striped wallpaper, a mouse hole in the skirting board. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing.",
+  "seed": 11
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "11c014de-7d52-4573-97e9-882ee1226d22",
+  "status": "completed",
+  "created_at": "2026-12-22T15:37:13.251774+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 112,
+   "action": "Correcting pixels",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A seedy estate agent's office: a large cork wall board with three small framed pictures of shabby little houses, a big brown damp stain dripping from the ceiling into a blue bucket, a cheap wooden desk with a big glass jar full of coins, peeling beige striped wallpaper, a mouse hole in the skirting board. Interior background for a small game window, wide and short, flat frontal back wall seen straight on. The main feature is large and on the left half. The right half is only a plain dark calm wall with a low counter line, nothing on it, because a character will stand there. Few big clean shapes. No people, no writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "a53c084b-bf48-5e5e-ab19-96227a3c5620",
+   "image_id": "a53c084b-bf48-5e5e-ab19-96227a3c5620",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/a53c084b-bf48-5e5e-ab19-96227a3c5620/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T153737Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=74bbf427a887be74ff140190380ed20a19328c8747b341c8e0c7189df4a22ef3",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "025d178a-4204-42ab-a583-c62e7c417a3c",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 112,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "a53c084b-bf48-5e5e-ab19-96227a3c5620",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T15:37:13.282178+00:00"
+  }
+ }
+}

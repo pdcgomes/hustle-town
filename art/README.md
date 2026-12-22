@@ -55,7 +55,7 @@ python3 tools/art/loc_sheets.py       # 14 vignettes + keepers, sheets, 3 staged
 python3 tools/art/check.py art        # the new files must pass (zero off-palette, zero orphans)
 ```
 
-The bank and Gerald are painted by PixelLab and finished by `tools/art/refine_bank.py` (sources in `docs/art/explorations/bakeoff/snapped/`); `loc_sheets.py` picks them up from there. `refine_rooms.py` does the same for the Bunker, the Club and the Pawn shop (prompts in `docs/art/prompts/keepers-pixellab.json`, sources in `docs/art/explorations/keepers/`); new painted rooms go in its `KEEPERS` and `ROOMS`.
+The bank and Gerald are painted by PixelLab and finished by `tools/art/refine_bank.py` (sources in `docs/art/explorations/bakeoff/snapped/`); `loc_sheets.py` picks them up from there. `refine_rooms.py` does the same for the other thirteen (prompts in `docs/art/prompts/keepers-pixellab.json`, sources in `docs/art/explorations/keepers/`); new painted rooms go in its `KEEPERS` and `ROOMS`.
 - Same contract as the bunker: `vignette.png` 112×51 opaque; keeper frames `portrait|mouth1|mouth2|blink.png` 48×51 transparent. `@6x`/`sheet@6x` are review only.
 - `variants.json` (only where a gag is risqué) maps a file to its mild twin: `{"vignette.png": {"mild": "vignette-mild.png"}}`. Today only moms-basement has one.
 - Review: `art/sheets/keepers@3x.png`, `art/sheets/vignettes@3x.png`, `art/board/staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`.
