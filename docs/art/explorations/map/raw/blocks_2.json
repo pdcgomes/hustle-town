@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   56,
+   68
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A broad run-down concrete block of flats, about two thirds as wide as it is tall, for a town map, seen from the front and slightly above. Flat grey roof with a small stair hut and a water tank. Six floors, each with four small square windows in a tidy grid, some lit warm gold, some dark teal. Two narrow balconies with a little washing. Grey and plum concrete with a few damp stains. Near the bottom a wide plain dark blank sign board, and under it a plum entrance door on the left and a wide lit shop window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "c9d7e418-c062-414a-8311-5d5bf4fb3830",
+  "status": "completed",
+  "created_at": "2026-12-22T14:12:57.303114+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 56,
+   "action": "Removing background",
+   "height": 68,
+   "images": [
+    {
+     "type": "base64",
+     "width": 56,
+     "base64": "<image>",
+     "height": 68
+    }
+   ],
+   "prompt": "A broad run-down concrete block of flats, about two thirds as wide as it is tall, for a town map, seen from the front and slightly above. Flat grey roof with a small stair hut and a water tank. Six floors, each with four small square windows in a tidy grid, some lit warm gold, some dark teal. Two narrow balconies with a little washing. Grey and plum concrete with a few damp stains. Near the bottom a wide plain dark blank sign board, and under it a plum entrance door on the left and a wide lit shop window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "a3f77237-26a5-5884-b371-504817b790e9",
+   "image_id": "a3f77237-26a5-5884-b371-504817b790e9",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/a3f77237-26a5-5884-b371-504817b790e9/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T141439Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d478e1afa5547c7f0facdb75c83b2b89cc684ee86509b4fe7cbbba7d6cf7dfe6",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "fa427437-110d-4c0d-9b56-5c39caa08d83",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 56,
+     "base64": "<image>",
+     "height": 68
+    }
+   ],
+   "source_image_id": "a3f77237-26a5-5884-b371-504817b790e9",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:12:57.589501+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

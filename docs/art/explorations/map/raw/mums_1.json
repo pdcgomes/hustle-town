@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   44,
+   40
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A small cosy old suburban house for a town map, seen from the front and slightly above. Wide red tiled roof with a few mossy tiles and a brick chimney on the right. Teal painted plank walls. A row of three small windows with cream curtains right under the roof, warmly lit. Below them on the left, a wide plain cream blank sign board, and under it a wide plain dark blank board. A red front door at the bottom right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "37e89564-deb9-49a9-a1c0-07c5b77f8be5",
+  "status": "completed",
+  "created_at": "2026-12-22T14:11:51.545798+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 44,
+   "action": "Removing background",
+   "height": 40,
+   "images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "prompt": "A small cosy old suburban house for a town map, seen from the front and slightly above. Wide red tiled roof with a few mossy tiles and a brick chimney on the right. Teal painted plank walls. A row of three small windows with cream curtains right under the roof, warmly lit. Below them on the left, a wide plain cream blank sign board, and under it a wide plain dark blank board. A red front door at the bottom right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "843a1a9c-1442-5be1-848f-b1748ad42972",
+   "image_id": "843a1a9c-1442-5be1-848f-b1748ad42972",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/843a1a9c-1442-5be1-848f-b1748ad42972/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T141211Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=d10e93153b7d08889aca170d1327cf362c7b09b400c583637ec23d7c603fc760",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "d04eefea-94d0-4e89-bda1-8de077d873d2",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "source_image_id": "843a1a9c-1442-5be1-848f-b1748ad42972",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:11:51.594763+00:00"
+  }
+ }
+}

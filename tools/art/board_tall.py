@@ -64,7 +64,8 @@ bp.BREEZES.update({
     "breeze-bank": ((78, 132), (104, 172), 18, 173),
     "breeze-south": ((196, 178), (146, 212), 18, 211),
 })
-EVENTS = {k: bp.EVENTS[k] for k in ("bank-light", "kiosk-screen", "kiosk-eyes", "fish", "ducks")}
+EVENTS = {k: bp.EVENTS[k] for k in ("bank-light", "kiosk-screen", "kiosk-eyes", "fish", "ducks", "club-neon", "club-dancers", "blocks-lights",
+                                      "blocks-neighbour", "mum-telly", "mum-curtain")}
 EVENTS |= {"lamps": (1, [0] * 117 + [1] + [0] * 2 + [1], 110)}
 EVENTS |= {k: (bp.PUFF, [0] * rest + list(range(1, bp.PUFF + 1)), 190) for k, (_, _, _, rest) in bp.BREEZES.items()}
 

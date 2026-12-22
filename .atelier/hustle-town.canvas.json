@@ -86,7 +86,7 @@
     }
   ],
   "now": {
-    "doing": "Phone map is in the game (whole town on screen, rooms open over the park): waiting for the Director's look, then painting the other 12 buildings for both maps",
+    "doing": "Painted buildings on both maps: Bank, Crypto, Club, Mum's and the Blocks done (each with small signs of life); 9 buildings and the clock tower to go, after the Director's look",
     "detail": "Every menu is now pixel art: a title screen, new game, options, goal cards, the town paper, scoreboard and winner scene, all in our own readable typeface.",
     "waiting": "Cloudflare API token (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
     "next": "Fix what you spot in the menus; then a real online game with friends, which needs the Cloudflare key."

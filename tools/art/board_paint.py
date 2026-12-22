@@ -39,6 +39,15 @@ EVENTS = {
     "lamps": (1, [0] * 117 + [1] + [0] * 2 + [1], 110),
     "fish": (4, [0] * 96 + [1, 2, 3, 4], 170),
     "ducks": (1, [0] * 9 + [1] * 2, 600),
+    # Club: a tube in VELVET drops out for a blink; now and then the dance floor shows in the pink windows
+    "club-neon": (2, [0] * 131 + [1, 0, 1, 1, 0, 2, 0, 0, 1], 120),
+    "club-dancers": (4, [0] * 84 + [1, 2, 1, 2, 3, 4, 3, 4, 1, 2, 3, 4], 380),
+    # The Blocks: one flat at a time puts its light on or off; somebody comes to the balcony door
+    "blocks-lights": (4, [0] * 9 + [1] * 11 + [2] * 8 + [3] * 10 + [4] * 7 + [3] * 5 + [1] * 6, 1700),
+    "blocks-neighbour": (2, [0] * 71 + [1] + [2] * 9 + [1], 420),
+    # Mum's: the telly changes scene; the curtain moves and there she is, waiting up
+    "mum-telly": (3, [0] * 67 + [1, 1, 2, 1, 3, 3, 1, 2, 2], 460),
+    "mum-curtain": (2, [0] * 58 + [1] + [2] * 6 + [1], 340),
 }
 # Breaths of wind: each crosses one small patch of town, (from, to, radius), then rests for a good while.
 BREEZES = {
@@ -260,6 +269,120 @@ def p_crypto(cv, b, mild=False):
     cv.stamp(bx + 3, g - 8, [".c.", "ccc"], {"c": "coral3"})
 
 
+def solid(s):
+    """Holes the painter left inside a building become shadow."""
+    from collections import deque
+    h, w = s.b.shape
+    out = np.zeros((h + 2, w + 2), bool)
+    q = deque([(0, 0)]); out[0, 0] = True
+    while q:
+        y, x = q.popleft()
+        for a, c in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+            if 0 <= a < h + 2 and 0 <= c < w + 2 and not out[a, c] and not (0 < a <= h and 0 < c <= w and s.b[a - 1, c - 1] >= 0):
+                out[a, c] = True; q.append((a, c))
+    s.b[(s.b < 0) & ~out[1:-1, 1:-1]] = ci("ink0")
+    return s
+
+
+def put(cv, b, s, dx=0):
+    """Stand a sprite on its plot; returns its top left corner on the board."""
+    h, w = s.b.shape
+    x, y = b["x0"] + (b["x1"] - b["x0"] + 1 - w) // 2 + dx, b["g"] - h
+    cv.blit(s, x, y)
+    return x, y
+
+
+ROOF = {ci(c) for c in ("coral0", "coral1", "coral2", "gold1", "gold2", "gold3", "gold4")}
+
+
+def p_moms(cv, b, mild=False):
+    s = solid(spr("mums_2"))                      # 36 x 35
+    for y in range(3, 14):                        # tiles in calm courses: lit row, body, shadow
+        for x in range(36):
+            c = s.b[y, x]
+            if c in ROOF and not (25 <= x <= 31 and y < 7):
+                n = ak.h32((x + (y // 3 % 2) * 2) // 4, y // 3, 7) % 5
+                s.b[y, x] = ci(("coral2", "coral1", "coral0")[y % 3] if n else ("gold3", "coral1", "coral0")[y % 3])
+    s.rect(2, 20, 23, 7, "stone3"); s.hline(2, 20, 23, "stone4"); s.hline(2, 26, 23, "stone1")
+    s.text_c("MUM'S", 13, 21, "ink1", None)
+    s.rect(2, 27, 21, 7, "ink0")                  # the basement: a glow at the window and a CEO's card
+    s.rect(3, 28, 4, 5, "neon3"); s.vline(3, 28, 5, "cyan4"); s.vline(6, 28, 5, "green2")
+    s.text("CEO", 9, 28, "gold7", None)
+    e = STATE.get("mum-telly", 0)                 # right window: the telly
+    wx = 24
+    s.rect(wx, 16, 5, 4, ("cyan2", "cyan3", "cyan1", "ink5")[e]); s.hline(wx, 16, 5, ("cyan3", "cyan4", "cyan2", "neon4")[e])
+    s.rect(wx + 1, 18, 3, 2, "ink1")
+    e = STATE.get("mum-curtain", 0)               # left window: Mum
+    if e:
+        s.rect(6, 16, 5, 4, "gold6"); s.vline(6, 16, 4, "stone3"); s.vline(10, 16, 4, "stone3")
+        if e == 2:
+            s.rect(7, 17, 3, 3, "ink2"); s.hline(7, 16, 3, "neon4")          # curlers
+    x, y = put(cv, b, s)
+    cv.pool(x + 5, b["g"] + 1, 9, 2.2, "neon", 1, core=0.3)
+    v.spill(cv, x + 27, b["g"], 5)
+
+
+def p_club(cv, b, mild=False):
+    s = drop(solid(spr("club_2")), 1, 1, 2)       # 38 x 37
+    h, w = s.b.shape
+    for y in (7, 19):
+        s.rect(1, y, w - 2, 7, "ink1"); s.hline(1, y + 6, w - 2, "ink3")
+    e = STATE.get("club-dancers", 0)
+    if e:                                         # heads and arms against the pink: two beats, then they swap windows
+        for k, dx in (((0, 1), (2, 3)) if e < 3 else ((1, 2), (2, 1))):
+            a = (5, 15, 26)[k] + dx
+            up_ = (e + k) % 2
+            s.rect(a + 1, 15, 2, 3, "ink1"); s.px(a if up_ else a + 3, 15, "ink1"); s.px(a + 3 if up_ else a, 16, "ink1")
+    s.text_c("HANGOVER", w // 2, 20, "cyan4", None)
+    x, y = put(cv, b, s)
+    e = STATE.get("club-neon", 0)
+    tw = v.fonts.text_width("VELVET", "F5P", 1)
+    tx = x + (w - tw) // 2
+    pts = Canvas.glyph_pts("VELVET", tx, y + 8, "F5P", 1)
+    if e == 1:                                    # half the word lets go
+        dead = [p for p in pts if p[0] > tx + tw // 2]
+        for p in dead:
+            cv.px(*p, "neon1")
+        pts = [p for p in pts if p not in set(dead)]
+    if e == 2:
+        for p in pts:
+            cv.px(*p, "neon2")
+    else:
+        cv.neon(pts, "neon5", "neon1", "neon", radius=1)
+    dx = x + 28
+    cv.pool(dx + .5, b["g"] + 2.5, 8, 2.8, "neon", 1, core=0.35)
+    v.br.bouncer(cv, x + 6, b["g"] - 7)
+
+
+# The Blocks' small windows, three to a floor: lit at rest, and which ones each event frame has switched
+LIT = {(0, 0), (1, 0), (2, 0), (0, 1), (1, 2), (2, 2), (0, 3), (2, 3), (1, 4)}
+SWITCH = ((), ((1, 1),), ((1, 1), (2, 0)), ((1, 1), (2, 0), (0, 2)), ((2, 0), (0, 2), (0, 3)))
+
+
+def p_blocks(cv, b, mild=False):
+    s = drop(drop(solid(spr("blocks_2")), 1, 26, 2), 1, 20, 2)               # 38 x 63
+    h, w = s.b.shape
+    s.rect(1, 45, w - 2, 7, "ink2"); s.hline(1, 45, w - 2, "ink4")
+    s.text_c("BLOCKS", w // 2, 46, "stone4", None)
+    s.swap(0, 0, w, 12, {"stone4": "stone2"})
+    if W == 384:                                  # the wide map has its own RENT tank up here
+        for y in range(0, 10):
+            s.b[y, 24:33] = s.b[y, 21]
+    lit = LIT ^ set(SWITCH[STATE.get("blocks-lights", 0)])
+    for fl in range(5):
+        for k, fx in enumerate((5, 13, 20)):
+            fy = 13 + fl * 7
+            s.rect(fx, fy, 4, 4, "ink0")
+            s.rect(fx + 1, fy + 1, 2, 2, "gold6" if (k, fl) in lit else "cyan1")
+            s.hline(fx + 1, fy + 1, 2, "gold7" if (k, fl) in lit else "cyan2")
+    e = STATE.get("blocks-neighbour", 0)
+    if e:                                         # somebody at the balcony door
+        s.rect(29 if e == 1 else 30, 30, 2, 4, "ink2"); s.px(29 if e == 1 else 30, 29, "ink2")
+    x, y = put(cv, b, s)
+    v.spill(cv, x + 8, b["g"], 5)
+    v.spill(cv, x + 24, b["g"], 9)
+
+
 def regret_bridge(cv, pm, wm):
     """v2b's deck, piers and lamps; the stonework is the painted bridge, column by column along the hump."""
     wx = [x for x in range(280, 330) if wm[44:60, x].any()]
@@ -342,6 +465,9 @@ for _n in ("grass", "path_surface", "water", "tree", "regret_bridge", "props_lis
     setattr(v, _n, globals()[_n])
 v.PAINTERS["bank-of-mild-regret"] = p_bank
 v.PAINTERS["crypto-kiosk"] = p_crypto
+v.PAINTERS["moms-basement"] = p_moms
+v.PAINTERS["club-velvet-hangover"] = p_club
+v.PAINTERS["the-blocks"] = p_blocks
 
 
 # ============================================================================== movement

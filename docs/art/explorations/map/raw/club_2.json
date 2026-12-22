@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   52,
+   52
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A shabby wide nightclub for a town map, seen from the front and slightly above. Flat dark plum roof with a low parapet. Plum purple brick front, clearly lighter than the boards. Across the upper front a very wide plain flat near-black blank sign board almost as wide as the building, under it a row of three narrow windows glowing hot pink, under them a second equally wide plain flat near-black blank sign board. At the bottom right a hot pink padded double door under a small awning, with one gold rope post beside it. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "c8758467-9b04-4ab5-9274-a7bc31b7c074",
+  "status": "completed",
+  "created_at": "2026-12-22T14:12:26.289301+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 52,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A shabby wide nightclub for a town map, seen from the front and slightly above. Flat dark plum roof with a low parapet. Plum purple brick front, clearly lighter than the boards. Across the upper front a very wide plain flat near-black blank sign board almost as wide as the building, under it a row of three narrow windows glowing hot pink, under them a second equally wide plain flat near-black blank sign board. At the bottom right a hot pink padded double door under a small awning, with one gold rope post beside it. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "d0fcee95-689e-54f5-9614-97478f128e51",
+   "image_id": "d0fcee95-689e-54f5-9614-97478f128e51",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/d0fcee95-689e-54f5-9614-97478f128e51/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T141244Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ce3569313b9c5657ea581057e07a9e5ac4d287abfec2906d25a3b4ec42ee4114",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "c7889e66-504c-44ab-bc82-d3808a0bf441",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "d0fcee95-689e-54f5-9614-97478f128e51",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:12:26.326667+00:00"
+  }
+ }
+}

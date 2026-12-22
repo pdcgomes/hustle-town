@@ -106,6 +106,60 @@
    ],
    "style_ref": "docs/art/explorations/map/refs/style-bank.png",
    "text": "A low round flowering bush for a town map, seen from the front and slightly above. Teal green leaves in three tones with a few pink and gold flowers. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "mums_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    44,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A small cosy old suburban house for a town map, seen from the front and slightly above. Wide red tiled roof with a few mossy tiles and a brick chimney on the right. Teal painted plank walls. A row of three small windows with cream curtains right under the roof, warmly lit. Below them on the left, a wide plain cream blank sign board, and under it a wide plain dark blank board. A red front door at the bottom right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "club_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    44,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A shabby little nightclub for a town map, seen from the front and slightly above. Flat dark plum roof with a low parapet. Dark plum brick front. Across the upper front a wide plain near-black blank sign board, under it a row of three narrow windows glowing hot pink, under them a second wide plain near-black blank sign board. At the bottom right a hot pink padded double door under a small awning, with one gold rope post beside it. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "blocks_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    44,
+    68
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A tall narrow run-down concrete tower block of flats for a town map, seen from the front and slightly above. Flat grey roof with a small stair hut and a water tank. Six floors, each with four small square windows in a tidy grid, some lit warm gold, some dark teal. Two narrow balconies with a little washing. Grey and plum concrete with a few damp stains. Near the bottom a wide plain dark blank sign board, and under it a plum entrance door on the left and a wide lit shop window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "mums_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    52,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A small cosy old suburban house, wider than it is tall, for a town map, seen from the front and slightly above. Wide red tiled roof with a few mossy tiles and a brick chimney on the right. Teal painted plank walls. A row of three small windows with cream curtains right under the roof, warmly lit. Below them on the left, one very wide, very plain flat cream blank sign board, and under it an equally wide plain flat dark blank board. A red front door at the bottom right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "club_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    52,
+    52
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A shabby wide nightclub for a town map, seen from the front and slightly above. Flat dark plum roof with a low parapet. Plum purple brick front, clearly lighter than the boards. Across the upper front a very wide plain flat near-black blank sign board almost as wide as the building, under it a row of three narrow windows glowing hot pink, under them a second equally wide plain flat near-black blank sign board. At the bottom right a hot pink padded double door under a small awning, with one gold rope post beside it. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "blocks_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    68
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A broad run-down concrete block of flats, about two thirds as wide as it is tall, for a town map, seen from the front and slightly above. Flat grey roof with a small stair hut and a water tank. Six floors, each with four small square windows in a tidy grid, some lit warm gold, some dark teal. Two narrow balconies with a little washing. Grey and plum concrete with a few damp stains. Near the bottom a wide plain dark blank sign board, and under it a plum entrance door on the left and a wide lit shop window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
   }
  }
 }
