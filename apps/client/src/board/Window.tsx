@@ -23,7 +23,7 @@ function Portrait({ loc, name, talkKey, rect }: { loc: string; name: string; tal
   useEffect(() => {
     if (prefersReducedMotion() || !keeperFrame(loc, 'mouth1')) { setFrame('portrait'); return; }
     let n = 0;
-    const talk = setInterval(() => { n++; setFrame(n > 14 ? 'portrait' : n % 2 ? 'mouth1' : 'mouth2'); if (n > 14) clearInterval(talk); }, 110);
+    const talk = setInterval(() => { n++; setFrame(n > 10 ? 'portrait' : n % 2 ? 'mouth1' : 'mouth2'); if (n > 10) clearInterval(talk); }, 160);
     return () => clearInterval(talk);
   }, [loc, talkKey]);
   useEffect(() => {
