@@ -5,7 +5,7 @@ sprites (docs/art/explorations/map/raw/), richer ground and water, and exports e
   python3 tools/art/board_paint.py          -> the live board (art/board/) + art/board/anim/{ambient,<event>}.png + anim.json
   python3 tools/art/board_paint.py draft X  -> just the plate, to X
 
-Movement: STATE["t"] is the ambient frame (0..N-1: water, wind); STATE[<event>] is an event frame. Each patch is the
+Movement: STATE["t"] is the river frame (0..N-1), the only thing that never stops; STATE[<event>] is an event frame. Each patch is the
 painted board minus the still plate, so depth and shadows are always right.
 """
 from __future__ import annotations
@@ -33,12 +33,25 @@ N, MS = 12, 170
 STATE: dict = {"t": 0}
 # event -> (number of frames beyond rest, order of frames with rests, ms per step). 0 = the still plate.
 EVENTS = {
-    "bank-light": (4, [0] * 30 + [1] * 5 + [2, 3, 4] + [1] * 8 + [4, 3, 2] + [1] * 3, 260),
-    "kiosk-screen": (3, [0, 0, 1, 1, 2, 2, 3, 3, 3], 420),
-    "kiosk-eyes": (2, [0] * 9 + [1] + [0] * 6 + [2] * 5 + [1], 300),
-    "lamps": (1, [0] * 41 + [1] + [0] * 2 + [1] + [0] * 17, 110),
-    "fish": (4, [0] * 46 + [1, 2, 3, 4], 170),
+    "bank-light": (4, [0] * 62 + [1] * 5 + [2, 3, 4] + [1] * 8 + [4, 3, 2] + [1] * 3, 260),
+    "kiosk-screen": (3, [0] * 24 + [1] * 2 + [2] * 2 + [3] * 5, 420),
+    "kiosk-eyes": (2, [0] * 17 + [1] + [0] * 14 + [2] * 5 + [1], 300),
+    "lamps": (1, [0] * 117 + [1] + [0] * 2 + [1], 110),
+    "fish": (4, [0] * 96 + [1, 2, 3, 4], 170),
+    "ducks": (1, [0] * 9 + [1] * 2, 600),
 }
+# Breaths of wind: each crosses one small patch of town, (from, to, radius), then rests for a good while.
+BREEZES = {
+    "breeze-west": ((56, 70), (84, 128), 20, 137),
+    "breeze-high-street": ((40, 28), (74, 40), 17, 211),
+    "breeze-lawn": ((112, 64), (190, 66), 18, 179),
+    "breeze-east": ((332, 92), (310, 146), 20, 157),
+    "breeze-corner": ((346, 62), (384, 70), 15, 233),
+    "breeze-south": ((222, 172), (330, 188), 19, 193),
+}
+PUFF = 7
+for _k, (_a, _b, _r, _rest) in BREEZES.items():
+    EVENTS[_k] = (PUFF, [0] * _rest + list(range(1, PUFF + 1)), 190)
 _cache: dict = {}
 
 
@@ -65,9 +78,14 @@ def noise(x, y, s, seed):
     return (h(x0, y0) * (1 - fx) + h(x0 + 1, y0) * fx) * (1 - fy) + (h(x0, y0 + 1) * (1 - fx) + h(x0 + 1, y0 + 1) * fx) * fy
 
 
-def gust(x, y, k=0):
-    """Wind at a spot this frame: 0 or 1 px to the right, rolling across town from the west."""
-    return 1 if math.sin((STATE["t"] / N - (x + y * .4) / 130) * math.tau - k) > .25 else 0
+def puff(x, y):
+    """Is a breath of wind on this spot right now?"""
+    for k, ((ax, ay), (bx, by), r, _) in BREEZES.items():
+        e = STATE.get(k, 0)
+        if e:
+            t = (e - .5) / PUFF
+            return math.hypot(x - ax - (bx - ax) * t, (y - ay - (by - ay) * t) * 1.3) < r
+    return False
 
 
 # ============================================================================== ground
@@ -87,7 +105,8 @@ def grass(cv):
             lush = noise(x, y * 1.7, 22, 9)
             if (h >> 7) % 100 > 24 + 60 * lush:
                 continue
-            g, k = gust(x, y), (h >> 9) % 8
+            k = (h >> 9) % 8
+            g = 1 if (h >> 5) % 3 == 0 and puff(x, y) else 0          # one tuft in three gives a little
             tone = "green1" if lush > .42 or k == 1 else "green0"
             cv.px(x, y, tone); cv.px(x + 2, y, tone); cv.px(x + 1, y, "cyan1")
             cv.px(x + g, y - 1, "green1" if tone == "green0" else "green1")
@@ -160,14 +179,20 @@ def water(cv, wm):
 
 
 # ============================================================================== plants
-def sway(s, x, y, solid=0):
-    """Lean a plant sprite with the wind: upper rows first, the bottom `solid` rows stay put."""
-    out = Canvas(s.b.shape[1] + 1, s.b.shape[0], None)
-    hh = s.b.shape[0]
-    for j in range(hh):
-        d = gust(x, y, k=j / hh * 1.6) if j < hh - solid else 0
-        out.b[j, d:d + s.b.shape[1]] = s.b[j]
-    return out
+def rustle(s, x, y):
+    """A few leaves catch the light as the wind passes. The outline never moves."""
+    if not any(STATE.get(k) for k in BREEZES):
+        return s
+    up = {ci("cyan1"): ci("cyan2"), ci("cyan2"): ci("green1"), ci("green1"): ci("green2"), ci("green0"): ci("green1")}
+    h, w = s.b.shape
+    src = s.b.copy()
+    for j in range(1, h - 1):
+        for i in range(1, w - 1):
+            c = int(src[j, i])
+            inside = src[j - 1, i] >= 0 and src[j + 1, i] >= 0 and src[j, i - 1] >= 0 and src[j, i + 1] >= 0
+            if inside and c in up and ak.h32((x + i) // 2, y + j, 51) % 6 == 0 and puff(x + i, y + j):
+                s.b[j, i] = up[c]
+    return s
 
 
 def tree(cv, x, g, r=6, seed=0, ramp="green"):
@@ -178,18 +203,7 @@ def tree(cv, x, g, r=6, seed=0, ramp="green"):
         s = drop(drop(s, 0, 9, 4), 1, 9, 3)
     h, w = s.b.shape
     v.shadow_ellipse(cv, x + 4, g, r + 3, r * .5)
-    cv.blit(sway(s, x, g, 7), x - w // 2, g - h + 1)
-
-
-def willow(cv, x, g):
-    s = spr("willow_1")
-    h, w = s.b.shape
-    v.shadow_ellipse(cv, x + 3, g - 1, 12, 3)
-    out = Canvas(w + 1, h, None)
-    for j in range(h):                            # hanging fronds: the tips move most
-        d = gust(x, g, k=(1 - j / h) * 2) if 8 < j < h - 7 else 0
-        out.b[j, d:d + w] = s.b[j]
-    cv.blit(out, x - w // 2, g - h + 1)
+    cv.blit(rustle(s, x - w // 2, g - h + 1), x - w // 2, g - h + 1)
 
 
 # ============================================================================== buildings
@@ -301,7 +315,8 @@ def bush(cv, x, g, w=7):
         s = drop(s, 1, sw // 2 - n // 2, n)
     h, sw = s.b.shape
     v.shadow_ellipse(cv, x + w / 2 + 2, g, sw / 2, 1.8)
-    cv.blit(sway(s, x, g, 4), int(x + w / 2 - sw / 2), g - h + 1)
+    ox = int(x + w / 2 - sw / 2)
+    cv.blit(rustle(s, ox, g - h + 1), ox, g - h + 1)
 
 
 def fish(cv):
@@ -318,7 +333,7 @@ def fish(cv):
 
 
 def duck(cv, x, y, flip=False):
-    v2_duck(cv, x, y + (1 if (STATE["t"] + x) % N < N // 2 else 0), flip)
+    v2_duck(cv, x, y + STATE.get("ducks", 0), flip)
 
 
 v2_bush, v2_sign = v.bush, v.town_sign
@@ -359,7 +374,7 @@ def export():
         x, y, w, h = int(xs.min()), int(ys.min()), int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
         st = Canvas(w, h * len(frames), None)
         for k, f in enumerate(frames):
-            st.b[k * h:(k + 1) * h] = np.where(ch, f, -1)[y:y + h, x:x + w]
+            st.b[k * h:(k + 1) * h] = np.where(f != base, f, -1)[y:y + h, x:x + w]
         st.save(ANIM / f"{name}.png")
         layers.append({"name": name, "x": x, "y": y, "w": w, "h": h, "frames": len(frames), "order": order, "ms": ms})
     strip("ambient", F[:N], list(range(N)), MS)
