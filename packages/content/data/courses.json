@@ -5,9 +5,9 @@
    "spicy": "Intro to Adulting 101"
   },
   "location": "polytechnic",
-  "cost": 80,
-  "classHours": 4,
-  "classesNeeded": 2
+  "cost": 20,
+  "classHours": 2,
+  "classesNeeded": 4
  },
  {
   "id": "business-admin",
@@ -15,9 +15,9 @@
    "spicy": "Diploma in Business Administration-ish"
   },
   "location": "polytechnic",
-  "cost": 500,
-  "classHours": 4,
-  "classesNeeded": 3,
+  "cost": 70,
+  "classHours": 2,
+  "classesNeeded": 6,
   "requires": [
    {
     "completedCourse": "intro-adulting"
@@ -30,9 +30,9 @@
    "spicy": "Creative Accounting"
   },
   "location": "polytechnic",
-  "cost": 400,
-  "classHours": 4,
-  "classesNeeded": 3,
+  "cost": 55,
+  "classHours": 2,
+  "classesNeeded": 6,
   "requires": [
    {
     "completedCourse": "business-admin"
@@ -45,9 +45,9 @@
    "spicy": "Bachelor of Financial Regret"
   },
   "location": "polytechnic",
-  "cost": 700,
-  "classHours": 4,
-  "classesNeeded": 4,
+  "cost": 75,
+  "classHours": 2,
+  "classesNeeded": 9,
   "requires": [
    {
     "completedCourse": "accounting"
@@ -60,9 +60,9 @@
    "spicy": "Coding Bootcamp (Six Weeks, Allegedly)"
   },
   "location": "polytechnic",
-  "cost": 480,
-  "classHours": 4,
-  "classesNeeded": 3,
+  "cost": 70,
+  "classHours": 2,
+  "classesNeeded": 6,
   "requires": [
    {
     "completedCourse": "intro-adulting"
@@ -75,9 +75,9 @@
    "spicy": "Data Science for the Terminally Online"
   },
   "location": "polytechnic",
-  "cost": 1200,
-  "classHours": 4,
-  "classesNeeded": 4,
+  "cost": 115,
+  "classHours": 2,
+  "classesNeeded": 9,
   "requires": [
    {
     "completedCourse": "coding-bootcamp"
@@ -90,9 +90,9 @@
    "spicy": "MBA (Mostly Bragging Allowed)"
   },
   "location": "polytechnic",
-  "cost": 1400,
-  "classHours": 4,
-  "classesNeeded": 5,
+  "cost": 135,
+  "classHours": 2,
+  "classesNeeded": 9,
   "requires": [
    {
     "completedCourse": "business-admin"
@@ -109,9 +109,9 @@
    "spicy": "Food Safety Certificate (Sticker Included)"
   },
   "location": "burger-bunker",
-  "cost": 40,
-  "classHours": 4,
-  "classesNeeded": 1
+  "cost": 20,
+  "classHours": 2,
+  "classesNeeded": 2
  },
  {
   "id": "retail-resilience",
@@ -119,9 +119,9 @@
    "spicy": "Retail Resilience Workshop (Bring Tissues)"
   },
   "location": "megamart",
-  "cost": 80,
-  "classHours": 4,
-  "classesNeeded": 2
+  "cost": 20,
+  "classHours": 2,
+  "classesNeeded": 4
  },
  {
   "id": "trading-101",
@@ -129,9 +129,9 @@
    "spicy": "Trading 101: Buy High, Cry Later"
   },
   "location": "crypto-kiosk",
-  "cost": 400,
-  "classHours": 4,
-  "classesNeeded": 3
+  "cost": 60,
+  "classHours": 2,
+  "classesNeeded": 6
  },
  {
   "id": "appraisal-cert",
@@ -139,9 +139,9 @@
    "spicy": "Appraisal Certificate (Everything Is Forty Bucks)"
   },
   "location": "pawn-and-prosper",
-  "cost": 250,
-  "classHours": 4,
-  "classesNeeded": 2
+  "cost": 50,
+  "classHours": 2,
+  "classesNeeded": 4
  },
  {
   "id": "real-estate-license",
@@ -149,9 +149,9 @@
    "spicy": "Real Estate License"
   },
   "location": "rent-a-hovel",
-  "cost": 500,
-  "classHours": 4,
-  "classesNeeded": 3,
+  "cost": 70,
+  "classHours": 2,
+  "classesNeeded": 6,
   "requires": [
    {
     "completedCourse": "intro-adulting"
@@ -164,9 +164,9 @@
    "spicy": "Mindfulness Teacher Training"
   },
   "location": "kombucha-loft",
-  "cost": 300,
-  "classHours": 4,
-  "classesNeeded": 3
+  "cost": 45,
+  "classHours": 2,
+  "classesNeeded": 6
  },
  {
   "id": "mixology",
@@ -174,9 +174,9 @@
    "spicy": "Mixology (Pour Responsibly)"
   },
   "location": "club-velvet-hangover",
-  "cost": 300,
-  "classHours": 4,
-  "classesNeeded": 2
+  "cost": 65,
+  "classHours": 2,
+  "classesNeeded": 4
  },
  {
   "id": "trainer-cert",
@@ -184,9 +184,9 @@
    "spicy": "Personal Trainer Certificate"
   },
   "location": "swole-gym",
-  "cost": 600,
-  "classHours": 4,
-  "classesNeeded": 2
+  "cost": 110,
+  "classHours": 2,
+  "classesNeeded": 5
  },
  {
   "id": "marketing-cert",
@@ -194,8 +194,8 @@
    "spicy": "Marketing Certificate (Synergy Module)"
   },
   "location": "content-house",
-  "cost": 400,
-  "classHours": 4,
-  "classesNeeded": 3
+  "cost": 60,
+  "classHours": 2,
+  "classesNeeded": 6
  }
 ]

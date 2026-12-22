@@ -194,20 +194,22 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
     }
   }
   // --- study list
+  /** What is left of a course, in money: fees plus hours. */
+  const left1 = (k: { id: string; cost: number; classHours: number; classesNeeded: number }): number => (k.cost + 40 * k.classHours) * (k.classesNeeded - (me.courses[k.id] ?? 0));
   const classesFor = (): string[] => {
     const out: string[] = [];
     const add = (id: string) => { for (const x of closure(ix, id, v.done)) if (!out.includes(x)) out.push(x); };
     for (const id of P.courses) add(id);
     if (P.study === 'career' || P.study === 'mixed') {
-      const t = targetJob(ix, s, v, P, budget, weeksLeft, wageEff);
+      const t = targetJob(ix, s, me, v, P, budget, weeksLeft, wageEff);
       if (t) for (const x of t) if (!out.includes(x)) out.push(x);
     }
     if (P.study === 'edu' || P.study === 'mixed') {
       const left = c.courses.filter((k) => !v.done.has(k.id) && !out.includes(k.id));
       left.sort((a, b) => {
         const pa = (me.courses[a.id] ?? 0) === 0 ? 1 : 0, pb = (me.courses[b.id] ?? 0) === 0 ? 1 : 0;
-        if (pa && pb && (me.freeClasses ?? 0) > 0 && a.cost !== b.cost) return b.cost - a.cost; // spend the credit on the dearest course
-        return pa - pb || (a.cost + 40 * a.classHours * (a.classesNeeded - (me.courses[a.id] ?? 0))) - (b.cost + 40 * b.classHours * (b.classesNeeded - (me.courses[b.id] ?? 0)));
+        if (pa && pb && (me.freeClasses ?? 0) > 0 && a.cost !== b.cost) return b.cost - a.cost; // spend the credits on the dearest modules
+        return pa - pb || left1(a) - left1(b);
       });
       for (const k of left) out.push(k.id);
     }
@@ -263,22 +265,24 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
     const tasks: Task[] = [...errands];
     if (applyTask) tasks.push(applyTask);
     let sb = budget;
-    let fc = me.freeClasses ?? 0; // free class credits waive the fee of a course we start
+    let fc = me.freeClasses ?? 0; // each free class credit pays for one module
+    const joined = new Set(me.enrolled);
     const pv = { ...proj, done: new Set(proj.done) };
     if (job && al.shifts > 0) tasks.push({ loc: job.location, pri: 4, steps: Array.from({ length: al.shifts }, () => act('work-shift')), hours: al.shifts * job.shiftHours });
     // study
-    let remain = Math.floor((P.studyHrs * al.sf) / 4);
+    let remain = P.studyHrs * al.sf;
     for (const id of studyList) {
       if (remain <= 0) break;
       const k = ix.course.get(id)!;
       if (!holdsAll(ix, s, pv, k.requires)) continue;
-      const started = (me.courses[id] ?? 0) > 0;
-      if (!started && sb < k.cost && fc <= 0) continue;
-      const n = Math.min(remain, k.classesNeeded - (me.courses[id] ?? 0), k.limitPerWeek ?? 2);
+      const join = joined.has(k.location) ? undefined : ix.loc.get(k.location)?.enrolFee, sb1 = sb - (join ?? 0);
+      if (sb1 < 0) continue;
+      const n = Math.min(Math.floor(remain / k.classHours), k.classesNeeded - (me.courses[id] ?? 0), k.limitPerWeek ?? 99, k.cost > 0 ? fc + Math.floor(sb1 / k.cost) : 99);
       if (n <= 0) continue;
-      if (!started) { if (fc > 0 && k.cost > 0) fc--; else sb -= k.cost; }
-      tasks.push({ loc: k.location, pri: 3, steps: Array.from({ length: n }, () => act('take-class', id)), hours: n * k.classHours });
-      remain -= n;
+      const onUs = k.cost > 0 ? Math.min(fc, n) : 0;
+      fc -= onUs; sb = sb1 - (n - onUs) * k.cost; joined.add(k.location);
+      tasks.push({ loc: k.location, pri: 3, steps: [...(join !== undefined ? [act('enrol', k.location)] : []), ...Array.from({ length: n }, () => act('take-class', id))], hours: n * k.classHours });
+      remain -= n * k.classHours;
       if ((me.courses[id] ?? 0) + n >= k.classesNeeded) pv.done.add(id);
     }
     // posts
@@ -365,7 +369,7 @@ export function planKernel(s: GameState, me: PlayerState, P: Params, c: Content)
 }
 
 /** Cheapest path to a better job: its missing course chain (port of model.py pick_target_job). */
-function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeksLeft: number, wageEff: number): string[] | undefined {
+function targetJob(ix: BIx, s: GameState, me: PlayerState, v: V, P: Params, budget: number, weeksLeft: number, wageEff: number): string[] | undefined {
   const cur = v.job ? ix.job.get(v.job)?.wage ?? 0 : 0;
   const curTier = v.job ? ix.job.get(v.job)?.tier ?? 0 : 0;
   let best: { score: number; miss: string[] } | undefined;
@@ -377,8 +381,9 @@ function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeks
     const cl = j.requires.find((r) => 'stat' in r && r.stat === 'clout' && r.gte !== undefined);
     if (cl && 'gte' in cl && (cl.gte ?? 0) > v.clout + 300 * weeksLeft) continue;
     const items = j.requires.flatMap((r) => ('hasItem' in r && !v.items.has(r.hasItem) ? [r.hasItem] : []));
-    const cost = miss.reduce((a, k) => a + ix.course.get(k)!.cost, 0) + items.reduce((a, i) => a + (ix.item.get(i)?.price ?? 0), 0);
-    const hrs = miss.reduce((a, k) => a + ix.course.get(k)!.classHours * ix.course.get(k)!.classesNeeded, 0);
+    const left = (k: string): number => ix.course.get(k)!.classesNeeded - (me.courses[k] ?? 0);
+    const cost = miss.reduce((a, k) => a + ix.course.get(k)!.cost * left(k), 0) + items.reduce((a, i) => a + (ix.item.get(i)?.price ?? 0), 0);
+    const hrs = miss.reduce((a, k) => a + ix.course.get(k)!.classHours * left(k), 0);
     const gain = (j.wage - Math.max(cur, 12)) * 36;
     let score = (gain * Math.max(1, weeksLeft - hrs / 8)) / (cost + hrs * wageEff + 1);
     if (P.jobPref === 'tier') score *= 1 + j.tier * 0.15;
@@ -392,12 +397,12 @@ function targetJob(ix: BIx, s: GameState, v: V, P: Params, budget: number, weeks
 function estSpend(ix: BIx, me: PlayerState, plan: PlanStep[]): number {
   let t = 0;
   let fc = me.freeClasses ?? 0;
-  const started = new Set<string>();
   for (const x of plan) {
     if (x.do !== 'action') continue;
     if (x.action === 'buy-item') t += ix.item.get(x.arg ?? '')?.price ?? 0;
     else if (x.action === 'move-in') t += ix.housing.get(x.arg ?? '')?.deposit ?? 0;
-    else if (x.action === 'take-class') { if (!(me.courses[x.arg ?? ''] ?? 0) && !started.has(x.arg ?? '')) { const k = ix.course.get(x.arg ?? '')?.cost ?? 0; if (fc > 0 && k > 0) fc--; else t += k; } started.add(x.arg ?? ''); }
+    else if (x.action === 'take-class') { const k = ix.course.get(x.arg ?? '')?.cost ?? 0; if (fc > 0 && k > 0) fc--; else t += k; }
+    else if (x.action === 'enrol') t += ix.loc.get(x.arg ?? '')?.enrolFee ?? 0;
     else if (x.action === 'deposit') t += x.qty ?? 0;
     else { const a = ix.c.locations.flatMap((l) => l.actions).find((k) => k.id === x.action); t += a?.cost ?? 0; }
   }

@@ -285,10 +285,10 @@ describe('goals, progress, winning, catch-up', () => {
   it('progress scoring: stat, course, housing tier, any/all; met first', () => {
     const s = edit(started(2), (x) => {
       goals(x, A, ['first-stack', 'out-of-the-basement', 'barista-baron']);
-      const a = player(x, A); a.stats.cash = 3900; a.housing = 'studio-flat'; a.courses['mixology'] = 1; a.met = ['out-of-the-basement'];
+      const a = player(x, A); a.stats.cash = 3900; a.housing = 'studio-flat'; a.courses['mixology'] = 2; a.met = ['out-of-the-basement'];
     });
     const sc = scores(s, C).find((r) => r.p === A)!;
-    // first-stack 3900/5500; out-of-the-basement: held at an earlier week end, so it stays met (v0.3.7); barista: item 0, mixology 1/2 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
+    // first-stack 3900/5500; out-of-the-basement: held at an earlier week end, so it stays met (v0.3.7); barista: item 0, mixology 2/4 = 5000, savings 0 → trunc(10000/3)? (0+5000+0)/3 = 1666
     expect(sc.met).toBe(1);
     expect(sc.points).toBe(Math.trunc(3900 * 10000 / 5500) + 10000 + Math.trunc((0 + 5000 + 0) / 3));
     expect(sc.netWorth).toBe(3900);

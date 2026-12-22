@@ -45,6 +45,7 @@ export interface LocationDef {
   id: Id; name: Txt; blurb: Txt; tagline?: Txt; ring: number;
   keeper: { name: Txt; greeting: Txt[] };
   actions: ActionDef[]; jobs?: Id[]; shop?: Id[]; courses?: Id[]; services?: Service[];
+  /** Paid once before any course here can be studied. */ enrolFee?: number;
 }
 export interface JobDef {
   id: Id; title: Txt; location: Id; tier: number; wage: number; shiftHours: number;
@@ -56,6 +57,7 @@ export interface GigDef {
   requires?: Condition[]; vibes?: number; xp?: number; limitPerWeek?: number;
 }
 export interface CourseDef {
+  /** `cost` and `classHours` are per module; `classesNeeded` is how many modules the course has. */
   id: Id; name: Txt; location: Id; cost: number; classHours: number; classesNeeded: number;
   requires?: Condition[]; limitPerWeek?: number;
 }
@@ -115,5 +117,5 @@ export interface Content {
   items: ItemDef[]; housing: HousingDef[]; assets: AssetDef[]; events: EventDef[];
   goals: LifeGoalDef[]; interactions: InteractionDef[]; barks: BarkDef[];
 }
-export const BUILTIN_ACTIONS = ['work-shift', 'apply-job', 'take-class', 'buy-item', 'sell-item', 'deposit',
+export const BUILTIN_ACTIONS = ['work-shift', 'apply-job', 'enrol', 'take-class', 'buy-item', 'sell-item', 'deposit',
   'withdraw', 'trade-asset', 'move-in', 'gig'] as const;

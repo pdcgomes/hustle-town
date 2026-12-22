@@ -71,6 +71,7 @@ interface LocationDef {
   jobs?: Id[];               // jobs hired here; must match JobDef.location
   shop?: Id[];               // items sold here; every item is sold at exactly one location
   courses?: Id[];            // courses taught here; must match CourseDef.location
+  enrolFee?: number;         // paid once before any course here can be studied (v0.5.0)
   services?: ('bank'|'pawn'|'exchange'|'lettings')[];   // each service at exactly one location
 }
 ```
@@ -114,9 +115,9 @@ interface GigDef { id: Id; label: Txt; hours: number; basePay: number;
 ### Course
 ```ts
 interface CourseDef { id: Id; name: Txt; location: Id;
-  cost: number;                        // paid with the first class
-  classHours: number; classesNeeded: number;
-  requires?: Condition[]; limitPerWeek?: number; }      // classes of this course per week; default 2
+  cost: number;                        // paid for every module
+  classHours: number; classesNeeded: number;             // hours per module (as `cost` is), and how many modules
+  requires?: Condition[]; limitPerWeek?: number; }      // modules of this course per week; omitted = unlimited
 ```
 
 ### Item
@@ -216,11 +217,11 @@ interface BarkDef { trigger: string; lines: Txt[]; weight?: number; }   // one e
 | `assetFeePct` | 3 | Fee per asset trade |
 | `personalEventPct` | 25 | Weekly chance of a `personal` event, per player |
 | `catchUpFromWeek` | 3 | Catch-up runs at week ends from this week (Rule A) |
-| `catchUpCredits` / `catchUpCreditCap` | 1 / 2 | Free class credits the player furthest behind gets per week; they stack up to the cap |
+| `catchUpCredits` / `catchUpCreditCap` | 3 / 6 | Free class credits (one module each) the player furthest behind gets per week; they stack up to the cap |
 | `catchUpNudges` | 1 | How many unmet goal conditions get a nudge |
 | `catchUpNudgePct` | 30 | Nudge for a stored stat: % of the remaining gap (min 1) |
 | `catchUpXp` | 50 | Nudge for a `career` condition: experience |
-| `catchUpClasses` | 1 | Nudge for a course / `education` condition: classes added |
+| `catchUpClasses` | 2 | Nudge for a course / `education` condition: modules added |
 | `catchUpCash` / `catchUpVibes` | 0 / 0 | Optional small cash / vibes part |
 | `headStart` | see `config.json` | Object keyed by goal difficulty `"1"`–`"3"`; each kept goal grants that entry once when goals are set. Entry keys: `cash`, `vibes`, `clout`, `experience`, `freeClasses` (all ints ≥ 0) |
 | `weekTimerSec` | 120 | Planning timer, weeks before `weekTimerLateFromWeek` (room only; 0 = untimed) |

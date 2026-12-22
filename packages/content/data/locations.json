@@ -543,6 +543,7 @@
    "adjunct-lecturer",
    "dean-of-vibes"
   ],
+  "enrolFee": 50,
   "courses": [
    "intro-adulting",
    "business-admin",

@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T22:49:38+00:00",
+  "updated": "2026-12-22T23:15:05+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,10 +94,10 @@
     }
   ],
   "now": {
-    "doing": "Your week now happens live: tap a building and you walk there, tap an action and it happens. No plan, no undo. Next: the university (enrol, then modules).",
-    "detail": "Ending a week early asks first. A double tap can't end your week by accident. Online weeks are 180 seconds, then 150.",
+    "doing": "Two big changes are in: your week happens live (tap, walk, done, no undo), and the university works by enrolling, taking modules and getting certified.",
+    "detail": "All three lengths were retested with bots: usually 9, 12 and 14 weeks. Money goals still win more than their share, mostly in Quick.",
     "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "The university: enrol for a fee, tap modules like shifts, get certified, unlock new courses and jobs. Then all three game lengths get retested."
+    "next": "Your play test: does the week feel better live, and do the module prices sting enough? Then a real online game, which needs the go-live checklist done."
   },
   "needsYou": [
     {
@@ -819,6 +819,12 @@
       "decision": "Actions happen immediately and can't be undone; the planning phase is gone",
       "why": "Planning then watching was the weaker experience; mistakes should cost",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-22T23:15:05+00:00",
+      "decision": "Enrol once, then pay for each module (up to 9 a course) until certified",
+      "why": "It is how the classic does it, and it makes study feel like work you do",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1095,6 +1101,11 @@
     {
       "at": "2026-12-22T22:49:38+00:00",
       "text": "Live turns: you walk when you tap, actions count at once, and online everyone plays at the same time",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-22T23:15:05+00:00",
+      "text": "The university: enrol, take modules like shifts, get certified, and see which courses and jobs open up",
       "who": "Co-Producer"
     }
   ]

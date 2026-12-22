@@ -10,6 +10,8 @@ const BUTTONS: [RegExp, string][] = [
   [/^button:do action:(buy-item|trade-asset|move-in)\b/, 'buy'],
   [/^button:do action:(work-shift|gig)\b/, 'work'],
   [/^button:do action:take-class\b/, 'class'],
+  [/^button:do action:enrol\b/, 'buy'],
+  [/^button:certified-ok$/, 'arrive'],
   [/^option:action:apply-job\b/, 'arrive'],
   [/^button:(done|close-menu|close-sheet|cancel|back|online-back|leave-|menu-title)/, 'close'],
   [/^button:(building|job-board|new-game|play-online|options|menu)$|^button:building\b/, 'open'],

@@ -79,7 +79,7 @@ export function describeMods(mod: Modifiers, m: Mode): string {
 }
 
 const WHY: Record<string, string> = {
-  invalid: "That didn't make sense here", closed: 'Closed', limit: 'Weekly limit hit', unqualified: 'Not qualified',
+  invalid: "That didn't make sense here", closed: 'Closed', limit: 'Weekly limit hit', unqualified: 'Not qualified', 'not-enrolled': 'Enrol first',
   'job-full': 'No openings', broke: "Can't afford it", 'no-time': 'Out of hours',
 };
 export const whyText = (why: string): string => WHY[why] ?? why;
@@ -88,7 +88,15 @@ export const failText = (why: string, step?: PlanStep, p?: PlayerState): string 
   why === 'unqualified' && step?.do === 'action' && step.action === 'work-shift' ? (p?.job ? 'Needs a work outfit' : 'No job here') : whyText(why);
 
 /** What a purchase does for you, when its name doesn't say: "meal, +3 vibes", "2 weeks of food". */
-export function buyNote(step: PlanStep, p: PlayerState): string {
+export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): string {
+  if (step.do === 'action' && step.action === 'enrol') return 'paid once, opens every course here';
+  const k = step.do === 'action' && step.action === 'take-class' ? IX.course.get(step.arg ?? '') : undefined;
+  if (k) {
+    const school = IX.loc.get(k.location)?.enrolFee !== undefined && !p.enrolled.includes(k.location);
+    const miss = (k.requires ?? []).flatMap((c) => ('completedCourse' in c ? ((p.courses[c.completedCourse] ?? 0) < (IX.course.get(c.completedCourse)?.classesNeeded ?? 1) ? [courseName(c.completedCourse, m)] : []) : 'stat' in c && c.stat === 'experience' && p.stats.experience < (c.gte ?? 0) ? [`${c.gte} experience`] : []));
+    if (miss.length) return `needs ${miss.join(' and ')}`;
+    return school ? `enrol first, ${k.classesNeeded} modules` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
+  }
   const it = step.do === 'action' && step.action === 'buy-item' ? IX.item.get(step.arg ?? '') : undefined;
   if (!it) return '';
   if (it.keepsFood) return 'keeps groceries fresh';
@@ -109,7 +117,8 @@ export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string
   switch (step.action) {
     case 'work-shift': return short ? `Work ${short} hour${short === 1 ? '' : 's'}` : 'Work a shift';
     case 'apply-job': return `Apply: ${jobTitle(arg, m)}`;
-    case 'take-class': return `Class: ${courseName(arg, m)}`;
+    case 'enrol': return t(m, 'Enrol. Sign here, and here, and here', 'Enrol as a student');
+    case 'take-class': return courseName(arg, m);
     case 'buy-item': return `Buy ${itemName(arg, m)}`;
     case 'sell-item': return `Pawn ${itemName(arg, m)}`;
     case 'deposit': return `Deposit ${money(step.qty ?? 0)}`;
@@ -122,7 +131,7 @@ export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string
 }
 
 const ARG_TAG: Record<string, string> = {
-  'apply-job': 'job', 'take-class': 'course', 'buy-item': 'item', 'sell-item': 'item', 'move-in': 'housing', gig: 'gig', 'trade-asset': 'asset',
+  'apply-job': 'job', enrol: 'at', 'take-class': 'course', 'buy-item': 'item', 'sell-item': 'item', 'move-in': 'housing', gig: 'gig', 'trade-asset': 'asset',
 };
 /** Reference tag for a step: `action:work-shift job:barista`. */
 export function stepRef(step: PlanStep): string {
@@ -137,15 +146,15 @@ export function eventText(e: EventDef, m: Mode): { head: string; body: string } 
 
 export const playerName = (s: GameState, id: string): string => s.players.find((p) => p.id === id)?.name ?? id;
 
-/** "$1,500, +250 clout, 2 free classes" for a head-start grant. */
+/** "$1,500, +250 clout, 2 free modules" for a head-start grant. */
 export function describeGrant(g: { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number; courses?: string[] }, mode: Mode = 'mild'): string {
   const bits: string[] = [];
   if (g.cash) bits.push(money(g.cash));
   if (g.vibes) bits.push(`+${g.vibes} vibes`);
   if (g.clout) bits.push(`+${g.clout} clout`);
   if (g.experience) bits.push(`+${g.experience} XP`);
-  if (g.freeClasses) bits.push(`${g.freeClasses} free class${g.freeClasses > 1 ? 'es' : ''}`);
-  if (g.courses?.length) bits.push(`${g.courses.length} courses already passed (${g.courses.map((c) => tx(IX.course.get(c)?.name, mode)).join(', ')})`);
+  if (g.freeClasses) bits.push(`${g.freeClasses} free module${g.freeClasses > 1 ? 's' : ''}`);
+  if (g.courses?.length) bits.push(`${g.courses.length} course${g.courses.length > 1 ? 's' : ''} already passed (${g.courses.map((c) => tx(IX.course.get(c)?.name, mode)).join(', ')})`);
   return bits.join(', ');
 }
 /** Head start a goal gives in this game. */

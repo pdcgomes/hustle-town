@@ -12,6 +12,7 @@ import { IX, buyNote, effectBits, failText, itemName, locName, money, stepLabel,
 import { playerName } from '../text';
 import { buildStory } from '../story';
 import { outcome, useFresh } from '../board/live';
+import { Certified } from './Certified';
 import { EndDialog, refusal, type TurnProps } from '../board/TownTurn';
 
 type Tab = 'week' | 'deals' | 'me' | 'town';
@@ -83,6 +84,7 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
           <WeekPanel state={state} me={me} events={events} pv={pv} onAct={act} onEnd={end} error={error} online={online} onHandOver={onHandOver} />
         </div>
       )}
+      <Certified fresh={fresh.mine} at={fresh.mineKey} state={state} me={me} />
       {asking && <EndDialog hours={pv.hoursLeft} onCancel={() => setAsking(false)} onEnd={() => { setAsking(false); onEnd(); }} />}
     </main>
   );
@@ -101,7 +103,7 @@ export function WeekPanel({ state, me, events, pv, onAct, onEnd, error, online, 
   return (
 <Panel dataRef="panel:week" title="Your week" aside={<span className={pv.hoursLeft <= 0 ? 'good' : 'muted'}>{pv.hoursUsed}/{me.hours}h used</span>}>
     <Bar value={pv.hoursUsed} max={me.hours} />
-    {me.freeClasses > 0 && <p className="small good" data-ref="line:free-classes">Free class credits: <b>{me.freeClasses}</b>. The next course you start costs $0 (hours still count).</p>}
+    {me.freeClasses > 0 && <p className="small good" data-ref="line:free-classes">Free modules: <b>{me.freeClasses}</b>. The next {me.freeClasses === 1 ? 'one costs' : `${me.freeClasses} cost`} $0 (hours still count).</p>}
     <p className={`small ${end.warn ? 'why' : 'good'}`} data-ref={`line:week-end food:${pv.outlook.food}`}>{end.text}</p>
     {worn && <p className="small why" data-ref={`line:wearing-out item:${worn.item}`}>{itemName(worn.item, mode)}: {worn.weeks} week{worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.</p>}
     {nearlyDone(pv) && <LastHours state={state} me={me} pv={pv} onAct={onAct} />}
@@ -147,7 +149,7 @@ export function LastHours({ state, me, pv, onAct }: { state: GameState; me: Play
           <li key={`${f.at}:${f.c.key}`} className="opt" data-ref={`fit:${stepRef(f.c.step)}`}>
             <button type="button" className="btn ghost opt-btn" data-ref={`button:fit ${stepRef(f.c.step)}`} onClick={() => onAct([...(f.here ? [] : [{ do: 'go', to: f.at } as PlanStep]), f.c.step])}>
               <span>{stepLabel(f.c.step, mode, undefined, f.c.short)}</span>
-              <span className="small muted">{[f.here ? '' : `at ${locName(f.at, mode)}`, `${f.hours}h`, f.c.free ? 'free class' : f.c.spend > 0 ? `−${money(f.c.spend)}` : f.c.spend < 0 ? `+${money(-f.c.spend)}` : ''].filter(Boolean).join(' · ')}</span>
+              <span className="small muted">{[f.here ? '' : `at ${locName(f.at, mode)}`, `${f.hours}h`, f.c.free ? 'on the house' : f.c.spend > 0 ? `−${money(f.c.spend)}` : f.c.spend < 0 ? `+${money(-f.c.spend)}` : ''].filter(Boolean).join(' · ')}</span>
             </button>
           </li>
         ))}
@@ -162,7 +164,7 @@ export function Option({ c, me, names, onAct }: { c: Cand; me: PlayerState; name
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
   const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names, c.short);
-  const meta = [buyNote(s, me), c.hours ? `${c.hours}h` : '', c.free ? 'free class credit · $0' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
+  const meta = [buyNote(s, me, mode), c.hours ? `${c.hours}h` : '', c.free ? 'on the house' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
   const go = () => {
     if (c.qty && s.do === 'action') {
       const n = Math.trunc(Number(qty));
@@ -178,9 +180,9 @@ export function Option({ c, me, names, onAct }: { c: Cand; me: PlayerState; name
       )}
       <button type="button" className="btn ghost opt-btn" data-ref={`button:do ${stepRef(s)}`} onClick={go}>
         <span>{label}</span>
-        <span className="small muted">{meta}{c.fail ? ` · ${failText(c.fail, s, me).toLowerCase()} (yet)` : ''}</span>
+        <span className="small muted">{meta}{c.fail && !(c.group === 'study' && c.fail !== 'broke') ? ` · ${failText(c.fail, s, me).toLowerCase()} (yet)` : ''}</span>
       </button>
-      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={`button:do ${stepRef(s)}`} onPick={(n) => onAct(s, n)} />}
+      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={`button:do ${stepRef(s)}`} onPick={(n) => onAct(s, n)} what={c.group === 'study' ? 'modules' : 'shifts'} />}
     </li>
   );
 }

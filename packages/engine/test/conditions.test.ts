@@ -10,7 +10,7 @@ const [A] = ids(1) as [string];
 describe('conditions', () => {
   const s = edit(started(2), (x) => {
     const a = player(x, A);
-    a.stats.cash = 500; a.stats.clout = 40; a.items.push({ id: 'laptop' }); a.courses['intro-adulting'] = 2; a.courses['business-admin'] = 1;
+    a.stats.cash = 500; a.stats.clout = 40; a.items.push({ id: 'laptop' }); a.courses['intro-adulting'] = 4; a.courses['business-admin'] = 2;
     a.housing = 'studio-flat'; a.flags = { hype: 3 }; a.job = 'stock-shelver';
   });
   const me = player(s, A);

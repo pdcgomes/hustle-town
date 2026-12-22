@@ -66,7 +66,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
       stats: { cash: config.startCash, savings: 0, vibes: config.startVibes, clout: 0, experience: 0 },
       idleWeeks: 0, housing: ix.tier1.id, items: [], courses: {}, holdings: {},
       offered: offerFor(c, config.goalOffer, config.goalKeep, opts.seed, o.id), goals: [], met: [], flags: {},
-      hours: config.hoursPerWeek, clock: 0, acts: 0, burnout: false, owedHours: 0, freeClasses: 0, used: {},
+      hours: config.hoursPerWeek, clock: 0, acts: 0, burnout: false, owedHours: 0, freeClasses: 0, enrolled: [], used: {},
       ate: false, groceries: 0, hungry: false, sick: false, did: {},
     };
   });
@@ -184,6 +184,15 @@ export function validate(state: GameState, cmd: Command, c: Content = bundled): 
 export function normalize(x: GameState, c: Content = bundled): GameState {
   for (const p of x.players) {
     if (!Number.isSafeInteger(p.freeClasses)) p.freeClasses = 0;
+    if (!Array.isArray(p.enrolled)) { // before v0.5.0: 1-5 long classes a course, now 2-9 modules; passed stays passed
+      p.enrolled = [];
+      for (const [id, n] of Object.entries(p.courses)) {
+        const k = c.courses.find((x) => x.id === id);
+        if (!k || n <= 0) continue;
+        p.courses[id] = Math.min(k.classesNeeded, Math.ceil(n * 2.25));
+        if (c.locations.find((l) => l.id === k.location)?.enrolFee !== undefined && !p.enrolled.includes(k.location)) p.enrolled.push(k.location);
+      }
+    }
     if (!Number.isSafeInteger(p.clock)) { p.clock = 0; p.acts = 0; } // before v0.4.0
     if (!Number.isSafeInteger(p.groceries)) Object.assign(p, { ate: false, groceries: 0, hungry: false, sick: false, did: {} }); // before v0.3.9
   }
@@ -346,6 +355,7 @@ export function legalSteps(state: GameState, p: string, at: Id, hourUsed: number
     if (me.job && ix.job.get(me.job)?.location === at) act('work-shift');
     for (const j of loc.jobs ?? []) act('apply-job', j);
     if (at === c.config.jobCentre) for (const j of c.jobs) if (j.location !== at) cands.push({ do: 'action', action: 'apply-job', at, arg: j.id });
+    if (loc.enrolFee !== undefined) act('enrol', at);
     for (const k of loc.courses ?? []) act('take-class', k);
     for (const i of loc.shop ?? []) act('buy-item', i);
     if (loc.services?.includes('pawn')) for (const i of me.items) act('sell-item', i.id);

@@ -11,7 +11,7 @@ export const GROUPS: [Group, string][] = [
   ['home', 'Home'], ['gigs', 'Gigs'], ['here', 'Around here'], ['mischief', 'Mischief'],
 ];
 
-export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean; /** shifts: how many more fit in the week, `SHIFT_MAX` at most */ most?: number; /** a short shift: the hours it takes up */ short?: number }
+export interface Cand { key: string; step: PlanStep; group: Group; hours: number; spend: number; fail?: Why; qty?: boolean; free?: boolean; /** shifts and modules: how many more fit in the week and the wallet, `SHIFT_MAX` at most */ most?: number; /** a short shift: the hours it takes up */ short?: number }
 export const SHIFT_MAX = 5;
 
 export const groupOf = (s: PlanStep): Group => {
@@ -19,7 +19,7 @@ export const groupOf = (s: PlanStep): Group => {
   if (s.do === 'interact') return 'mischief';
   switch (s.action) {
     case 'work-shift': case 'apply-job': return 'work';
-    case 'take-class': return 'study';
+    case 'enrol': case 'take-class': return 'study';
     case 'buy-item': case 'sell-item': return 'shop';
     case 'deposit': case 'withdraw': case 'trade-asset': return 'money';
     case 'move-in': return 'home';
@@ -62,7 +62,10 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   // a shift stays on the menu when the outfit for it is gone, so the player sees why
   if (me.job && IX.job.get(me.job)?.location === at) add({ do: 'action', action: 'work-shift' });
 
-  return out.map((step) => {
+  // every course taught here stays on the list until it is passed, so the player sees what comes next and what it takes
+  for (const id of loc?.courses ?? []) if ((me.courses[id] ?? 0) < IX.course.get(id)!.classesNeeded) add({ do: 'action', action: 'take-class', arg: id });
+
+  const all = out.map((step) => {
     const next = previewPlan(state, who, [...plan, step]);
     const last = next.steps[next.steps.length - 1];
     const cand: Cand = {
@@ -71,11 +74,15 @@ export function candidates(state: GameState, who: string, at = state.players.fin
       ...(last?.fail ? { fail: last.fail } : {}),
       ...(last?.free ? { free: true } : {}),
       ...(last?.short ? { short: last.hours - last.travel } : {}),
-      ...(step.do === 'action' && step.action === 'work-shift' && !last?.short ? { most: previewPlan(state, who, [...plan, ...times(step, SHIFT_MAX)]).steps.slice(plan.length).filter((x) => !x.fail && !x.short).length } : {}),
+      ...(step.do === 'action' && (step.action === 'work-shift' || (step.action === 'take-class' && !last?.fail)) && !last?.short ? { most: previewPlan(state, who, [...plan, ...times(step, SHIFT_MAX)]).steps.slice(plan.length).filter((x) => !x.fail && !x.short).length } : {}),
       ...(step.do === 'action' && ['deposit', 'withdraw', 'trade-asset'].includes(step.action) ? { qty: true } : {}),
     };
     return cand;
   }).filter((c) => !(c.fail === 'no-time' || c.fail === 'invalid'));
+  // the courses sit together: what you can study now first, what is still locked after it
+  const study = all.filter((c) => c.group === 'study'), first1 = all.findIndex((c) => c.group === 'study');
+  const locked = (c: Cand) => Number(c.fail === 'unqualified' || c.fail === 'not-enrolled');
+  return first1 < 0 ? all : [...all.slice(0, first1), ...study.sort((a, b) => locked(a) - locked(b)), ...all.slice(first1).filter((c) => c.group !== 'study')];
 }
 
 /** 0..10000 score of one goal for one player, asked of the engine (so no goal maths is duplicated here). */

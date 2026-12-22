@@ -55,12 +55,12 @@ export function Dialog({ dataRef, title, children }: { dataRef: string; title: s
 export interface MenuApi { setMode?: (m: Mode) => void; actions: { ref: string; icon: string; label: string; run: () => void }[] }
 export const MenuCtx = createContext<MenuApi>({ actions: [] });
 
-/** Two to five of the same shift in one tap; what doesn't fit in the week is off. The row itself adds one. */
-export function ShiftTimes({ most, dataRef, onPick }: { most: number; dataRef: string; onPick: (n: number) => void }) {
+/** Two to five of the same shift or module in one tap; what doesn't fit in the week is off. The row itself adds one. */
+export function ShiftTimes({ most, dataRef, onPick, what = 'shifts' }: { most: number; dataRef: string; what?: 'shifts' | 'modules'; onPick: (n: number) => void }) {
   return (
-    <span className="times" role="group" aria-label="Several shifts at once">
+    <span className="times" role="group" aria-label={`Several ${what} at once`}>
       {Array.from({ length: SHIFT_MAX - 1 }, (_, i) => i + 2).map((n) => (
-        <button key={n} type="button" data-ref={`${dataRef} times:${n}`} aria-label={`Work ${n} shifts`} disabled={n > most} onClick={() => onPick(n)}>×{n}</button>
+        <button key={n} type="button" data-ref={`${dataRef} times:${n}`} aria-label={what === 'shifts' ? `Work ${n} shifts` : `Take ${n} modules`} disabled={n > most} onClick={() => onPick(n)}>×{n}</button>
       ))}
     </span>
   );

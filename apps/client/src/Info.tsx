@@ -16,7 +16,7 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
       <div><dt>Vibes</dt><dd data-ref="stat:vibes">{p.stats.vibes}</dd></div>
       <div><dt>Clout</dt><dd data-ref="stat:clout">{p.stats.clout}</dd></div>
       <div><dt>XP</dt><dd data-ref="stat:experience">{p.stats.experience}</dd></div>
-      {(p.freeClasses ?? 0) > 0 && <div><dt>Free classes</dt><dd data-ref="stat:freeClasses">{p.freeClasses}</dd></div>}
+      {(p.freeClasses ?? 0) > 0 && <div><dt>Free modules</dt><dd data-ref="stat:freeClasses">{p.freeClasses}</dd></div>}
       {netWorth !== undefined && <div><dt>Net worth</dt><dd data-ref="stat:netWorth">{money(netWorth)}</dd></div>}
     </dl>
   );
@@ -65,7 +65,7 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
             <li key={i.id} data-ref={`item:${i.id}`} className={i.weeksLeft !== undefined && i.weeksLeft <= state.config.wearWarnWeeks && IX.item.get(i.id)?.category === 'outfit' ? 'warn' : undefined}>{itemName(i.id, mode)}{i.weeksLeft !== undefined ? ` · ${i.weeksLeft} wk left` : ''} · pawn {money(IX.item.get(i.id)?.resale ?? 0)}</li>
           ))}
           {Object.entries(me.courses).map(([id, n]) => (
-            <li key={id} data-ref={`course:${id}`}>{courseName(id, mode)}: {n}/{IX.course.get(id)?.classesNeeded} classes</li>
+            <li key={id} data-ref={`course:${id}`}>{courseName(id, mode)}: {n >= (IX.course.get(id)?.classesNeeded ?? 1) ? 'certified' : `${n}/${IX.course.get(id)?.classesNeeded} modules`}</li>
           ))}
           {Object.entries(me.holdings).map(([id, n]) => (
             <li key={id} data-ref={`holding:${id}`}>{n} × {assetName(id, mode)} @ {money(state.assets[id]?.price ?? 0)}</li>
@@ -110,9 +110,10 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
                 const free = j.openings - (state.jobs[id]?.filled.length ?? 0);
                 return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(j.wage * j.shiftHours)}/shift ({j.shiftHours}h) · {free}/{j.openings} open{j.requires.length ? ` · needs ${describeConds(j.requires, mode)}` : ''}</li>;
               })}
+              {l.enrolFee !== undefined && <li data-ref={`enrol:${l.id}`}>Enrolment: {money(l.enrolFee)}, paid once{me.enrolled.includes(l.id) ? ' (done)' : ''}</li>}
               {(l.courses ?? []).map((id) => {
                 const c = IX.course.get(id)!;
-                return <li key={id} data-ref={`course:${id}`}>Course: {tx(c.name, mode)} · {money(c.cost)} · {c.classesNeeded} classes × {c.classHours}h{c.requires?.length ? ` · needs ${describeConds(c.requires, mode)}` : ''}</li>;
+                return <li key={id} data-ref={`course:${id}`}>Course: {tx(c.name, mode)} · {c.classesNeeded} modules, {money(c.cost)} and {c.classHours}h each{c.requires?.length ? ` · needs ${describeConds(c.requires, mode)}` : ''}</li>;
               })}
               {(l.shop ?? []).map((id) => {
                 const i = IX.item.get(id)!;

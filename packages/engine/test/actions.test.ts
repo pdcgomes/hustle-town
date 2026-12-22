@@ -108,26 +108,39 @@ describe('apply-job at the job centre', () => {
   });
 });
 
-describe('take-class', () => {
-  const at = (s: GameState) => edit(s, (x) => { player(x, A).location = 'polytechnic'; });
-  it('first class pays cost; completion emits course-done; limit 2 per week', () => {
-    const r = solo(at(base()), [act('take-class', 'intro-adulting'), act('take-class', 'intro-adulting'), act('take-class', 'intro-adulting')]);
+describe('enrol and take-class', () => {
+  const at = (s: GameState, joined = true) => edit(s, (x) => { player(x, A).location = 'polytechnic'; if (joined) player(x, A).enrolled = ['polytechnic']; });
+  const many = (n: number, course: string) => Array.from({ length: n }, () => act('take-class', course));
+  const def = (id: string) => C.courses.find((c) => c.id === id)!;
+  it('a school with a fee takes no students before they enrol; the fee is paid once', () => {
+    const r = solo(at(base(), false), [act('take-class', 'intro-adulting'), act('enrol', 'polytechnic'), act('enrol', 'polytechnic'), act('take-class', 'intro-adulting')]);
     const a = player(r.state, A);
-    expect(a.stats.cash).toBe(120);
-    expect(a.courses['intro-adulting']).toBe(2);
+    expect(fails(r.events)).toEqual(['not-enrolled', 'invalid']);
+    expect(a.enrolled).toEqual(['polytechnic']);
+    expect(a.stats.cash).toBe(200 - 50 - def('intro-adulting').cost);
+    expect(fails(solo(edit(at(base(), false), (x) => { player(x, A).stats.cash = 49; }), [act('enrol', 'polytechnic')]).events)).toEqual(['broke']);
+    expect(fails(solo(base(), [act('enrol', 'megamart')]).events)).toEqual(['invalid']);
+    // a one-course place has no such fee
+    expect(fails(solo(edit(base(), (x) => { player(x, A).location = 'burger-bunker'; }), [act('take-class', 'food-safety')]).events)).toEqual([]);
+  });
+  it('every module costs money and hours, as many a week as fit; the last one certifies', () => {
+    const k = def('intro-adulting'), r = solo(at(base()), many(k.classesNeeded + 1, k.id));
+    const a = player(r.state, A);
+    expect(a.stats.cash).toBe(200 - k.cost * k.classesNeeded);
+    expect(a.courses[k.id]).toBe(k.classesNeeded);
+    expect(evs(r.events, 'action').map((e: any) => `${e.module}/${e.of}`)).toEqual(['1/4', '2/4', '3/4', '4/4']);
     expect(evs(r.events, 'course-done')).toHaveLength(1);
     expect(fails(r.events)).toEqual(['invalid']); // complete → invalid
   });
-  it('limit, requires and broke', () => {
+  it('requires and broke; a nine-module degree can be crammed into a week', () => {
     const s = edit(at(base()), (x) => { player(x, A).stats.cash = 5000; });
-    const r = solo(s, [act('take-class', 'business-admin')]);
-    expect(fails(r.events)).toEqual(['unqualified']);
-    const s2 = edit(s, (x) => { player(x, A).courses['intro-adulting'] = 2; });
-    const r2 = solo(s2, [act('take-class', 'business-admin'), act('take-class', 'business-admin'), act('take-class', 'business-admin')]);
-    expect(fails(r2.events)).toEqual(['limit']);
-    expect(player(r2.state, A).courses['business-admin']).toBe(2);
-    const poor = edit(at(base()), (x) => { player(x, A).stats.cash = 79; });
-    expect(fails(solo(poor, [act('take-class', 'intro-adulting')]).events)).toEqual(['broke']);
+    expect(fails(solo(s, [act('take-class', 'business-admin')]).events)).toEqual(['unqualified']);
+    const s2 = edit(s, (x) => { player(x, A).courses['accounting'] = def('accounting').classesNeeded; });
+    const r2 = solo(s2, many(9, 'finance-degree'));
+    expect(fails(r2.events)).toEqual([]);
+    expect(evs(r2.events, 'course-done')).toMatchObject([{ course: 'finance-degree' }]);
+    const poor = edit(at(base()), (x) => { player(x, A).stats.cash = def('intro-adulting').cost * 2 - 1; });
+    expect(fails(solo(poor, many(2, 'intro-adulting')).events)).toEqual(['broke']);
   });
   it('wrong place is invalid', () => {
     expect(fails(solo(base(), [act('take-class', 'intro-adulting', undefined, 'megamart')]).events)).toEqual(['invalid']);

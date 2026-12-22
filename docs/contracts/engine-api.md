@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.4.0 — locked candidate
+# Contract: Engine API — v0.5.0 — locked candidate
+
+> **v0.5.0 (the university; decided by the Director 2026-12-22):** a location may have an `enrolFee`. `{do:'action', action:'enrol', arg: <location>}` pays it once (0 hours) and adds the location to `PlayerState.enrolled`; before that `take-class` there fails `not-enrolled`. A course is now 2–9 **modules** of 2 hours. Every module pays the course's `cost` (it used to be one fee on the first class), and there is no weekly limit unless a course sets one. A free class credit pays for one module. The `action` event of a class carries `module` and `of`. A head start with passed courses also enrols. Older saves: passed courses stay passed, half-done ones keep their share, and their school counts as joined.
 
 > **v0.4.0 (live turns; decided by the Director 2026-12-22):** people no longer plan a week and then watch it. `{t:'act', p, step, salt?}` does one step at once and for good; `salt` (16 hex, from the room) is required in simultaneous games and seeds that step's dice, sequential games derive it. A step that can't be done emits `step-failed` and costs nothing. `{t:'submit-plan', p, plan}` now means "do this with the rest of my week, then end it": people send an empty plan, bots their whole week. `PlayerState.clock` (hours used this week) and `.acts` (steps taken, the dice index, at most `MAX_ACTS`) reset at the week start. `previewPlan` and bots start from `clock`. A seat that acted but never ended its week keeps what it did when the week closes; an untouched one gets the autopilot. The same steps taken one by one or handed in together give the same week.
 >
@@ -88,7 +90,8 @@ interface PlayerState {
   flags: Record<Id, number>;           // value = last week it holds; 0 = permanent
   hours: number; burnout: boolean;     // this week's budget and burnout, fixed at week start
   owedHours: number;                   // deal hours charged to next week
-  freeClasses: number;                 // free class credits (v0.3.2): each waives the fee of the next course you start
+  freeClasses: number;                 // free class credits (v0.3.2): each pays for the next module you take
+  enrolled: Id[];                      // locations whose enrolFee is paid (v0.5.0)
   used: Record<Id, number>;            // this week's uses per action/gig/course/interaction id
 }
 interface Deal { id: string; interaction: Id; from: PlayerId; to: PlayerId;
@@ -125,7 +128,8 @@ type PlanStep =
 |---|---|---|---|---|---|
 | `work-shift` | your job's location | `shiftHours` | – | – | Needs a job. Pay `wage × shiftHours`, + `pct(pay, Σ wagePct)`; + `xpPerShift`, `vibesPerShift` |
 | `apply-job` | the job's location, or the job centre (`config.jobCentre`) when `at` names it | 1 | job | – | `requires` met, a free opening, not already in it. Frees your old slot |
-| `take-class` | the course's location | `classHours` | course | `limitPerWeek` ?? 2 | `requires` met, not complete. First class pays `cost`, unless a free class credit pays it (`freeClasses − 1`, event `free-class-used`; a credit is spent only on a first class with `cost > 0`; hours still apply) |
+| `enrol` | a location with an `enrolFee` | 0 | location | – | Not enrolled there yet; `cash ≥ enrolFee`. Paid once |
+| `take-class` | the course's location | `classHours` | course | `limitPerWeek`, else none | Enrolled if the location has an `enrolFee`; `requires` met; not complete. Every module pays `cost`, unless a free class credit covers it. The last one emits `course-done` |
 | `buy-item` | where it's sold | 0 | item | – | `cash ≥ price`; not already held. Consumables apply now |
 | `sell-item` | `pawn` | 0 | item | – | Held; + `resale` |
 | `deposit` / `withdraw` | `bank` | 0 | qty > 0 | – | Moves qty between cash and savings; needs the balance |

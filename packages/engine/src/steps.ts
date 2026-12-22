@@ -11,8 +11,8 @@ export type StepOut = { ok: true; hours: number; travel: number; at: string; rol
 interface Prep {
   loc: string; work: number;
   closedX?: boolean; limitKey?: string; limit?: number; onceKey?: string;
-  unq?: boolean; full?: boolean; broke?: boolean; free?: boolean;
-  rolls?: Odds[][]; act?: { action: string; arg?: string };
+  unenrolled?: boolean; unq?: boolean; full?: boolean; broke?: boolean; free?: boolean;
+  rolls?: Odds[][]; act?: { action: string; arg?: string; module?: number; of?: number };
   /** Can be cut short to the hours left (a shift). */
   flex?: true;
   /** `part` = share of the full job done: `of` is the full length in this player's hours. */
@@ -97,18 +97,31 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
         },
       };
     }
+    case 'enrol': {
+      const l = arg ? ix.loc.get(arg) : undefined;
+      if (!l || l.enrolFee === undefined || !atOk(l.id) || p.enrolled.includes(l.id)) return INVALID;
+      const fee = l.enrolFee;
+      return {
+        loc: l.id, work: 0, act: { action: 'enrol', arg: l.id }, broke: p.stats.cash < fee,
+        run(_r, hour) {
+          if (fee) changeStat(ctx, p, 'cash', -fee, 'enrol', hour);
+          p.enrolled.push(l.id);
+        },
+      };
+    }
     case 'take-class': {
       const c = arg ? ix.course.get(arg) : undefined;
       if (!c || !atOk(c.location) || courseComplete(ix, p, c.id)) return INVALID;
-      const first = (p.courses[c.id] ?? 0) === 0;
-      const free = first && c.cost > 0 && (p.freeClasses ?? 0) > 0; // a credit pays the fee of a course you start
+      const free = c.cost > 0 && (p.freeClasses ?? 0) > 0; // a credit pays for one module
+      const nth = (p.courses[c.id] ?? 0) + 1;
       return {
-        loc: c.location, work: c.classHours, limitKey: c.id, limit: c.limitPerWeek ?? 2, act: { action: 'take-class', arg: c.id },
-        unq: !holdsAll(ix, s, p, c.requires), broke: first && !free && p.stats.cash < c.cost, free,
+        loc: c.location, work: c.classHours, limitKey: c.id, ...(c.limitPerWeek ? { limit: c.limitPerWeek } : {}), act: { action: 'take-class', arg: c.id, module: nth, of: c.classesNeeded },
+        unenrolled: ix.loc.get(c.location)?.enrolFee !== undefined && !p.enrolled.includes(c.location),
+        unq: !holdsAll(ix, s, p, c.requires), broke: !free && p.stats.cash < c.cost, free,
         run(_r, hour) {
           if (free) { p.freeClasses -= 1; emit(ctx, { e: 'free-class-used', course: c.id, saved: c.cost }, p.id, hour); }
-          else if (first && c.cost) changeStat(ctx, p, 'cash', -c.cost, c.id, hour);
-          p.courses[c.id] = (p.courses[c.id] ?? 0) + 1;
+          else if (c.cost) changeStat(ctx, p, 'cash', -c.cost, c.id, hour);
+          p.courses[c.id] = nth;
           use(p, c.id);
           if (courseComplete(ix, p, c.id)) emit(ctx, { e: 'course-done', course: c.id }, p.id, hour);
         },
@@ -242,6 +255,7 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
   if (closedSet(ix, s).has(pr.loc) || pr.closedX) return fail('closed');
   if (pr.limitKey !== undefined && pr.limit !== undefined && (p.used[pr.limitKey] ?? 0) >= pr.limit) return fail('limit');
   if (pr.onceKey !== undefined && (p.used[pr.onceKey] ?? 0) >= 1) return fail('limit');
+  if (pr.unenrolled) return fail('not-enrolled');
   if (pr.unq) return fail('unqualified');
   if (pr.full) return fail('job-full');
   if (pr.broke) return fail('broke');
@@ -258,7 +272,7 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
     emit(ctx, { e: 'moved', from: p.location, to: pr.loc }, p.id, clock);
     p.location = pr.loc;
   }
-  if (pr.act) emit(ctx, { e: 'action', action: pr.act.action, at: pr.loc, ...(pr.act.arg ? { arg: pr.act.arg } : {}), ...(short ? { short: work } : {}) }, p.id, clock);
+  if (pr.act) emit(ctx, { e: 'action', action: pr.act.action, at: pr.loc, ...(pr.act.arg ? { arg: pr.act.arg } : {}), ...(short ? { short: work } : {}), ...(pr.act.of ? { module: pr.act.module, of: pr.act.of } : {}) }, p.id, clock);
   const r = ctx.dry ? { next: () => 0 } : rng(s.seed, ctx.salt, s.week, 'step', p.id, idx);
   pr.run(r, clock, { did: work, of: full });
   return out;

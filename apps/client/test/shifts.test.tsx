@@ -29,8 +29,8 @@ describe('several shifts in one tap', () => {
     expect(me().clock).toBe(56);
     expect(at(2)).toBeNull();
   });
-  it('only shifts get it', () => {
-    for (const c of candidates(working().state, 'p1')) expect(c.most !== undefined).toBe(c.step.do === 'action' && c.step.action === 'work-shift');
+  it('only shifts and modules get it', () => {
+    for (const c of candidates(working().state, 'p1')) expect(c.most !== undefined).toBe(c.step.do === 'action' && ['work-shift', 'take-class'].includes(c.step.action));
   });
 });
 
@@ -39,7 +39,7 @@ describe('Quick head starts', () => {
   const quick = { ...state, config: { ...state.config, ...GAME_LENGTHS.quick } };
   it('the goal card says what is already passed, in Quick only', () => {
     expect(describeGrant(headStartOf(quick, 'big-brain'))).toMatch(/^\$150, \+40 XP, 3 courses already passed \(.+, .+, .+\)$/);
-    expect(describeGrant(headStartOf(quick, 'top-brass'))).toContain('2 courses already passed');
+    expect(describeGrant(headStartOf(quick, 'top-brass'))).toContain('1 course already passed');
     expect(describeGrant(headStartOf(state, 'big-brain'))).toBe('$150, +40 XP');
   });
   it('the weekly report never mentions them: they would give the goal away', () => {

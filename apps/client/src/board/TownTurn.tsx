@@ -23,6 +23,7 @@ import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
 import { useMenuVars, useTown, walkTime } from './hooks';
 import { outcome, useBusy, useCount, useFresh } from './live';
+import { Certified } from '../screens/Certified';
 import { weekPops } from './pops';
 import { weekJourneys } from './walks';
 
@@ -196,6 +197,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
         )}
         {said && (no || !sheet) && <p className="board-error" role="alert" data-ref="text:error">{said}</p>}
       </Scene>
+      {!walking && <Certified fresh={fresh.mine} at={fresh.mineKey} state={state} me={me} />}
       {asking && <EndDialog hours={pv.hoursLeft} onCancel={() => setAsking(false)} onEnd={() => { setAsking(false); onEnd(); }} />}
     </div>
   );

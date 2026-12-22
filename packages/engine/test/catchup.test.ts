@@ -44,6 +44,7 @@ describe('Rule B: head start', () => {
     expect(p.stats).toMatchObject({ cash: 200, experience: 9 });
     expect(p.courses).toEqual({ 'business-admin': C.courses.find((c) => c.id === 'business-admin')!.classesNeeded });
     expect(evs(r.events, 'head-start').map((e: any) => e.grant)).toEqual([{ experience: 9, courses: ['business-admin'] }]);
+    expect(p.enrolled).toEqual(['polytechnic']); // you cannot have passed there without joining
     expect(headStartFor(s.config, { id: 'some-other-goal', difficulty: 1 })).toEqual({ cash: 11 });
   });
   it('rejects a bad table', () => {
@@ -54,22 +55,22 @@ describe('Rule B: head start', () => {
 });
 
 describe('free class credits', () => {
-  const atPoly = (s: ReturnType<typeof started>, who = A, credits = 1, cash = 0) => edit(s, (x) => { const p = player(x, who); p.location = 'polytechnic'; p.freeClasses = credits; p.stats.cash = cash; });
-  it('waive the fee of the next course you start; hours still count; later classes of that course cost nothing anyway', () => {
-    const s = atPoly(started(2), A, 1, 0);
-    const r = weekC(C, s, { [A]: [act('take-class', 'intro-adulting'), act('take-class', 'intro-adulting')], [B]: [] });
-    expect(player(r.state, A).courses['intro-adulting']).toBe(2);
-    expect(player(r.state, A).stats.cash).toBeLessThanOrEqual(0 + 0);
+  const atPoly = (s: ReturnType<typeof started>, who = A, credits = 1, cash = 0) => edit(s, (x) => { const p = player(x, who); p.location = 'polytechnic'; p.enrolled = ['polytechnic']; p.freeClasses = credits; p.stats.cash = cash; });
+  it('each pays for one module; hours still count', () => {
+    const s = atPoly(started(2), A, 2, 20);
+    const r = weekC(C, s, { [A]: [1, 2, 3].map(() => act('take-class', 'intro-adulting')), [B]: [] });
+    expect(player(r.state, A).courses['intro-adulting']).toBe(3);
+    expect(evs(r.events, 'stat').filter((e: any) => e.p === A && e.reason === 'intro-adulting').map((e: any) => e.delta)).toEqual([-20]);
     expect(player(r.state, A).freeClasses).toBe(0);
-    expect(evs(r.events, 'free-class-used')).toMatchObject([{ p: A, course: 'intro-adulting', saved: 80 }]);
+    expect(evs(r.events, 'free-class-used')).toMatchObject([{ p: A, course: 'intro-adulting', saved: 20 }, { saved: 20 }]);
     expect(evs(r.events, 'step-failed')).toHaveLength(0);
   });
-  it('without a credit and without cash the class fails broke; a credit is only spent on a paid first class', () => {
+  it('without a credit and without cash the class fails broke; a class you may not take keeps the credit', () => {
     const s = atPoly(started(2), A, 0, 0);
     expect(evs(weekC(C, s, { [A]: [act('take-class', 'intro-adulting')], [B]: [] }).events, 'step-failed')).toMatchObject([{ why: 'broke' }]);
     const t = atPoly(started(2), A, 2, 1000);
     const r = weekC(C, t, { [A]: [act('take-class', 'intro-adulting'), act('take-class', 'business-admin')], [B]: [] });
-    expect(player(r.state, A).freeClasses).toBe(1); // business-admin needs intro-adulting complete: fails, credit kept
+    expect(player(r.state, A).freeClasses).toBe(1);
     expect(evs(r.events, 'step-failed')).toMatchObject([{ step: 1, why: 'unqualified' }]);
   });
   it('the plan preview shows the class at $0 with free: true, and never changes state', () => {
@@ -79,7 +80,7 @@ describe('free class credits', () => {
     expect(player(s, A).freeClasses).toBe(1);
     const none = previewPlan(atPoly(started(2), A, 0, 500), A, [act('take-class', 'intro-adulting')]);
     expect(none.steps[0]!.free).toBeUndefined();
-    expect(none.steps[0]!.cashAfter).toBe(420);
+    expect(none.steps[0]!.cashAfter).toBe(480);
   });
 });
 
@@ -135,6 +136,13 @@ describe('Rule A: catch-up', () => {
 });
 
 describe('old snapshots', () => {
+  it('passed courses stay passed in a save from before v0.5.0, half-done ones keep their share, and the school counts as joined', () => {
+    const old = JSON.parse(serialize(started(2)));
+    for (const p of old.players) { delete p.enrolled; p.courses = { 'finance-degree': 4, mba: 5, 'coding-bootcamp': 1, mixology: 2 }; }
+    const p = deserialize(JSON.stringify(old)).players[0]!;
+    expect(p.courses).toEqual({ 'finance-degree': 9, mba: 9, 'coding-bootcamp': 3, mixology: 4 });
+    expect(p.enrolled).toEqual(['polytechnic']);
+  });
   it('a state saved before v0.3.2 (no freeClasses, no catch-up/head-start config) loads with defaults and plays on', () => {
     const s = started(2);
     const old = JSON.parse(serialize(s));

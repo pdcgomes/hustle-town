@@ -101,7 +101,8 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
           switch (ev.action) {
             case 'work-shift': return ev.short ? `${who} squeezes in ${ev.short} hour${ev.short === 1 ? '' : 's'} at ${locName(ev.at, m)}.` : `${who} clocks in at ${locName(ev.at, m)}.`;
             case 'apply-job': return `${who} applies to be a ${jobTitle(a ?? '', m)}.`;
-            case 'take-class': return `${who} sits through a class: ${courseName(a ?? '', m)}.`;
+            case 'enrol': return t(m, `${who} enrols at ${locName(ev.at, m)}. The ink on the student card is still wet.`, `${who} enrols at ${locName(ev.at, m)}.`);
+            case 'take-class': return `${who} ${(ev as { times?: number }).times ? `gets through ${(ev as { times?: number }).times} modules` : 'gets through a module'} of ${courseName(a ?? '', m)}${ev.module ? ` (${ev.module} of ${ev.of})` : ''}.`;
             case 'buy-item': return `${who} buys ${itemName(a ?? '', m)}.`;
             case 'sell-item': return `${who} pawns ${itemName(a ?? '', m)}.`;
             case 'deposit': return `${who} makes a deposit.`;
@@ -204,7 +205,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         push('good', m === 'mild' ? `${who} dreams big and starts ahead: ${describeGrant(ev.grant)}.` : `Ambition pays, tiger! ${who} starts ahead: ${describeGrant(ev.grant)}.`, 'event:head-start');
         break;
       case 'free-class-used':
-        push('good', m === 'mild' ? `${who}'s class is on the house, ${money(ev.saved)} saved.` : `On the house! ${who} skips the ${money(ev.saved)} fee for ${courseName(ev.course, m)}.`, `event:free-class-used course:${ev.course}`);
+        push('good', m === 'mild' ? `${who}'s module is on the house, ${money(ev.saved)} saved.` : `On the house! ${who} skips the ${money(ev.saved)} fee for ${courseName(ev.course, m)}.`, `event:free-class-used course:${ev.course}`);
         break;
       case 'week-summary': break;
       case 'game-won': push('news', `Winner${ev.winners.length > 1 ? 's' : ''}: ${ev.winners.map(name).join(' and ')}!`, 'event:game-won'); break;

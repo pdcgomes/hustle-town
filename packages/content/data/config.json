@@ -13,11 +13,11 @@
  "assetFeePct": 3,
  "personalEventPct": 25,
  "catchUpFromWeek": 3,
- "catchUpCredits": 1,
- "catchUpCreditCap": 2,
+ "catchUpCredits": 3,
+ "catchUpCreditCap": 6,
  "catchUpNudgePct": 60,
  "catchUpXp": 50,
- "catchUpClasses": 1,
+ "catchUpClasses": 2,
  "catchUpNudges": 2,
  "catchUpCash": 0,
  "catchUpVibes": 0,
@@ -44,7 +44,7 @@
    "cash": 750,
    "clout": 250,
    "experience": 150,
-   "freeClasses": 2
+   "freeClasses": 6
   }
  }
 }

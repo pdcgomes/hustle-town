@@ -26,8 +26,15 @@ export function useFresh(events: GameEvent[], me: string): Fresh {
 export interface Outcome { text: string; chips: Chip[]; bad: boolean }
 /** The newest thing that happened to a player, in one line and a few numbers. */
 export function outcome(mine: GameEvent[], state: GameState, me: string, m: Mode): Outcome | null {
-  const lines = buildStory(mine, state, state.week, m, false).find((s) => s.id === `player:${me}`)?.lines.filter((l) => l.kind !== 'bark' && l.kind !== 'stat') ?? [];
-  const show = lines.filter((l) => l.kind !== 'move');   // the walk speaks for itself
+  const last = new Map<string, number>(), count0 = new Map<string, number>();
+  mine.forEach((e, i) => { if (e.e === 'action' && e.action === 'take-class' && e.p === me) { last.set(e.arg ?? '', i); count0.set(e.arg ?? '', (count0.get(e.arg ?? '') ?? 0) + 1); } });
+  const told = mine.flatMap((e, i): (GameEvent & { times?: number })[] => {
+    if (!(e.e === 'action' && e.action === 'take-class' && e.p === me)) return [e];
+    const n = count0.get(e.arg ?? '')!;
+    return last.get(e.arg ?? '') === i ? [n > 1 ? { ...e, times: n } : e] : [];
+  });
+  const lines = buildStory(told, state, state.week, m, false).find((s) => s.id === `player:${me}`)?.lines.filter((l) => l.kind !== 'bark' && l.kind !== 'stat') ?? [];
+  const show = lines.filter((l) => l.kind !== 'move' && !l.ref.startsWith('event:course-done'));   // the walk speaks for itself, and so does the certificate
   if (!show.length) return null;
   const bought = show.some((l) => /action:(buy|sell)-item/.test(l.ref));
   const count = new Map<string, number>();

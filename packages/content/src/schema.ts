@@ -96,7 +96,7 @@ export const LocationSchema = z.strictObject({
   id, name: Txt, blurb: Txt, tagline: Txt.optional(), ring: int.min(0),
   keeper: z.strictObject({ name: Txt, greeting: z.array(Txt).min(1) }),
   actions: z.array(ActionSchema),
-  jobs: z.array(id).optional(), shop: z.array(id).optional(), courses: z.array(id).optional(),
+  jobs: z.array(id).optional(), shop: z.array(id).optional(), courses: z.array(id).optional(), enrolFee: int.min(0).optional(),
   services: z.array(z.enum(['bank', 'pawn', 'exchange', 'lettings'])).optional(),
 });
 export const JobSchema = z.strictObject({

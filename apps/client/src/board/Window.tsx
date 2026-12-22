@@ -110,14 +110,14 @@ function MenuRow({ c, me, names, onDo }: { c: Cand; me: PlayerState; names: (id:
       onDo({ ...st, qty: n });
     } else onDo(st);
   };
-  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : buyNote(st, me);
+  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : buyNote(st, me, mode);
   const ref = `option:${stepRefSafe(st)}`, ref2 = `button:do ${stepRefSafe(st)}`;
   return (
-    <div className={`mrow${c.fail ? ' locked' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
+    <div className={`mrow${c.fail ? ' locked' : ''}${c.group === 'study' ? ' course' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
       <button type="button" className="mrow-btn" data-ref={ref2} onClick={go} style={{ paddingLeft: (portrait ? 5 : 7) * s, paddingRight: 2 * s }}>
         <span className="lab">{label}{note && <>{' '}<span className="note" data-ref="text:note">{note}</span></>}</span>
       </button>
-      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onDo(st, n)} />}
+      {c.most !== undefined && <ShiftTimes most={c.most} dataRef={ref2} onPick={(n) => onDo(st, n)} what={c.group === 'study' ? 'modules' : 'shifts'} />}
       {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: portrait ? 28 : 10 * s }} />}
       <span className="meta" style={{ paddingRight: 2 * s }}>
         {cash ? null : c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}

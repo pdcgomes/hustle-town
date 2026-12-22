@@ -4,7 +4,7 @@ export type { Id, PlayerId, PoolId, StatId, StoredStat, Txt, Config, HeadStart }
 export type BotLevel = 'autopilot' | 'easy' | 'sharp';
 export type Mode = 'simultaneous' | 'sequential';
 export type Phase = 'goal-draft' | 'planning' | 'week-end' | 'game-over';
-export type Why = 'invalid' | 'closed' | 'limit' | 'unqualified' | 'job-full' | 'broke' | 'no-time';
+export type Why = 'invalid' | 'closed' | 'limit' | 'not-enrolled' | 'unqualified' | 'job-full' | 'broke' | 'no-time';
 
 export interface PlayerState {
   id: PlayerId; name: string; avatar: Id; bot?: BotLevel;
@@ -20,7 +20,9 @@ export interface PlayerState {
   /** Hours of this week already spent, and how many steps they took (both 0 at the week start). */
   clock: number; acts: number;
   owedHours: number;
-  /** Free class credits: each waives the fee of the next course you start (hours still apply). */
+  /** Schools (location ids) whose enrolment fee is paid. */
+  enrolled: Id[];
+  /** Free class credits: each waives the fee of the next module you take (hours still apply). */
   freeClasses: number;
   used: Record<Id, number>;
   /** Ate this week (fast food). */
@@ -73,7 +75,7 @@ export interface EngineError { why: 'phase' | 'player' | 'shape' | 'rule'; detai
 export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'cmd-rejected'; cmd: string; why: 'phase' | 'player' | 'shape' | 'rule' }
   | { e: 'moved'; from: Id; to: Id }
-  | { e: 'action'; action: Id; at: Id; arg?: Id; /** a short shift: the hours worked */ short?: number }
+  | { e: 'action'; action: Id; at: Id; arg?: Id; /** a short shift: the hours worked */ short?: number; /** a class: which module of the course this was, and how many it has */ module?: number; of?: number }
   | { e: 'rolled'; outcome: number; text: Txt } | { e: 'say'; text: Txt }
   | { e: 'stat'; stat: StatId; delta: number; reason: string }
   | { e: 'item'; item: Id; gained: boolean }

@@ -3,13 +3,13 @@ import type { Config, HeadStart } from './types';
 
 /** How long a game lasts: the goals set the pace (as in the genre's classics), the week limit makes sure it ends. */
 export type GameLength = 'quick' | 'standard' | 'long';
-// Quick: a course is two classes a week at most, so a career ladder or eleven courses cannot be hurried with money.
+// Quick: a career ladder or eleven courses take more study hours than a short game has.
 // Those hands start with some courses already passed (measured in `docs/decisions.md` 2026-12-22).
-const CAREER: HeadStart = { cash: 150, experience: 70, courses: ['intro-adulting', 'business-admin'] };
+const CAREER: HeadStart = { cash: 150, experience: 70, courses: ['intro-adulting'] };
 const EDUCATION: HeadStart = { cash: 150, experience: 40, courses: ['intro-adulting', 'business-admin', 'coding-bootcamp'] };
 // Everyone starts on the same $200, so a short game gets its speed from experience and class credits, not cash.
 // Goals that are only about money don't get it: money piles up on the way to everything else.
-const FASTER: HeadStart = { cash: 150, experience: 70, freeClasses: 1 };
+const FASTER: HeadStart = { cash: 150, experience: 70, freeClasses: 3 };
 const quickStarts: Record<string, HeadStart> = { ...configJson.headStart, 2: FASTER, 'first-stack': {}, 'barista-baron': configJson.headStart['2'] };
 
 /**
