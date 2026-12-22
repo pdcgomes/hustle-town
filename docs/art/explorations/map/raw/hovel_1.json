@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   44,
+   40
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A tiny run-down wooden shack for a town map, seen from the front and slightly above. Rusty corrugated metal roof with one teal patch. Dark brown plank walls. Across the front a wide plain flat cream blank sign board. Under it one boarded window on the left and a crooked brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "8df59631-baad-4997-92d6-67bdd438c5f8",
+  "status": "completed",
+  "created_at": "2026-12-22T14:30:56.719765+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 44,
+   "action": "Removing background",
+   "height": 40,
+   "images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "prompt": "A tiny run-down wooden shack for a town map, seen from the front and slightly above. Rusty corrugated metal roof with one teal patch. Dark brown plank walls. Across the front a wide plain flat cream blank sign board. Under it one boarded window on the left and a crooked brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ad2effe7-19f7-5396-9adf-5de0c8914ab0",
+   "image_id": "ad2effe7-19f7-5396-9adf-5de0c8914ab0",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ad2effe7-19f7-5396-9adf-5de0c8914ab0/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143119Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=ff90124fd853359ef5bfc089c856dfe58d57aa6f069b5bb5e48fc521275c70fd",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "b3ddcf06-08bc-4073-acff-6ba87a8054f0",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "source_image_id": "ad2effe7-19f7-5396-9adf-5de0c8914ab0",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:30:56.966601+00:00"
+  }
+ }
+}

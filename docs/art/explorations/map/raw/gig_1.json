@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   52,
+   52
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A cheap glass office block for a town map, seen from the front and slightly above. Flat dark roof with a few cyan antennas. Three floors of dark teal glass panes, a few lit warm. Below the glass one very wide plain flat hot pink blank sign board. At the bottom a dark door on the left and a wide lit window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "4f61aafd-b70e-4513-a9f0-a8ff8878df8c",
+  "status": "completed",
+  "created_at": "2026-12-22T14:30:44.451318+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 52,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A cheap glass office block for a town map, seen from the front and slightly above. Flat dark roof with a few cyan antennas. Three floors of dark teal glass panes, a few lit warm. Below the glass one very wide plain flat hot pink blank sign board. At the bottom a dark door on the left and a wide lit window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "389e6b21-d6ae-5e33-a0a5-f3ee2947df3d",
+   "image_id": "389e6b21-d6ae-5e33-a0a5-f3ee2947df3d",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/389e6b21-d6ae-5e33-a0a5-f3ee2947df3d/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143100Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8c87ddaca327f0152640f25ae8b6f5810aa8ad52241ef1e9885edd96cb2bdbc0",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "8cf0d18e-8ee8-4862-8063-e1275ba60009",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "389e6b21-d6ae-5e33-a0a5-f3ee2947df3d",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:30:44.611627+00:00"
+  }
+ }
+}

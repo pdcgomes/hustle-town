@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   32,
+   24
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One small beat-up old hatchback car for a town map, seen from the front and slightly above. Seen from the side, parked. Faded coral red paint, one mismatched teal door, dark windows, dented bumper. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "0fedc9dc-cbc1-48ce-af83-e593e8c0b1d3",
+  "status": "completed",
+  "created_at": "2026-12-22T14:30:00.281159+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 32,
+   "action": "Removing background",
+   "height": 24,
+   "images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 24
+    }
+   ],
+   "prompt": "One small beat-up old hatchback car for a town map, seen from the front and slightly above. Seen from the side, parked. Faded coral red paint, one mismatched teal door, dark windows, dented bumper. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "3df3f752-369c-5ec9-a411-c54e411f32a7",
+   "image_id": "3df3f752-369c-5ec9-a411-c54e411f32a7",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/3df3f752-369c-5ec9-a411-c54e411f32a7/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143055Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=2a73f78a6baa298777c2c7559b01f1b695310220bddee58cbeb98a28f5672b03",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "52ad45d1-6044-4d46-8208-4e8266783237",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 32,
+     "base64": "<image>",
+     "height": 24
+    }
+   ],
+   "source_image_id": "3df3f752-369c-5ec9-a411-c54e411f32a7",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:30:03.80918+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

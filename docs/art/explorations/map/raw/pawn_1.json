@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   44,
+   44
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A cramped old brown brick pawn shop for a town map, seen from the front and slightly above. Plum flat roof with parapet. Upstairs a row of cluttered windows with guitars and lamps glowing. Across the middle a wide plain flat dark green blank sign board. Below it a barred display window on the left full of gold watches and a brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "f1a87d79-dae1-47d5-af3d-bead189d592d",
+  "status": "completed",
+  "created_at": "2026-12-22T14:30:34.527100+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 44,
+   "action": "Removing background",
+   "height": 44,
+   "images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 44
+    }
+   ],
+   "prompt": "A cramped old brown brick pawn shop for a town map, seen from the front and slightly above. Plum flat roof with parapet. Upstairs a row of cluttered windows with guitars and lamps glowing. Across the middle a wide plain flat dark green blank sign board. Below it a barred display window on the left full of gold watches and a brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "805bea90-dcd3-512a-bec9-b6abc27a4797",
+   "image_id": "805bea90-dcd3-512a-bec9-b6abc27a4797",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/805bea90-dcd3-512a-bec9-b6abc27a4797/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143059Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=17b1525d4a424d0e713b3d1f7312510ff1d6e23db8e0514f084f7a1d05b1af94",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "6161fa55-f448-4c64-af6f-d49f4420e8d5",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 44,
+     "base64": "<image>",
+     "height": 44
+    }
+   ],
+   "source_image_id": "805bea90-dcd3-512a-bec9-b6abc27a4797",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:30:34.696596+00:00"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   52,
+   44
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A flashy influencer house for a town map, seen from the front and slightly above. White and hot pink modern villa, flat pink roof edge. Upstairs a wide pink lit window with a glowing white ring light in it. Across the middle one very wide plain flat hot pink blank sign board. Below it a wide lit window on the left and a cream door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "baa274e2-0d02-4210-927a-dbfb0e9db7fa",
+  "status": "completed",
+  "created_at": "2026-12-22T14:31:02.126294+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 52,
+   "action": "Removing background",
+   "height": 44,
+   "images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 44
+    }
+   ],
+   "prompt": "A flashy influencer house for a town map, seen from the front and slightly above. White and hot pink modern villa, flat pink roof edge. Upstairs a wide pink lit window with a glowing white ring light in it. Across the middle one very wide plain flat hot pink blank sign board. Below it a wide lit window on the left and a cream door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "787715f9-198d-56b3-a7c0-d1da3975fbe6",
+   "image_id": "787715f9-198d-56b3-a7c0-d1da3975fbe6",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/787715f9-198d-56b3-a7c0-d1da3975fbe6/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143119Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a11fff82b5009b89bf7a78d8bbea7901ab99b2bba2be64e61c24ca5c66ae5026",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "40b44d63-aa3d-436d-85cf-1fe38b9faeee",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 52,
+     "base64": "<image>",
+     "height": 44
+    }
+   ],
+   "source_image_id": "787715f9-198d-56b3-a7c0-d1da3975fbe6",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:31:02.156923+00:00"
+  }
+ }
+}

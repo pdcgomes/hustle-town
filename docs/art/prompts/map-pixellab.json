@@ -160,6 +160,132 @@
    ],
    "style_ref": "docs/art/explorations/map/refs/style-bank.png",
    "text": "A broad run-down concrete block of flats, about two thirds as wide as it is tall, for a town map, seen from the front and slightly above. Flat grey roof with a small stair hut and a water tank. Six floors, each with four small square windows in a tidy grid, some lit warm gold, some dark teal. Two narrow balconies with a little washing. Grey and plum concrete with a few damp stains. Near the bottom a wide plain dark blank sign board, and under it a plum entrance door on the left and a wide lit shop window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "bunker_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    52
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A low squat burger restaurant for a town map, seen from the front and slightly above. On its flat roof sits one giant cheeseburger sculpture almost as wide as the building: glossy green lettuce-coloured bun top, orange cheese, brown patty. Dark olive green walls below. Across the wall a very wide plain flat yellow blank sign board. Under it a serving hatch on the left and a plum door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "megamart_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    80,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A long low discount supermarket for a town map, seen from the front and slightly above. Twice as wide as tall. Grey metal roof with two square air units, bright red front. Across the whole middle one very wide plain flat red blank sign board. Under it a row of glass windows with bargain bins and a sliding glass door in the middle. A plain flat yellow blank board on the upper left. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "pawn_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    44,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A cramped old brown brick pawn shop for a town map, seen from the front and slightly above. Plum flat roof with parapet. Upstairs a row of cluttered windows with guitars and lamps glowing. Across the middle a wide plain flat dark green blank sign board. Below it a barred display window on the left full of gold watches and a brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "poly_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A small shabby college building for a town map, seen from the front and slightly above. Big plum purple hipped roof with a small round window gable in the middle and a tiny pink flag. Red brick walls with a row of four warm lit windows. Across the wall a very wide plain flat dark blank sign board. At the bottom a plum door on the left and a wide lit window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "gig_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    52,
+    52
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A cheap glass office block for a town map, seen from the front and slightly above. Flat dark roof with a few cyan antennas. Three floors of dark teal glass panes, a few lit warm. Below the glass one very wide plain flat hot pink blank sign board. At the bottom a dark door on the left and a wide lit window on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "hovel_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    44,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A tiny run-down wooden shack for a town map, seen from the front and slightly above. Rusty corrugated metal roof with one teal patch. Dark brown plank walls. Across the front a wide plain flat cream blank sign board. Under it one boarded window on the left and a crooked brown door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "kombucha_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    60,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A trendy converted warehouse cafe for a town map, seen from the front and slightly above. Wider than tall. Teal green metal roof with ridges. Orange brown brick walls with big warm lit windows and a string of tiny lights under the roof. Across the front one very wide plain flat mint green blank sign board. Below it a lit door on the right and a wide window with big glass jars on the left. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "swole_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    56,
+    40
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A loud orange gym for a town map, seen from the front and slightly above. Wider than tall. Flat roof with a giant dark steel dumbbell lying on top. Bright orange walls with two narrow teal windows. Across the middle one very wide plain flat dark blank sign board. At the bottom a dark door in the middle with a big teal window on each side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "content_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    52,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A flashy influencer house for a town map, seen from the front and slightly above. White and hot pink modern villa, flat pink roof edge. Upstairs a wide pink lit window with a glowing white ring light in it. Across the middle one very wide plain flat hot pink blank sign board. Below it a wide lit window on the left and a cream door on the right. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "clock_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    44
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "A stocky square stone clock tower for a town map, seen from the front and slightly above. Low plum tiled roof. One big plain flat cream round clock face with a thin gold rim, empty, no hands and no marks. Under it a wide plain flat dark blank board. Pale stone blocks. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "car_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    32,
+    24
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One small beat-up old hatchback car for a town map, seen from the front and slightly above. Seen from the side, parked. Faded coral red paint, one mismatched teal door, dark windows, dented bumper. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "car_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    36,
+    28
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One tired old delivery van for a town map, seen from the front and slightly above. Seen from the side, parked. Cream and grey, rust along the bottom, dark windows, plain blank side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "skip_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    28,
+    24
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One big battered steel rubbish skip for a town map, seen from the front and slightly above. Dull teal green paint with rust, overflowing with black bin bags and a broken chair. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+  },
+  "pole_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    24,
+    48
+   ],
+   "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+   "text": "One old wooden power pole for a town map, seen from the front and slightly above. Tall and thin, crooked crossbar on top with insulators, a grey transformer drum, a few torn paper flyers stapled low down. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
   }
  }
 }

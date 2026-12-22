@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   56,
+   40
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A loud orange gym for a town map, seen from the front and slightly above. Wider than tall. Flat roof with a giant dark steel dumbbell lying on top. Bright orange walls with two narrow teal windows. Across the middle one very wide plain flat dark blank sign board. At the bottom a dark door in the middle with a big teal window on each side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "ea49b9b0-2438-44cf-a9b7-16015c483bdd",
+  "status": "completed",
+  "created_at": "2026-12-22T14:31:01.883298+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 56,
+   "action": "Removing background",
+   "height": 40,
+   "images": [
+    {
+     "type": "base64",
+     "width": 56,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "prompt": "A loud orange gym for a town map, seen from the front and slightly above. Wider than tall. Flat roof with a giant dark steel dumbbell lying on top. Bright orange walls with two narrow teal windows. Across the middle one very wide plain flat dark blank sign board. At the bottom a dark door in the middle with a big teal window on each side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "1c67fec9-6fd0-5abe-8863-c9ecac19df9c",
+   "image_id": "1c67fec9-6fd0-5abe-8863-c9ecac19df9c",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/1c67fec9-6fd0-5abe-8863-c9ecac19df9c/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143113Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=7e03599b9118b254b0b2f8494e93cceea8988f4336d44d5d74894a40c7edec4f",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "39e8cd8d-6571-44c8-bdc4-24cb7682d449",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 56,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "source_image_id": "1c67fec9-6fd0-5abe-8863-c9ecac19df9c",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:31:01.924648+00:00"
+  }
+ }
+}

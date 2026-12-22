@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   36,
+   28
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "One tired old delivery van for a town map, seen from the front and slightly above. Seen from the side, parked. Cream and grey, rust along the bottom, dark windows, plain blank side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "45c73393-14b7-4008-ab24-930d1b62bdbf",
+  "status": "completed",
+  "created_at": "2026-12-22T14:29:58.287898+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 36,
+   "action": "Removing background",
+   "height": 28,
+   "images": [
+    {
+     "type": "base64",
+     "width": 36,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "prompt": "One tired old delivery van for a town map, seen from the front and slightly above. Seen from the side, parked. Cream and grey, rust along the bottom, dark windows, plain blank side. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "479a1126-b416-52d1-8168-ffa3e1d14db2",
+   "image_id": "479a1126-b416-52d1-8168-ffa3e1d14db2",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/479a1126-b416-52d1-8168-ffa3e1d14db2/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143031Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=a53ccece756ac94cb7594c895ef8272dd4ea2f3d3763a4254048fd11270a2f6b",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "09dfa0b9-dfd8-42c0-89cf-8bfc9c98c82d",
+   "queue_position": 0,
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 36,
+     "base64": "<image>",
+     "height": 28
+    }
+   ],
+   "source_image_id": "479a1126-b416-52d1-8168-ffa3e1d14db2",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:29:58.479262+00:00",
+   "estimated_wait_seconds": 0
+  }
+ }
+}

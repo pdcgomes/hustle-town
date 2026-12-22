@@ -1,0 +1,63 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   60,
+   40
+  ],
+  "style_ref": "docs/art/explorations/map/refs/style-bank.png",
+  "text": "A trendy converted warehouse cafe for a town map, seen from the front and slightly above. Wider than tall. Teal green metal roof with ridges. Orange brown brick walls with big warm lit windows and a string of tiny lights under the roof. Across the front one very wide plain flat mint green blank sign board. Below it a lit door on the right and a wide window with big glass jars on the left. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "ffecb9fd-ce5e-4522-84ff-2ef0e35ce1b5",
+  "status": "completed",
+  "created_at": "2026-12-22T14:30:56.550670+00:00",
+  "last_response": {
+   "seed": 0,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 60,
+   "action": "Removing background",
+   "height": 40,
+   "images": [
+    {
+     "type": "base64",
+     "width": 60,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "prompt": "A trendy converted warehouse cafe for a town map, seen from the front and slightly above. Wider than tall. Teal green metal roof with ridges. Orange brown brick walls with big warm lit windows and a string of tiny lights under the roof. Across the front one very wide plain flat mint green blank sign board. Below it a lit door on the right and a wide window with big glass jars on the left. Few big clean shapes, not busy. Straight front view, square. The whole object is visible with a small empty margin on every side. Light from the upper left. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody dusk with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "b0a2cd3d-89da-5686-b19f-e9bbd1957a6b",
+   "image_id": "b0a2cd3d-89da-5686-b19f-e9bbd1957a6b",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/b0a2cd3d-89da-5686-b19f-e9bbd1957a6b/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261222%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261222T143115Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=03f95e3df53b870b458d1ad0d63dcd9eb7b0d73647ab64fc6732425c4b36d058",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "97962462-1e83-4b97-ab82-0a6d1fb7fd64",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 60,
+     "base64": "<image>",
+     "height": 40
+    }
+   ],
+   "source_image_id": "b0a2cd3d-89da-5686-b19f-e9bbd1957a6b",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-22T14:30:56.603897+00:00"
+  }
+ }
+}
