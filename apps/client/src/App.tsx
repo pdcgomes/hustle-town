@@ -17,6 +17,7 @@ import { lastRoom, lastSurface, rememberSurface } from './online/device';
 import { codeFromLocation } from '@hustle/net';
 import { Rejected, fromJson, handOver, isBotSeat, newSession, play, playerOf, routeOf, takeBack, toJson, type BotLevel, type Session, type Setup as SetupT } from './session';
 import { bark } from './story';
+import { shortName } from './board/pixfont';
 import { loadDraft, loadPrefs, loadSave, storeDraft, storePrefs, storeSave, type Bundle } from './persist';
 import { BUILD_ID, hitTest } from './refs';
 import { t, type Mode } from './text';
@@ -92,7 +93,7 @@ export function App({ initial }: { initial: Bundle }) {
   } else if (route.kind === 'draft') {
     const me = playerOf(state, route.who);
     body = isUnlocked
-      ? <Framed title={`${me.name}: pick your goals`}><Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} /></Framed>
+      ? <Framed title={`${shortName(me.name)}: pick your goals`}><Draft state={state} me={me} onPick={(goals) => act(() => play(sess, { t: 'pick-goals', p: me.id, goals }))} /></Framed>
       : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Pick your ${state.config.goalKeep} life goals. They stay secret until the end.`}
           bark={me.id === state.players.find((p) => !isBotSeat(state, p.id, sess.botLevels))?.id ? bark('game-start', state, 'draft', mode) : null} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'plan') {

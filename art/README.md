@@ -42,7 +42,8 @@ python3 tools/art/check.py art        # must say "0 failing"
 - `clock/week-NN.png` (01–24): the week clock's hand + number, transparent, pasted at `clock.x, clock.y`.
 - `window/frame.png` (270×106, at `window.x,y`): frame, title plate, vignette and menu wells. Draw in order: frame, `vignette`, keeper portrait at `window.portrait` (inside the vignette), `window/bubble.png` at `window.bubble` (tail on top), bubble text, menu rows, `window/done.png` (`done-down.png` while pressed) at `window.done`.
   - Title: Velvet 7 gold6 at title.x+4, title.y+1 (ink0 shadow); keeper name optional, Sign 5 stone2, right-aligned.
-  - Bubble text: Velvet 7 ink1, **no shadow**, at bubble.x+4, bubble.y+5, wrapped to 104 px, max 3 lines at 10 px leading.
+  - Bubble (112×37): the tail is rows 0–2, over the vignette's last two rows. Text: Velvet 7 ink1, **no shadow**, at bubble.x+4, bubble.y+4, wrapped to 104 px, max 3 lines at 10 px leading (rows 4–34 are clear).
+  - `done.png` and `done-down.png` are blank plates: the client writes the label (DONE, BACK).
   - Menu: row k at menu.y + 10k (6 rows), `window/row-hover.png` under the hovered/selected row; label at x+7, y+1 (stone3, hovered stone4, locked ink5); right-aligned metas, 5 px apart, ending at menu.x+w−2: cost cyan4, pay green2, hours stone3. All with an ink0 shadow.
 - `window/idle.png` (200×76, at `idle.x,y`): title plate, hours track, 6 empty turn slots, divider. `idle.week` (gold6) and `idle.player` (neon4) sit on the title plate; `idle.hours` is the bar interior (fill cyan2, top row cyan4; label "HOURS" Sign 5 at idle.x+4); `idle.turns` = 6 slots of 13×13 at a 15 px pitch (`turn-slot.png`, `turn-slot-active.png`, token inside); `goals` Sign 5 green2; `headline` and `chip`: a Sign 5 label (NEWS coral3 / CHIP neon4) then Velvet 7 at +25 px (stone4 / neon5).
 - `window/nine.png`: 24×24 9-slice of the frame (8 px corners) for any other panel.
@@ -56,6 +57,14 @@ python3 tools/art/check.py art        # the new files must pass (zero off-palett
 - Same contract as the bunker: `vignette.png` 112×51 opaque; keeper frames `portrait|mouth1|mouth2|blink.png` 48×51 transparent. `@6x`/`sheet@6x` are review only.
 - `variants.json` (only where a gag is risqué) maps a file to its mild twin: `{"vignette.png": {"mild": "vignette-mild.png"}}`. Today only moms-basement has one.
 - Review: `art/sheets/keepers@3x.png`, `art/sheets/vignettes@3x.png`, `art/board/staged-{club-velvet-hangover,gig-o-matic-hq,megamart}@3x.png`.
+
+## Painted words
+```sh
+python3 tools/art/check_text.py       # finds every painted word in the shipped PNGs: whole, 1 px clear all round, enough contrast
+```
+- `Canvas.text()` uses Sign 5P (`fonts.F5P`): Sign 5 with wider V, K, & and %, and open 6, 8 and 9. The client's own Sign 5 (`art/fonts/`) is unchanged.
+- Shadows and neon glow stay outside 3x5 letters. In vignettes, a sign near a lamp, a screen or props goes through `vigkit.label()`, which paints it last.
+- A sign is its word + 2 px each way. Add new words to the list in `check_text.py`.
 
 ## Menus (shipping): `art/ui/`, `art/fonts/velvet7-*.woff2`
 ```sh

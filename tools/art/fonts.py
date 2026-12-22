@@ -154,7 +154,22 @@ EXTRA_F7: dict[str, list[str]] = {
 }
 F5.update(EXTRA_F5)
 F7.update(EXTRA_F7)
-FONTS = {"F7": F7, "F5": F5}
+# Sign 5 for painted signs: the same face, but no glyph has a closed 1 px counter. In light ink on a dark
+# sign such a counter is a lone pixel, which the orphan gate rejects and deorphan() fills in (9 -> a block).
+# V (3 px wide it reads as Y), the ampersand and the percent sign (its lone dots were swept away) and K
+# (3 px wide it is nearly an H) get the room they need. This is the default face of Canvas.text(). Not exported: the client keeps F5.
+F5P: dict[str, list[str]] = {
+    **F5,
+    '6': ['.##', '#..', '##.', '#.#', '.#.'],
+    '8': ['.#.', '#.#', '.#.', '#.#', '.#.'],
+    '9': ['.#.', '#.#', '.##', '..#', '##.'],
+    'V': ['#...#', '#...#', '.#.#.', '.#.#.', '..#..'],
+    '&': ['.##..', '#..#.', '.##..', '#..#.', '.##.#'],
+    '%': ['##..#', '##.#.', '..#..', '.#.##', '#..##'],
+    '$': ['.##', '##.', '###', '.##', '##.'],
+    'K': ['#..#', '#.#.', '##..', '#.#.', '#..#'],
+}
+FONTS = {"F7": F7, "F5": F5, "F5P": F5P}
 
 
 def glyph(font: str, ch: str) -> list[str]:

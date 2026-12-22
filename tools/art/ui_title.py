@@ -36,6 +36,7 @@ G = 190                                # ground line of the street
 SIGN = (5, 24, 194, 92)                # the marquee board
 CELL = 5                               # one font pixel of the giant letters
 HALL = (246, 30)                       # City Hall: left edge, wall top
+GOOSE = (186, 131)                       # top left of the goose, feet on the pawnshop's cornice
 MENU = {"x": 254, "y": 60, "w": 122, "h": 128}
 SCENE = {"x": 0, "y": 0, "w": 248, "h": 216}
 
@@ -60,8 +61,8 @@ def sky() -> Canvas:
     for cx, cy, r in [(mx - 4, my - 4, 2.2), (mx + 4, my + 4, 2.6), (mx - 3, my + 5, 1.6), (mx + 5, my - 5, 1.4)]:
         cv.ellipse(cx, cy, r, r, "stone2")
     cv.vline(mx + 6, my - 15, 12, "gold2"); cv.vline(mx + 7, my - 15, 12, "gold1")
-    ak.panel(cv, mx - 6, my - 24, 27, 9, ("coral0", "coral1", "coral2"))
-    cv.text("TO LET", mx - 4, my - 22, "stone4", "coral0")
+    ak.panel(cv, mx - 9, my - 24, 26, 9, ("coral0", "coral1", "coral2"))      # ends clear of City Hall's cornice (x 241)
+    cv.text("TO LET", mx - 7, my - 22, "stone4", None)
     # far city
     x = k = 0
     while x < W:
@@ -219,6 +220,12 @@ def on_street(cv: Canvas, painter, x, w, mild, ground):
 GOLD = ("gold3", "gold6", "gold7")
 
 
+def moms(cv, x, w, mild):
+    town.b_moms(cv, x, w, mild)
+    ak.panel(cv, x + 9, town.TG - 15, 15, 7, ("stone2", "stone3", "stone4"))
+    cv.text("CEO", x + 11, town.TG - 14, "coral1", None)
+
+
 # the lots are narrower here than on the town sheet, so these three signs are repainted to fit their words
 def bunker(cv, x, w, mild):
     town.b_bunker(cv, x, w, mild)
@@ -319,7 +326,7 @@ def front(mild=False) -> Canvas:
                     cv.rect(i, j, 2, 3, "gold4")
     road(cv)
     town.F.update({"rain": 0, "vane": 0, "live": 0})
-    on_street(cv, town.b_moms, -2, 54, mild, town.TG)
+    on_street(cv, moms, -2, 54, mild, town.TG)
     on_street(cv, bunker, 54, 50, mild, town.TG)
     on_street(cv, club, 104, 54, mild, town.BG)
     on_street(cv, pawn, 159, 42, mild, town.TG)
@@ -327,15 +334,17 @@ def front(mild=False) -> Canvas:
     ak.lamppost(cv, 4, G + 4, 34, pool=False)
     cv.stamp(300, 15, ["K..K..", "KKKK..", "KgKg..", "KKKKK.", ".KKKKK", ".KKKKK", ".KKKKK", "KK.K.K"], {"K": "ink0", "g": "gold6"})   # the cat, plotting
     cv.vline(306, 13, 6, "ink0"); cv.px(307, 12, "ink0")
-    # the goose has right of way
-    cv.ellipse(150, G + 15, 6, 1.5, "ink1")
-    cv.stamp(146, G + 6, ["..KK...", ".KgwK..", "..KwK..", "..KwK..", "..KwK..", ".KKwwKK", "KwwwwwK", "KswwwwK", ".KKgKK."][:1] + [".KKwwK.", "ggkwwK.", "..KwwK.", "..KwwK.", ".KKwwKKK", "KwwwwwwK", "KsswwwwK", ".KKoKoK.", "..oo.oo."], {"K": "ink0", "k": "ink0", "w": "stone4", "s": "stone2", "g": "tan2", "o": "tan2"})
+    # the goose has the pawnbroker's roof: nothing passes over it there (the trolley owns the whole road)
+    cv.stamp(GOOSE[0], GOOSE[1], ["..KK...", ".KgwK..", "..KwK..", "..KwK..", "..KwK..", ".KKwwKK", "KwwwwwK", "KswwwwK", ".KKgKK."][:1] + [".KKwwK.", "ggkwwK.", "..KwwK.", "..KwwK.", ".KKwwKKK", "KwwwwwwK", "KsswwwwK", ".KKoKoK.", "..oo.oo."], {"K": "ink0", "k": "ink0", "w": "stone4", "s": "stone2", "g": "tan2", "o": "tan2"})
     # Chip, in his own spotlight
     cv.pool(222, H - 6, 27, 5, "neon", 2, core=0.55)
     chip = from_image(Image.open(CAST / "chip.png"))
     cv.blit(chip, 199, H - 5 - chip.h)
+    hx, hy = GOOSE[0] - 8, GOOSE[1] - 10
+    ak.panel(cv, hx, hy, 21, 7, ("stone2", "stone3", "stone4"))
+    cv.text("HONK", hx + 2, hy + 1, "ink1", None)
+    cv.rect(hx + 7, hy + 7, 3, 2, "ink0"); cv.px(hx + 8, hy + 7, "stone3")        # tail, down to the goose
     ak.deorphan(cv)
-    cv.rect(119, G + 8, 24, 7, "ink2"); cv.text("HONK", 125, G + 9, "stone4", None)  # after deorphan, which would fill the H
     return cv
 
 

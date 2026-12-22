@@ -174,7 +174,7 @@ export function Pranks({ list, names, onAdd }: { list: Mischief[]; names: (id: s
             <li key={id} data-ref={`option:interaction:${id}`} className="prank">
               <b>{tx(it.label, mode)}</b>
               <span className="small muted">At {locName(it.location, mode)}. Them: {effectBits(it.targetEffects)}.{it.selfEffects.length ? ` You: ${effectBits(it.selfEffects)}.` : ''}{it.cost ? ` Fee ${money(it.cost)}.` : ''} Stopped by {it.counteredBy ? itemName(it.counteredBy, mode) : 'nothing'}.</span>
-              <div className="row">
+              <div className="row marks">
                 {rows.map((m) => (
                   <button key={m.target} type="button" className={`btn ghost${m.fail ? ' warnrow' : ''}`} data-ref={`button:add ${stepRefOf(m)}`} onClick={() => onAdd(m.step)}
                     title={m.blockedBy ? `${names(m.target)} owns ${itemName(m.blockedBy, mode)}: it will be blocked` : undefined}>

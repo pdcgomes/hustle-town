@@ -190,9 +190,17 @@ def shadow_under(cv, x, y, w, h=1):
 def finish(cv: Canvas, vig=True):
     if vig:
         cv.vignette(cx=VW / 2, cy=VH / 2, rx=VW * .7, ry=VH * .9, inner=.8, outer=.95, top=0)
+    for fn in getattr(cv, "labels", []):
+        fn()
     ak.deorphan(cv)
     return cv
 
 
+def label(cv, fn):
+    """Queue a sign: finish() paints it after every prop, light pool and the vignette, so none of them
+    can land on its words."""
+    cv.labels = getattr(cv, "labels", []) + [fn]
+
+
 def text(cv, s, x, y, c, shadow="ink0"):
-    return cv.text(s, x, y, c, shadow, "F5")
+    return cv.text(s, x, y, c, shadow, "F5P")

@@ -15,6 +15,7 @@ import { PortraitCtx, Scene, type HudItem } from './Scene';
 import { journeyPolyline, type Pt } from './path';
 import { rectStyle } from './Scene';
 import { useScale } from './Pix';
+import { shortName } from './pixfont';
 import { PLAYER_COLOURS } from './Token';
 import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
@@ -46,7 +47,7 @@ export function Sheet({ children, onClose, closeRef = 'button:close-sheet', clos
     <div className={`bsheet${portrait ? ' psheet' : ''}${tabs ? ' tabbed' : ''}`} data-ref="sheet" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()} style={portrait ? undefined : rectStyle(r, s)}>
       <div className="bsheet-bar">
         <h2 className="sheet-title" data-ref="text:sheet-title">{title}</h2>
-        {tabs && tab && onTab && <Seg dataRef="tabs:sheet" value={tab} options={tabs.map((x) => ({ v: x.v, label: x.label }))} onChange={onTab} />}
+        {tabs && tab && onTab && <Seg dataRef="tabs:sheet" value={tab} options={tabs.map((x) => ({ v: x.v, label: x.v === 'me' && portrait && window.innerWidth < 350 ? 'Me' : x.label }))} onChange={onTab} />}
         <span className="spacer" />
         {onClose && <Btn dataRef={closeRef} onClick={onClose}>{closeLabel}</Btn>}
       </div>
@@ -91,7 +92,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
 
   const idx = state.players.findIndex((p) => p.id === me.id);
   const hud: HudItem[] = [
-    { text: me.name.toUpperCase().slice(0, 14), color: PLAYER_COLOURS[idx % 6] },
+    { text: shortName(me.name, 14).toUpperCase(), color: PLAYER_COLOURS[idx % 6] },
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(pv.cashAfter), color: pv.cashAfter < 0 ? COL.coral3 : COL.cyan4 },
     { text: `${pv.hoursLeft} HRS`, color: pv.hoursLeft <= 0 ? COL.coral3 : COL.cyan4 },
@@ -116,7 +117,7 @@ export function TownPlan({ state, me, plan, setPlan, onSubmit, error, onHandOver
           ? <LocationWindow state={state} me={me} plan={plan} pv={pvAll} stop={stop} setPlan={setPlan} onClose={() => setOpen(null)} onSheet={(x) => setSheet(x)} />
           : <IdleWindow state={state} me={me} pv={pv} plan={plan} offers={offers} onTab={(x) => setSheet(x)} onSubmit={onSubmit} onPreview={() => setRun((r) => r + 1)} previewing={run > 0} {...(submitLabel ? { submitLabel: submitLabel.toUpperCase().slice(0, 8) } : {})} />)}
         {sheet && (
-          <Sheet title={`${me.name}, week ${state.week}`} tabs={tabs} tab={sheet} onTab={(v) => setSheet(v as SheetTab)} onClose={() => setSheet(null)}>
+          <Sheet title={`Week ${state.week}`} tabs={tabs} tab={sheet} onTab={(v) => setSheet(v as SheetTab)} onClose={() => setSheet(null)}>
             {sheet === 'plan' && (
               <StepsPanel state={state} me={me} plan={plan} pv={pv} setPlan={setPlan} onSubmit={() => { setSheet(null); onSubmit(); }} error={error} online={online} submitLabel={submitLabel} onHandOver={onHandOver} />
             )}

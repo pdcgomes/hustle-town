@@ -42,6 +42,18 @@ export function textWidth(text: string, font: FontId = 'F7'): number {
   return last ? last.x + last.w : 0;
 }
 
+/** The first of these that fits `max` native px (names and titles are shortened by whole words, never mid-word); else the last one, cut. */
+export function firstFit(options: string[], max: number, font: FontId = 'F7'): string {
+  return options.find((o) => textWidth(o, font) <= max) ?? fitText(options[options.length - 1] ?? '', max, font);
+}
+
+/** A player's name for tight spots: the whole name if it is short, else its first word, else cut to `max` letters. */
+export function shortName(name: string, max = 12): string {
+  if (name.length <= max) return name;
+  const first = name.split(' ')[0]!;
+  return first.length <= max ? first : `${first.slice(0, max - 1)}.`;
+}
+
 /** Longest prefix of `text` (ending in "." if cut) that fits `max` native px. */
 export function fitText(text: string, max: number, font: FontId = 'F7'): string {
   if (textWidth(text, font) <= max) return text;

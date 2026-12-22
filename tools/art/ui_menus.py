@@ -150,7 +150,7 @@ def families() -> dict[str, Canvas]:
     cv.ellipse(12, 15, 10.4, 8.6, "ink0"); cv.poly([(8, 8), (15, 8), (18, 2), (5, 2)], "ink0")
     cv.ellipse(12, 15, 9.4, 7.6, "gold3"); cv.ellipse(11, 14, 8, 6.4, "gold4"); cv.ellipse(9, 12.5, 4.5, 3.4, "gold5")
     cv.poly([(9, 7), (14, 7), (16, 3), (7, 3)], "gold4"); cv.hline(7, 3, 9, "gold6"); cv.rect(8, 7, 8, 2, "coral2"); cv.hline(8, 7, 8, "coral3")
-    cv.text("$", 10, 12, "gold8", "gold2", "F7")
+    cv.ellipse(12.5, 15.5, 4.6, 5, "gold3"); cv.text("$", 10, 12, "gold8", None, "F7")      # one flat tone behind it, or its gaps fill in
     cv.rect(18, 19, 6, 4, "ink0"); cv.rect(19, 20, 4, 2, "gold7"); cv.rect(1, 20, 6, 4, "ink0"); cv.rect(2, 21, 4, 2, "gold6")
     o["wealth"] = cv
     # education: mortarboard, tassel, and a price tag's worth of learning
@@ -173,7 +173,7 @@ def families() -> dict[str, Canvas]:
     cv.rect(4, 0, 15, 24, "ink0"); cv.rect(3, 1, 17, 22, "ink0"); cv.rect(4, 1, 15, 22, "stone1"); cv.vline(4, 1, 22, "stone2"); cv.rect(5, 3, 13, 16, "neon2"); cv.rect(5, 3, 13, 3, "neon1")
     cv.rect(10, 20, 3, 2, "ink2")
     cv.stamp(6, 6, [".KK...KK.", "KwwK.KwwK", "KwwwKwwwK", "KwwwwwwwK", ".KwwwwwK.", "..KwwwK..", "...KwK...", "....K...."], {"K": "ink0", "w": "stone4"})
-    cv.rect(15, 0, 9, 7, "ink0"); cv.rect(16, 1, 7, 5, "coral2"); cv.text("99", 16, 1, "stone4", None)
+    cv.rect(13, 0, 11, 9, "ink0"); cv.rect(14, 1, 9, 7, "coral1"); cv.text("99", 15, 2, "stone4", None)
     o["clout"] = cv
     # mixed: every plate in the air at once
     cv = Canvas(24, 24, None)
@@ -328,7 +328,7 @@ def pass_scene() -> Canvas:
         cv.ellipse(x + 14, 60, 13, 2, "gold1")
         cv.blit(p, x, 25); cv.blit(ps["blind"], x, 25)
     # signs
-    ak.sign(cv, 29, 12, 38, 9, ("coral0", "coral1", "coral2"), "NO PEEKING"[:10], bolts=False) if fonts.text_width("NO PEEKING") < 38 else ak.sign(cv, 28, 12, 44, 9, ("coral0", "coral1", "coral2"), "NO PEEKING", bolts=False)
+    ak.sign(cv, 28, 12, 44, 9, ("coral0", "coral1", "coral2"), "NO PEEKING", shadow=None, bolts=False)
     ak.sign(cv, 194, 12, 42, 9, ("stone1", "stone3", "stone4"), "APPLAUSE", col="coral1", shadow=None, bolts=False)
     ak.deorphan(cv)
     return cv
@@ -369,7 +369,7 @@ def winner_scene() -> Canvas:
     for (x, y, w, n) in PODIUM:
         cv.rect(x - 1, y - 1, w + 2, 84 - y, "ink0"); cv.rect(x, y, w, 82 - y, "gold3"); cv.rect(x, y, w, 3, "gold6"); cv.hline(x, y, w, "gold8")
         cv.vline(x, y + 3, 79 - y, "gold5"); cv.rect(x + w - 2, y + 3, 2, 79 - y, "gold2")
-        cv.text_c(n, x + w // 2, y + 6, "gold8", "gold1", "F7")
+        cv.text_c(n, x + w // 2, y + 3 + (79 - y - 7) // 2, "gold8", "gold1", "F7")     # centred on the front, whole on the low step
     # confetti
     cols = ["cyan4", "gold6", "neon5", "green2", "stone4", "coral3"]
     for i in range(74):
@@ -382,9 +382,9 @@ def winner_scene() -> Canvas:
     cv.ellipse(222, 88, 24, 3, "ink1")
     cv.blit(chip, 200, 90 - chip.h)
     # a janitor's bucket for the runners-up
-    cv.rect(24, 72, 15, 13, "ink0"); cv.rect(25, 73, 13, 11, "cyan2"); cv.vline(26, 74, 9, "cyan3"); cv.hline(25, 73, 13, "cyan4")
-    cv.text("TEARS", 21, 76, "stone4", "ink0")
-    cv.line(36, 72, 47, 46, "ink0"); cv.line(37, 72, 48, 46, "gold4")
+    cv.line(39, 72, 50, 46, "ink0"); cv.line(40, 72, 51, 46, "gold4")
+    cv.rect(18, 73, 27, 12, "ink0"); cv.rect(19, 74, 25, 10, "cyan1"); cv.vline(19, 75, 9, "cyan2"); cv.hline(19, 74, 25, "cyan4")
+    cv.text("TEARS", 22, 77, "stone4", None)
     ak.deorphan(cv)
     return cv
 

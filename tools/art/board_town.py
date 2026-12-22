@@ -567,8 +567,8 @@ def main():
     _, _, mw, _ = ui.WIN_REL["menu"]
     _, _, dw, dh = ui.WIN_REL["done"]
     assets = {"frame": ui.window_chrome(), "idle": ui.idle_chrome(), "nine": ui.nine_slice(), "bubble": bubble_patch()}
-    c = Canvas(dw, dh, None); ui.button(c, 0, 0, dw, dh); assets["done"] = c
-    c = Canvas(dw, dh, None); ui.button(c, 0, 0, dw, dh, pressed=True); assets["done-down"] = c
+    c = Canvas(dw, dh, None); ui.button(c, 0, 0, dw, dh, None); assets["done"] = c
+    c = Canvas(dw, dh, None); ui.button(c, 0, 0, dw, dh, None, pressed=True); assets["done-down"] = c
     c = Canvas(mw, ui.MENU_ROW, None); ui.menu_row_hover(c, 0, 0, mw); assets["row-hover"] = c
     c = Canvas(13, 13, None); ui.turn_slot(c, 0, 0); assets["turn-slot"] = c
     c = Canvas(13, 13, None); ui.turn_slot(c, 0, 0, True); assets["turn-slot-active"] = c

@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 from kit import Sprite  # noqa: E402
 from pixmap import upscale  # noqa: E402
 from archkit import deorphan  # noqa: E402
+from fonts import glyph  # noqa: E402
 from scene import from_image  # noqa: E402
 
 FRAMES = ("portrait", "mouth1", "mouth2", "blink")
@@ -47,6 +48,22 @@ def ear(s, x, y, T, flip=False):
     if flip:
         rows = [r[::-1] for r in rows]
     s.stamp(x, y, rows, {"K": "ink0", "b": T[1], "c": T[2]}, rim=False)
+
+
+def word(s, txt, x, y, c, font="F5P"):
+    """Lettering on a badge, tag or shirt, each glyph at its own width (M, V and W are wider than 3 px)."""
+    for ch in txt:
+        g = glyph(font, ch)
+        for j, row in enumerate(g):
+            for i, b in enumerate(row):
+                if b == "#":
+                    s.set(x + i, y + j, c)
+        x += len(g[0]) + 1
+
+
+def tag(s, x, y, w, h, fill="stone3", rim=True):
+    """A card with an ink0 edge; leave its word 1 px clear of that edge."""
+    s.stamp(x, y, ["K" * w] + ["K" + "w" * (w - 2) + "K"] * (h - 2) + ["K" * w], {"K": "ink0", "w": fill}, rim=rim)
 
 
 def lit(s, pts, T):
@@ -192,15 +209,8 @@ def deb(f="portrait", mild=False) -> Sprite:
     s.shape(s.mask_poly([(31, 38), (38, 38), (47, 42), (48, 51), (27, 51)]), VEST, line="coral0")
     s.stamp(21, 38, ["WW.....WW", ".WW...WW.", "..WWWWW.."], {"W": "stone4"}, rim=False)
     # name badge DEB + a long-service star
-    s.stamp(30, 42, ["KKKKKKKKKKKKKK"] + ["KwwwwwwwwwwwwK"] * 6 + ["KKKKKKKKKKKKKK"], {"K": "ink0", "w": "stone3"}, rim=False)
-    from fonts import glyph
-    x = 31 + 1
-    for ch in "DEB":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 44 + j, "ink1")
-        x += 4
+    tag(s, 29, 41, 15, 9, rim=False)
+    word(s, "DEB", 31, 43, "ink1")
     s.stamp(4, 43, [".g.", "gGg", ".g."], {"g": "gold6", "G": "gold7"}, rim=False)
     # tall teased bouffant behind and above the head (the silhouette)
     puff = s.mask_ellipse(24, 15, 15, 14) & s.mask_rect(0, 0, 48, 33)
@@ -308,14 +318,9 @@ def vinnie(f="portrait", mild=False) -> Sprite:
     ty = 30 if f in ("portrait", "blink") else 31
     s.line(28, ty, 34, ty - 3, "gold6"); s.set(35, ty - 4, "gold7")
     # fat hand holding up the tag: forty bucks
-    s.stamp(1, 38, [
-        "..KKKKKKKKK.",
-        "..KwwwwwwwK.",
-        "..Kw.....wK.",
-        "..Kw.....wK.",
-        "..Kw.....wK.",
-        "..Kw.....wK.",
-        "..KwwwwwwwK.",
+    tag(s, 0, 34, 17, 11)
+    word(s, "$", 2, 36, "coral1", "F7"); word(s, "40", 8, 37, "coral1")
+    s.stamp(1, 44, [
         "KKKKKKKKKK..",
         "KcclccccdK..",
         "KclllcccdK..",
@@ -323,14 +328,6 @@ def vinnie(f="portrait", mild=False) -> Sprite:
         ".KddddddK...",
         "..KKKKKK....",
     ], {"K": "ink0", "w": "stone3", ".": "stone3", "c": T[2], "l": T[3], "d": T[1]})
-    from fonts import glyph
-    x = 4
-    for ch in "40":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 40 + j, "coral1")
-        x += 4
     s.finish(rim_left=None, rim_right=None)
     lit(s, [(13, 22), (12, 24), (15, 12)], T)
     return s
@@ -483,13 +480,8 @@ def gerald(f="portrait", mild=False) -> Sprite:
     s.stamp(13, 26, hand, {"K": "ink0", "l": T[3], "c": T[2], "d": T[1], "S": "ink2"})
     # the fee tag on a string
     s.line(14, 37, 9, 41, "stone2")
-    s.stamp(4, 40, ["KKKKKKK", "KwwwwwK", "KwwwwwK", "KwwwwwK", "KwwwwwK", "KwwwwwK", "KwwwwwK", "KKKKKKK"],
-            {"K": "ink0", "w": "stone3"})
-    from fonts import glyph
-    for j, row in enumerate(glyph("F5", "$")):
-        for i, b in enumerate(row):
-            if b == "#":
-                s.set(6 + i, 41 + j, "green0")
+    tag(s, 2, 39, 9, 11)
+    word(s, "$", 4, 41, "green0", "F7")
     lit(s, [(16, 20), (15, 22), (16, 8), (17, 9)], T)
     return s
 
@@ -684,15 +676,8 @@ def trev(f="portrait", mild=False) -> Sprite:
     s.finish(rim_left=None, rim_right=None)
     # padlock + hire tag on the ladder
     s.stamp(40, 27, [".KKK.", "K...K", "KKKKK", "KgggK", "KgGgK", "KKKKK"], {"K": "ink0", "g": "gold5", "G": "gold7"})
-    s.stamp(39, 34, ["KKKKKKKKK", "KwwwwwwwK", "KwwwwwwwK", "KwwwwwwwK", "KwwwwwwwK", "KwwwwwwwK", "KKKKKKKKK"], {"K": "ink0", "w": "stone3"})
-    from fonts import glyph
-    x = 40
-    for ch in "$5":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 35 + j, "green0")
-        x += 4
+    tag(s, 35, 32, 13, 11)
+    word(s, "$", 37, 34, "green0", "F7"); word(s, "5", 43, 35, "green0")
     lit(s, [(15, 22), (14, 24), (16, 23)], T)
     return s
 
@@ -787,15 +772,8 @@ def skye(f="portrait", mild=False) -> Sprite:
         s.stamp(17, y, ["dddddddddddddd"], {"d": "gold3"}, rim=False)
     # lanyard + CVO badge
     s.line(17, 39, 20, 43, "green2"); s.line(31, 39, 28, 43, "green2")
-    s.stamp(18, 43, ["KKKKKKKKKKKKK"] + ["KwwwwwwwwwwwK"] * 5 + ["KKKKKKKKKKKKK"], {"K": "ink0", "w": "stone3"}, rim=False)
-    from fonts import glyph
-    x = 20
-    for ch in "CVO":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 44 + j, "green0")
-        x += 4
+    tag(s, 16, 41, 17, 9, rim=False)
+    word(s, "CVO", 18, 43, "green0")
     # head
     head = s.mask_ellipse(24, 21, 10, 11) | s.mask_poly([(14, 22), (34, 22), (33, 29), (28, 34), (20, 34), (15, 29)])
     s.shape(head, T, shadow=(3, 2), line="ink0")
@@ -867,14 +845,7 @@ def brick(f="portrait", mild=False) -> Sprite:
     s.shape(s.mask_poly([(0, 51), (0, 33), (10, 27), (16, 21), (32, 21), (38, 27), (48, 33), (48, 51)]), T, shadow=(3, 2))
     s.shape(s.mask_poly([(10, 37), (16, 33), (32, 33), (38, 37), (40, 51), (8, 51)]), TANK, line="coral0")
     s.stamp(15, 34, ["s................s"], {"s": "coral0"}, rim=False)
-    from fonts import glyph
-    x = 14
-    for ch in "SWOLE":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 41 + j, "stone4")
-        x += 4
+    word(s, "SWOLE", 14, 41, "stone4")
     # pecs line, veins on the traps
     s.line(4, 34, 9, 31, T[1]); s.line(43, 34, 38, 31, T[0])
     s.stamp(6, 30, ["v...", ".v..", ".v..", "..v."], {"v": "brad3"}, rim=False)
@@ -930,14 +901,7 @@ def brad(f="portrait", mild=False) -> Sprite:
     s.shape(s.mask_poly([(0, 40), (40, 41), (44, 44), (42, 49), (0, 49)]), T, shadow=(2, 2), line="ink0")
     s.shape(s.mask_poly([(30, 44), (48, 42), (48, 51), (30, 51)]), T, line="ink0")
     s.stamp(4, 43, [".rr.rr..", "rRRrRRr.", "rRRRRRr.", ".rRRRr..", "..rRr...", "...r...."], {"r": "coral0", "R": "coral1"}, rim=False)
-    from fonts import glyph
-    x = 13
-    for ch in "MUM":
-        for j, row in enumerate(glyph("F5", ch)):
-            for i, b in enumerate(row):
-                if b == "#":
-                    s.set(x + i, 43 + j, T[0])
-        x += 4
+    word(s, "MUM", 13, 43, "ink1")
     s.stamp(34, 40, ["KKKKK", "KdddK", "KdKdK"], {"K": "ink0", "d": T[2]})             # knuckles of the hidden hand
     # neck as wide as the head
     s.shape(s.mask_poly([(14, 22), (34, 22), (36, 31), (12, 31)]), T)

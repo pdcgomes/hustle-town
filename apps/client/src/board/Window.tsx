@@ -12,7 +12,7 @@ import { Token } from './Token';
 import { JobBoard } from './JobBoard';
 import { prefersReducedMotion } from './hooks';
 import { pagesFor } from './bubble';
-import { fitText, textWidth } from './pixfont';
+import { firstFit, shortName, textWidth } from './pixfont';
 
 const abs = (r: Rect, s: number) => rectStyle(r, s);
 
@@ -79,7 +79,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
   const advance = () => { if (more) { setPage(page + 1); onPage(page + 1); } else onEnd(); };
   return (
     <div className="bubble" data-ref={`bubble:${stopId}`} data-page={`${page + 1}/${pages.length}`} style={{ ...abs(rect, s), backgroundImage: `url(${winArt('bubble')})` }} onClick={advance}>
-      <div className="bubble-text" style={{ left: 4 * s, top: 5 * s, width: 104 * s, fontSize: px, lineHeight: `${10 * s}px` }}>
+      <div className="bubble-text" style={{ left: 4 * s, top: 4 * s, width: 104 * s, fontSize: px, lineHeight: `${10 * s}px` }}>
         {cur.map((l, i) => <div key={i} className="bl">{l}</div>)}
       </div>
       {(more || pages.length > 1) && <i className="more" style={{ right: 4 * s, bottom: 2 * s, width: 3 * s, height: 3 * s }} aria-hidden />}
@@ -93,7 +93,9 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
   const mode = useMode();
   const st = c.step;
   const [qty, setQty] = useState(st.do === 'action' ? String(st.qty ?? 1) : '1');
-  const label = stepLabel(c.qty && st.do === 'action' ? { ...st, qty: Number(qty) || 0 } : st, mode, names);
+  // money rows: the amount is in the box, so the label is just the verb
+  const cash = c.qty && st.do === 'action' && (st.action === 'deposit' || st.action === 'withdraw');
+  const label = cash ? (st.action === 'deposit' ? 'Deposit' : 'Withdraw') : stepLabel(c.qty && st.do === 'action' ? { ...st, qty: Number(qty) || 0 } : st, mode, names);
   const go = () => {
     if (c.qty && st.do === 'action') {
       const n = Math.trunc(Number(qty));
@@ -107,9 +109,9 @@ function MenuRow({ c, names, onAdd }: { c: Cand; names: (id: string) => string; 
       <button type="button" className="mrow-btn" data-ref={`button:add ${stepRefSafe(st)}`} onClick={go} style={{ paddingLeft: 7 * s, paddingRight: 2 * s }}>
         <span className="lab">{label}</span>
       </button>
-      {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 22 * s }} />}
+      {c.qty && <input type="number" inputMode="numeric" aria-label="Amount" className="mqty" data-ref="field:qty" value={qty} onChange={(e) => setQty(e.target.value)} onClick={(e) => e.stopPropagation()} style={{ width: 34 * s, height: 10 * s }} />}
       <span className="meta" style={{ paddingRight: 2 * s }}>
-        {c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
+        {cash ? null : c.free ? <b className="mc free">FREE</b> : c.spend > 0 ? <b className="mc cost">{money(c.spend)}</b> : c.spend < 0 ? <b className="mc pay">+{money(-c.spend)}</b> : null}
         {c.hours ? <b className="mc hrs">{c.hours}h</b> : null}
       </span>
     </div>
@@ -130,17 +132,19 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
   const menu = useMemo(() => placeMenu(state, me.id, plan, pv, stop.id), [state, me.id, plan, pv, stop.id]);
   const names = (id: string) => playerName(state, id);
   const [line, setLine] = useState(0);
-  useEffect(() => { setLine(0); }, [stop.id]);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { setLine(0); if (menuRef.current) menuRef.current.scrollTop = 0; }, [stop.id]);
   const greetings = loc?.keeper.greeting ?? [];
   const greet = (greetings.length ? tx(greetings[(state.week + line) % greetings.length], mode) : '') || (loc ? tx(loc.blurb, mode) : '');
   const name = locName(stop.id, mode);
   const keeper = loc ? tx(loc.keeper.name, mode) : '';
   const add = (st: PlanStep) => setPlan(menu.here ? [...plan, st] : [...plan, { do: 'go', to: stop.id }, st]);
   const closed = !!menu.go?.fail;
-  const menuRef = useRef<HTMLDivElement>(null);
   const [talk, setTalk] = useState(0);
-  const title = fitText(name, W.title.w - 8 - (keeper ? textWidth(keeper, 'F5') + 6 : 0));
-  const kname = keeper.replace(/^Sergeant\b/i, 'Sgt.');
+  // the place on the left, its keeper on the right; what doesn't fit loses its tail at a natural break ("Gerald Overdraft, Branch Manager" -> "Gerald Overdraft")
+  const room = W.title.w - 12;
+  const title = firstFit([name, name.replace(/ of .*$/, '')], keeper ? room - 70 : room);
+  const kname = keeper && firstFit([keeper, keeper.replace(/(,| from | the ).*$/i, ''), keeper.split(' ').slice(0, 2).join(' ')], room - textWidth(title) - 8);
   // the job centre: a list of every job, opened from a menu row
   const hub = stop.id === cfg.jobCentre;
   const [board, setBoard] = useState(false);
@@ -155,14 +159,15 @@ export function LocationWindow({ state, me, plan, pv, stop, setPlan, onClose, on
         <img className="frame" alt="" draggable={false} src={winArt('frame')} style={abs(W, s)} />
         <div data-ref="panel:title" style={{ ...abs(W.title, s), pointerEvents: 'none' }}>
           <div style={{ position: 'absolute', left: 4 * s, top: 1 * s }}><PixelText text={title} color={COL.gold6} /></div>
-          {keeper && <div style={{ position: 'absolute', right: 4 * s, top: 3 * s }}><PixelText text={fitText(kname, 90, 'F5')} font="F5" color={COL.stone2} /></div>}
+          {keeper && <div style={{ position: 'absolute', right: 6 * s, top: 1 * s }}><PixelText text={kname} color={COL.stone2} /></div>}
         </div>
         <Vignette stop={stop} rect={W.vignette} />
         <Portrait loc={stop.id} name={keeper || name} talkKey={`${stop.id}:${line}:${talk}`} rect={W.portrait} />
         {!showBoard && <Bubble text={greet} rect={W.bubble} stopId={stop.id} onPage={() => setTalk((n) => n + 1)} onEnd={() => { setLine((l) => l + 1); setTalk((n) => n + 1); }} />}
         {showBoard && <>
+          <div style={{ position: 'absolute', left: (W.menu.x - 3) * s, top: 131 * s, width: (W.menu.w + 6) * s, height: 11 * s, background: COL.ink1 }} />
           <JobBoard state={state} me={me} hub={stop.id} rect={{ x: W.x + 4, y: W.vignette.y, w: W.w - 8, h: 56 }} onApply={applyAt} />
-          <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 4) * s, top: 135 * s, width: 112 * s, height: 30 * s, fontSize: 10 * s, lineHeight: `${10 * s}px` }}>{recruiter}</div>
+          <div className="jb-bark" data-ref={`bark:job-board`} style={{ position: 'absolute', left: (W.x + 7) * s, top: 135 * s, width: 109 * s, height: 30 * s, fontSize: 10 * s, lineHeight: `${10 * s}px` }}>{recruiter}</div>
         </>}
         {!showBoard && <div className="bmenu" data-ref="panel:actions" ref={menuRef} style={{ ...abs(W.menu, s), ['--rh' as string]: `url(${winArt('row-hover')})` }}>
           {menu.go && (
@@ -199,16 +204,14 @@ function Ticker({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [run, setRun] = useState(0);
   useEffect(() => {
-    const fit = () => { const el = ref.current, box = el?.parentElement; setRun(el && box && !prefersReducedMotion() && el.offsetWidth > box.clientWidth + 1 ? el.offsetWidth : 0); };
+    const fit = () => { const el = ref.current, box = el?.parentElement; setRun(el && box && el.offsetWidth > box.clientWidth + 1 ? el.offsetWidth - box.clientWidth : 0); };
     setRun(0);
     const id = requestAnimationFrame(fit);
     void document.fonts?.ready?.then(fit);
     return () => cancelAnimationFrame(id);
   }, [text, s]);
-  return <span ref={ref} className={run ? 'ticker' : undefined} style={run ? { ['--run' as string]: `${run}px`, animationDuration: `${Math.round(run / s / 22) + 5}s` } : undefined}>{text}</span>;
+  return <span ref={ref} className={run ? 'ticker' : undefined} style={run ? { ['--run' as string]: `${run}px`, animationDuration: `${Math.round(run / s / 14) + 4}s` } : undefined}>{text}</span>;
 }
-
-const nameFit = (label: string, max: number): string => fitText(label, max);
 
 /** The centre of the board when no building is open (the art's idle panel), plus the plan buttons just below it. */
 export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPreview, previewing, submitLabel }: {
@@ -225,7 +228,8 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
   const used = pv.hoursUsed, total = me.hours;
   const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
   const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
-  const who = nameFit(`${me.name.toUpperCase()} PLANS`, I.player.w);
+  const up = me.name.toUpperCase(), sn = shortName(me.name).toUpperCase();
+  const who = firstFit([`${up} PLANS`, `${sn} PLANS`, sn], I.player.w - 5);
   const lab = (r: Rect, w: number) => ({ left: (r.x + w) * s, top: r.y * s, width: (r.w - w) * s, height: r.h * s });
   // plan buttons: two groups in the plaza strip under the panel, either side of the fountain
   const by = I.y + I.h + 1;
@@ -237,9 +241,9 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
       <div className="bwin idle" data-ref="window:idle" style={abs(I, s)} onClick={(e) => e.stopPropagation()}>
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
-          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 0, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
-          <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 0, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-plan" /></div></div>
-          <div style={{ position: 'absolute', left: (I.x + 4) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
+          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
+          <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-plan" /></div></div>
+          <div style={{ position: 'absolute', left: (I.x + 6) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
           <div className="hbar" data-ref="meter:hours" style={{ ...abs(I.hours, s), background: 'transparent', boxShadow: 'none' }}>
             <i style={{ width: `${fill * 100}%`, background: used > total ? COL.coral3 : COL.cyan2, boxShadow: `inset 0 ${s}px 0 ${used > total ? COL.coral2 : COL.cyan4}` }} />
           </div>
@@ -257,10 +261,10 @@ export function IdleWindow({ state, me, pv, plan, offers, onTab, onSubmit, onPre
             })}
           </div>
           <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
-          <div style={{ position: 'absolute', left: I.headline.x * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
-          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 25)}><Ticker text={headline} /></div>
-          <div style={{ position: 'absolute', left: I.chip.x * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
-          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 25)}><Ticker text={chip} /></div>
+          <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={t(mode, 'NEWS', 'NEWS')} font="F5" color={COL.coral3} /></div>
+          <div className="idle-text news" data-ref="line:headline" title={headline} style={lab(I.headline, 27)}><Ticker text={headline} /></div>
+          <div style={{ position: 'absolute', left: (I.chip.x + 2) * s, top: (I.chip.y + 2) * s }}><PixelText text="CHIP" font="F5" color={COL.neon4} /></div>
+          <div className="idle-text idle-chip" data-ref="bark:chip" title={chip} style={lab(I.chip, 27)}><Ticker text={chip} /></div>
         </div>
       </div>
       <PButton font="F5" label={`PLAN ${plan.length}`} dataRef="button:plan" rect={B(left0, 28)} onClick={() => onTab('plan')} />

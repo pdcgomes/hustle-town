@@ -202,7 +202,7 @@ def awning(cv, x, y, w, h, a="coral2", b="stone3", edge="coral1", scallop=True):
 
 
 def sign(cv, x, y, w, h, bg=("coral0", "coral1", "coral2"), txt=None, col="stone4", shadow="ink0",
-         font="F5", ty=None, bolts=True):
+         font="F5P", ty=None, bolts=True):
     """Outlined sign board with bevel, centred text (string or list of lines)."""
     panel(cv, x, y, w, h, bg)
     if bolts and w > 10 and h > 6:
@@ -210,8 +210,8 @@ def sign(cv, x, y, w, h, bg=("coral0", "coral1", "coral2"), txt=None, col="stone
             cv.px(bx, y + 1, shift(ci(bg[2]), 2) if bg[2] else "stone3")
     if txt:
         lines = [txt] if isinstance(txt, str) else txt
-        lh = 7 if font == "F5" else 10
-        fh = 5 if font == "F5" else 7
+        lh = 7 if font != "F7" else 10
+        fh = 5 if font != "F7" else 7
         total = lh * (len(lines) - 1) + fh
         yy = ty if ty is not None else y + (h - total) // 2
         for k, s in enumerate(lines):

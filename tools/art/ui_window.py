@@ -11,9 +11,10 @@ Layout (relative to the window, 270x106; board.json holds absolute rects):
   title     4,4    262x11   location name (Velvet 7, gold6), keeper name right (Sign 5)
   vignette  4,16   112x51   room at 1/3 stage scale (vignettes.py)
   portrait  68,16  48x51    keeper bust, inside the vignette, bottom-aligned (the keeper in their room)
-  bubble    4,67   112x35   tail (3 px) on top pointing at the keeper; 3 lines of Velvet 7, 104 px wide
+  bubble    4,65   112x37   tail (3 px) on top, over the vignette's last two rows, pointing at the keeper;
+                            body from row 3, rows 4-34 clear: 3 lines of Velvet 7 from row 4, 104 px wide
   menu      120,16 146x60   6 rows at 10 px leading: label left, cost (cyan) / pay (green) and hours right
-  done      120,82 146x20   raised gold plate
+  done      120,82 146x20   raised gold plate, blank: the client writes DONE or BACK on it
 Idle panel (200x76): title (week left, whose plan right), hours bar, 6 turn slots, goals, headline, Chip.
 """
 from __future__ import annotations
@@ -31,7 +32,7 @@ WIN_REL = {
     "title": (4, 4, 262, 11),
     "vignette": (4, 16, 112, 51),
     "portrait": (68, 16, 48, 51),
-    "bubble": (4, 67, 112, 35),
+    "bubble": (4, 65, 112, 37),
     "menu": (120, 16, 146, 60),
     "done": (120, 82, 146, 20),
 }
@@ -107,7 +108,7 @@ def bubble(cv: Canvas, x, y, w, h, tail_x, tail="up"):
 
 
 def bubble_text(cv: Canvas, x, y, w, h, lines):
-    tx, ty = x + 4, y + BUBBLE_TAIL + 2
+    tx, ty = x + 4, y + BUBBLE_TAIL + 1
     for k, ln in enumerate(lines[:3]):
         cv.text(ln, tx, ty + k * 10, "ink1", None, "F7")
 
@@ -126,7 +127,8 @@ def wrap(s: str, width=BUBBLE_TEXT_W, font="F7"):
 
 
 def button(cv: Canvas, x, y, w, h, label="DONE", pressed=False):
-    """Raised gold plate: 2 px of thickness below the face; pressed drops the face onto it."""
+    """Raised gold plate: 2 px of thickness below the face; pressed drops the face onto it. label=None leaves
+    it blank (the shipped plates: the client writes its own label)."""
     d = 2 if not pressed else 0
     cv.rect(x + 1, y, w - 2, h, "ink0"); cv.rect(x, y + 1, w, h - 2, "ink0")
     fy = y + (2 - d)
@@ -137,6 +139,8 @@ def button(cv: Canvas, x, y, w, h, label="DONE", pressed=False):
     cv.vline(x + w - 2, fy + 2, fh - 4, "gold3")
     if d:
         cv.hline(x + 1, y + h - 4, w - 2, "gold3")
+    if not label:
+        return
     tw = fonts.text_width(label, "F7")
     cv.text(label, x + (w - tw) // 2, fy + (fh - 7) // 2, "gold8", "ink0", "F7")
 

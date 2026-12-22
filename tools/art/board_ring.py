@@ -68,7 +68,7 @@ def tones(ramp, i):
 
 def sign5(L, cx, y, txt, bg, col, w=None, outline=True):
     """One shop sign, Sign 5, centred on cx, 7 rows (text on rows 1-5). Returns (x0, x1)."""
-    w = w or fonts.text_width(txt, "F5", 1) + 4
+    w = w or fonts.text_width(txt, "F5P", 1) + 4
     x0 = cx - w // 2
     b = ci(bg)
     if outline:
@@ -76,8 +76,8 @@ def sign5(L, cx, y, txt, bg, col, w=None, outline=True):
     L.rect(x0, y, w, 7, b)
     L.hline(x0, y, w, shift(b, 1))
     L.hline(x0, y + 6, w, shift(b, -1))
-    tx = x0 + (w - fonts.text_width(txt, "F5", 1) + 1) // 2
-    L.text(txt, tx, y + 1, col, None, "F5")
+    tx = x0 + (w - fonts.text_width(txt, "F5P", 1) + 1) // 2
+    L.text(txt, tx, y + 1, col, None, "F5P")
     return x0, x0 + w - 1, tx
 
 
@@ -177,9 +177,9 @@ def water_tower(cv, x, y, ground):
 def bus_never(cv, bx, ground):
     """Batch 1: the bus stop that is never served."""
     cv.vline(bx, ground - 20, 20, "stone1"); cv.vline(bx + 1, ground - 20, 20, "stone0")
-    ak.panel(cv, bx - 9, ground - 22, 21, 7, ("cyan1", "cyan2", "cyan3"))
-    cv.text_c("BUS", bx + 1, ground - 21, "stone4", "cyan0")
-    ak.panel(cv, bx - 11, ground - 13, 25, 7, ("stone1", "stone3", "stone4"))
+    ak.panel(cv, bx - 9, ground - 22, 21, 7, ("cyan0", "cyan1", "cyan2"))
+    cv.text_c("BUS", bx + 1, ground - 21, "stone4", None)
+    ak.panel(cv, bx - 11, ground - 13, 25, 7, ("stone2", "stone3", "stone4"))
     cv.text_c("NEVER", bx + 1, ground - 12, "coral1", None)
 
 
@@ -469,8 +469,8 @@ def e_bank(cv, x, g):
 def rate_board(cv, x, g):
     """Batch 1: the bank's savings rate on an A-frame on the pavement: 0.01%."""
     cv.line(x + 2, g - 1, x + 4, g - 9, "gold1"); cv.line(x + 18, g - 1, x + 16, g - 9, "gold1")
-    ak.panel(cv, x, g - 10, 21, 7, ("stone1", "stone3", "stone4"))
-    cv.text_c("0.01%", x + 11, g - 9, "green0", None, "F5")
+    ak.panel(cv, x, g - 10, 23, 7, ("stone1", "stone3", "stone4"))
+    cv.text_c("0.01%", x + 11, g - 9, "green0", None)
 
 
 def e_poly(cv, x, g):

@@ -57,8 +57,8 @@ def moms_basement(mild=False) -> Canvas:
         cv.hline(0, y + 2, x0 + 2, "gold2")
     cv.line(19, WALL_FLOOR - 11, 3, 0, "gold6")                    # handrail + balusters
     # boxes on the bottom steps: TAX on XMAS
-    cv.rect(0, 24, 13, 7, "ink0"); cv.rect(1, 25, 11, 5, "tan2"); cv.hline(1, 25, 11, "tan4"); cv.vline(11, 26, 4, "tan1")
-    vk.text(cv, "TAX", 1, 25, "coral0", None)
+    cv.rect(0, 22, 15, 9, "ink0"); cv.rect(1, 23, 13, 7, "tan3"); cv.hline(1, 23, 13, "tan4"); cv.vline(13, 24, 6, "tan2")
+    vk.text(cv, "TAX", 2, 24, "ink0", None)
     # --- washing line across the wall: the laundry (mild: socks and a cardigan)
     cv.line(20, 8, 46, 10, "stone2")
     if not mild:   # heart boxers + a sock
@@ -75,11 +75,11 @@ def moms_basement(mild=False) -> Canvas:
     cv.px(wx + 1, 19, "coral2"); cv.px(wx + 8, 19, "green2")
     cv.ellipse(wx + 5.5, 25.5, 4, 4, "ink0"); cv.ellipse(wx + 5.5, 25.5, 3, 3, "cyan1"); cv.px(wx + 4, 24, "cyan4"); cv.px(wx + 5, 24, "cyan3")
     # --- the five-year plan, framed
-    vk.frame(cv, 44, 4, 19, 15, "stone3", "gold3", "ink0", "gold5")
-    vk.text(cv, "PLAN", 46, 5, "ink1", None)
-    for y in (11, 13):
-        cv.hline(46, y, 14, "ink3"); cv.line(45, y, 61, y - 1, "coral2")
-    cv.stamp(46, 15, ["c.c.c.cc.cc.."], {"c": "cyan1"})
+    vk.frame(cv, 43, 3, 20, 17, "stone3", "gold3", "ink0", "gold5")
+    vk.text(cv, "PLAN", 45, 5, "ink1", None)
+    for y in (13, 15):
+        cv.hline(46, y, 14, "ink3"); cv.line(45, y, 60, y - 1, "coral2")
+    cv.stamp(46, 17, ["c.c.c.cc.cc.."], {"c": "cyan1"})
     # --- CRT on an apple crate, glowing
     cv.pool(42, 26, 9, 5, "cyan", 1, core=0.3)
     _crt(cv, 35, 18)
@@ -91,17 +91,17 @@ def moms_basement(mild=False) -> Canvas:
         "...KccCCCCCCCCCCCccKKKKKKKKK...",
         "..KccCCrrrrrrrrrrCCcccccccccKK.",
         ".KccCCrrrrrrrrrrrrCCCCCCCCCccK.",
-        "KcCCCwwwwrrrrrrrrrrrrrrrrrrrCK.",
-        "KcCCw.88.wrrrrrrrrrrssssssrrCcK",
-        "KcCCw.8.8wrrrrrrrrrrrrrrrrrrCcK",
-        "KcCCCwwwwrrrrrrrrrrrrrrrrrrrrcK",
+        "KcCCCrrrrrrrrrrrrrrrrrrrrrrrCK.",
+        "KcCCrrrrrrrrrrrrrrrrssssssrrCcK",
+        "KcCCrrrrrrrrrrrrrrrrrrrrrrrrCcK",
+        "KcCCCrrrrrrrrrrrrrrrrrrrrrrrrcK",
         "KKcccKKKKKcccccccccccKKKKKccKK.",
         ".KKKKbbbbKKKKKKKKKKKKKbbbbKKK..",
         "....KbttbK..........KbttbK.....",
         ".....KKKK............KKKK......",
     ]
-    cv.stamp(1, 35, car, {"K": "ink0", "c": "coral0", "C": "coral1", "r": "coral2", "w": "stone4", "8": "ink1",
-                         "s": "gold6", "b": "stone1", "t": "stone3"})
+    cv.stamp(1, 35, car, {"K": "ink0", "c": "coral0", "C": "coral1", "r": "coral2", "s": "gold6", "b": "stone1", "t": "stone3"})
+    cv.rect(6, 37, 5, 7, "stone4"); vk.text(cv, "8", 7, 38, "ink1", None)      # its race number
     cv.shade(2, 48, 30, 1, -1)
     cv.pool(42, 34, 9, 3, "cyan", 1, core=0.3)
     vk.finish(cv)
@@ -145,7 +145,7 @@ def megamart(mild=False) -> Canvas:
     cv.rect(40, 14, 11, 2, "coral2")
     # RETURNS sign hung from the ceiling
     cv.vline(10, 2, 2, "ink0"); cv.vline(36, 2, 2, "ink0")
-    cv.rect(6, 4, 33, 8, "ink0"); cv.rect(7, 5, 31, 6, "coral1"); cv.hline(7, 5, 31, "coral2")
+    cv.rect(6, 4, 33, 9, "ink0"); cv.rect(7, 5, 31, 7, "coral1"); cv.hline(7, 5, 31, "coral2")
     vk.text(cv, "RETURNS", 9, 6, "stone4", "coral0")
     # --- returns bin: bridal veil + bouquet, a RETURN tag
     bx0, bx1 = 32, 52
@@ -194,6 +194,12 @@ def ak_shift(name, n):
 
 
 # ============================================================================ pawn-and-prosper (brad)
+def price_tag(cv, x, y):
+    """Everything in the shop is 40: an 11x9 tag with the number clear of its edge."""
+    cv.rect(x, y, 11, 9, "ink0"); cv.rect(x + 1, y + 1, 9, 7, "stone3")
+    vk.text(cv, "40", x + 2, y + 2, "coral1", None)
+
+
 def pawn(mild=False) -> Canvas:
     """Dark-wood pawn shop under a green banker's lamp. Gags: a wall of guitars, every tag 40; a framed
     wedding dress (never worn); a '#1 DAD' trophy for sale; the glass case of other people's rings."""
@@ -224,8 +230,7 @@ def pawn(mild=False) -> Canvas:
             "..KKKKKKK..",
         ], {"K": "ink0", "b": body[1], "B": body[0], "a": body[2], "h": "ink1", "w": "stone2"})
         cv.line(gx + 9, 17, gx + 10, 21, "stone2")
-        cv.rect(gx + 8, 21, 9, 7, "ink0"); cv.rect(gx + 9, 22, 7, 5, "stone3")
-        vk.text(cv, "40", gx + 9, 22, "coral1", None)
+        price_tag(cv, gx + 6, 21)
     # framed wedding dress, lit by its own little picture light
     vk.frame(cv, 37, 4, 15, 17, "ink2", "gold4", "ink0", "gold6")
     cv.stamp(40, 6, [
@@ -251,13 +256,12 @@ def pawn(mild=False) -> Canvas:
         cv.line(x, y0 + 4, x + 3, y0 + 7, "cyan3")
     cv.rect(x0, y1 - 1, x1 - x0 + 1, 2, "brad1")
     # on the counter: the '#1 DAD' trophy, tagged; a service bell
-    tx, ty = 38, y0 - 9
+    tx, ty = 43, y0 - 7
     cv.stamp(tx, ty, ["KKKKKKK", "KgGGGgK", ".KgGgK.", "..KgK..", "..KgK..", ".KgggK.", "KKKKKKK"],
              {"K": "ink0", "g": "gold5", "G": "gold7"})
-    cv.line(tx + 6, ty + 2, tx + 10, ty + 4, "stone2")
-    cv.rect(tx + 9, ty + 3, 9, 7, "ink0"); cv.rect(tx + 10, ty + 4, 7, 5, "stone3")
-    vk.text(cv, "40", tx + 10, ty + 4, "coral1", None)
-    cv.stamp(58, y0 - 4, ["..K..", ".KgK.", "KgGgK", "KKKKK"], {"K": "ink0", "g": "gold6", "G": "gold7"})
+    cv.line(tx + 6, ty + 2, tx + 9, ty + 3, "stone2")
+    price_tag(cv, tx + 9, y0 - 7)
+    cv.stamp(2, y0 - 4, ["..K..", ".KgK.", "KgGgK", "KKKKK"], {"K": "ink0", "g": "gold6", "G": "gold7"})
     vk.finish(cv)
     return cv
 
@@ -285,8 +289,10 @@ def crypto(mild=False) -> Canvas:
     cv.hline(27, 2, 26, "stone3")
     cv.stamp(52, 1, [".s.", "..s", ".s."][:3], {"s": "stone3"})
     # -99% ticker
-    cv.rect(31, 8, 21, 9, "ink0"); cv.rect(32, 9, 19, 7, "neon0")
-    vk.text(cv, "-99%", 33, 10, "coral3", None)
+    def ticker():
+        cv.rect(31, 7, 21, 9, "ink0"); cv.box(31, 7, 21, 9, "coral0")
+        vk.text(cv, "-99%", 33, 9, "coral3", None)
+    vk.label(cv, ticker)
     # two screens with candles
     cv.pool(42, 22, 18, 9, "cyan", 1, core=0.5)
     for sx in (30, 43):
@@ -350,9 +356,9 @@ def bank(mild=False) -> Canvas:
     cv.px(56, 17, "gold6")
     cv.stamp(60, 22, ["k.k.k", ".k.k.", "..L.."], {"k": "gold5", "L": "gold6"})
     # SAFE* poster, its footnote runs down the wall and under the runner
-    vk.paper(cv, 8, 6, 19, 13, "stone4", "ink0", None, "stone2")
-    cv.rect(9, 7, 17, 4, "ink4")
-    vk.text(cv, "SAFE*", 9, 12, "ink3", None)
+    vk.paper(cv, 6, 6, 24, 13, "stone4", "ink0", None, "stone2")
+    cv.rect(7, 7, 22, 4, "ink4")
+    vk.text(cv, "SAFE", 7, 12, "ink3", None); cv.stamp(23, 12, ["..c..", "c.c.c", ".ccc.", "c.c.c", "..c.."], {"c": "coral1"})
     cv.stamp(15, 7, [".KK.", "K..K", "KKKK", "KggK"], {"K": "stone4", "g": "gold6"})
     for y in range(19, WALL_FLOOR + 6):
         if y % 2 == 0:
@@ -361,8 +367,8 @@ def bank(mild=False) -> Canvas:
     cv.line(19, WALL_FLOOR + 6, fx, fy + 3, "ink3")
     cv.hline(fx - 1, fy + 3, 3, "stone3")         # a bump in the carpet: the footnote went under it
     # 0.01% board
-    cv.rect(33, 5, 20, 9, "ink0"); cv.rect(34, 6, 18, 7, "gold2"); cv.hline(34, 6, 18, "gold4")
-    vk.text(cv, "0.01%", 34, 7, "gold7", "gold0")
+    cv.rect(33, 5, 23, 9, "ink0"); cv.rect(34, 6, 21, 7, "gold1"); cv.hline(34, 6, 21, "gold3")
+    vk.text(cv, "0.01%", 35, 7, "gold7", None)
     # writing desk (hero) with the pen on a ship's anchor chain
     x0, y0, x1, y1 = vk.box(cv, -170, vk.X_at(40, 0), 0, 34, 0, 26, "ink3", "stone3", None, lit="stone4", shade="ink2")
     cv.hline(x0, y0 + 1, x1 - x0 + 1, "stone2")
@@ -409,9 +415,9 @@ def polytechnic(mild=False) -> Canvas:
         "....KK.....",
     ], {"K": "ink0", "g": "gold5", "C": "coral1", "c": "stone3", "W": "gold7"})
     cv.stamp(0, 14, ["KKKK", "KssK", ".KsK", "KssK", "KKKK"], {"K": "ink0", "s": "stone2"})
-    cv.stamp(33, 14, ["KKKK", "KssK", "KsK.", "KssK", "KKKK"], {"K": "ink0", "s": "stone2"})
-    cv.rect(2, 13, 33, 7, "ink0"); cv.rect(3, 14, 31, 5, "stone3"); cv.hline(3, 14, 31, "stone4")
-    vk.text(cv, "PROBABLY", 3, 14, "coral1", None)
+    cv.stamp(35, 14, ["KKKK", "KssK", "KsK.", "KssK", "KKKK"], {"K": "ink0", "s": "stone2"})
+    cv.rect(2, 13, 35, 9, "ink0"); cv.rect(3, 14, 33, 7, "stone3"); cv.hline(3, 14, 33, "stone4")
+    vk.text(cv, "PROBABLY", 4, 15, "coral1", None)
     # the clock, its hands fallen into the bottom of the case
     cv.ellipse(52, 7, 6, 6, "ink0"); cv.ellipse(52, 7, 5, 5, "gold4"); cv.ellipse(52, 7, 4, 4, "stone2")
     cv.ellipse(51, 6, 2, 2, "stone3")
@@ -447,13 +453,13 @@ def gig(mild=False) -> Canvas:
     vk.skirting(cv, "ink1", "neon1")
     vk.floor(cv, "ink2", "neon0")
     # the app's name in neon (the room's one hero neon)
-    cv.neon(Canvas.glyph_pts("GIG", 41, 5, "F7", 2), "neon6", "neon4", "neon", radius=3)
+    cv.neon(Canvas.glyph_pts("GIG", 41, 5, "F7", 2), "neon6", "neon4", "neon", radius=3, gap=7)
     # FLEX poster: a cyclist in the rain
-    vk.paper(cv, 3, 4, 17, 14, "ink3", "ink0", None, "ink2")
+    vk.paper(cv, 3, 3, 17, 16, "ink3", "ink0", None, "ink2")
     for (x, y) in ((5, 5), (9, 6), (13, 5), (17, 6), (7, 8), (15, 8)):
         cv.vline(x, y, 2, "cyan3")
-    cv.stamp(6, 8, ["...KK...", "..KgK...", "KKKKKK..", "K.K..K.K", "KKK..KKK"], {"K": "ink0", "g": "gold6"})
-    vk.text(cv, "FLEX", 4, 13, "gold6", "ink0")
+    cv.stamp(6, 6, ["...KK...", "..KgK...", "KKKKKK..", "K.K..K.K", "KKK..KKK"], {"K": "ink0", "g": "gold6"})
+    vk.text(cv, "FLEX", 4, 13, "gold6", None)
     # wellness door, ajar: the energy-drink machine glows inside
     cv.rect(23, 6, 14, 25, "ink0"); cv.rect(24, 7, 12, 24, "cyan1")
     cv.rect(26, 9, 8, 15, "cyan3"); cv.hline(26, 9, 8, "cyan5")
@@ -501,8 +507,8 @@ def blocks(mild=False) -> Canvas:
     # the lift: steel doors, taped across, LIFT sign
     cv.rect(26, 6, 22, 25, "ink0"); cv.rect(27, 10, 20, 21, "stone1"); cv.vline(37, 10, 21, "ink1")
     cv.vline(27, 10, 21, "stone2"); cv.vline(38, 10, 21, "stone2")
-    cv.rect(29, 6, 17, 4, "ink1")
-    vk.text(cv, "LIFT", 30, 5 + 0, "stone3", "ink0")
+    cv.rect(28, 3, 19, 9, "ink0"); cv.box(29, 4, 17, 7, "ink2")
+    vk.text(cv, "LIFT", 30, 5, "gold7", None)
     for k in range(-2, 22):                                                              # hazard tape X
         for (x, y) in ((27 + k, 11 + k), (46 - k, 11 + k)):
             if 27 <= x <= 46 and 11 <= y <= 30:
@@ -557,17 +563,17 @@ def hovel(mild=False) -> Canvas:
             cv.hline(x, y, 3, "brad3")
     vk.lamp(cv, 40, 3, drop=1, rx=14, ry=8)
     # listings board: three cards, the middle one is the SPACIOUS 1BR (a wardrobe, mattress folded inside)
-    cv.rect(17, 5, 45, 18, "ink0"); cv.rect(18, 6, 43, 16, "brad3"); cv.hline(18, 6, 43, "brad4")
+    cv.rect(17, 3, 45, 20, "ink0"); cv.rect(18, 4, 43, 18, "brad3"); cv.hline(18, 4, 43, "brad4")
     for k, x in enumerate((19, 33, 47)):
-        cv.rect(x, 7, 13, 14, "stone3"); cv.hline(x, 7, 13, "stone4")
+        cv.rect(x, 5, 13, 16, "stone3"); cv.hline(x, 5, 13, "stone4")
         if k == 1:
-            cv.rect(x + 3, 8, 7, 7, "gold2"); cv.vline(x + 6, 8, 7, "gold1"); cv.hline(x + 3, 8, 7, "gold3")
-            cv.rect(x + 7, 10, 2, 4, "stone4"); cv.px(x + 7, 9, "stone4")
-            vk.text(cv, "1BR", x + 1, 15, "coral1", None)
+            cv.rect(x + 3, 5, 7, 7, "gold2"); cv.vline(x + 6, 5, 7, "gold1"); cv.hline(x + 3, 5, 7, "gold3")
+            cv.rect(x + 7, 7, 2, 4, "stone4"); cv.px(x + 7, 6, "stone4")
+            vk.text(cv, "1BR", x + 1, 14, "coral1", None)
         else:
-            cv.stamp(x + 3, 8, ["...K...", "..KrK..", ".KrrrK.", "KKKKKKK", ".KwKwK.", ".KwKwK.", ".KKKKK."],
+            cv.stamp(x + 3, 5, ["...K...", "..KrK..", ".KrrrK.", "KKKKKKK", ".KwKwK.", ".KwKwK.", ".KKKKK."],
                      {"K": "ink0", "r": "coral1", "w": "stone2"})
-            vk.text(cv, "$$$", x + 1, 15, "green0", None)
+            cv.text("$$", x + 1, 13, "green0", None, "F7")      # the 3x5 dollar reads as an S
     # drip + bucket
     cv.vline(14, 3, 2, "cyan3"); cv.px(14, 12, "cyan3"); cv.px(14, 20, "cyan4")
     cv.stamp(10, 34, ["KKKKKKKKK", "KcCCCCCcK", ".KssssssK", ".KsssssK.", "..KKKKK.."], {"K": "ink0", "c": "cyan2", "C": "cyan4", "s": "stone1"})
@@ -608,7 +614,10 @@ def kombucha(mild=False) -> Canvas:
     for bx in (8, 30, 52):                                                                    # Edison bulbs
         vk.lamp(cv, bx, 5, drop=1, rx=10, ry=6)
     # PIVOT neon (the room's hero neon)
-    cv.neon(Canvas.glyph_pts("PIVOT", 34, 9, "F5", 1), "neon6", "neon4", "neon", radius=2)
+    def neon_sign():
+        cv.rect(32, 9, 27, 9, "ink0")
+        cv.neon(Canvas.glyph_pts("PIVOT", 35, 11, "F5P", 1), "neon6", "neon2", None, radius=1)
+    vk.label(cv, neon_sign)
     # pivot whiteboard
     vk.paper(cv, 2, 10, 28, 14, "stone3", "ink0", None, "stone2")
     cv.stamp(4, 12, ["KKK", "KcK", "KcK", "KKK"], {"K": "ink2", "c": "cyan2"})                 # app
@@ -687,8 +696,8 @@ def swole(mild=False) -> Canvas:
         "KK.KK.KK",
     ], {"K": "ink0", "h": "gold3"})
     cv.stamp(0, 28, ["KKKKKKKKKKKKKKKKKK", "KssssssssssssssssK", ".KKKKKKKKKKKKKKKK."], {"K": "ink0", "s": "stone1"})
-    vk.paper(cv, 3, 21, 11, 6, "gold7", "ink0", None, "gold6")
-    vk.text(cv, "JAN", 4, 22, "ink1", None)
+    vk.paper(cv, 1, 20, 14, 7, "gold7", "ink0", None, "gold6")
+    vk.text(cv, "JAN", 2, 21, "ink1", None)
     for (x, y) in ((0, 9), (15, 9), (14, 20)):
         cv.px(x, y, "stone2")                                                                      # cobweb wisps
     # dumbbell rack (hero) on the stage, heavy ones only
@@ -723,8 +732,11 @@ def club(mild=False) -> Canvas:
             h = 3 + (k * 7 + sy) % 3
             cv.rect(x, sy - h, 2, h, c); cv.px(x, sy - h - 1, "ink0"); cv.px(x, sy - h, ak_shift(c, 2))
     # NO REGRETS neon, the NO dead
-    cv.neon(Canvas.glyph_pts("NO", 2, 4, "F5", 1), "ink4", None, "neon", dead=True)
-    cv.neon(Canvas.glyph_pts("REGRETS", 11, 4, "F5", 1), "neon6", "neon4", "neon", radius=2)
+    def no_regrets():
+        cv.neon(Canvas.glyph_pts("REGRETS", 15, 4, "F5P", 1), "neon6", "neon2", "neon", radius=2)
+        cv.rect(1, 3, 10, 7, "ink0")
+        cv.neon(Canvas.glyph_pts("NO", 2, 4, "F5P", 1), "stone1", None, "neon", dead=True)
+    vk.label(cv, no_regrets)
     # disco ball
     cv.vline(52, 0, 4, "ink0")
     cv.ellipse(52, 7, 3.5, 3.5, "ink0"); cv.ellipse(52, 7, 2.6, 2.6, "stone2")
@@ -766,16 +778,16 @@ def content(mild=False) -> Canvas:
     for (x, y) in ((0, 3), (3, 3), (1, 6), (6, 4), (2, 9), (5, 8), (9, 3), (0, 12)):
         cv.stamp(x, y, ["gg", "gk"], {"g": "green0", "k": "ink2"})
     # LIVE sign
-    cv.rect(13, 4, 19, 8, "ink0"); cv.rect(14, 5, 17, 6, "coral1"); cv.hline(14, 5, 17, "coral2")
-    cv.px(16, 7, "stone4"); cv.px(16, 8, "stone4")
-    vk.text(cv, "LIVE", 18, 6, "stone4", "coral0")
-    # the schedule whiteboard
-    vk.paper(cv, 3, 14, 24, 17, "stone4", "ink0", None, "stone3")
-    vk.text(cv, "FIGHT", 7, 15, "coral1", None)
-    vk.text(cv, "SORRY", 7, 20, "cyan1", None)
-    vk.text(cv, "MERCH", 7, 25, "green0", None)
-    for k in range(3):
-        cv.stamp(4, 16 + 5 * k, ["K", "K", "K"][:2], {"K": "ink2"})
+    def live():
+        cv.rect(12, 3, 25, 9, "ink0"); cv.rect(13, 4, 23, 7, "coral1"); cv.hline(13, 4, 23, "coral2")
+        cv.rect(14, 6, 2, 2, "stone4")
+        vk.text(cv, "LIVE", 18, 5, "stone4", None)
+    vk.label(cv, live)
+    # the schedule whiteboard, propped against the wall
+    vk.paper(cv, 2, 14, 27, 19, "stone4", "ink0", None, "stone3")
+    for k, (word, col) in enumerate((("FIGHT", "coral1"), ("SORRY", "cyan1"), ("MERCH", "green0"))):
+        vk.text(cv, word, 6, 15 + 6 * k, col, None)
+        cv.rect(3, 16 + 6 * k, 1, 2, "ink2")
     # the big ring light (hero)
     cv.pool(46, 15, 14, 12, None, 1, core=0.2)
     cv.ellipse(46, 14, 9, 9, "ink0"); cv.ellipse(46, 14, 8, 8, "stone4"); cv.ellipse(46, 14, 6, 6, "neon5")

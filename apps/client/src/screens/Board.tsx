@@ -1,3 +1,4 @@
+import { shortName } from '../board/pixfont';
 import { scores } from '@hustle/engine';
 import type { GameState } from '@hustle/engine';
 import { useState, type ReactNode } from 'react';
@@ -53,7 +54,7 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
               : <Btn key={p.id} dataRef={`button:hand-over seat:${p.id}`} onClick={() => setAsking(p.id)}>Let a bot play {p.name}</Btn>)}
         </div>
       )}
-      {onNext && <div className="bfoot">{extra}<Btn dataRef="button:next-week" kind="primary" wide onClick={onNext}>{nextName ? `Next week: pass to ${nextName}` : 'Next week'}</Btn></div>}
+      {onNext && <div className="bfoot">{extra}<Btn dataRef="button:next-week" kind="primary" wide onClick={onNext}>{nextName ? `Next week: pass to ${shortName(nextName, 14)}` : 'Next week'}</Btn></div>}
     </Panel>
   );
 }

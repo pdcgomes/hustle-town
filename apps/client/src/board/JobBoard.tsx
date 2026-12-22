@@ -49,7 +49,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
     <div className="bmenu jobboard" data-ref="panel:job-board" style={{ position: 'absolute', left: rect.x * s, top: rect.y * s, width: rect.w * s, height: rect.h * s, background: COL.ink1, boxShadow: `inset 0 0 0 ${s}px ${COL.ink5}` }}>
       {groups.map((g) => (
         <div key={g.loc} data-ref={`group:${g.loc}`}>
-          <div className="jb-head" style={{ height: 9 * s, paddingLeft: 4 * s }}><PixelText text={fitText(locName(g.loc, mode).toUpperCase(), 200, 'F5')} font="F5" color={COL.gold6} /></div>
+          <div className="jb-head" style={{ height: 11 * s, paddingLeft: 4 * s, paddingTop: 1 * s }}><PixelText text={fitText(locName(g.loc, mode), 240)} color={COL.gold6} /></div>
           {g.jobs.map((j) => {
             const reqs = j.requires ?? [];
             const marks = reqs.map((c) => ({ c, ok: meets(state, me.id, c) }));
@@ -62,19 +62,19 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
             return (
               <button key={j.id} type="button" className={`jb-row${open ? '' : ' locked'}${mine ? ' mine' : ''}`} data-ref={`option:action:apply-job job:${j.id}`}
                 aria-disabled={!open} title={why || undefined} onClick={() => { if (open) onApply(j.id); }} style={{ padding: `${1 * s}px ${3 * s}px ${1 * s}px ${6 * s}px`, gap: 1 * s }}>
-                <span className="jb-l1" style={{ height: 8 * s }}>
-                  <PixelText text={fitText(title, 138)} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone1} />
+                <span className="jb-l1" style={{ height: 10 * s }}>
+                  <PixelText text={fitText(title, mine ? 120 : 150)} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone2} />
                   <span className="jb-fill" />
-                  {mine && <PixelText text="YOUR JOB" font="F5" color={COL.gold6} style={{ marginRight: 4 * s }} />}
-                  <PixelText text={`$${j.wage}/H`} font="F5" color={open ? COL.green2 : COL.stone1} style={{ marginRight: 4 * s }} />
-                  <PixelText text={`${j.shiftHours}H`} font="F5" color={open ? COL.stone3 : COL.stone1} style={{ marginRight: 4 * s }} />
-                  <PixelText text={left === 0 ? 'FULL' : `${left} OPEN`} font="F5" color={left === 0 ? COL.coral3 : open ? COL.cyan4 : COL.stone1} />
+                  {mine && <PixelText text="Your job" color={COL.gold6} style={{ marginRight: 4 * s }} />}
+                  <PixelText text={`$${j.wage}/h`} color={open ? COL.green2 : COL.stone2} style={{ marginRight: 4 * s }} />
+                  <PixelText text={`${j.shiftHours}h`} color={open ? COL.stone3 : COL.stone2} style={{ marginRight: 4 * s }} />
+                  <PixelText text={left === 0 ? 'Full' : `${left} open`} color={left === 0 ? COL.coral3 : open ? COL.cyan4 : COL.stone2} />
                 </span>
                 <span className="jb-l2" style={{ gap: `${1 * s}px ${5 * s}px` }}>
-                  {marks.length === 0 && <PixelText text="NO REQUIREMENTS" font="F5" color={COL.stone1} />}
+                  {marks.length === 0 && <PixelText text="No requirements" color={COL.stone2} />}
                   {marks.map((m, i) => (
                     <span key={i} className="jb-req" style={{ gap: 2 * s }}>
-                      <Mark ok={m.ok} /><PixelText text={fitText(reqLabel(m.c, mode).toUpperCase(), rect.w - 18, 'F5')} font="F5" color={m.ok ? COL.green2 : COL.coral3} />
+                      <Mark ok={m.ok} /><PixelText text={fitText(reqLabel(m.c, mode), rect.w - 24)} color={m.ok ? COL.green2 : COL.coral3} />
                     </span>
                   ))}
                 </span>

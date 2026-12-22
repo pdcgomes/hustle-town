@@ -489,7 +489,7 @@ def b_pawn(cv, x, w, mild):
         cv.px(i, top, "gold2"); cv.px(i + 1, top, "gold2")
     # upstairs: two sash windows, one with a neon $
     window(cv, R - 16, top + 5, 12, 11, "neon", frame=("gold2", "gold3", "gold4"), cross=False)
-    cv.text("$", R - 12, top + 8, "neon6", "neon0")
+    cv.text("$", R - 13, top + 7, "neon6", None, "F7")
     # fascia sign: green money board
     panel(cv, L + 1, top + 20, R - L - 2, 13, ("green0", "green0", "green1"))
     cv.text_c("PAWN &", x + w // 2, top + 21, "gold7", "ink0")
@@ -769,7 +769,7 @@ def b_club(cv, x, w, mild):
     cv.rect(L - 1, top - 3, R - L + 2, 3, "ink3"); cv.hline(L - 1, top - 3, R - L + 2, "neon2"); cv.box(L - 2, top - 4, R - L + 4, 5, "ink0")
     # neon VELVET (pink), HANGOVER (cyan)
     cv.neon(Canvas.glyph_pts("VELVET", L + 4, top + 4, font="F7", sp=1), "neon6", "neon4", "neon")
-    cv.neon(Canvas.glyph_pts("HANGOVER", L + 5, top + 15, font="F5", sp=1), "cyan5", "cyan4", "cyan", radius=2)
+    cv.neon(Canvas.glyph_pts("HANGOVER", L + 5, top + 15, font="F5P", sp=1), "cyan5", "cyan2", "cyan", radius=2)
     # marquee (spicy / mild)
     mtxt = "LOOSE CHANGE" if mild else "LOOSE MORALS"
     panel(cv, L + 1, top + 23, R - L - 2, 8, ("gold3", "gold6", "gold7"))

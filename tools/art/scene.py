@@ -185,9 +185,12 @@ class Canvas:
                         self.b[y, x] = shift(int(self.b[y, x]), -1)
 
     # ------------------------------------------------------------ text + neon
-    def text(self, s, x, y, c, shadow="ink0", font="F5", sp=1) -> int:
+    def text(self, s, x, y, c, shadow="ink0", font="F5P", sp=1) -> int:
+        """Sign text with an optional 1 px drop shadow. In the 3x5 faces the shadow only falls outside the
+        letter's own box: inside it would fill the 1 px counters and P, B, R, U turn into blocks."""
         c, shadow = ci(c), ci(shadow)
         cx = int(x)
+        small = font != "F7"
         for ch in s:
             g = fonts.glyph(font, ch)
             for pass_c, d in ((shadow, 1), (c, 0)):
@@ -195,12 +198,12 @@ class Canvas:
                     continue
                 for j, row in enumerate(g):
                     for i, b in enumerate(row):
-                        if b == "#":
+                        if b == "#" and not (d and small and i + d < len(row) and j + d < len(g)):
                             self.px(cx + i + d, int(y) + j + d, pass_c)
             cx += len(g[0]) + sp
         return cx
 
-    def text_c(self, s, cx, y, c, shadow="ink0", font="F5", sp=1) -> int:
+    def text_c(self, s, cx, y, c, shadow="ink0", font="F5P", sp=1) -> int:
         """Centred on cx."""
         return self.text(s, cx - fonts.text_width(s, font, sp) // 2, y, c, shadow, font, sp)
 
@@ -216,10 +219,21 @@ class Canvas:
             cx += len(g[0]) + sp
         return pts
 
-    def neon(self, pts, core, ring, glow_ramp, dead=False, radius=3):
-        """Neon tube: core pixels, 1 px ring, then the wall re-expressed in the glow ramp (+2) with a checker rim."""
+    def neon(self, pts, core, ring, glow_ramp, dead=False, radius=3, gap=4):
+        """Neon tube: core pixels, 1 px ring, then the wall re-expressed in the glow ramp (+2) with a checker rim.
+        The glow stays outside the word: wall caught between two strokes (a counter, the gap between two
+        letters, up to `gap` px across) goes dark instead, so the letters keep their shape."""
         core, ring = ci(core), ci(ring)
         S = set(pts)
+
+        def between(x, y):
+            def hit(dx, dy):
+                return next((k for k in range(1, gap + 1) if (x + k * dx, y + k * dy) in S), 99)
+            return hit(-1, 0) + hit(1, 0) <= gap + 1 or hit(0, -1) + hit(0, 1) <= gap + 1
+        near = {(x + dx, y + dy) for x, y in pts for dx in range(-gap, gap + 1) for dy in range(-gap, gap + 1)}
+        inner = {p for p in near - S if between(*p)}
+        for p in inner:
+            self.px(*p, "ink0")
         if not dead:
             halo: dict[tuple[int, int], int] = {}
             for (x, y) in pts:
@@ -230,7 +244,7 @@ class Canvas:
                         if d <= radius and halo.get(k, 99) > d:
                             halo[k] = d
             for (x, y), d in halo.items():
-                if (x, y) in S:
+                if (x, y) in S or (x, y) in inner:
                     continue
                 if d <= 1 and ring is not None:
                     self.px(x, y, ring)

@@ -401,7 +401,7 @@ export function PButton({ label, dataRef, onClick, rect, disabled, on, kind, fon
   const s = useScale();
   return (
     <button type="button" data-hit="ui" data-ref={dataRef} className={`pbtn${on ? ' on' : ''}${kind ? ' ' + kind : ''}`} disabled={disabled} aria-label={label}
-      onClick={(e) => { e.stopPropagation(); onClick(); }} style={rectStyle(rect, s)}>
+      onClick={(e) => { e.stopPropagation(); onClick(); }} style={{ ...rectStyle(rect, s), paddingTop: font === 'F7' ? s : 0 }}>
       <PixelText text={label} font={font} color={kind === 'go' ? COL.neon5 : COL.gold7} />
     </button>
   );

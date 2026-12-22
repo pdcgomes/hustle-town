@@ -661,14 +661,13 @@ def p_moms(cv, b, mild=False):
     L.rect(x0 + 5, y + 1, 3, 2, "gold3"); L.px(x0 + 6, y, "gold3")
     qwin(L, x0 + 15, y, "blind", w=4)
     qwin(L, x1 - 8, y, "tv", w=5)
-    bq.qsign(L, b, "MUM'S", "stone3", "ink1", cx=x0 + 12, w=21)
+    bq.qsign(L, b, "MUM'S", "stone3", "ink1", cx=x0 + 12, w=23)
     qdoor(L, b["door_x"] - 2, g, ("coral0", "coral1", "coral2"))
     L.px(b["door_x"] - 4, g - 5, "gold7")
     # THE BASEMENT: half window at the foot, RGB glow + a CEO card
     L.rect(x0 + 1, g - 7, 21, 7, "ink0")
     L.rect(x0 + 2, g - 6, 4, 5, "neon3"); L.vline(x0 + 2, g - 6, 5, "cyan4"); L.vline(x0 + 5, g - 6, 5, "green2")
-    L.rect(x0 + 6, g - 6, 15, 5, "stone3")
-    L.text("CEO", x0 + 8, g - 6, "coral1", None)
+    L.text("CEO", x0 + 8, g - 6, "gold7", None)         # lit letters: a card has no room for a margin here
     # chimney
     L.rect(x1 - 10, rt - 3, 5, 3, "coral0"); L.hline(x1 - 10, rt - 3, 5, "stone2")
     L.rect(x1 - 10, rt, 5, 4, "coral1"); L.vline(x1 - 6, rt, 4, "coral0"); L.rect(x1 - 9, rt - 3, 3, 1, "ink1")
@@ -729,13 +728,13 @@ def p_bunker(cv, b, mild=False):
     L.vline(x1, rt, ft - rt, "stone0"); L.hline(x0, ft - 1, x1 - x0 + 1, "stone0")
     L.rect(x0 + 3, rt + 3, 3, 3, "stone1"); L.hline(x0 + 3, rt + 3, 3, "stone3")      # periscope vent
     face(L, b, "conc", ("ink3", "green0", "green1"), seed=4)
-    bq.qsign(L, b, "BUNKER", "gold6", "ink1", cx=x0 + 15)
     # drive-thru firing slit with the fryer glow; a menu slit on the right
     L.rect(x0 + 2, g - 6, 9, 3, "ink0"); L.hline(x0 + 3, g - 5, 7, "gold5"); L.px(x0 + 5, g - 5, "gold7")
     qdoor(L, b["door_x"] - 2, g, ("ink2", "ink3", "ink4"))
     L.rect(x1 - 7, g - 12, 6, 8, "ink0"); L.rect(x1 - 6, g - 11, 4, 6, "stone3")
     for k in range(3):
         L.hline(x1 - 6, g - 10 + 2 * k, 3, "ink2")
+    bq.qsign(L, b, "BUNKER", "gold6", "ink1", cx=x0 + 15)      # after the door, whose lintel would cut its lower edge
     commit(cv, L)
     import town
     bx = (x0 + x1) // 2 - 3
@@ -768,7 +767,7 @@ def p_megamart(cv, b, mild=False):
     sx0, sy0 = x0 + 3, ft - 8
     L.rect(sx0, sy0, 26, 7, "gold6"); L.hline(sx0, sy0, 26, "gold7"); L.hline(sx0, sy0 + 6, 26, "gold4")
     L.vline(sx0 + 25, sy0, 7, "gold4")
-    L.text_c("25 HRS", sx0 + 13, sy0 + 1, "ink1", None, "F5")
+    L.text_c("25 HRS", sx0 + 13, sy0 + 1, "ink1", None)
     sy = bq.sign_y(b)
     L.rect(x0, sy - 1, x1 - x0 + 1, 9, "coral1"); L.hline(x0, sy - 1, x1 - x0 + 1, "coral2"); L.hline(x0, sy + 7, x1 - x0 + 1, "coral0")
     bq.qsign(L, b, "MEGAMART", "coral1", "stone4", cx=x0 + 24)
@@ -782,8 +781,8 @@ def p_megamart(cv, b, mild=False):
     shopwin(L, x0 + 3, cx - 10, g, "lit")
     for i in range(x0 + 5, cx - 10, 3):
         L.rect(i, g - 4, 2, 2, ("coral2", "cyan3", "gold3")[i % 3])
-    L.rect(x1 - 18, g - 7, 15, 6, "ink0"); L.rect(x1 - 17, g - 6, 13, 4, "coral3")
-    L.text_c("-50%", x1 - 10, g - 6, "stone4", None, "F5")
+    L.rect(x1 - 21, g - 7, 21, 7, "ink0"); L.rect(x1 - 20, g - 7, 19, 7, "gold6")
+    L.text("-50%", x1 - 19, g - 6, "ink1", None)
     commit(cv, L)
     for ax in (x0 + 48, x0 + 55):          # AC units
         box_prop(cv, ax, rt + 3, 6, 3, 3, "stone2", "stone1")
@@ -799,7 +798,7 @@ def pylon(cv, x, g):
     for px_ in (x + 2, x + 8):
         cv.rect(px_ - 1, g - 18, 3, 18, "ink0"); cv.vline(px_, g - 18, 18, "stone1")
     ak.panel(cv, x - 1, g - 30, 13, 11, ("coral0", "coral1", "coral2"))
-    cv.text_c("M", x + 6, g - 27, "stone4", "coral0", "F5")
+    cv.text_c("M", x + 5, g - 27, "stone4", "coral0")
     cv.hline(x, g - 29, 11, "coral3")
     ak.panel(cv, x, g - 18, 11, 5, ("gold4", "gold5", "gold6"))
     cv.hline(x + 2, g - 16, 7, "ink2")
@@ -824,7 +823,7 @@ def p_pawn(cv, b, mild=False):
     for k in range(4):                      # stacked TVs in the window
         L.rect(x0 + 3 + k * 6, y1, 5, 3, ("cyan2", "cyan3", "neon3", "cyan3")[k])
         L.px(x0 + 3 + k * 6, y1, "stone4")
-    bq.qsign(L, b, "PAWN", "green1", "gold7", w=x1 - x0 - 6)
+    bq.qsign(L, b, "PAWN", "green0", "gold7", w=x1 - x0 - 6)
     L.rect(x0 + 2, g - 7, 15, 7, "ink0"); L.rect(x0 + 3, g - 6, 13, 5, "gold5")
     L.ellipse(x0 + 7.5, g - 2.5, 2.4, 1.8, "gold2"); L.vline(x0 + 8, g - 6, 3, "gold1")
     L.rect(x0 + 11, g - 5, 4, 2, "stone4")
@@ -863,9 +862,9 @@ def p_crypto(cv, b, mild=False):
     face(L, b, "plain", ("ink3", "ink4", "ink5"))
     L.hline(x0, ft + 2, x1 - x0 + 1, "ink3")
     bq.qsign(L, b, "CRYPTO", "ink1", "cyan4")
-    L.rect(x0 + 1, g - 7, 16, 7, "ink0"); L.rect(x0 + 2, g - 6, 14, 5, "ink1")
-    L.text("-99%", x0 + 2, g - 6, "coral3", None, "F5")
-    L.rect(x1 - 7, g - 7, 6, 6, "gold5"); L.hline(x1 - 6, g - 5, 4, "ink0"); L.px(x1 - 4, g - 5, "cyan4")
+    L.rect(x0, g - 7, 19, 7, "ink0")
+    L.text("-99%", x0 + 1, g - 6, "coral3", None)
+    L.rect(x1 - 5, g - 7, 5, 6, "gold5"); L.hline(x1 - 5, g - 5, 4, "ink0"); L.px(x1 - 3, g - 5, "cyan4")
     commit(cv, L)
     spill(cv, x0 + 9, g, 7)
     # the chart sign: green climb off the roof into the air, coral crash into the bin
@@ -899,7 +898,7 @@ def p_bank(cv, b, mild=False):
     L.px(cx - 1, ft - 2, "gold2"); L.px(cx + 2, ft - 2, "gold2"); L.hline(cx, ft - 1, 2, "gold2")
     L.rect(x0 - 1, ft, x1 - x0 + 3, 8, "stone3"); L.hline(x0 - 1, ft, x1 - x0 + 3, "ink0")
     L.hline(x0 - 1, ft + 1, x1 - x0 + 3, "stone4"); L.hline(x0 - 1, ft + 7, x1 - x0 + 3, "stone1")
-    L.text_c("BANK", cx + 1, ft + 2, "ink2", None, "F5")
+    L.text_c("BANK", cx + 1, ft + 2, "ink2", None)
     L.rect(x0, ft + 8, x1 - x0 + 1, g - ft - 10, "ink4")
     for k, colx in enumerate(range(x0 + 1, x1 - 1, 7)):
         L.rect(colx, ft + 8, 4, g - ft - 10, "stone3"); L.vline(colx, ft + 8, g - ft - 10, "stone4")
@@ -944,9 +943,9 @@ def clock_tower(cv, x, g):
             L.px(int(math.floor(cx + .5 + r * math.cos(a))), int(math.floor(cy + .5 + r * math.sin(a))), "ink2" if k % 4 else "coral1")
     L.px(int(cx), int(cy), "ink0"); L.px(int(cx) + 1, int(cy), "ink0")
     py = face_top + 22
-    L.rect(x + 1, py, w - 2, 9, "ink0"); L.rect(x + 2, py + 1, w - 4, 7, "gold6"); L.hline(x + 2, py + 1, w - 4, "gold7")
-    L.text("WK", x + 3, py + 2, "ink1", None)
-    L.rect(x + 12, py + 1, 10, 7, "ink1")
+    L.rect(x, py, w, 9, "ink0"); L.rect(x + 1, py + 1, 11, 7, "gold6"); L.hline(x + 1, py + 1, 11, "gold7")
+    L.text("WK", x + 2, py + 2, "ink1", None, "F5")
+    L.rect(x + 12, py + 1, 11, 7, "ink1")
     commit(cv, L)
     return {"x": x + 3, "y": face_top + 2, "w": 19, "h": py + 8 - face_top - 2,
             "dial": (cx, cy), "num": (x + 12, py + 1, 10, 7)}
@@ -963,7 +962,7 @@ def p_poly(cv, b, mild=False):
     for wx in (x0 + 3, x0 + 9, x1 - 12, x1 - 6):
         L.rect(wx - 1, y - 1, 5, 5, "ink0"); L.rect(wx, y, 3, 3, "gold6"); L.hline(wx, y, 3, "gold5")
         L.px(wx - 1, y - 1, "coral1"); L.px(wx + 3, y - 1, "coral1")
-    bq.qsign(L, b, "POLYTECH*", "ink2", "stone4", cx=cx + 1)
+    bq.qsign(L, b, "POLYTECH", "ink2", "stone4", cx=cx, w=x1 - x0 + 1)
     qdoor(L, b["door_x"] - 2, g, ("ink2", "ink3", "ink4"))
     shopwin(L, b["door_x"] + 6, x1 - 3, g)
     # bell cupola over the entrance with the college pennant
@@ -1007,16 +1006,23 @@ def p_gig(cv, b, mild=False):
         L.rect(x0 + dx - 1, y, 4, 3, "gold5"); L.hline(x0 + dx - 1, y, 4, "gold6"); L.px(x0 + dx, y + 2, "ink1")
     # app logo, one star of five
     y = storey_y(b, 0)
-    L.rect(x1 - 10, y - 2, 9, 6, "ink0"); L.rect(x1 - 9, y - 1, 7, 4, "neon3")
+    L.rect(x1 - 11, y - 2, 11, 8, "ink0"); L.rect(x1 - 9, y - 1, 7, 4, "neon3")
+    for k in range(5):
+        L.px(x1 - 10 + 2 * k, y + 4, "gold6" if k == 0 else "ink5")
     L.stamp(x1 - 8, y - 1, [".s.s.", "sssss", ".sss."], {"s": "stone4"})
-    bq.qsign(L, b, "GIG-O-MAT", "neon3", "stone4", cx=(x0 + x1) // 2 + 1)
+    # the whole front is the sign; its hyphens are 2 px so the name fits inside it
+    sy = bq.sign_y(b)
+    br.sign5(L, (x0 + x1) // 2, sy, "", "neon3", "stone4", w=x1 - x0 + 1, outline=False)
+    tx = x0 + 1
+    for part in ("GIG", "-", "O", "-", "MAT"):
+        if part == "-":
+            L.hline(tx, sy + 3, 2, "stone4"); tx += 3
+        else:
+            tx = L.text(part, tx, sy + 1, "stone4", None)
     qdoor(L, b["door_x"] - 2, g, ("ink1", "ink2", "ink3"), glass=True)
     shopwin(L, b["door_x"] + 6, x1 - 3, g, "lit")
     commit(cv, L)
     cv.hline(x0 + 2, g, 8, "cyan2"); cv.hline(x0 + 4, g + 1, 5, "cyan1")      # its own puddle
-    sx = b["door_x"] + 7
-    for k in range(5):
-        cv.px(sx + 2 * k, g - 9, "gold6" if k == 0 else "ink4")
     spill(cv, b["door_x"], g, 5, "cyan")
     bq.rain_q(cv, (x0 + x1) // 2 + 1, rt - 9, rt + 4)
 
@@ -1041,7 +1047,7 @@ def p_blocks(cv, b, mild=False):
             L.stamp(x0 + 4, y + 1, ["nn.cc.g", "n..c..g"], {"n": "neon4", "c": "cyan4", "g": "gold6"})
         if k == 3:
             L.rect(x1 - 9, y - 1, 7, 5, "ink0"); L.rect(x1 - 8, y, 5, 3, "coral2"); L.hline(x1 - 8, y, 5, "coral3")  # red curtains
-    bq.qsign(L, b, "BLOCKS", "ink2", "stone3", cx=b["door_x"] + 3)
+    bq.qsign(L, b, "BLOCKS", "ink2", "stone4", cx=x0 + 14)
     qdoor(L, b["door_x"] - 2, g, ("ink2", "ink3", "ink4"), glass=True)
     shopwin(L, b["door_x"] + 6, x1 - 3, g, "lit")
     commit(cv, L)
@@ -1071,19 +1077,15 @@ def p_hovel(cv, b, mild=False):
     y = storey_y(b, 0)
     qwin(L, x0 + 3, y, "lit", w=4); L.hline(x0 + 2, y + 1, 6, "ink1")        # boarded across
     qwin(L, x1 - 8, y, "dark", w=4)
-    sw = fonts.text_width("HOVELS", "F5", 1) + 4
-    sx, sy = x0 + 1, bq.sign_y(b)
-    L.rect(sx, sy, sw // 2, 7, "stone3"); L.hline(sx, sy, sw // 2, "stone4")
-    L.rect(sx + sw // 2, sy - 1, sw - sw // 2, 7, "stone3"); L.hline(sx + sw // 2, sy - 1, sw - sw // 2, "stone4")
-    L.text("HOV", sx + 2, sy + 1, "ink1", None); L.text("ELS", sx + 14, sy, "ink1", None)
     qdoor(L, x1 - 7, g, ("gold0", "gold1", "gold2"))
+    bq.qsign(L, b, "HOVELS", "stone3", "ink1", cx=x0 + 15)
     commit(cv, L)
-    # TO LET (toilet) board on a post in the side yard
+    # TO LET board on a post in the side yard; somebody has painted an I in the gap
     bx, by = x1 - 10, max(WIN[1] + WIN[3], rt - 6)
     cv.vline(bx + 13, by + 7, rt - by - 6, "gold1"); cv.vline(bx + 14, by + 7, rt - by - 6, "gold2")
-    ak.panel(cv, bx, by, 26, 7, ("stone1", "stone3", "stone4"))
+    ak.panel(cv, bx, by, 29, 7, ("stone2", "stone3", "stone4"))
     e = cv.text("TO", bx + 2, by + 1, "coral1", None)
-    cv.vline(e - 1, by + 1, 5, "cyan2")
+    e = cv.text("I", e + 1, by + 1, "cyan2", None)
     cv.text("LET", e + 1, by + 1, "coral1", None)
     cv.rect(x0 + 3, g - 3, 5, 3, "ink0"); cv.rect(x0 + 4, g - 3, 3, 2, "stone2"); cv.px(x0 + 5, g - 5, "cyan4")
     spill(cv, x1 - 5, g, 4)
@@ -1102,17 +1104,16 @@ def p_kombucha(cv, b, mild=False):
         L.hline(x0, y + 4, x1 - x0 + 1, "green0")
     L.vline(x1, rt, ft - rt, "green0")
     face(L, b, "brick", ("gold2", "gold3", "gold4"), seed=17)
-    L.text("PIVOT", x0 + 2, ft + 2, "gold4", None, "F5")
     y = storey_y(b, 0)
-    for k in range(3):
-        qwin(L, x0 + 26 + k * 6, y, "lit", w=4)
-    bq.qsign(L, b, "KOMBUCHA", "green2", "ink1")
+    for wx, kd in ((3, "dark"), (9, "blind"), (26, "lit"), (32, "lit"), (38, "lit")):
+        qwin(L, x0 + wx, y, kd, w=4)
     L.rect(x0 + 2, g - 7, 11, 7, "ink0"); L.rect(x0 + 3, g - 6, 9, 6, "gold5")
     for j in range(g - 6, g, 2):
         L.hline(x0 + 3, j, 9, "gold4")
     for k in range(3):                     # SCOBY jars in the window
         L.rect(x0 + 4 + k * 3, g - 4, 2, 3, ("tan3", "gold6", "tan4")[k])
     qdoor(L, x1 - 9, g, ("gold1", "gold2", "gold3"), glass=True)
+    bq.qsign(L, b, "KOMBUCHA", "green2", "ink1")
     commit(cv, L)
     for k, sx in enumerate(range(x0 + 1, x1, 3)):
         cv.px(sx, ft + 1, ("gold7", "neon4", "cyan4")[k % 3])
@@ -1141,9 +1142,7 @@ def p_swole(cv, b, mild=False):
     L.rect(x0 + 2, y - 1, 15, 5, "ink0"); L.rect(x0 + 3, y, 13, 3, "cyan1"); L.hline(x0 + 3, y, 13, "cyan2")
     L.rect(x1 - 16, y - 1, 15, 5, "ink0"); L.rect(x1 - 15, y, 13, 3, "cyan1"); L.hline(x1 - 15, y, 13, "cyan2")
     L.stamp(x0 + 7, y, ["k.k", "kkk", ".k."], {"k": "brad2"}); L.stamp(x1 - 11, y, ["k.k", "kkk", ".k."], {"k": "cyan3"})
-    _, _, tx = bq.qsign(L, b, "SW LE", "ink1", "tan4")
-    oy, ox = bq.sign_y(b) + 3, br.gap_x(tx, "SW LE", "SW")
-    L.ellipse(ox + .5, oy + .5, 2.4, 2.4, "stone2"); L.px(ox, oy, "ink1"); L.px(ox + 1, oy, "ink1")
+    bq.qsign(L, b, "SWOLE", "ink1", "tan5")
     bq.ground_floor(L, b, ("lit", "dark"), ("ink1", "ink2", "ink3"), glass=True)
     commit(cv, L)
     shadow_ellipse(cv, cx + 3, cy + 3, 15, 2.5)
@@ -1175,8 +1174,8 @@ def p_club(cv, b, mild=False):
     L.rect(door_x - 4, g - 7, 9, 7, "neon1"); L.hline(door_x - 4, g - 7, 9, "neon2")
     qdoor(L, door_x - 2, g, ("neon0", "neon1", "neon2"), w=5, h=6)
     commit(cv, L)
-    pts = Canvas.glyph_pts("VELVET", cx - 11, ft + 1, "F5", 1)
-    cv.neon(pts, "neon5", None, "neon", radius=1)
+    pts = Canvas.glyph_pts("VELVET", cx - 13, ft + 2, "F5P", 1)
+    cv.neon(pts, "neon5", "neon1", "neon", radius=1)
     cv.pool(door_x + .5, g + 2.5, 8, 2.8, "neon", 1, core=0.35)
     cv.vline(door_x + 6, g - 4, 5, "gold6"); cv.px(door_x + 6, g - 5, "gold7")
     br.bouncer(cv, x0 + 8, g - 7)
@@ -1200,10 +1199,10 @@ def p_content(cv, b, mild=False):
     commit(cv, L)
     lx, ly = x0 + 3, rt - 6
     cv.vline(lx + 3, ly + 6, 4, "ink3"); cv.vline(lx + 15, ly + 6, 4, "ink3")
-    ak.panel(cv, lx, ly - 1, 20, 7, ("coral1", "coral2", "coral3"))
-    cv.px(lx + 2, ly + 2, "stone4"); cv.px(lx + 2, ly + 1, "stone4")
-    cv.text("LIVE", lx + 4, ly, "stone4", None)
-    rx, ry = x1 - 19, rt + 2
+    ak.panel(cv, lx, ly - 1, 25, 7, ("coral0", "coral1", "coral2"))
+    cv.rect(lx + 2, ly + 1, 2, 2, "stone4")
+    cv.text("LIVE", lx + 6, ly, "stone4", None)
+    rx, ry = x1 - 19, rt + 5
     cv.ellipse(rx + .5, ry + .5, 3.5, 3.5, "ink0"); cv.ellipse(rx + .5, ry + .5, 2.6, 2.6, "stone4"); cv.ellipse(rx + .5, ry + .5, 1.4, 1.4, "ink3")
     cv.vline(rx, ry + 4, 4, "ink1")
     spill(cv, b["door_x"], g, 6)
@@ -1376,9 +1375,8 @@ def sofa_free(cv, x, g):
     cv.rect(x, g - 3, 16, 3, "coral1"); cv.vline(x + 15, g - 8, 8, "coral0")      # front
     cv.vline(x + 5, g - 8, 3, "coral0"); cv.vline(x + 10, g - 8, 3, "coral0")
     cv.px(x + 12, g - 4, "gold5"); cv.px(x + 3, g - 2, "coral0")
-    ak.panel(cv, x + 3, g - 15, 17, 6, ("stone2", "stone3", "stone4"))
-    cv.vline(x + 11, g - 9, 2, "gold1")
-    cv.text("FREE", x + 4, g - 14, "coral1", None)
+    ak.panel(cv, x + 2, g - 14, 18, 7, ("stone2", "stone3", "stone4"))
+    cv.text("FREE", x + 3, g - 13, "coral1", None)
 
 
 def rent_tower(cv, x, y):
@@ -1387,12 +1385,12 @@ def rent_tower(cv, x, y):
     for lx in (x + 2, x + 13):
         cv.vline(lx, y + 11, 7, "ink0"); cv.vline(lx + 1, y + 11, 7, "ink2")
     cv.line(x + 3, y + 12, x + 13, y + 17, "ink1"); cv.line(x + 13, y + 12, x + 3, y + 17, "ink1")
-    cv.rect(x - 1, y + 2, 19, 11, "ink0")
-    cv.rect(x, y + 3, 17, 9, "stone0"); cv.vline(x, y + 3, 9, "stone1"); cv.vline(x + 16, y + 3, 9, "ink4")
-    cv.hline(x, y + 11, 17, "ink4")
-    cv.ellipse(x + 8.5, y + 3, 9.5, 3.4, "ink0"); cv.ellipse(x + 8.5, y + 3, 8.5, 2.6, "stone1")
-    cv.ellipse(x + 7.5, y + 2.5, 4.5, 1.2, "stone2"); cv.px(x + 8, y, "stone3")
-    cv.text_c("RENT", x + 9, y + 5, "stone3", None, "F5")
+    cv.rect(x - 2, y - 1, 21, 14, "ink0")
+    cv.rect(x - 1, y, 19, 12, "ink3"); cv.vline(x - 1, y, 12, "ink4"); cv.vline(x + 17, y, 12, "ink2")
+    cv.hline(x - 1, y + 11, 19, "ink2")
+    cv.ellipse(x + 8.5, y, 10.5, 3.4, "ink0"); cv.ellipse(x + 8.5, y, 9.5, 2.6, "stone1")     # lid, clear of the name
+    cv.ellipse(x + 7.5, y - .5, 4.5, 1.2, "stone2"); cv.px(x + 8, y - 3, "stone3")
+    cv.text("RENT", x, y + 5, "stone4", None, "F5")
 
 
 def town_letters(cv, x, y):
@@ -1405,18 +1403,13 @@ def town_sign(cv, x, y):
     def row(word, lx, ly):
         for ch in word:
             w = fonts.text_width(ch, "F5")
-            cv.hline(lx + 1, ly + 6, w, "ink2")            # cast shadow strip
-            bg = [[cv.get(lx + i, ly + j) for i in range(w)] for j in range(5)]
-            cv.text(ch, lx, ly, "stone3", "ink1", font="F5")
-            # counters (the H's notch, the U's cup) open to the sky stay lawn, not a 1 px shadow pin-hole
-            for j in range(1, 5):
-                for i in range(w):
-                    if cv.get(lx + i, ly + j) == ci("ink1") and cv.get(lx + i, ly + j - 1) == bg[j - 1][i]:
-                        cv.px(lx + i, ly + j, bg[j][i])
+            cv.hline(lx, ly + 5, w, "ink2"); cv.hline(lx + 1, ly + 6, w, "ink2")      # foot + cast shadow
+            cv.text(ch, lx, ly, "stone4", None, font="F5")
             lx += w + 1
         return lx
     shadow_ellipse(cv, x + 15, y + 15, 12, 1.2)
     wa = fonts.text_width("HUSTLE", "F5")
+    cv.swap(x - 2, y - 1, wa + 4, 16, {"green1": "green0", "green2": "green0"})      # mown: no tufts behind the letters
     wb = fonts.text_width("TOWN", "F5")
     row("HUSTLE", x, y)
     row("TOWN", x + (wa - wb) // 2, y + 8)
@@ -1545,7 +1538,7 @@ def props_list(B, mild):
     a(py_ + 72, lambda cv: tree(cv, 312, py_ + 72, 6, 14))
     a(py_ + 48, lambda cv: bush(cv, 314, py_ + 48, 8))
     # ---- west lane
-    a(106, lambda cv: tree(cv, 10, 108, 5, 8))
+    a(106, lambda cv: bush(cv, 6, 106, 6))              # low: the CEO sign is right behind it
     a(104, lambda cv: bush(cv, 28, 106, 6))
     a(160, lambda cv: tree(cv, 12, 160, 5, 11))
     a(158, lambda cv: bench(cv, 24, 158))
