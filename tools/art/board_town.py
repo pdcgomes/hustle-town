@@ -444,20 +444,22 @@ def stage_idle(plate, stops, loop, week=3):
     ak.deorphan(cv)
     hud_text(cv)
     R = {k: (ix + v[0], iy + v[1], v[2], v[3]) for k, v in ui.IDLE_REL.items()}
-    cv.text("WEEK %d OF 16" % week, R["week"][0] + 3, R["week"][1] + 1, "gold6", "ink0", "F7")
+    cv.text("GOALS 1 OF 3", R["week"][0] + 3, R["week"][1] + 1, "gold6", "ink0", "F7")
     t = "PLAYER 2 PLANS"
     from fonts import text_width
     cv.text(t, R["player"][0] + R["player"][2] - text_width(t, "F7") - 3, R["player"][1] + 1, "neon4", "ink0", "F7")
-    hx, hy, hw, hh = R["hours"]
-    cv.text("HOURS", ix + 4, hy, "stone3", "ink0", "F5")
-    f = hw * 46 // 60
-    cv.rect(hx, hy, f, hh, "cyan2"); cv.hline(hx, hy, f, "cyan4")
-    cv.text("46/60", hx + hw + 4, hy, "cyan4", "ink0", "F5")
+    hx, hy, hw, hh = R["bar"]
+    for i in range(3):
+        cv.rect(hx - 1, hy - 1 + 9 * i, hw + 2, hh + 2, "ink0"); cv.rect(hx, hy + 9 * i, hw, hh, "ink2")
+    for i, (name, part) in enumerate((("Corner Office", .6), ("Renaissance Slacker", 1), ("Rainy Day Fund", .25))):
+        cv.text(name, R["goals"][0] + 2, R["goals"][1] + 9 * i, "green2" if part == 1 else "stone3", "ink0", "F7")
+        f = round(hw * part)
+        cv.rect(hx, hy + 9 * i, f, hh, "green2" if part == 1 else "cyan2"); cv.hline(hx, hy + 9 * i, f, "cyan4" if part < 1 else "green2")
     tx, ty, _, _ = R["turns"]
     for i, (hi, lo) in enumerate(br.TOKEN_COLS):
-        ui.turn_slot(cv, tx + i * 15, ty, active=(i == 1))
-        br.token_px(cv, tx + i * 15 + 6, ty + 10, hi, lo)
-    cv.text("GOALS 2/3", R["goals"][0] + 4, R["goals"][1] + 4, "green2", "ink0", "F5")
+        sx, sy = tx + i % 3 * 14, ty + i // 3 * 14
+        ui.turn_slot(cv, sx, sy, active=(i == 1))
+        br.token_px(cv, sx + 6, sy + 10, hi, lo)
     hx, hy, _, _ = R["headline"]
     cv.text("NEWS", hx + 2, hy + 2, "coral3", "ink0", "F5")
     cv.text("Rent up 9 percent. Again.", hx + 25, hy, "stone4", "ink0", "F7")

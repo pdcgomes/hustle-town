@@ -12,7 +12,7 @@ export interface BoardData {
   size: [number, number]; image: string; imageMild?: string;
   hud: Rect; clock: ClockRect;
   window: Rect & { title: Rect; vignette: Rect; portrait: Rect; bubble: Rect; menu: Rect; done: Rect };
-  idle: Rect & Record<'week' | 'player' | 'hours' | 'turns' | 'goals' | 'headline' | 'chip', Rect>;
+  idle: Rect & Record<'week' | 'player' | 'bar' | 'turns' | 'goals' | 'headline' | 'chip', Rect>;
   path: { closed: boolean; points: [number, number][] };
   stops: Stop[];
 }

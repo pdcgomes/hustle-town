@@ -2,9 +2,9 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { candidates, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
+import { candidates, goalPoints, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
-import { IX, buyNote, cfg, failText, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
+import { IX, buyNote, cfg, failText, goalName, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
 import { bark } from '../story';
 import type { Outcome } from './live';
 import { useMode } from '../ui';
@@ -284,8 +284,8 @@ function Ticker({ text }: { text: string }) {
 }
 
 /** The centre of the board when no building is open (the art's idle panel), plus the week's buttons just below it. */
-export function IdleWindow({ state, me, pv, used, result, offers, onTab, onEnd, onLast }: {
-  state: GameState; me: PlayerState; pv: PlanPreview; /** hours used, as the clock shows them (it ticks along with a walk) */ used: number; result: Outcome | null; offers: number;
+export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast }: {
+  state: GameState; me: PlayerState; pv: PlanPreview; result: Outcome | null; offers: number;
   onTab: (t: 'week' | 'deals' | 'me' | 'town') => void; onEnd: () => void;
   /** Opens last week's report (from week 2). */
   onLast?: () => void;
@@ -303,9 +303,15 @@ export function IdleWindow({ state, me, pv, used, result, offers, onTab, onEnd, 
   // the last few hours: the news line makes way for how to end the week
   const last = nearlyDone(pv), n = pv.hoursLeft;
   const ending = !last ? null : n > 0 ? `${n} hour${n === 1 ? '' : 's'} left. Tap to see what fits, or end your week.` : 'No hours left. End your week!';
-  const total = me.hours;
-  const fill = Math.max(0, Math.min(1, used / Math.max(1, total)));
-  const slotRect = (i: number): Rect => ({ x: I.turns.x + i * 15, y: I.turns.y, w: 13, h: 13 });
+  const goals = useMemo(() => me.goals.map((id) => ({ id, name: goalName(id, mode), met: me.met.includes(id), pct: Math.floor(goalPoints(state, me.id, id) / 100) })), [state, me, mode]);
+  // room for three: with more (Long), what is still to do comes first
+  const shown = goals.length <= 3 ? goals : [...goals.filter((g) => !g.met), ...goals.filter((g) => g.met)].slice(0, 3);
+  const rowY = (i: number) => 9 * i + Math.floor((9 * (3 - shown.length)) / 2);
+  // who's playing: up to two rows of three at the right, one row sits in the middle
+  const slotRect = (i: number): Rect => {
+    const n = Math.min(6, order.length), row = Math.floor(i / 3), inRow = Math.min(3, n - row * 3);
+    return { x: I.turns.x + I.turns.w + 1 - (inRow - (i % 3)) * 14, y: I.turns.y + (n > 3 ? row * 14 : 7), w: 13, h: 13 };
+  };
   const up = me.name.toUpperCase(), sn = shortName(me.name).toUpperCase();
   const who = firstFit([`${up} IS UP`, `${sn} IS UP`, sn], I.player.w - 5);
   const lab = (r: Rect, w: number) => ({ left: (r.x + w) * s, top: r.y * s, width: (r.w - w) * s, height: r.h * s });
@@ -321,13 +327,17 @@ export function IdleWindow({ state, me, pv, used, result, offers, onTab, onEnd, 
       <div className="bwin idle" data-ref="window:idle" style={abs({ ...I, x: I.x - O.x, y: I.y - O.y }, s)} onClick={(e) => e.stopPropagation()}>
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
-          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`WEEK ${state.week} OF ${state.config.maxWeeks}`} color={COL.gold6} /></div></div>
+          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`GOALS ${me.met.length} OF ${me.goals.length}`} color={COL.gold6} dataRef="text:goals" /></div></div>
           <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-turn" /></div></div>
-          <div style={{ position: 'absolute', left: (I.x + 6) * s, top: (I.hours.y) * s }}><PixelText text="HOURS" font="F5" color={COL.stone2} /></div>
-          <div className="hbar" data-ref="meter:hours" style={{ ...abs(I.hours, s), background: 'transparent', boxShadow: 'none' }}>
-            <i style={{ width: `${fill * 100}%`, background: used > total ? COL.coral3 : COL.cyan2, boxShadow: `inset 0 ${s}px 0 ${used > total ? COL.coral2 : COL.cyan4}` }} />
-          </div>
-          <div style={{ position: 'absolute', left: (I.hours.x + I.hours.w + 4) * s, top: (I.hours.y - 1) * s }}><PixelText text={`${used}/${total}`} color={COL.cyan4} dataRef="text:hours" /></div>
+          {shown.map((g, i) => (
+            <div key={g.id} data-ref={`progress:${g.id}`}>
+              <div className={`idle-text goalname${g.met ? ' met' : ''}`} style={{ left: (I.goals.x + 2) * s, top: (I.goals.y + rowY(i)) * s, width: (I.bar.x - I.goals.x - 3) * s, height: 10 * s }}>{g.name}</div>
+              <div className="hbar" style={{ ...abs({ ...I.bar, y: I.bar.y + rowY(i) }, s), background: COL.ink2, boxShadow: `0 0 0 ${s}px ${COL.ink0}` }}>
+                <i style={{ width: `${g.pct}%`, background: g.met ? COL.green2 : COL.cyan2, boxShadow: g.met ? 'none' : `inset 0 ${s}px 0 ${COL.cyan4}` }} />
+              </div>
+            </div>
+          ))}
+          <button type="button" className="newsbtn" data-hit="ui" data-ref="button:goals" aria-label={`Goals: ${goals.map((g) => `${g.name} ${g.met ? 'met' : `${g.pct}%`}`).join(', ')}`} onClick={(e) => { e.stopPropagation(); onTab('me'); }} style={abs(I.goals, s)} />
           <div data-ref="list:turn-order">
             {order.slice(0, 6).map((p, k) => {
               const i = state.players.findIndex((q) => q.id === p.id);
@@ -340,7 +350,6 @@ export function IdleWindow({ state, me, pv, used, result, offers, onTab, onEnd, 
               );
             })}
           </div>
-          <div style={{ ...abs(I.goals, s) }}><div style={{ position: 'absolute', left: 0, top: 4 * s }}><PixelText text={`GOALS ${me.met.length}/${me.goals.length}`} font="F5" color={COL.green2} dataRef="text:goals" /></div></div>
           <div style={{ position: 'absolute', left: (I.headline.x + 2) * s, top: (I.headline.y + 2) * s }}><PixelText text={ending ? 'TIME' : 'NEWS'} font="F5" color={ending ? COL.cyan4 : COL.coral3} /></div>
           <div className="idle-text news" data-ref={ending ? 'line:ending' : 'line:headline'} title={ending ?? headline} style={lab(I.headline, 27)}><Ticker text={ending ?? headline} /></div>
           {ending ? <button type="button" className="newsbtn" data-hit="ui" data-ref="button:what-fits" aria-label={ending} onClick={(e) => { e.stopPropagation(); onTab('week'); }} style={abs(I.headline, s)} />

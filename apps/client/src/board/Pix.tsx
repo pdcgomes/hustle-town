@@ -6,7 +6,7 @@ export const useScale = (): number => useContext(ScaleCtx);
 
 /** Palette steps used by board text (art bible ramps). */
 export const COL = {
-  ink0: '#0B0716', ink1: '#1B0B2A', ink5: '#733186', gold6: '#FFC83D', gold7: '#FFE27E', gold8: '#FFF6C8',
+  ink0: '#0B0716', ink1: '#1B0B2A', ink2: '#2A0F3D', ink5: '#733186', gold6: '#FFC83D', gold7: '#FFE27E', gold8: '#FFF6C8',
   cyan2: '#0E7380', cyan4: '#19E3D8', cyan5: '#9DFFF2', neon3: '#E8218C', neon4: '#FF4FB0', neon5: '#FF8FC8',
   green2: '#7BE0A3', coral2: '#E03A50', coral3: '#FF5A6E', stone1: '#9C8798', stone2: '#D2BCB0', stone3: '#FFF1D6', stone4: '#FFFFFF',
 };

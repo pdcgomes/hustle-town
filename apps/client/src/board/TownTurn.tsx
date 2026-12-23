@@ -156,7 +156,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   const wk = weekEnd(state, me, pv, mode); // food and vibes as the week would end from here
   const hud: HudItem[] = [
     { text: shortName(me.name, 14).toUpperCase(), color: PLAYER_COLOURS[idx % 6] },
-    { text: `WEEK ${state.week}`, color: COL.gold6 },
+    { text: `WEEK ${state.week}/${state.config.maxWeeks}`, color: COL.gold6 },
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(cash), color: cash < 0 ? COL.coral3 : COL.cyan4 },
     { text: wk.food, color: wk.hungry ? COL.coral3 : COL.green2 },
@@ -181,7 +181,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
         onStop={(s) => visit(s.id)} onBackground={() => setOpen(null)}>
         {!sheet && (stop
           ? <LocationWindow state={state} me={me} stop={stop} result={result} hoursLeft={pv.hoursLeft} onAct={act} onEnd={end} onClose={() => setOpen(null)} onSheet={(x) => setSheet(x)} />
-          : <IdleWindow state={state} me={me} pv={pv} used={me.hours - hours} result={result} offers={offers} onTab={(x) => setSheet(x)} onEnd={end} onLast={last ? () => setSheet('last') : undefined} />)}
+          : <IdleWindow state={state} me={me} pv={pv} result={result} offers={offers} onTab={(x) => setSheet(x)} onEnd={end} onLast={last ? () => setSheet('last') : undefined} />)}
         {sheet === 'last' && last && (
           <Sheet title="Last week" onClose={() => setSheet(null)}>
             <Resolve state={last.state} events={last.events} nextLabel="Back to your week" onNext={() => setSheet(null)} />

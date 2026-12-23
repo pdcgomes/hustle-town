@@ -38,11 +38,11 @@ WIN_REL = {
 }
 IDLE_SIZE = (200, 76)
 IDLE_REL = {
-    "week": (4, 4, 110, 11),        # title bar, left: WEEK 3 OF 16
+    "week": (4, 4, 110, 11),        # title bar, left: GOALS 1 OF 3
     "player": (114, 4, 82, 11),     # title bar, right: whose plan it is
-    "hours": (31, 19, 136, 5),      # bar interior; fill from the left (cyan2, cyan4 top row)
-    "turns": (4, 29, 88, 13),       # 6 slots, 13x13 at a 15 px pitch, left to right in turn order
-    "goals": (100, 29, 96, 13),
+    "bar": (117, 18, 34, 5),       # the first goal's bar interior, two more below at 9 px; fill from the left (cyan2, cyan4 top row)
+    "turns": (155, 16, 41, 27),       # up to 6 slots, 13x13, two rows of three at a 14 px pitch, in turn order
+    "goals": (4, 16, 148, 27),      # up to three rows of 9 px: name, then its bar; all drawn by the game
     "headline": (4, 47, 192, 10),
     "chip": (4, 59, 192, 10),
 }
@@ -193,11 +193,6 @@ def window_chrome(w=WIN_SIZE[0], h=WIN_SIZE[1]) -> Canvas:
 def idle_chrome(w=IDLE_SIZE[0], h=IDLE_SIZE[1]) -> Canvas:
     cv = Canvas(w, h, None)
     frame(cv, 0, 0, w, h)
-    hx, hy, hw, hh = IDLE_REL["hours"]
-    cv.rect(hx - 1, hy - 1, hw + 2, hh + 2, "ink0"); cv.rect(hx, hy, hw, hh, "ink2"); cv.hline(hx, hy, hw, "ink1")
-    tx, ty, tw, th = IDLE_REL["turns"]
-    for i in range(6):
-        turn_slot(cv, tx + i * 15, ty)
     cv.hline(4, 44, w - 8, "gold1"); cv.hline(4, 45, w - 8, "ink0")
     return cv
 
