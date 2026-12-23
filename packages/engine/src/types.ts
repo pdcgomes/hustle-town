@@ -20,7 +20,7 @@ export interface PlayerState {
   /** Hours of this week already spent, and how many steps they took (both 0 at the week start). */
   clock: number; acts: number;
   owedHours: number;
-  /** Schools (location ids) whose enrolment fee is paid. */
+  /** Courses whose enrolment fee is paid. */
   enrolled: Id[];
   /** Free class credits: each waives the fee of the next module you take (hours still apply). */
   freeClasses: number;

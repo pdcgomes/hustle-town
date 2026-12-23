@@ -45,7 +45,7 @@ export interface LocationDef {
   id: Id; name: Txt; blurb: Txt; tagline?: Txt; ring: number;
   keeper: { name: Txt; greeting: Txt[] };
   actions: ActionDef[]; jobs?: Id[]; shop?: Id[]; courses?: Id[]; services?: Service[];
-  /** Paid once before any course here can be studied. */ enrolFee?: number;
+  /** Paid for each course here before its first module. */ enrolFee?: number;
 }
 export interface JobDef {
   id: Id; title: Txt; location: Id; tier: number; wage: number; shiftHours: number;

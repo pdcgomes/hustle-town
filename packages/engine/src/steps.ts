@@ -98,14 +98,13 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       };
     }
     case 'enrol': {
-      const l = arg ? ix.loc.get(arg) : undefined;
-      if (!l || l.enrolFee === undefined || !atOk(l.id) || p.enrolled.includes(l.id)) return INVALID;
-      const fee = l.enrolFee;
+      const c = arg ? ix.course.get(arg) : undefined, fee = c && ix.loc.get(c.location)?.enrolFee;
+      if (!c || fee === undefined || !atOk(c.location) || p.enrolled.includes(c.id) || courseComplete(ix, p, c.id)) return INVALID;
       return {
-        loc: l.id, work: 0, act: { action: 'enrol', arg: l.id }, broke: p.stats.cash < fee,
+        loc: c.location, work: 0, act: { action: 'enrol', arg: c.id }, unq: !holdsAll(ix, s, p, c.requires), broke: p.stats.cash < fee,
         run(_r, hour) {
           if (fee) changeStat(ctx, p, 'cash', -fee, 'enrol', hour);
-          p.enrolled.push(l.id);
+          p.enrolled.push(c.id);
         },
       };
     }
@@ -116,7 +115,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       const nth = (p.courses[c.id] ?? 0) + 1;
       return {
         loc: c.location, work: c.classHours, limitKey: c.id, ...(c.limitPerWeek ? { limit: c.limitPerWeek } : {}), act: { action: 'take-class', arg: c.id, module: nth, of: c.classesNeeded },
-        unenrolled: ix.loc.get(c.location)?.enrolFee !== undefined && !p.enrolled.includes(c.location),
+        unenrolled: ix.loc.get(c.location)?.enrolFee !== undefined && !p.enrolled.includes(c.id),
         unq: !holdsAll(ix, s, p, c.requires), broke: !free && p.stats.cash < c.cost, free,
         run(_r, hour) {
           if (free) { p.freeClasses -= 1; emit(ctx, { e: 'free-class-used', course: c.id, saved: c.cost }, p.id, hour); }
@@ -255,8 +254,8 @@ export function runStep(ctx: Ctx, p: PlayerState, step: PlanStep, idx: number, c
   if (closedSet(ix, s).has(pr.loc) || pr.closedX) return fail('closed');
   if (pr.limitKey !== undefined && pr.limit !== undefined && (p.used[pr.limitKey] ?? 0) >= pr.limit) return fail('limit');
   if (pr.onceKey !== undefined && (p.used[pr.onceKey] ?? 0) >= 1) return fail('limit');
-  if (pr.unenrolled) return fail('not-enrolled');
   if (pr.unq) return fail('unqualified');
+  if (pr.unenrolled) return fail('not-enrolled');
   if (pr.full) return fail('job-full');
   if (pr.broke) return fail('broke');
   const travel = pr.loc === p.location ? 0 : travelHours(ix, s, p, pr.loc);

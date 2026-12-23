@@ -4,7 +4,7 @@ import type { BotLevel, Command, PlanStep, PlayerId } from '@hustle/engine';
 
 export const PROTOCOL_V = 1;
 /** Pinned into `GameStarted`; a client on another build is told to refresh. Bump with the engine contract. */
-export const ENGINE_VERSION = 'engine-0.5.0';
+export const ENGINE_VERSION = 'engine-0.5.1';
 export const MAX_SEATS = 6;
 export const MIN_SEATS = 2;
 export const MAX_MEMBERS = 12;

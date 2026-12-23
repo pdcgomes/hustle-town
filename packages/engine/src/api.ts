@@ -190,8 +190,13 @@ export function normalize(x: GameState, c: Content = bundled): GameState {
         const k = c.courses.find((x) => x.id === id);
         if (!k || n <= 0) continue;
         p.courses[id] = Math.min(k.classesNeeded, Math.ceil(n * 2.25));
-        if (c.locations.find((l) => l.id === k.location)?.enrolFee !== undefined && !p.enrolled.includes(k.location)) p.enrolled.push(k.location);
+        if (c.locations.find((l) => l.id === k.location)?.enrolFee !== undefined) p.enrolled.push(id);
       }
+    }
+    for (const l of c.locations) if (p.enrolled.includes(l.id)) { // v0.5.0 charged once per school: what was started there stays paid for, an unused fee comes back
+      const begun = c.courses.filter((k) => k.location === l.id && (p.courses[k.id] ?? 0) > 0).map((k) => k.id);
+      p.enrolled = [...p.enrolled.filter((x) => x !== l.id), ...begun];
+      if (!begun.length) p.stats.cash += l.enrolFee ?? 0;
     }
     if (!Number.isSafeInteger(p.clock)) { p.clock = 0; p.acts = 0; } // before v0.4.0
     if (!Number.isSafeInteger(p.groceries)) Object.assign(p, { ate: false, groceries: 0, hungry: false, sick: false, did: {} }); // before v0.3.9
@@ -355,8 +360,7 @@ export function legalSteps(state: GameState, p: string, at: Id, hourUsed: number
     if (me.job && ix.job.get(me.job)?.location === at) act('work-shift');
     for (const j of loc.jobs ?? []) act('apply-job', j);
     if (at === c.config.jobCentre) for (const j of c.jobs) if (j.location !== at) cands.push({ do: 'action', action: 'apply-job', at, arg: j.id });
-    if (loc.enrolFee !== undefined) act('enrol', at);
-    for (const k of loc.courses ?? []) act('take-class', k);
+    for (const k of loc.courses ?? []) { act('enrol', k); act('take-class', k); }
     for (const i of loc.shop ?? []) act('buy-item', i);
     if (loc.services?.includes('pawn')) for (const i of me.items) act('sell-item', i.id);
     if (loc.services?.includes('bank')) {

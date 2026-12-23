@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-22T23:15:05+00:00",
+  "updated": "2026-12-23T10:14:30+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -825,6 +825,12 @@
       "decision": "Enrol once, then pay for each module (up to 9 a course) until certified",
       "why": "It is how the classic does it, and it makes study feel like work you do",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-23T10:14:30+00:00",
+      "decision": "Every course has its own enrolment fee, also when you take several at once",
+      "why": "That is how the original works; starting a course should be a commitment",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1106,6 +1112,11 @@
     {
       "at": "2026-12-22T23:15:05+00:00",
       "text": "The university: enrol, take modules like shifts, get certified, and see which courses and jobs open up",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T10:14:30+00:00",
+      "text": "Enrolment is now paid for each course, not once for the whole school",
       "who": "Co-Producer"
     }
   ]

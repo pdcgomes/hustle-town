@@ -89,13 +89,11 @@ export const failText = (why: string, step?: PlanStep, p?: PlayerState): string 
 
 /** What a purchase does for you, when its name doesn't say: "meal, +3 vibes", "2 weeks of food". */
 export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): string {
-  if (step.do === 'action' && step.action === 'enrol') return 'paid once, opens every course here';
-  const k = step.do === 'action' && step.action === 'take-class' ? IX.course.get(step.arg ?? '') : undefined;
+  const k = step.do === 'action' && (step.action === 'take-class' || step.action === 'enrol') ? IX.course.get(step.arg ?? '') : undefined;
   if (k) {
-    const school = IX.loc.get(k.location)?.enrolFee !== undefined && !p.enrolled.includes(k.location);
     const miss = (k.requires ?? []).flatMap((c) => ('completedCourse' in c ? ((p.courses[c.completedCourse] ?? 0) < (IX.course.get(c.completedCourse)?.classesNeeded ?? 1) ? [courseName(c.completedCourse, m)] : []) : 'stat' in c && c.stat === 'experience' && p.stats.experience < (c.gte ?? 0) ? [`${c.gte} experience`] : []));
     if (miss.length) return `needs ${miss.join(' and ')}`;
-    return school ? `enrol first, ${k.classesNeeded} modules` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
+    return step.do === 'action' && step.action === 'enrol' ? `then ${k.classesNeeded} modules at ${money(k.cost)}` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
   }
   const it = step.do === 'action' && step.action === 'buy-item' ? IX.item.get(step.arg ?? '') : undefined;
   if (!it) return '';
@@ -117,7 +115,7 @@ export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string
   switch (step.action) {
     case 'work-shift': return short ? `Work ${short} hour${short === 1 ? '' : 's'}` : 'Work a shift';
     case 'apply-job': return `Apply: ${jobTitle(arg, m)}`;
-    case 'enrol': return t(m, 'Enrol. Sign here, and here, and here', 'Enrol as a student');
+    case 'enrol': return `Enrol: ${courseName(arg, m)}`;
     case 'take-class': return courseName(arg, m);
     case 'buy-item': return `Buy ${itemName(arg, m)}`;
     case 'sell-item': return `Pawn ${itemName(arg, m)}`;
@@ -131,7 +129,7 @@ export function stepLabel(step: PlanStep, m: Mode, names: (id: string) => string
 }
 
 const ARG_TAG: Record<string, string> = {
-  'apply-job': 'job', enrol: 'at', 'take-class': 'course', 'buy-item': 'item', 'sell-item': 'item', 'move-in': 'housing', gig: 'gig', 'trade-asset': 'asset',
+  'apply-job': 'job', enrol: 'course', 'take-class': 'course', 'buy-item': 'item', 'sell-item': 'item', 'move-in': 'housing', gig: 'gig', 'trade-asset': 'asset',
 };
 /** Reference tag for a step: `action:work-shift job:barista`. */
 export function stepRef(step: PlanStep): string {

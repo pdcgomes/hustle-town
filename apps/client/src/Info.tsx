@@ -110,7 +110,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
                 const free = j.openings - (state.jobs[id]?.filled.length ?? 0);
                 return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(j.wage * j.shiftHours)}/shift ({j.shiftHours}h) · {free}/{j.openings} open{j.requires.length ? ` · needs ${describeConds(j.requires, mode)}` : ''}</li>;
               })}
-              {l.enrolFee !== undefined && <li data-ref={`enrol:${l.id}`}>Enrolment: {money(l.enrolFee)}, paid once{me.enrolled.includes(l.id) ? ' (done)' : ''}</li>}
+              {l.enrolFee !== undefined && <li data-ref={`enrol:${l.id}`}>Enrolment: {money(l.enrolFee)} for each course</li>}
               {(l.courses ?? []).map((id) => {
                 const c = IX.course.get(id)!;
                 return <li key={id} data-ref={`course:${id}`}>Course: {tx(c.name, mode)} · {c.classesNeeded} modules, {money(c.cost)} and {c.classHours}h each{c.requires?.length ? ` · needs ${describeConds(c.requires, mode)}` : ''}</li>;

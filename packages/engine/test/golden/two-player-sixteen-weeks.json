@@ -483,7 +483,7 @@
     {
      "do": "action",
      "action": "enrol",
-     "arg": "polytechnic"
+     "arg": "intro-adulting"
     },
     {
      "do": "action",
@@ -1306,22 +1306,22 @@
   "8e245570001b690e",
   "64ced75cadc6ec54",
   "110f4a0a7f4107e8",
-  "367ae258b8de0770",
-  "98c121071257c374",
-  "5fb641f441a37e08",
-  "0d4069df1353a61a",
-  "c7f55738eb104c44",
-  "d7721d167877a307",
-  "9a3dc72738a22be7",
-  "24f7c4e17eda186a",
-  "34458949d6d63e4d",
-  "d61c6ec974e946c1",
-  "d60f5de177c872af",
-  "bfc585dce97f6e58"
+  "a6719f60160bd574",
+  "5079ecce7c07609f",
+  "716eb8131c8fee49",
+  "561ed40f8aefaf11",
+  "4b6fe090b944101f",
+  "00d674517af9629a",
+  "f408b5b9a66505a0",
+  "82f3500cb5983853",
+  "4586327057c46148",
+  "5704fd4bf9619e34",
+  "098f4e006320ca4c",
+  "a10050db474abda9"
  ],
  "winners": [
   "ann-id1"
  ],
- "finalHash": "bfc585dce97f6e58",
+ "finalHash": "a10050db474abda9",
  "weeks": 16
 }

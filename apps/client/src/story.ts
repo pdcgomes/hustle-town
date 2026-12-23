@@ -101,7 +101,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
           switch (ev.action) {
             case 'work-shift': return ev.short ? `${who} squeezes in ${ev.short} hour${ev.short === 1 ? '' : 's'} at ${locName(ev.at, m)}.` : `${who} clocks in at ${locName(ev.at, m)}.`;
             case 'apply-job': return `${who} applies to be a ${jobTitle(a ?? '', m)}.`;
-            case 'enrol': return t(m, `${who} enrols at ${locName(ev.at, m)}. The ink on the student card is still wet.`, `${who} enrols at ${locName(ev.at, m)}.`);
+            case 'enrol': return t(m, `${who} signs up for ${courseName(a ?? '', m)}. No refunds.`, `${who} enrols on ${courseName(a ?? '', m)}.`);
             case 'take-class': return `${who} ${(ev as { times?: number }).times ? `gets through ${(ev as { times?: number }).times} modules` : 'gets through a module'} of ${courseName(a ?? '', m)}${ev.module ? ` (${ev.module} of ${ev.of})` : ''}.`;
             case 'buy-item': return `${who} buys ${itemName(a ?? '', m)}.`;
             case 'sell-item': return `${who} pawns ${itemName(a ?? '', m)}.`;

@@ -71,7 +71,7 @@ interface LocationDef {
   jobs?: Id[];               // jobs hired here; must match JobDef.location
   shop?: Id[];               // items sold here; every item is sold at exactly one location
   courses?: Id[];            // courses taught here; must match CourseDef.location
-  enrolFee?: number;         // paid once before any course here can be studied (v0.5.0)
+  enrolFee?: number;         // paid for each course here, before its first module (v0.5.1)
   services?: ('bank'|'pawn'|'exchange'|'lettings')[];   // each service at exactly one location
 }
 ```

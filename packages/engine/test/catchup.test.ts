@@ -44,7 +44,6 @@ describe('Rule B: head start', () => {
     expect(p.stats).toMatchObject({ cash: 200, experience: 9 });
     expect(p.courses).toEqual({ 'business-admin': C.courses.find((c) => c.id === 'business-admin')!.classesNeeded });
     expect(evs(r.events, 'head-start').map((e: any) => e.grant)).toEqual([{ experience: 9, courses: ['business-admin'] }]);
-    expect(p.enrolled).toEqual(['polytechnic']); // you cannot have passed there without joining
     expect(headStartFor(s.config, { id: 'some-other-goal', difficulty: 1 })).toEqual({ cash: 11 });
   });
   it('rejects a bad table', () => {
@@ -55,7 +54,7 @@ describe('Rule B: head start', () => {
 });
 
 describe('free class credits', () => {
-  const atPoly = (s: ReturnType<typeof started>, who = A, credits = 1, cash = 0) => edit(s, (x) => { const p = player(x, who); p.location = 'polytechnic'; p.enrolled = ['polytechnic']; p.freeClasses = credits; p.stats.cash = cash; });
+  const atPoly = (s: ReturnType<typeof started>, who = A, credits = 1, cash = 0) => edit(s, (x) => { const p = player(x, who); p.location = 'polytechnic'; p.enrolled = ['intro-adulting', 'business-admin']; p.freeClasses = credits; p.stats.cash = cash; });
   it('each pays for one module; hours still count', () => {
     const s = atPoly(started(2), A, 2, 20);
     const r = weekC(C, s, { [A]: [1, 2, 3].map(() => act('take-class', 'intro-adulting')), [B]: [] });
@@ -136,12 +135,20 @@ describe('Rule A: catch-up', () => {
 });
 
 describe('old snapshots', () => {
-  it('passed courses stay passed in a save from before v0.5.0, half-done ones keep their share, and the school counts as joined', () => {
+  it('passed courses stay passed in a save from before v0.5.0, half-done ones keep their share, and what was started counts as enrolled', () => {
     const old = JSON.parse(serialize(started(2)));
     for (const p of old.players) { delete p.enrolled; p.courses = { 'finance-degree': 4, mba: 5, 'coding-bootcamp': 1, mixology: 2 }; }
     const p = deserialize(JSON.stringify(old)).players[0]!;
     expect(p.courses).toEqual({ 'finance-degree': 9, mba: 9, 'coding-bootcamp': 3, mixology: 4 });
-    expect(p.enrolled).toEqual(['polytechnic']);
+    expect(p.enrolled).toEqual(['finance-degree', 'mba', 'coding-bootcamp']);
+  });
+  it('a save from when one fee covered the whole school keeps what was started, or gets the fee back', () => {
+    const old = JSON.parse(serialize(started(2)));
+    old.players[0].enrolled = ['polytechnic']; old.players[0].courses = { 'intro-adulting': 2 };
+    old.players[1].enrolled = ['polytechnic']; old.players[1].courses = {};
+    const [a, b] = deserialize(JSON.stringify(old)).players;
+    expect(a!.enrolled).toEqual(['intro-adulting']); expect(a!.stats.cash).toBe(old.players[0].stats.cash);
+    expect(b!.enrolled).toEqual([]); expect(b!.stats.cash).toBe(old.players[1].stats.cash + 50);
   });
   it('a state saved before v0.3.2 (no freeClasses, no catch-up/head-start config) loads with defaults and plays on', () => {
     const s = started(2);

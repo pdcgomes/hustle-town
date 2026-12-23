@@ -109,19 +109,21 @@ describe('apply-job at the job centre', () => {
 });
 
 describe('enrol and take-class', () => {
-  const at = (s: GameState, joined = true) => edit(s, (x) => { player(x, A).location = 'polytechnic'; if (joined) player(x, A).enrolled = ['polytechnic']; });
+  const at = (s: GameState, joined = true) => edit(s, (x) => { player(x, A).location = 'polytechnic'; if (joined) player(x, A).enrolled = C.courses.map((c) => c.id); });
   const many = (n: number, course: string) => Array.from({ length: n }, () => act('take-class', course));
   const def = (id: string) => C.courses.find((c) => c.id === id)!;
-  it('a school with a fee takes no students before they enrol; the fee is paid once', () => {
-    const r = solo(at(base(), false), [act('take-class', 'intro-adulting'), act('enrol', 'polytechnic'), act('enrol', 'polytechnic'), act('take-class', 'intro-adulting')]);
+  it('each course at a school with a fee wants its own enrolment, paid before the first module', () => {
+    const rich = edit(at(base(), false), (x) => { const p = player(x, A); p.stats.cash = 1000; p.courses['intro-adulting'] = def('intro-adulting').classesNeeded; });
+    const r = solo(rich, [act('take-class', 'business-admin'), act('enrol', 'business-admin'), act('enrol', 'business-admin'), act('take-class', 'business-admin'), act('take-class', 'coding-bootcamp'), act('enrol', 'coding-bootcamp'), act('take-class', 'coding-bootcamp')]);
     const a = player(r.state, A);
-    expect(fails(r.events)).toEqual(['not-enrolled', 'invalid']);
-    expect(a.enrolled).toEqual(['polytechnic']);
-    expect(a.stats.cash).toBe(200 - 50 - def('intro-adulting').cost);
-    expect(fails(solo(edit(at(base(), false), (x) => { player(x, A).stats.cash = 49; }), [act('enrol', 'polytechnic')]).events)).toEqual(['broke']);
-    expect(fails(solo(base(), [act('enrol', 'megamart')]).events)).toEqual(['invalid']);
-    // a one-course place has no such fee
-    expect(fails(solo(edit(base(), (x) => { player(x, A).location = 'burger-bunker'; }), [act('take-class', 'food-safety')]).events)).toEqual([]);
+    expect(fails(r.events)).toEqual(['not-enrolled', 'invalid', 'not-enrolled']);
+    expect(a.enrolled).toEqual(['business-admin', 'coding-bootcamp']);   // two at once, two fees
+    expect(a.stats.cash).toBe(1000 - 50 * 2 - def('business-admin').cost - def('coding-bootcamp').cost);
+    // locked, too poor, already passed, and a place without a fee
+    expect(fails(solo(rich, [act('enrol', 'mba'), act('enrol', 'intro-adulting')]).events)).toEqual(['unqualified', 'invalid']);
+    expect(fails(solo(edit(at(base(), false), (x) => { player(x, A).stats.cash = 49; }), [act('enrol', 'intro-adulting')]).events)).toEqual(['broke']);
+    const bunker = edit(base(), (x) => { player(x, A).location = 'burger-bunker'; });
+    expect(fails(solo(bunker, [act('enrol', 'food-safety'), act('take-class', 'food-safety')]).events)).toEqual(['invalid']);
   });
   it('every module costs money and hours, as many a week as fit; the last one certifies', () => {
     const k = def('intro-adulting'), r = solo(at(base()), many(k.classesNeeded + 1, k.id));

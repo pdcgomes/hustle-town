@@ -63,7 +63,7 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   if (me.job && IX.job.get(me.job)?.location === at) add({ do: 'action', action: 'work-shift' });
 
   // every course taught here stays on the list until it is passed, so the player sees what comes next and what it takes
-  for (const id of loc?.courses ?? []) if ((me.courses[id] ?? 0) < IX.course.get(id)!.classesNeeded) add({ do: 'action', action: 'take-class', arg: id });
+  for (const id of loc?.courses ?? []) if ((me.courses[id] ?? 0) < IX.course.get(id)!.classesNeeded) add({ do: 'action', action: loc!.enrolFee === undefined || me.enrolled.includes(id) ? 'take-class' : 'enrol', arg: id });
 
   const all = out.map((step) => {
     const next = previewPlan(state, who, [...plan, step]);
@@ -81,7 +81,7 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   }).filter((c) => !(c.fail === 'no-time' || c.fail === 'invalid'));
   // the courses sit together: what you can study now first, what is still locked after it
   const study = all.filter((c) => c.group === 'study'), first1 = all.findIndex((c) => c.group === 'study');
-  const locked = (c: Cand) => Number(c.fail === 'unqualified' || c.fail === 'not-enrolled');
+  const locked = (c: Cand) => Number(c.fail === 'unqualified');
   return first1 < 0 ? all : [...all.slice(0, first1), ...study.sort((a, b) => locked(a) - locked(b)), ...all.slice(first1).filter((c) => c.group !== 'study')];
 }
 

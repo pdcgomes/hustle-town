@@ -27,11 +27,7 @@ export function grantHeadStart(ctx: Ctx, p: PlayerState): void {
     changeStat(ctx, p, 'clout', clout, 'head-start');
     changeStat(ctx, p, 'experience', experience, 'head-start');
     p.freeClasses = (p.freeClasses ?? 0) + freeClasses;
-    for (const id of courses) {
-      const k = ix.course.get(id);
-      p.courses[id] = k?.classesNeeded ?? 0;
-      if (k && ix.loc.get(k.location)?.enrolFee !== undefined && !p.enrolled.includes(k.location)) p.enrolled.push(k.location);
-    }
+    for (const id of courses) p.courses[id] = ix.course.get(id)?.classesNeeded ?? 0;
     emit(ctx, { e: 'head-start', goal: g, grant: { ...(cash ? { cash } : {}), ...(vibes ? { vibes } : {}), ...(clout ? { clout } : {}), ...(experience ? { experience } : {}), ...(freeClasses ? { freeClasses } : {}), ...(courses.length ? { courses: [...courses] } : {}) } }, p.id);
   }
 }

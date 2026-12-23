@@ -7,14 +7,15 @@
 // Usage: node tools/sim/bin/fit-est.mjs [gamesPerGoal=300]
 import { buildSync } from 'esbuild';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { renameSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '.cache', 'fit.mjs');
 mkdirSync(join(root, '.cache'), { recursive: true });
-buildSync({ entryPoints: [join(root, 'src', 'fit.ts')], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: out, logLevel: 'error', external: ['node:*'] });
+buildSync({ entryPoints: [join(root, 'src', 'fit.ts')], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: `${out}.${process.pid}.tmp`, logLevel: 'error', external: ['node:*'] });
+renameSync(`${out}.${process.pid}.tmp`, out); // whole or not at all: several runs may start at once
 const fit = JSON.parse(execFileSync('node', [out, process.argv[2] ?? '300'], { encoding: 'utf8' }));
 const sorted = { est: Object.fromEntries(Object.entries(fit.est).sort(([a], [b]) => a.localeCompare(b))), bonus: fit.bonus };
 const dest = join(root, '..', '..', 'packages', 'bots', 'src', 'est.json');
