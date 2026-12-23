@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T17:55:00+00:00",
+  "updated": "2026-12-23T18:22:33+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -843,6 +843,12 @@
       "decision": "Job requirements stay visible; being turned down is free and in person",
       "why": "A blind guess would cost a whole course, and climbing should be the player's own strategy",
       "by": "Game designer, approved by the Director"
+    },
+    {
+      "at": "2026-12-23T18:22:33+00:00",
+      "decision": "Core first: a balanced game that plays like the classic, then our own ideas on top. Goals can be lost and you can be fired",
+      "why": "The original is far less forgiving, and that pressure is what makes choices matter",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1154,6 +1160,11 @@
     {
       "at": "2026-12-23T17:55:00+00:00",
       "text": "Played four weeks of the original and wrote up how its rules compare with ours",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T18:22:33+00:00",
+      "text": "Tried the original's rules and prices with bots, and wrote a plan for a core that plays like it",
       "who": "Co-Producer"
     }
   ]
