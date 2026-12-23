@@ -196,7 +196,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .board-error { position: absolute; left: 50%; bottom: calc(var(--s) * 4px); transform: translateX(-50%); background: #7a1f55; color: #fff; padding: .3em .8em; font: 600 max(12px, calc(var(--s) * 3px)) system-ui; z-index: 7; }
 
 /* ---- board window v2: art-driven chrome ---- */
-.stage .clockart { pointer-events: none; } .stage .ambient { pointer-events: none; image-rendering: pixelated; }
+.stage .weekclock { pointer-events: none; } .stage .ambient { pointer-events: none; image-rendering: pixelated; }
 .bwin .frame { pointer-events: none; display: block; }
 .bwin.idle { background: none; box-shadow: none; z-index: 5; }
 .bwin:not(.idle) { background: none; box-shadow: none; }

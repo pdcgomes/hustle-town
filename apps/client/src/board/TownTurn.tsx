@@ -76,6 +76,8 @@ export function Sheet({ children, onClose, closeRef = 'button:close-sheet', clos
 const WALK_MS = 2600;
 /** How long numbers take to settle after something that involved no walking. */
 const COUNT_MS = 450;
+/** The clock takes a little longer, so a shift is seen to eat its hours. */
+const CLOCK_MS = 900;
 
 /** Why this can't be done right now, in words; null when it can. */
 export function refusal(state: GameState, me: PlayerState, step: PlanStep): string | null {
@@ -124,7 +126,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   }, [state.players, walks, town]);
   const trip = (walks[me.id]?.length ?? 0) > 1 ? walkTime({ me: journeys[me.id]! }, WALK_MS).total : 0;
   const walking = useBusy(fresh.mineKey, trip);
-  const hours = useCount(pv.hoursLeft, trip || COUNT_MS), cash = useCount(me.stats.cash, COUNT_MS);
+  const hours = useCount(pv.hoursLeft, trip || CLOCK_MS), cash = useCount(me.stats.cash, COUNT_MS);
   // out while on the way, in at the door
   useEffect(() => { if (fresh.mineKey > 0 && trip > 0) setOpen(walking ? null : me.location); }, [fresh.mineKey, walking]); // eslint-disable-line react-hooks/exhaustive-deps
   useOpenSound(open);
@@ -154,9 +156,9 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   const wk = weekEnd(state, me, pv, mode); // food and vibes as the week would end from here
   const hud: HudItem[] = [
     { text: shortName(me.name, 14).toUpperCase(), color: PLAYER_COLOURS[idx % 6] },
+    { text: `WEEK ${state.week}`, color: COL.gold6 },
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(cash), color: cash < 0 ? COL.coral3 : COL.cyan4 },
-    { text: `${hours} HRS`, color: hours <= LAST_HOURS ? COL.gold6 : COL.cyan4 },
     { text: wk.food, color: wk.hungry ? COL.coral3 : COL.green2 },
     { text: `VIBES ${wk.vibes}`, color: wk.burnout ? COL.coral3 : COL.stone3 },
   ];
@@ -171,7 +173,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
 
   return (
     <div className="boardscreen px" style={vars} data-ref={`screen:turn who:${me.id}`}>
-      <Scene state={state} hud={hud} journeys={journeys} runKey={`${me.id}:${fresh.key}`} animate={fresh.key > 0} walkMs={WALK_MS} pops={fresh.key > 0 && !sheet ? pops : undefined} steps={!sheet} activePlayer={me.id} selected={open}
+      <Scene state={state} hud={hud} time={{ total: Math.max(state.config.hoursPerWeek, me.hours), lost: Math.max(0, state.config.hoursPerWeek - me.hours), left: hours, low: hours <= LAST_HOURS }} journeys={journeys} runKey={`${me.id}:${fresh.key}`} animate={fresh.key > 0} walkMs={WALK_MS} pops={fresh.key > 0 && !sheet ? pops : undefined} steps={!sheet} activePlayer={me.id} selected={open}
         menuItems={[
           ...(last ? [{ ref: 'button:last-week', icon: 'back', label: "Last week's report", run: () => { setOpen(null); setSheet('last'); } }] : []),
           ...(room ? [{ ref: 'button:open-room', icon: 'chat', label: 'Table: chat & host tools', run: () => { setOpen(null); setSheet('room'); } }] : []),

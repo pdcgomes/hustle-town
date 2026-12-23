@@ -209,9 +209,10 @@ describe('town board screen', () => {
     fireEvent.click(q('button:text-mode')!);
   });
 
-  it('the week clock overlay and the window frame art are drawn', () => {
+  it('the town clock shows the hours left, and the week sits in the status bar', () => {
     render(<Harness />);
-    expect(q('board:clock')).not.toBeNull();
+    expect(q('board:clock')!.getAttribute('aria-label')).toMatch(/^Week 1: \d+ of 60 hours left$/);
+    expect(q('hud:week')!.getAttribute('aria-label') ?? q('hud:week')!.textContent).toContain('WEEK 1');
   });
 });
 

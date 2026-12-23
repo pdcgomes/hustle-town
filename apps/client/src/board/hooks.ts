@@ -68,7 +68,7 @@ export function walkTime(journeys: Record<string, Pt[]>, maxMs = Infinity): { to
 }
 
 /** `dist` = native px every pawn has covered (`sinceMs(d)` = how long ago it passed that mark); `tailMs` keeps the clock running a little after the last one arrives. */
-export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, animate: boolean, maxMs?: number, tailMs = 0): { pos: Record<string, Pt>; walking: boolean; sinceMs: (d: number) => number } {
+export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, animate: boolean, maxMs?: number, tailMs = 0): { pos: Record<string, Pt>; walking: boolean; /** 0–1 of the longest walk */ done: number; sinceMs: (d: number) => number } {
   const [st, setSt] = useState<{ key: string; ms: number }>({ key: runKey, ms: 0 });
   const instant = !animate || prefersReducedMotion();
   const { total, speed } = walkTime(journeys, maxMs);
@@ -92,7 +92,7 @@ export function useWalkers(journeys: Record<string, Pt[]>, runKey: string, anima
     const p = pointAlong(poly, (ms / 1000) * speed);
     pos[id] = [Math.round(p[0]), Math.round(p[1])];
   }
-  return { pos, walking: !instant && ms < total, sinceMs: (d) => (instant ? Infinity : ms - (d / speed) * 1000) };
+  return { pos, walking: !instant && ms < total, done: total > 0 ? Math.min(1, ms / total) : 1, sinceMs: (d) => (instant ? Infinity : ms - (d / speed) * 1000) };
 }
 
 /** CSS variables every menu is sized from: `--u` one font pixel, `--a` one pixel of a sheet's frame and pictures, `--tap` the least height of a button. */

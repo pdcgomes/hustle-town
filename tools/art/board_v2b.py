@@ -941,11 +941,10 @@ def clock_tower(cv, x, g):
         for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
             L.px(cx + dx, cy + dy, "ink2")
     L.px(cx, cy, "ink0")
-    py = g - 11                                        # the week board; the number is part of the overlay
+    py = g - 11                                        # the board for the hours left: the game draws hands, wedge and number
     L.rect(x, py, w, 11, "ink0"); L.rect(x + 1, py + 1, w - 2, 9, "ink1")
-    L.stamp(x + 2, py + 3, ["w...w.w..w", "w...w.w.w.", "w.w.w.ww..", "w.w.w.w.w.", ".w.w..w..w"], {"w": "gold5"})
     commit(cv, L)
-    return {"x": x, "y": face_top + 2, "w": w, "h": g - face_top - 2, "dial": (cx, cy), "num": (x + 13, py + 2, 11, 7)}
+    return {"x": x, "y": face_top + 2, "w": w, "h": g - face_top - 2, "dial": (cx, cy), "num": (x + 1, py + 2, w - 2, 7)}
 
 
 # ---------------------------------------------------------------- 6 Polytechnic
@@ -1602,7 +1601,7 @@ def contract(loop, total, stops, B):
         "hud": rect(0, 0, W, HUD),
         "window": dict(rect(wx, wy, ww, wh), **abs_rects((wx, wy), ui.WIN_REL)),
         "idle": dict(rect(ix, iy, iw, ih), **abs_rects((ix, iy), ui.IDLE_REL)),
-        "clock": rect(CLOCK["x"], CLOCK["y"], CLOCK["w"], CLOCK["h"]),
+        "clock": clock_rect(CLOCK),
         "path": {"closed": True, "points": pts},
         "stops": out_stops,
     }
@@ -1635,28 +1634,26 @@ def validate(doc):
     return errs
 
 
-HOUR = {1: [(0, -1), (1, -2), (1, -3), (2, -4)], 2: [(1, 0), (2, -1), (3, -1), (4, -2)], 3: [(1, 0), (2, 0), (3, 0), (4, 0)]}
+def clock_rect(c):
+    """The clock in the contract: the overlay's rect, the dial's middle pixel and the rect for the number."""
+    return {**rect(c["x"], c["y"], c["w"], c["h"]), "dial": {"x": c["dial"][0], "y": c["dial"][1]}, "num": rect(*c["num"])}
 
 
-def clock_overlay(week, weeks=12):
-    """The hands and the number, pasted at clock.x, clock.y. The short hand points at the week as if it were the hour."""
+def clock_overlay(_week=None, spent=22, total=60):
+    """The clock as the game draws it (apps/client/src/board/WeekClock.tsx), for the review stagings only."""
+    from fonts import text_width
     c = CLOCK
     ov = Canvas(c["w"], c["h"], None)
     cx, cy = c["dial"][0] - c["x"], c["dial"][1] - c["y"]
-    for dx, dy in ((3, 5), (5, 3)):                    # a dot for each hour between the dashes (the plate's clean-up drops lone pixels, so they live here)
-        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-            ov.px(cx + sx * dx, cy + sy * dy, "stone1")
-    for r in range(1, 6):
-        ov.px(cx, cy - r, "ink0")
-    turn, h = divmod((week - 1) % 12, 3)               # one quarter is drawn, the others are it turned round
-    for dx, dy in HOUR[h + 1]:
-        for _ in range(turn):
-            dx, dy = -dy, dx
-        ov.px(cx + dx, cy + dy, "coral2")
-    ov.px(cx, cy, "ink0")
-    from fonts import text_width
+    for dy in range(-7, 8):
+        for dx in range(-7, 8):
+            if (dx or dy) and dx * dx + dy * dy <= 53.2 and (math.atan2(dx, -dy) % math.tau) / math.tau < spent / total:
+                ov.px(cx + dx, cy + dy, "coral2")
+    a = spent / total * math.tau
+    for r in range(7):
+        ov.px(cx + round(r * math.sin(a)), cy - round(r * math.cos(a)), "ink0")
     nx, ny, nw, _nh = c["num"]
-    s = str(week)
+    s = f"{total - spent}H"
     ov.text(s, nx - c["x"] + (nw - text_width(s, "F7")) // 2, ny - c["y"], "gold7", None, "F7")
     return ov
 
@@ -1683,12 +1680,9 @@ def write_live(cv, cm, doc, stops, loop):
     import board_town as bt
     import loc_sheets
     LIVE.mkdir(parents=True, exist_ok=True)
-    (LIVE / "clock").mkdir(exist_ok=True)
     cv.save(LIVE / "board.png")
     cm.save(LIVE / "board-mild.png")
     (LIVE / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
-    for wk in range(1, 25):  # Long games run to week 24; the hand takes a second lap
-        clock_overlay(wk).save(LIVE / "clock" / f"week-{wk:02d}.png")
     upscale(stage_idle(cv, stops, loop).image(), 3).save(LIVE / "staged-idle@3x.png")
     upscale(stage_visit(cv, stops, loop).image(), 3).save(LIVE / "staged-bunker@3x.png")
     upscale(stage_visit(cm, stops, loop, mild=True, mouth="mouth2").image(), 3).save(LIVE / "staged-bunker-mild@3x.png")
@@ -1720,7 +1714,6 @@ def sheet(live, new):
 def main():
     import board_town as bt
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "clock").mkdir(exist_ok=True)
     cv, loop, total, stops, spurs, B = render(False)
     cm, *_ = render(True)
     diff = np.argwhere(cv.b != cm.b)
@@ -1733,8 +1726,6 @@ def main():
     cv.save(OUT / "board.png")
     cm.save(OUT / "board-mild.png")
     (OUT / "board.json").write_text(json.dumps(doc, indent=1) + "\n")
-    for wk in range(1, 25):  # Long games run to week 24; the hand takes a second lap
-        clock_overlay(wk).save(OUT / "clock" / f"week-{wk:02d}.png")
     st_idle = stage_idle(cv, stops, loop)
     upscale(st_idle.image(), 3).save(OUT / "staged-idle@3x.png")
     upscale(stage_visit(cv, stops, loop).image(), 3).save(OUT / "staged-window@3x.png")
