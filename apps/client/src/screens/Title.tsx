@@ -2,14 +2,14 @@ import { Btn, useMode } from '../ui';
 import { useView } from '../view';
 import { t } from '../text';
 import { shortName } from '../board/pixfont';
-import { Ico, TITLE, TitleScene, uiArt } from '../board/art';
+import { Ico, TITLE, TitleScene } from '../board/art';
 import { useMenuVars, usePortraitPhone, useStageScale, useViewport } from '../board/hooks';
 import { NATIVE_H, NATIVE_W } from '../board/scale';
 
 export interface ResumeInfo { week: number; phase: string; names: string[]; over: boolean }
 interface Props { resume: ResumeInfo | null; onResume: () => void; onNew: () => void; onOnline: () => void; onOptions: () => void }
 
-/** The front door: Hustle Town by night, and the main menu bolted to the wall of City Hall. */
+/** The front door: the town on its hill at dusk, Chip, and the main menu. */
 export function Title(p: Props) {
   const { text, fill } = useView();
   const s = useStageScale(fill);
@@ -26,22 +26,17 @@ export function Title(p: Props) {
     );
   }
   if (portrait) {
-    // upright: the street across the top, then City Hall's wall for the rest of the screen, with its sign if there is room
-    const z = vp.w / TITLE.scene.w, w = vp.w / (NATIVE_W - 246);
-    const rest = vp.h - TITLE.scene.h * z;
+    // upright: the hill stands on the menu, the lettering hangs from the top
     return (
       <div className="boardscreen px title" data-ref="screen:framed" style={vars}>
-        <div className="titlecol">
-          <div className="titleview" style={{ height: TITLE.scene.h * z }}><TitleScene s={z} /></div>
-          <main className="titlewall" data-ref="screen:title" style={{ backgroundImage: `url(${uiArt('title/wall')})`, backgroundSize: `${60 * z}px ${40 * z}px` }}>
-            {rest > 300 && <div className="hallsign" aria-hidden="true" style={{ height: 36 * w, backgroundImage: `url(${uiArt('title/front')})`, backgroundSize: `${NATIVE_W * w}px ${NATIVE_H * w}px`, backgroundPosition: `${-246 * w}px ${-22 * w}px` }} />}
-            <MainMenu {...p} />
-          </main>
+        <div className="titlecol" style={{ background: TITLE.tall.sky }}>
+          <div className="titleview"><TitleScene s={vp.w / 195} tall /></div>
+          <main className="titlewall" data-ref="screen:title"><MainMenu {...p} /></main>
         </div>
       </div>
     );
   }
-  const m = TITLE.menu;
+  const m = TITLE.wide.menu;
   return (
     <div className="boardscreen px title" data-ref="screen:framed" style={vars}>
       <div className="backdrop" style={{ ['--s' as string]: s }}>

@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   188,
+   96
+  ],
+  "style_ref": "docs/art/explorations/title/refs/town.png",
+  "no_background": true,
+  "seed": 22,
+  "text": "Video game title lettering \"HUSTLE TOWN\" where every letter is a different battered shop sign: one of pink neon tube, one of light bulbs, one of painted wood, one of rusty tin, one a golden 3D letter, one a cyan neon tube. The letters are all capitals, mismatched, slightly crooked, one hanging from a single nail, and all the same height. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "961acf98-abb7-4f3b-b8ff-8c99c5ef5671",
+  "status": "completed",
+  "created_at": "2026-12-23T20:10:19.279945+00:00",
+  "last_response": {
+   "seed": 22,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 188,
+   "action": "Removing background",
+   "height": 96,
+   "images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "prompt": "Video game title lettering \"HUSTLE TOWN\" where every letter is a different battered shop sign: one of pink neon tube, one of light bulbs, one of painted wood, one of rusty tin, one a golden 3D letter, one a cyan neon tube. The letters are all capitals, mismatched, slightly crooked, one hanging from a single nail, and all the same height. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "3e8d84f4-a4e4-5b0c-a0c1-52bfd84adc10",
+   "image_id": "3e8d84f4-a4e4-5b0c-a0c1-52bfd84adc10",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/3e8d84f4-a4e4-5b0c-a0c1-52bfd84adc10/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T201045Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=65895c7eb3f60249e5f9a494e781ce2a4da37af086bbd0258d51e1e022751d59",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "b7efc6a8-f71e-4a30-bc0c-accdde899179",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "source_image_id": "3e8d84f4-a4e4-5b0c-a0c1-52bfd84adc10",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T20:10:19.316099+00:00"
+  }
+ }
+}

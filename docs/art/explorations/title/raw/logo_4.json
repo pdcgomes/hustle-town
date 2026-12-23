@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   188,
+   96
+  ],
+  "style_ref": "docs/art/explorations/title/refs/town.png",
+  "no_background": true,
+  "seed": 24,
+  "text": "Video game title lettering \"HUSTLE TOWN\" like solid gold bling jewellery: heavy golden slab capital letters with bevelled edges, pink gems set in them, one sparkling glint, the gold plating flaking off one corner to show cheap grey plastic. Thick dark outline. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "d726b6df-f048-48b3-aeb3-44c59c401e31",
+  "status": "completed",
+  "created_at": "2026-12-23T20:10:19.351602+00:00",
+  "last_response": {
+   "seed": 24,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 188,
+   "action": "Removing background",
+   "height": 96,
+   "images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "prompt": "Video game title lettering \"HUSTLE TOWN\" like solid gold bling jewellery: heavy golden slab capital letters with bevelled edges, pink gems set in them, one sparkling glint, the gold plating flaking off one corner to show cheap grey plastic. Thick dark outline. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "fd7efa24-e941-5381-9844-2a05fbda84a2",
+   "image_id": "fd7efa24-e941-5381-9844-2a05fbda84a2",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/fd7efa24-e941-5381-9844-2a05fbda84a2/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T201036Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=0dfe5c2ba1275296b08e5d6532567f5b2428f0f84d4615dab42f459e545b1164",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "16201ce4-9ee6-4b52-bc9b-393abda4fc26",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "source_image_id": "fd7efa24-e941-5381-9844-2a05fbda84a2",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T20:10:19.42083+00:00"
+  }
+ }
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ui_title.py: the title screen, 384x216 native, in layers the client stacks (art/ui/title/).
+"""ui_title.py: the FIRST title screen (retired: title_scene.py builds the one in the game; title_mock.py still borrows the lettering), 384x216 native, in layers the client stacks (art/ui/title/).
 
   sky.png          opaque: dusk, the moon (TO LET), the far city, the sign's glow
   blimp.png        drifts across behind the sign: RENT IS DUE
@@ -29,7 +29,7 @@ import town  # noqa: E402
 from scene import C, Canvas, chk, from_image, shift, tint, upscale  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "art/ui/title"
+OUT = ROOT / "docs/art/explorations/title/scripted"
 CAST = ROOT / "docs/art/explorations/r3/hand"
 W, H = 384, 216
 G = 190                                # ground line of the street

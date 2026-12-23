@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   72,
+   84
+  ],
+  "style_ref": "docs/art/explorations/title/refs/chip-bust.png",
+  "no_background": true,
+  "seed": 32,
+  "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Seen from the waist up, cut off flat at the bottom edge of the picture. He grins with huge too-white teeth, winks, speaks into a silver microphone in one hand held just below his chin, and stretches his other arm out to the left side of the picture with an open palm, presenting the winner. The whole hair and hand fit inside the picture. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "ed1c274a-9a14-4a86-9e1f-1c8f4eb7d425",
+  "status": "completed",
+  "created_at": "2026-12-23T20:12:22.670258+00:00",
+  "last_response": {
+   "seed": 32,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 72,
+   "action": "Removing background",
+   "height": 84,
+   "images": [
+    {
+     "type": "base64",
+     "width": 72,
+     "base64": "<image>",
+     "height": 84
+    }
+   ],
+   "prompt": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Seen from the waist up, cut off flat at the bottom edge of the picture. He grins with huge too-white teeth, winks, speaks into a silver microphone in one hand held just below his chin, and stretches his other arm out to the left side of the picture with an open palm, presenting the winner. The whole hair and hand fit inside the picture. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "0730eb54-f742-500d-b956-cfbaed9690dd",
+   "image_id": "0730eb54-f742-500d-b956-cfbaed9690dd",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/0730eb54-f742-500d-b956-cfbaed9690dd/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T201238Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=05f922877ca6843dcffb3566bccc34832de393daeb3ca34850e9d3ff2e65d7d3",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "ca5b10d0-d939-48fa-9a86-4b9472b1dcc7",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 72,
+     "base64": "<image>",
+     "height": 84
+    }
+   ],
+   "source_image_id": "0730eb54-f742-500d-b956-cfbaed9690dd",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T20:12:22.710608+00:00"
+  }
+ }
+}

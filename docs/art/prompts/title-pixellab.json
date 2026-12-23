@@ -3,28 +3,202 @@
  "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
  "jobs": {
   "street_1": {
-   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    196,
+    256
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "seed": 11,
    "text": "Tall title picture of a shabby strip mall street at night after rain, seen straight down the middle of the road. The top third is a huge empty billboard on rusty steel legs, its face a plain flat dark plum rectangle with a border of small gold light bulbs, completely blank. Under it, seedy little shops on both sides with glowing pink and cyan neon tubes, a burger joint with a giant burger on the roof, a nightclub door with a red carpet, a pawn shop. A beaten-up car, a shopping trolley, a flickering street lamp, overflowing bins. Wet asphalt in the foreground with long pink and teal reflections, empty in the middle because a character will stand there. No people, no writing anywhere."
   },
   "studio_1": {
-   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    196,
+    256
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "seed": 11,
    "text": "Tall title picture of a tacky low-budget television game show stage. The top third is a huge empty sign with a border of glowing gold light bulbs, its face a plain flat dark plum rectangle, completely blank. Below it magenta curtains open on a painted cardboard skyline of a scruffy town at night with a crooked cardboard moon. A big colourful prize wheel stands on the left, a pile of cheap prizes with a toaster and a tired sofa on the right. Gold spotlights from above, a cable and a bucket catching a leak on the floor. Shiny checkered stage floor in the foreground, empty in the middle because a character will stand there. No people, no writing anywhere."
   },
   "climb_1": {
-   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    196,
+    256
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+   "no_background": false,
+   "seed": 11,
    "text": "Tall title picture: a crowded town stacked up a steep hill at dusk, seen from the bottom. At the very bottom a damp basement flat with one lit window and bins outside, above it crooked shops with pink and cyan neon and tatty apartment blocks with washing lines, stairs and ladders zigzagging up between them, and at the very top one gleaming golden penthouse with a rooftop pool and searchlights. The top third behind the penthouse is open dusk sky, plum to orange, with a big pale moon, plain and calm. Foreground at the bottom is an empty cracked pavement. No people, no writing anywhere."
   },
   "chip_1": {
-   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 11,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    96,
+    128
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "seed": 11,
    "text": "A washed-up television game show host in his sixties. Enormous swept-up silver pompadour hair, deep orange fake tan, one eyebrow raised, winking one eye, a huge too-white toothy grin, a sparkling magenta sequin dinner jacket with wide padded shoulders, open shirt collar with a gold medallion. Holds a silver microphone near his chin in one hand and points at the viewer with the other. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
   },
   "chip_2": {
-   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 12,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    96,
+    128
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "seed": 12,
    "text": "A smarmy ageing television show host. Tall stiff silver quiff, leathery orange tan with laugh lines, heavy half-closed eyelids, long chin, gleaming white grin on one side of the mouth. Magenta sequin tuxedo jacket with black satin lapels, frilly shirt, big undone bow tie, gold rings. One arm spread wide in welcome, the other holding a thin long-stemmed silver microphone. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
   },
   "chip_3": {
-   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 13,
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    96,
+    128
+   ],
+   "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+   "no_background": true,
+   "seed": 13,
    "text": "Full figure of a short, barrel-chested old television game show host. Gigantic silver pompadour almost as tall as his face, orange fake tan, squinting happy eyes, enormous white grin wider than his face, magenta sequin jacket, plum trousers with thin legs, white shoes, gold medallion on a hairy chest. Leans forward with a silver microphone held out to the viewer, other hand on his hip. Whole body visible from hair to shoes with a small margin. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "logo_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    188,
+    96
+   ],
+   "style_ref": "docs/art/explorations/title/refs/town.png",
+   "no_background": true,
+   "seed": 21,
+   "text": "Video game title lettering \"HUSTLE TOWN\" in fat, chunky, slightly wonky cartoon capital letters. Faces shade from warm gold at the top to hot pink at the bottom, a bright highlight along the top edges, deep plum 3D sides falling down and to the right, one thick dark outline round everything. The first line arches gently upwards. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+  },
+  "logo_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    188,
+    96
+   ],
+   "style_ref": "docs/art/explorations/title/refs/town.png",
+   "no_background": true,
+   "seed": 22,
+   "text": "Video game title lettering \"HUSTLE TOWN\" where every letter is a different battered shop sign: one of pink neon tube, one of light bulbs, one of painted wood, one of rusty tin, one a golden 3D letter, one a cyan neon tube. The letters are all capitals, mismatched, slightly crooked, one hanging from a single nail, and all the same height. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+  },
+  "logo_3": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    188,
+    96
+   ],
+   "style_ref": "docs/art/explorations/title/refs/town.png",
+   "no_background": true,
+   "seed": 23,
+   "text": "Video game title lettering \"HUSTLE TOWN\". The first word in a bold, swooping, slanted 1980s brush script in shiny hot pink with a white glint and a long underline swash, the second word below it in heavy gold casino capitals with small light bulbs along the strokes. Thick dark plum outline and drop shadow round everything. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+  },
+  "logo_4": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    188,
+    96
+   ],
+   "style_ref": "docs/art/explorations/title/refs/town.png",
+   "no_background": true,
+   "seed": 24,
+   "text": "Video game title lettering \"HUSTLE TOWN\" like solid gold bling jewellery: heavy golden slab capital letters with bevelled edges, pink gems set in them, one sparkling glint, the gold plating flaking off one corner to show cheap grey plastic. Thick dark outline. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+  },
+  "climb_wide_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    256,
+    216
+   ],
+   "style_ref": "docs/art/explorations/title/refs/hill.png",
+   "no_background": false,
+   "seed": 11,
+   "text": "Wide title picture: a crowded town stacked up a steep hill at dusk. The hill fills the left two thirds: a damp basement flat with one lit window at the very bottom, crooked shops with pink and cyan neon and tatty apartment blocks above it, stairs zigzagging up between them, and one gleaming golden penthouse with a pool and palm trees at the very top. The right third is open calm dusk sky, plum to orange, with a low dark skyline of far rooftops at the bottom. Empty cracked wet pavement along the bottom. No people, no writing anywhere."
+  },
+  "chip_face_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-face.png",
+   "no_background": true,
+   "seed": 11,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan, one eye winking, huge too-white toothy grin, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Head and shoulders portrait filling the canvas, facing slightly left, holding a silver microphone low near his chest, the whole mouth clearly visible. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_face_2": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-face.png",
+   "no_background": true,
+   "seed": 12,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan, one eye winking, huge too-white toothy grin, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Close head and shoulders portrait, seen from the front, both eyes and the wide grin clearly visible, hair fully inside the picture. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_body_1": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    80
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-bust.png",
+   "no_background": true,
+   "seed": 11,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan, one eye winking, huge too-white toothy grin, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Whole figure standing, from hair to shoes, plum trousers, white shoes, one hand holding a silver microphone at his mouth, the other arm stretched out to his right in presentation. Small margin all round. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_wink_31": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-face.png",
+   "no_background": true,
+   "seed": 31,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Close head and shoulders portrait facing slightly right. One eye is winking shut, the other wide open with a raised eyebrow, and a huge too-white toothy grin. The whole hair fits inside the picture with a small margin above. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_wink_32": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    48,
+    52
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-face.png",
+   "no_background": true,
+   "seed": 32,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Close head and shoulders portrait facing slightly right. One eye is winking shut, the other wide open with a raised eyebrow, and a huge too-white toothy grin. The whole hair fits inside the picture with a small margin above. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_host_31": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    72,
+    84
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-bust.png",
+   "no_background": true,
+   "seed": 31,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Seen from the waist up, cut off flat at the bottom edge of the picture. He grins with huge too-white teeth, winks, speaks into a silver microphone in one hand held just below his chin, and stretches his other arm out to the left side of the picture with an open palm, presenting the winner. The whole hair and hand fit inside the picture. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_host_32": {
+   "endpoint": "create-image-pro-flash",
+   "size": [
+    72,
+    84
+   ],
+   "style_ref": "docs/art/explorations/title/refs/chip-bust.png",
+   "no_background": true,
+   "seed": 32,
+   "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan with laugh lines, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Seen from the waist up, cut off flat at the bottom edge of the picture. He grins with huge too-white teeth, winks, speaks into a silver microphone in one hand held just below his chin, and stretches his other arm out to the left side of the picture with an open palm, presenting the winner. The whole hair and hand fit inside the picture. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
   }
  }
 }

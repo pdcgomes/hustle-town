@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T19:27:47+00:00",
+  "updated": "2026-12-23T20:17:24+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -109,9 +109,9 @@
     },
     {
       "id": "title-pick",
-      "title": "Pick a title scene and a Chip",
-      "detail": "Three painted title ideas for the phone, each with a different Chip: A the strip at night, B the game show stage, C the climb from Mum's basement to the penthouse. They can be mixed. Pictures are in our chat and in docs/art/explorations/title.",
-      "unblocks": "The new title screen, and Chip redrawn everywhere",
+      "title": "Pick the Hustle Town lettering",
+      "detail": "Scene C (the climb) and Chip A are chosen and in the game. Four letterings to choose from: 1 sunset block letters, 2 mismatched shop signs (in the game for now), 3 brush script, 4 gold bling. Pictures are in our chat and in docs/art/explorations/title.",
+      "unblocks": "The finished title screen",
       "blocking": false
     },
     {
@@ -869,6 +869,12 @@
       "decision": "The core game is built with the extras switched off; job requirements stay visible and a qualified player always gets an open job",
       "why": "A solid base first, then add our own ideas one at a time and measure each",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-23T20:17:24+00:00",
+      "decision": "The title shows the climb from the basement to the penthouse, with the winking, pointing Chip",
+      "why": "It tells what the game is about, and he has the most personality",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1195,6 +1201,11 @@
     {
       "at": "2026-12-23T19:27:47+00:00",
       "text": "Painted three title screen ideas and three new Chips with PixelLab (45 generations, 1,527 left)",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T20:17:24+00:00",
+      "text": "New title screen (the climb) and the new Chip are in the game, on the title, in his comments and at the winner's podium. Four letterings painted; 1,459 generations left",
       "who": "Co-Producer"
     }
   ]

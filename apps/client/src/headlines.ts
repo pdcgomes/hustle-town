@@ -3,7 +3,7 @@
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { bark, barkKey, mergeHeadStarts, type Chip } from './story';
-import { IX, assetName, courseName, describeGrant, describeMods, effectBits, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
+import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
 
 export const MAX_HEADLINES = 3;
 export interface Headline { key: string; ref: string; text: string; good: boolean; sub?: string }
@@ -67,7 +67,8 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
           else if (ev.action === 'work-shift' || ev.action === 'gig') work++;
           break;
         case 'interacted': add(ev.blocked ? 57 : 60, !ev.blocked, 'headline:sabotage', hitText(ev.interaction, 'did', name(ev.target), m), ev, ev.blocked ? t(m, 'Blocked. Awkward.', 'Blocked.') : undefined); break;
-        case 'pool-event': { const d = IX.event.get(ev.event); if (d) { const w = d.pool === 'weekend', bits = w ? effectBits(d.effects ?? []) : ''; add(48, !w || !bits.includes('−') || /\+/.test(bits), `headline:event event:${d.id}`, `${w ? 'Weekend: ' : ''}${fill(tx(d.headline, m), { player: p.name, target: '', amount: '', place: '', item: '' })}${w && bits !== 'nothing' ? ` (${bits})` : ''}`, ev); } break; }
+        case 'pool-event': { const d = IX.event.get(ev.event); if (d) { const w = d.pool === 'weekend', bits = w ? mine.flatMap((x) => (x.e === 'stat' && x.reason === d.id && x.delta ? [amount(x.stat, x.delta)] : [])).join(', ') : ''; // what it really cost them, not the price on the door
+          add(48, !w || !bits.includes('−') || bits.includes('+'), `headline:event event:${d.id}`, `${w ? 'Weekend: ' : ''}${fill(tx(d.headline, m), { player: p.name, target: '', amount: '', place: '', item: '' })}${w && bits ? ` (${bits})` : ''}`, ev); } break; }
         case 'item': { const price = IX.item.get(ev.item)?.price ?? 0; if (price >= 100) add((ev.gained ? 40 : 44) + Math.min(9, price / 300), ev.gained, `headline:item item:${ev.item}`, `${ev.gained ? t(m, 'Treats themselves', 'Buys') : t(m, 'Parts with', 'Loses')}: ${itemName(ev.item, m)}`, ev); break; }
         case 'catch-up': add(30, true, 'headline:catch-up', t(m, 'Gets a pity boost from the town', 'Gets a helping hand from the town'), ev); break;
         case 'head-start': add(38, true, 'headline:head-start', `${t(m, 'Dreams big, starts ahead', 'Starts ahead')}: ${describeGrant(ev.grant)}`, ev); break;

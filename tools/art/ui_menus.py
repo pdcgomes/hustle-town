@@ -7,7 +7,7 @@
              wallpaper, paper (the Tattler), note (Chip's speech), tab, tab-on, track, knob, head-row
   icon/      fam-{wealth,education,career,clout,mixed} 24x24, medal-{1,2,3} 13x15, and 13x13 one-colour glyphs
   pawn/      p0..p5 28x36 big pawns in the player colours, crown, shades, blindfold
-  scene/     pass 264x72, winner 264x92, masthead 240x26, scores 240x26, online 264x56, chip 24x26 (his face, for barks)
+  scene/     pass 264x72, winner 264x92, masthead 240x26, scores 240x26, online 264x56, chip 48x48 (his face, for barks)
 
 House style: docs/art/art-direction.md. Buttons are chunky keys: ink0 outline, a lit top row, a 2 px lip below the
 face that disappears when pressed. Gold means chosen, neon means go, coral means careful.
@@ -31,6 +31,7 @@ from scene import C, Canvas, chk, from_image, shift, tint, upscale  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "art/ui"
 CAST = ROOT / "docs/art/explorations/r3/hand"
+CHIP = ROOT / "docs/art/explorations/title/raw"
 PAWNS = [("neon", 1), ("cyan", 1), ("gold", 3), ("green", 0), ("coral", 0), ("stone", 0)]
 
 
@@ -378,9 +379,8 @@ def winner_scene() -> Canvas:
             continue
         cv.rect(x, y, 2, 1 + ak.h32(i, 3) % 2, cols[i % 6])
     # Chip has the mic
-    chip = from_image(Image.open(CAST / "chip.png"))
-    cv.ellipse(222, 88, 24, 3, "ink1")
-    cv.blit(chip, 200, 90 - chip.h)
+    chip = from_image(Image.open(CHIP / "chip_host_31.png").convert("RGBA"))
+    cv.blit(chip, W - chip.w, H - chip.h)
     # a janitor's bucket for the runners-up
     cv.line(39, 72, 50, 46, "ink0"); cv.line(40, 72, 51, 46, "gold4")
     cv.rect(18, 73, 27, 12, "ink0"); cv.rect(19, 74, 25, 10, "cyan1"); cv.vline(19, 75, 9, "cyan2"); cv.hline(19, 74, 25, "cyan4")
@@ -476,18 +476,19 @@ def online_scene() -> Canvas:
 
 
 def chip_face() -> Canvas:
-    """Chip's head from his full figure, for the notes he leaves on every menu."""
-    chip = from_image(Image.open(CAST / "chip.png"))
-    cv = Canvas(34, 34, None)
-    cv.ellipse(17, 17, 16.9, 16.9, "ink0"); cv.ellipse(17, 17, 15.9, 15.9, "neon1"); cv.ellipse(17, 17, 14.6, 14.6, "ink3")
-    head = chip.crop(10, 0, 34, 36)
-    disc_ = np.zeros((34, 34), bool)
-    yy, xx = np.mgrid[0:34, 0:34]
-    disc_ = ((xx + .5 - 17) ** 2 + (yy + .5 - 17) ** 2) <= 15.4 ** 2
-    for y in range(34):
-        for x in range(34):
+    """Chip's winking head (PixelLab, docs/art/prompts/title-pixellab.json), for the notes he leaves on every menu."""
+    chip = from_image(Image.open(CHIP / "chip_wink_31.png").convert("RGBA"))
+    N = 48
+    cv = Canvas(N, N, None)
+    cv.ellipse(24, 25, 22.9, 22.9, "ink0"); cv.ellipse(24, 25, 21.9, 21.9, "neon1"); cv.ellipse(24, 25, 20.6, 20.6, "ink3")
+    head = Canvas(N, N, None)
+    head.blit(chip, 1, 1)
+    yy, xx = np.mgrid[0:N, 0:N]
+    disc_ = ((xx + .5 - 24) ** 2 + (yy + .5 - 25) ** 2) <= 21.4 ** 2
+    for y in range(N):
+        for x in range(N):
             v = head.get(x, y)
-            if v >= 0 and (disc_[y, x] or y < 12):
+            if v >= 0 and (disc_[y, x] or y < 20):
                 cv.px(x, y, v)
     ak.deorphan(cv)
     return cv

@@ -75,8 +75,9 @@ it('the reports tell rent, sackings and lost goals', () => {
     expect(heads).toContain('Loses');
     expect(heads).toContain('Sacked');
   }
-  const brunch = buildHeadlines([at({ e: 'pool-event', event: 'weekend-brunch', pool: 'weekend' })], s, 1, 'mild').players[0];
-  expect(JSON.stringify(brunch)).toContain('Weekend: Bottomless Brunch (−$45)');
+  // it costs $45, but they only had $30
+  const brunch = buildHeadlines([at({ e: 'pool-event', event: 'weekend-brunch', pool: 'weekend' }), at({ e: 'stat', stat: 'cash', delta: -30, reason: 'weekend-brunch' })], s, 1, 'mild').players[0];
+  expect(JSON.stringify(brunch)).toContain('Weekend: Bottomless Brunch (Cash −$30)');
 });
 it('the scoreboard shows reliability and says goals can slip', () => {
   render(<Board state={table('go').state} />);

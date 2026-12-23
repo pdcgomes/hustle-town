@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   48,
+   52
+  ],
+  "style_ref": "docs/art/explorations/title/refs/chip-face.png",
+  "no_background": true,
+  "seed": 11,
+  "text": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan, one eye winking, huge too-white toothy grin, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Head and shoulders portrait filling the canvas, facing slightly left, holding a silver microphone low near his chest, the whole mouth clearly visible. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 5.0
+  },
+  "id": "1ac88530-33b1-4f96-a7f3-2fa9fd6e19e1",
+  "status": "completed",
+  "created_at": "2026-12-23T20:10:19.213755+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 48,
+   "action": "Removing background",
+   "height": 52,
+   "images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "prompt": "A washed-up television game show host in his sixties: enormous swept-up silver pompadour, deep orange fake tan, one eye winking, huge too-white toothy grin, magenta sequin dinner jacket with wide padded shoulders, open white collar, gold medallion. Head and shoulders portrait filling the canvas, facing slightly left, holding a silver microphone low near his chest, the whole mouth clearly visible. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ea59de44-a632-519b-8581-c975056f39fb",
+   "image_id": "ea59de44-a632-519b-8581-c975056f39fb",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ea59de44-a632-519b-8581-c975056f39fb/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T201042Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=9d913eee5ab098d5dd44857e6f758ca0b47d501c050fbd96d6204ee20fc452b5",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 5
+   },
+   "generation_id": "025a253b-235d-4fdb-9113-cd4e6434de71",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 48,
+     "base64": "<image>",
+     "height": 52
+    }
+   ],
+   "source_image_id": "ea59de44-a632-519b-8581-c975056f39fb",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T20:10:19.258645+00:00"
+  }
+ }
+}

@@ -23,15 +23,11 @@ def load(n):
 
 def chip(n):
     im = load(n)
-    if n == "chip_1":                    # the painter left a white flare beside the grin: take it off and close the cheek's outline
+    if n == "chip_1":                    # the painter left a white flare in the air beside his cheek
         a = np.array(im)
-        white = (a[..., :3].min(2) > 200) & (a[..., 3] > 0)
-        white[:, :54] = False; white[:26] = False; white[56:] = False
-        a[white] = 0
-        for y in range(26, 56):
-            on = np.nonzero(a[y, :62, 3])[0]
-            if white[y].any() and len(on) and on[-1] + 1 < 96:
-                a[y, on[-1] + 1] = (18, 10, 32, 255)
+        flare = (a[..., :3].min(2) > 170) & (a[..., 3] > 0)
+        flare[:, :53] = False; flare[:33] = False; flare[53:] = False
+        a[flare] = 0
         im = Image.fromarray(a)
     return im.crop(im.getbbox())
 
@@ -87,8 +83,36 @@ def mock(scene, who, cx, board, y, UP, menu):
     return out.convert("RGB")
 
 
+def pick(logo, menu, UP=66, cx=100):
+    """Round 2: scene C with the first Chip on the right, one painted lettering each."""
+    art, H = load("climb_1"), 256 + UP
+    a = np.array(art)
+    for j in range(24):                  # no searchlights behind the letters
+        beam = (a[j, :, 0] > 120) & (a[j, :, 1] > 60); beam[126:] = False
+        a[j, np.convolve(beam, np.ones(5), "same") > 0] = np.median(a[j, :40], axis=0)
+    im = Image.new("RGBA", (W, H), tuple(np.median(a[0:6], axis=(0, 1)).astype(int).tolist()))
+    im.paste(Image.fromarray(a), (0, UP))
+    g = load(logo); g = g.crop(g.getbbox())
+    im.alpha_composite(g, ((W - g.width) // 2, max(2, 48 - g.height // 2)))
+    c = chip("chip_1")
+    im.alpha_composite(c, (cx, H - c.height))
+    out = Image.new("RGBA", (780, 1688), "#1D1030")
+    out.paste(im.resize((W * 4, H * 4), 0), (0, 0))
+    d = ImageDraw.Draw(out)
+    d.rectangle((0, H * 4, 780, H * 4 + 3), fill="#F2B233"); d.rectangle((0, H * 4 + 4, 780, H * 4 + 11), fill="#6B3A12")
+    out.paste(menu, ((780 - menu.width) // 2, H * 4 + (1688 - H * 4 - menu.height) // 2 + 6))
+    return out.convert("RGB")
+
+
 if __name__ == "__main__":
     menu, out = Image.open(sys.argv[1]).convert("RGB"), Path(sys.argv[2])
+    if sys.argv[3:]:                     # round 2: the letterings
+        ims = [pick(n, menu) for n in sys.argv[3:]]
+        sheet = Image.new("RGB", (820 * len(ims) - 40, 1688), "#2A2233")
+        for i, (n, m) in enumerate(zip(sys.argv[3:], ims)):
+            m.save(out / f"{n}-on-title.png"); sheet.paste(m, (i * 820, 0))
+        sheet.save(out / "lettering-options.png")
+        raise SystemExit
     all_ = [mock("street_1", "chip_1", 52, True, 14, 40, menu), mock("studio_1", "chip_2", 50, True, 34, 36, menu), mock("climb_1", "chip_3", 8, False, 10, 62, menu)]
     for k, m in zip("abc", all_):
         m.save(out / f"title-{k}.png")

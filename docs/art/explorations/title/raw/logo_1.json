@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   188,
+   96
+  ],
+  "style_ref": "docs/art/explorations/title/refs/town.png",
+  "no_background": true,
+  "seed": 21,
+  "text": "Video game title lettering \"HUSTLE TOWN\" in fat, chunky, slightly wonky cartoon capital letters. Faces shade from warm gold at the top to hot pink at the bottom, a bright highlight along the top edges, deep plum 3D sides falling down and to the right, one thick dark outline round everything. The first line arches gently upwards. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "52ac17b1-694c-4b22-8671-0ada3226a427",
+  "status": "completed",
+  "created_at": "2026-12-23T20:10:19.400516+00:00",
+  "last_response": {
+   "seed": 21,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 188,
+   "action": "Removing background",
+   "height": 96,
+   "images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "prompt": "Video game title lettering \"HUSTLE TOWN\" in fat, chunky, slightly wonky cartoon capital letters. Faces shade from warm gold at the top to hot pink at the bottom, a bright highlight along the top edges, deep plum 3D sides falling down and to the right, one thick dark outline round everything. The first line arches gently upwards. Only the two words, spelled exactly H-U-S-T-L-E on the first line and T-O-W-N on the second line, nothing else in the picture. Big, easy to read, filling the canvas. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ed160f37-d0e5-51e8-b6a6-b932aa6f2de1",
+   "image_id": "ed160f37-d0e5-51e8-b6a6-b932aa6f2de1",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ed160f37-d0e5-51e8-b6a6-b932aa6f2de1/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T201036Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=5ba8d1ad20d1b3af42f4d961d5e6726b199b72b763e98e25bb370bb21b26335f",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "f3e3a19f-aa27-49f2-9e87-016aee37b419",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 188,
+     "base64": "<image>",
+     "height": 96
+    }
+   ],
+   "source_image_id": "ed160f37-d0e5-51e8-b6a6-b932aa6f2de1",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T20:10:19.479717+00:00"
+  }
+ }
+}
