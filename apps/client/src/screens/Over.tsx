@@ -6,7 +6,7 @@ import type { GameEvent, GameState } from '@hustle/engine';
 import { Board } from './Board';
 import { GoalList } from '../Info';
 import { bark } from '../story';
-import { t } from '../text';
+import { CORE, t } from '../text';
 import { scores } from '@hustle/engine';
 import { BigPawn, WinnerArt } from '../board/art';
 import { ChipSays } from '../board/Chip';
@@ -31,7 +31,7 @@ export function Over({ state, events, onStory, onNew, cheer = true }: { state: G
         {line && <ChipSays dataRef="bark:game-won">{line}</ChipSays>}
       </div>
       <Board state={state} reveal />
-      <Panel dataRef="panel:reveal" title="The secret goals, revealed">
+      <Panel dataRef="panel:reveal" title={CORE ? 'How close everyone got' : 'The secret goals, revealed'}>
         {state.players.map((p, i) => (
           <div key={p.id} data-ref={`reveal:${p.id}`} className="reveal">
             <h3><BigPawn seat={i} />{p.name}</h3>

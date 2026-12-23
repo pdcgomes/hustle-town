@@ -8,7 +8,7 @@ import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
 import { GROUPS, LAST_HOURS, candidates, mischief, nearlyDone, nowOf, times, wearingOut, weekEnd, whatFits, type Cand, type Mischief } from '../planning';
-import { IX, buyNote, effectBits, failText, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
+import { SOCIAL, IX, buyNote, effectBits, failText, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 import { buildStory } from '../story';
 import { outcome, useFresh } from '../board/live';
@@ -59,7 +59,7 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
       </div>
 
       <Seg dataRef="tabs:turn" value={tab} onChange={setTab}
-        options={[{ v: 'week' as Tab, label: 'Your week' }, { v: 'deals' as Tab, label: offers ? `Deals (${offers})` : 'Deals' }, { v: 'me' as Tab, label: 'Me & goals' }, { v: 'town' as Tab, label: 'Town' }]} />
+        options={[{ v: 'week' as Tab, label: 'Your week' }, ...(SOCIAL ? [{ v: 'deals' as Tab, label: offers ? `Deals (${offers})` : 'Deals' }] : []), { v: 'me' as Tab, label: 'Me & goals' }, { v: 'town' as Tab, label: 'Town' }]} />
       {offers > 0 && tab !== 'deals' && <p className="small" data-ref="banner:offers"><b>{offers} deal offer{offers > 1 ? 's' : ''} waiting.</b> <Btn dataRef="button:see-offers" onClick={() => setTab('deals')}>Have a look</Btn></p>}
 
       {tab === 'deals' && <Deals state={state} me={me} bots={bots} onDeal={onDeal} error={error} />}

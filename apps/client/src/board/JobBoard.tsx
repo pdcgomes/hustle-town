@@ -3,7 +3,7 @@ import { content } from '@hustle/content';
 import type { Condition } from '@hustle/content';
 import { meets } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { courseName, itemName, locName, money, statName, describeCond, tx } from '../text';
+import { CORE, shiftPay, courseName, itemName, locName, money, statName, describeCond, tx } from '../text';
 import { useMode } from '../ui';
 import { COL, PixelText, useScale } from './Pix';
 import type { Rect } from './data';
@@ -66,7 +66,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
                   <PixelText text={fitText(title, rect.w - (mine ? 142 : 112))} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone2} />
                   <span className="jb-fill" />
                   {mine && <PixelText text="Your job" color={COL.gold6} style={{ marginRight: 4 * s }} />}
-                  <PixelText text={`$${j.wage}/h`} color={open ? COL.green2 : COL.stone2} style={{ marginRight: 4 * s }} />
+                  <PixelText text={CORE ? `$${shiftPay(j)}` : `$${j.wage}/h`} color={open ? COL.green2 : COL.stone2} style={{ marginRight: 4 * s }} />
                   <PixelText text={`${j.shiftHours}h`} color={open ? COL.stone3 : COL.stone2} style={{ marginRight: 4 * s }} />
                   <PixelText text={left === 0 ? 'Full' : `${left} open`} color={left === 0 ? COL.coral3 : open ? COL.cyan4 : COL.stone2} />
                 </span>

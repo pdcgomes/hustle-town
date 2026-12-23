@@ -19,7 +19,8 @@ import { bark } from './story';
 import { shortName } from './board/pixfont';
 import { loadPrefs, loadSave, storePrefs, storeSave, type Bundle } from './persist';
 import { BUILD_ID, hitTest } from './refs';
-import { t, type Mode } from './text';
+import { CORE, t, type Mode } from './text';
+import { goalsNote } from './length';
 
 type Stage = 'story' | 'board';
 type Page = 'title' | 'setup' | 'options';
@@ -100,7 +101,7 @@ export function App({ initial }: { initial: Bundle }) {
       ? <Turn key={key} last={sess.lastWeek && { state: sess.lastWeek, events: sess.events }} state={state} me={me} events={sess.events} bots={sess.botLevels} onDeal={(cmd) => act(() => play(sess, cmd))} onHandOver={(lvl) => act(() => { const s = handOver(sess, me.id, lvl); setStage('story'); return s; })} error={error}
           onAct={(steps) => act(() => steps.reduce((s, step) => run(s, { t: 'act', p: me.id, step }), sess))}
           onEnd={() => act(() => { const s = play(sess, { t: 'submit-plan', p: me.id, plan: [] }); setStage('story'); return s; })} />
-      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={`Week ${state.week} is yours. Everything you do counts, so choose well.`} onReady={() => setUnlocked(key)} /></Framed>;
+      : <Framed title="Pass the device" size="m"><Pass who={me.name} seat={state.players.indexOf(me)} why={CORE && state.week === 1 ? `First to have ${goalsNote(state.config.core!.goals)} in the same week wins.` : `Week ${state.week} is yours. Everything you do counts, so choose well.`} onReady={() => setUnlocked(key)} /></Framed>;
   } else if (route.kind === 'weekEnd') {
     const nextHuman = priority(state, state.week + 1).find((p) => !isBotSeat(state, p.id, sess.botLevels));
     body = stage === 'story'

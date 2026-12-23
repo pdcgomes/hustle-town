@@ -2,7 +2,7 @@
 import { useMemo } from 'react';
 import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
 import { Btn, Dialog, useMode } from '../ui';
-import { IX, jobTitle, locName, money, t, tx } from '../text';
+import { IX, jobTitle, locName, payText, t, tx } from '../text';
 import { missingFor, refusalLine } from '../refusals';
 import { keeperFrame } from '../board/data';
 
@@ -20,7 +20,7 @@ export function Refused({ r, state, me, onClose }: { r: Refusal; state: GameStat
   const face = keeperFrame(r.at, 'portrait');
   return (
     <Dialog dataRef={`refused job:${r.job}`} title="Not this time">
-      <p><b>{jobTitle(r.job, mode)}</b> <span className="muted">at {locName(job.location, mode).replace(/ of .*$/, '')}, {money(job.wage)}/h</span></p>
+      <p><b>{jobTitle(r.job, mode)}</b> <span className="muted">at {locName(job.location, mode).replace(/ of .*$/, '')}, {payText(job)}</span></p>
       <div className="refusal">
         {face && <img src={face} alt="" draggable={false} />}
         <p data-ref="text:refusal"><b>{loc ? tx(loc.keeper.name, mode).replace(/(,| from | the ).*$/i, '') : ''}:</b> “{line}”</p>

@@ -1,6 +1,6 @@
 # Core first: a game that plays like the classic, then our own ideas on top
 
-*Status: direction set by the Director, 2026-12-23. The rules below are a proposal. Not built.*
+*Status: direction set by the Director, 2026-12-23. Built the same day on the `core-first` branch; waiting for the Director to play it.*
 
 **Direction (Director):** start from a well balanced game that plays like the original, then add new things. Goals don't stay met. You can be fired.
 
@@ -34,22 +34,38 @@ So their prices can't be dropped into today's goals. The goals, lengths and pric
 | | Rule |
 |---|---|
 | Goals | Four for everyone: Money, Vibes, Education, Career. All four must hold **at the same moment**, checked at the start of your week. They can be lost again. |
-| Length | Quick, Standard and Long set how high the goals are. First guess with 6 classes a course: levels 20, 30 and 50, for about 11, 13 and 16 weeks. |
+| Length | Quick, Standard and Long set how high the goals are. See the table below. A week limit stays only as a backstop (18, 24 and 30 weeks). |
 | Jobs | Experience, reliability, courses and an outfit. Reliability rises with each shift and fades every week. Too low and you're fired. It is also your Career score. |
-| Shift, class | 6 hours each. A shift pays 8. Classes are free after the $50 enrolment. |
-| Rent | Mum charges. Unpaid rent becomes a debt, taken from half of each shift. No eviction. |
+| Shift, class | 6 hours each. A shift pays 8. Six classes a course, free after the $125 enrolment. |
+| Rent | Mum charges. It is taken every week from cash, then savings. What's missing becomes a debt with a $10 fee, taken from half of each shift. No eviction. |
 | Food, clothes | Dear enough to plan for: a week's food is about two starter shifts. |
-| Weekend | A random line and a small cost between weeks. |
+| Weekend | A random line and a small cost (sometimes vibes) between weeks. |
+| Travel, applying | 1 hour a stop (was 2). Applying for a job takes 4 hours. |
+| Running on empty | Burnout is off. Very low vibes can end at the doctor's instead. |
+| Coins | Still here and count as money. The two wild ones now average about break-even (they used to gain about 8% a week). |
 | Help from behind | None in the core. |
 
-**Two places we differ on purpose:** requirements stay visible, and a qualified player gets the job if there's an opening. The Director approved the first; the second is a recommendation.
+**Two places we differ on purpose:** requirements stay visible, and a qualified player gets the job if there's an opening. The Director approved both.
 
 **Kept as it is:** the town, art, keepers, voices, clock, live turns, bots, online play.
 
 **Switched off for now, not deleted:** goal cards, clout, sabotage, deals, gigs, random events, catch-up bonuses, head starts.
 
+## The three lengths, as built
+Every number is in `packages/content/data/core.json` and `src/lengths.ts`. Weeks: fast, typical and slow games (40 games each, four sharp bots, `node tools/sim/bin/core.mjs`).
+
+| | Money | Vibes | Courses | Reliability | Weeks |
+|---|---|---|---|---|---|
+| Quick | $5,000 | 30 | 3 | 30 | 9 / 10 / 11 |
+| Standard | $7,500 | 40 | 4 | 40 | 11 / 12 / 12 |
+| Long | $12,000 | 50 | 6 | 50 | 14 / 14 / 15 |
+
+- No game hit the week limit. Good play has about $400 in week 4.
+- Money and vibes are the last goals to land. A goal is lost at some point in 17% of Quick seats, 3% in Standard and 1% in Long.
+- **Weak spots:** no bot is ever fired (they always work enough), so that is only covered by a unit test. An easy bot never beats a sharp one in Standard. Every sharp bot starts on the same shelf job and most go through the bank.
+
 ## Order of work
-1. The core rules and goals in the engine, and bots that can play them.
-2. Balance the three lengths with bot games, including being fired and goals slipping back.
-3. Screens: four goal bars, reliability, rent owed, the weekend.
+1. Done: the core rules and goals in the engine, and bots that can play them.
+2. Done, first pass: balance the three lengths with bot games.
+3. Done: screens for the four goals, reliability, rent owed and the weekend.
 4. The Director plays it. Only then add things back, one at a time, each with a before-and-after trial. First in line: the changing economy, burglary, then sabotage.

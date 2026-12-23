@@ -1,4 +1,5 @@
 import core from '../data/core.json';
+import coreBarks from '../data/core-barks.json';
 import coreGoals from '../data/core-goals.json';
 import weekends from '../data/weekends.json';
 import type { Condition, Content } from './types';
@@ -16,11 +17,13 @@ export function coreRaw(full: Content): Raw {
   const housing = core.housing as Table<object>, prices = core.prices as Table<number>, items = core.items as Table<object>;
   const extra = core.extraCourses as Table<string[]>;
   const actions = core.actions as Table<{ hours?: number; cost?: number; vibes?: number }>;
+  const fits = (x: { spicy: string }): boolean => !core.off.lines.some((l) => x.spicy.startsWith(l) || x.spicy.includes(l));
+  const moves = core.assetMoves as Table<Table<number>>; // full pct -> core pct: the wild ones shouldn't pay on average
   const noStats = (l: Condition[] = []): Condition[] => l.filter((x) => !('stat' in x));
   return {
     config: { ...full.config, ...core.config },
     locations: full.locations.map((l) => ({
-      ...l,
+      ...l, keeper: { ...l.keeper, greeting: l.keeper.greeting.filter(fits) },
       ...(l.courses?.length ? { enrolFee: core.enrolFee } : {}),
       ...(l.shop ? { shop: l.shop.filter((i) => !offItems.has(i)) } : {}),
       actions: l.actions.filter((a) => !offActions.has(a.id)).map((a) => {
@@ -39,6 +42,7 @@ export function coreRaw(full: Content): Raw {
     courses: full.courses.map((k) => ({ ...k, ...core.class, ...(k.requires ? { requires: noStats(k.requires) } : {}) })),
     items: full.items.filter((i) => !offItems.has(i.id)).map((i) => ({ ...i, ...(prices[i.id] ? { price: prices[i.id] } : {}), ...(items[i.id] ?? {}) })),
     housing: full.housing.map(({ eventPool: _p, eventChancePct: _c, ...h }) => ({ ...h, ...housing[h.id] })),
-    assets: full.assets, events: weekends, goals: coreGoals, interactions: [], barks: full.barks,
+    assets: full.assets.map((a) => ({ ...a, weeklyMove: a.weeklyMove.map((w) => ({ ...w, effects: w.effects.map((e) => ('pct' in e ? { ...e, pct: moves[a.id]?.[String(e.pct)] ?? e.pct } : e)) })) })),
+    events: weekends, goals: coreGoals, interactions: [], barks: [...full.barks.map((b) => ({ ...b, lines: b.lines.filter(fits) })), ...coreBarks],
   };
 }

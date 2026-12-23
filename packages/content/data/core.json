@@ -51,8 +51,10 @@
   "silent-retreat": { "hours": 10, "cost": 300, "vibes": 15 }, "dance-it-off": { "hours": 4, "cost": 90, "vibes": 7 },
   "scarf-staff-meal": { "hours": 1, "cost": 90 }, "haggle-mystery-box": {}, "beg-for-fee-waiver": {}
  },
+ "assetMoves": { "gourd-coin": { "90": 60, "30": 25 }, "pickle-futures": { "80": 60, "25": 20 } },
  "off": {
   "actions": ["shill-your-bags", "study-group-selfie", "gym-selfie", "club-selfie", "film-a-video", "film-polished-video", "sponsored-post-small", "sponsored-post-big", "sponsored-post-mega"],
-  "items": ["burner-phone", "ring-light", "laptop", "cloud-backup", "padlock-wallet", "verified-badge"]
+  "items": ["burner-phone", "ring-light", "laptop", "cloud-backup", "padlock-wallet", "verified-badge"],
+  "lines": ["Pick your goals, folks", "Fifteen-minute gigs"]
  }
 }

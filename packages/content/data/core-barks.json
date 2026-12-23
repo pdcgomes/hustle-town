@@ -1,0 +1,26 @@
+[
+ {
+  "trigger": "goal-lost",
+  "lines": [
+   {
+    "spicy": "You had it, and it slipped right out of your hand. It happens to a lot of people.",
+    "mild": "You had it, and it slipped right out of your hand. Butterfingers!"
+   },
+   {
+    "spicy": "Goals are like house plants, folks. Turn your back for one week..."
+   }
+  ]
+ },
+ {
+  "trigger": "rent-owed",
+  "lines": [
+   {
+    "spicy": "Short on the rent! Every landlord's favourite kind of foreplay.",
+    "mild": "Short on the rent! Every landlord's favourite phone call."
+   },
+   {
+    "spicy": "No eviction, folks. They just take it out of your wages. Forever-ish."
+   }
+  ]
+ }
+]

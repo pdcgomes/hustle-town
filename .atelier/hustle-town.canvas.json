@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T18:22:33+00:00",
+  "updated": "2026-12-23T19:21:52+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,12 +94,19 @@
     }
   ],
   "now": {
-    "doing": "Two big changes are in: your week happens live (tap, walk, done, no undo), and the university works by enrolling, taking modules and getting certified.",
-    "detail": "All three lengths were retested with bots: usually 9, 12 and 14 weeks. Money goals still win more than their share, mostly in Quick.",
-    "waiting": "the go-live checklist (first deploy); the innuendo dial; Gemini key or Retro Diffusion balance.",
-    "next": "Your play test: does the week feel better live, and do the module prices sting enough? Then a real online game, which needs the go-live checklist done."
+    "doing": "The core game is ready to try: four goals you must hold at the same time, weekly rent, a reliability score that fades, and jobs you can lose.",
+    "detail": "Bot games: Quick usually takes 10 weeks, Standard 12, Long 14, and none ran out of time. Goal cards, clout, sabotage, deals, gigs, random events and catch-up help are switched off, not deleted.",
+    "waiting": "you to play it; the go-live checklist (first deploy); the innuendo dial.",
+    "next": "Your play test of the core. Then we add things back one at a time, starting with the changing economy, each with a before-and-after trial."
   },
   "needsYou": [
+    {
+      "id": "play-core",
+      "title": "Play the core game",
+      "detail": "Same game page as before, new rules. Start with Quick against an Easy bot. Worth noticing: is money tight but fair, do you ever lose a goal, do you ever fear for your job?",
+      "unblocks": "Adding the extras back, one at a time",
+      "blocking": true
+    },
     {
       "id": "start-cash",
       "title": "Rule call: start with less cash?",
@@ -849,6 +856,12 @@
       "decision": "Core first: a balanced game that plays like the classic, then our own ideas on top. Goals can be lost and you can be fired",
       "why": "The original is far less forgiving, and that pressure is what makes choices matter",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-23T19:21:52+00:00",
+      "decision": "The core game is built with the extras switched off; job requirements stay visible and a qualified player always gets an open job",
+      "why": "A solid base first, then add our own ideas one at a time and measure each",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1165,6 +1178,11 @@
     {
       "at": "2026-12-23T18:22:33+00:00",
       "text": "Tried the original's rules and prices with bots, and wrote a plan for a core that plays like it",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T19:21:52+00:00",
+      "text": "Built the core game: rules, balance, bots and screens. Ready to play",
       "who": "Co-Producer"
     }
   ]

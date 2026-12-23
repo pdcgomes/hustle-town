@@ -2,9 +2,9 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
-import { candidates, goalPoints, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
+import { candidates, goalPoints, holdsGoal, levelOf, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
-import { IX, buyNote, cfg, failText, goalName, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
+import { CORE, LEVEL_NAME, SOCIAL, IX, buyNote, cfg, failText, goalName, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
 import { bark } from '../story';
 import { missingFor } from '../refusals';
 import type { Outcome } from './live';
@@ -203,9 +203,9 @@ export function LocationWindow({ state, me, stop, result, hoursLeft, onAct, onEn
       )}
       {cands.map((c) => <MenuRow key={c.key} c={c} me={me} names={names} onDo={add} />)}
       {!cands.length && hoursLeft > 0 && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
-      <div className="mrow" data-ref="option:mischief" style={row}>
+      {SOCIAL && <div className="mrow" data-ref="option:mischief" style={row}>
         <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={pad}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>
-      </div>
+      </div>}
     </>
   );
   const done = showBoard ? () => setBoard(false) : onClose;
@@ -284,6 +284,13 @@ function Ticker({ text }: { text: string }) {
   return <span ref={ref} className={run ? 'ticker' : undefined} style={run ? { ['--run' as string]: `${run}px`, animationDuration: `${Math.round(run / s / 14) + 4}s` } : undefined}>{text}</span>;
 }
 
+/** "$2.3k/7.5k", "23/40": short enough for a quarter of the panel. */
+function shortLevel(l: { level: string; now: number; need: number }): string {
+  if (l.level !== 'money') return `${l.now}/${l.need}`;
+  const k = (n: number) => (Math.abs(n) < 1000 ? String(n) : `${(Math.floor(n / 100) / 10).toString()}k`);
+  return `${l.now < 0 ? '-' : ''}$${k(Math.abs(l.now))}/${k(l.need)}`;
+}
+
 /** The centre of the board when no building is open (the art's idle panel), plus the week's buttons just below it. */
 export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast }: {
   state: GameState; me: PlayerState; pv: PlanPreview; result: Outcome | null; offers: number;
@@ -296,7 +303,7 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
   const I = BOARD.idle;
   const order = priority(state, state.week);
   const ev = state.world.active.map((a) => IX.event.get(a.event)).find(Boolean);
-  const headline = ev ? tx(ev.headline, mode) : t(mode, 'Nothing is on fire. Yet.', 'A calm week in town. So far.');
+  const headline = ev ? tx(ev.headline, mode) : CORE && state.week === 1 ? 'First to hold all four goals at once wins.' : t(mode, 'Nothing is on fire. Yet.', 'A calm week in town. So far.');
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
   const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   const care = end.warn ? end.text : worn ? `${itemName(worn.item, mode)}: ${worn.weeks} week${worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.` : null;
@@ -304,7 +311,7 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
   // the last few hours: the news line makes way for how to end the week
   const last = nearlyDone(pv), n = pv.hoursLeft;
   const ending = !last ? null : n > 0 ? `${n} hour${n === 1 ? '' : 's'} left. Tap to see what fits, or end your week.` : 'No hours left. End your week!';
-  const goals = useMemo(() => me.goals.map((id) => ({ id, name: goalName(id, mode), met: me.met.includes(id), pct: Math.floor(goalPoints(state, me.id, id) / 100) })), [state, me, mode]);
+  const goals = useMemo(() => me.goals.map((id) => ({ id, name: goalName(id, mode), met: holdsGoal(state, me, id), pct: Math.floor(goalPoints(state, me.id, id) / 100), lv: levelOf(state, me, id) })), [state, me, mode]);
   // room for three: with more (Long), what is still to do comes first
   const shown = goals.length <= 3 ? goals : [...goals.filter((g) => !g.met), ...goals.filter((g) => g.met)].slice(0, 3);
   const rowY = (i: number) => 9 * i + Math.floor((9 * (3 - shown.length)) / 2);
@@ -328,9 +335,17 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
       <div className="bwin idle" data-ref="window:idle" style={abs({ ...I, x: I.x - O.x, y: I.y - O.y }, s)} onClick={(e) => e.stopPropagation()}>
         <div style={{ position: 'absolute', left: -I.x * s, top: -I.y * s }}>
           <img className="frame" alt="" draggable={false} src={winArt('idle')} style={abs(I, s)} />
-          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`GOALS ${me.met.length} OF ${me.goals.length}`} color={COL.gold6} dataRef="text:goals" /></div></div>
+          <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`GOALS ${CORE ? goals.filter((g) => g.met).length : me.met.length} OF ${me.goals.length}`} color={COL.gold6} dataRef="text:goals" /></div></div>
           <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-turn" /></div></div>
-          {shown.map((g, i) => (
+          {CORE ? goals.map((g, i) => { // four goals, two by two: name and standing over a bar
+            const right = i % 2, x = I.goals.x + right * 84, y = I.goals.y + Math.floor(i / 2) * 14, w = right ? 63 : 80; // money needs the wider column
+            return (
+              <div key={g.id} data-ref={`progress:${g.id}`}>
+                <div className={`idle-text goalname level${g.met ? ' met' : ''}`} style={{ left: (x + 2) * s, top: y * s, width: (w - 2) * s, height: 10 * s }}><span>{g.lv ? LEVEL_NAME[g.lv.level] : g.name}</span><span>{g.lv ? shortLevel(g.lv) : ''}</span></div>
+                <div className="hbar" style={{ ...abs({ x: x + 2, y: y + 10, w: w - 2, h: 2 }, s), background: COL.ink2 }}><i style={{ width: `${g.pct}%`, background: g.met ? COL.green2 : COL.cyan2 }} /></div>
+              </div>
+            );
+          }) : shown.map((g, i) => (
             <div key={g.id} data-ref={`progress:${g.id}`}>
               <div className={`idle-text goalname${g.met ? ' met' : ''}`} style={{ left: (I.goals.x + 2) * s, top: (I.goals.y + rowY(i)) * s, width: (I.bar.x - I.goals.x - 3) * s, height: 10 * s }}>{g.name}</div>
               <div className="hbar" style={{ ...abs({ ...I.bar, y: I.bar.y + rowY(i) }, s), background: COL.ink2, boxShadow: `0 0 0 ${s}px ${COL.ink0}` }}>
@@ -338,7 +353,7 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
               </div>
             </div>
           ))}
-          <button type="button" className="newsbtn" data-hit="ui" data-ref="button:goals" aria-label={`Goals: ${goals.map((g) => `${g.name} ${g.met ? 'met' : `${g.pct}%`}`).join(', ')}`} onClick={(e) => { e.stopPropagation(); onTab('me'); }} style={abs(I.goals, s)} />
+          <button type="button" className="newsbtn" data-hit="ui" data-ref="button:goals" aria-label={`Goals: ${goals.map((g) => `${g.name} ${g.met ? 'met' : g.lv ? g.lv.text : `${g.pct}%`}`).join(', ')}`} onClick={(e) => { e.stopPropagation(); onTab('me'); }} style={abs(I.goals, s)} />
           <div data-ref="list:turn-order">
             {order.slice(0, 6).map((p, k) => {
               const i = state.players.findIndex((q) => q.id === p.id);
@@ -361,14 +376,14 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
       </div>
       {portrait ? <PRow btns={[
         { label: 'WEEK', dataRef: 'button:week', onClick: () => onTab('week') },
-        { label: offers ? `DEALS ${offers}` : 'DEALS', dataRef: 'button:deals', onClick: () => onTab('deals') },
-        { label: 'ME', dataRef: 'button:me', onClick: () => onTab('me') },
+        ...(SOCIAL ? [{ label: offers ? `DEALS ${offers}` : 'DEALS', dataRef: 'button:deals', onClick: () => onTab('deals') }] : []),
+        { label: SOCIAL ? 'ME' : 'GOALS', dataRef: 'button:me', onClick: () => onTab('me') },
         { label: 'TOWN', dataRef: 'button:town', onClick: () => onTab('town') },
         { label: 'END WEEK', dataRef: 'button:end-week', onClick: onEnd, kind: 'go', lit: last },
       ]} /> : <>
       <PButton font="F5" label="WEEK" dataRef="button:week" rect={B(left0, 28)} onClick={() => onTab('week')} />
-      <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />
-      <PButton font="F5" label="ME" dataRef="button:me" rect={B(left0 + 62, 20)} onClick={() => onTab('me')} />
+      {SOCIAL && <PButton font="F5" label={offers ? `DEALS ${offers}` : 'DEALS'} dataRef="button:deals" rect={B(left0 + 29, 32)} onClick={() => onTab('deals')} />}
+      <PButton font="F5" label={SOCIAL ? 'ME' : 'GOALS'} dataRef="button:me" rect={SOCIAL ? B(left0 + 62, 20) : B(left0 + 29, 36)} onClick={() => onTab('me')} />
       <PButton font="F5" label="TOWN" dataRef="button:town" rect={B(right0 - 72, 26)} onClick={() => onTab('town')} />
       <PButton font="F5" label="END WEEK" dataRef="button:end-week" kind="go" lit={last} rect={B(right0 - 45, 45)} onClick={onEnd} />
       </>}

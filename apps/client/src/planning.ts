@@ -1,9 +1,9 @@
 // What a player can do from where they stand: the engine's legalSteps, annotated with previewPlan.
 import { content } from '@hustle/content';
-import { legalSteps, previewPlan, scores } from '@hustle/engine';
-import type { InteractionDef } from '@hustle/content';
+import { ixOf, legalSteps, levelNeed, levelValue, previewPlan, scores } from '@hustle/engine';
+import type { InteractionDef, Level } from '@hustle/content';
 import type { GameState, PlanPreview, PlanStep, PlayerState, Why } from '@hustle/engine';
-import { IX, cfg, t, type Mode } from './text';
+import { IX, cfg, money, t, type Mode } from './text';
 
 export type Group = 'go' | 'work' | 'study' | 'shop' | 'money' | 'home' | 'gigs' | 'here' | 'mischief';
 export const GROUPS: [Group, string][] = [
@@ -91,9 +91,19 @@ export function candidates(state: GameState, who: string, at = state.players.fin
 
 /** 0..10000 score of one goal for one player, asked of the engine (so no goal maths is duplicated here). */
 export function goalPoints(state: GameState, who: string, goal: string): number {
-  if (state.players.find((p) => p.id === who)?.met.includes(goal)) return 10000;   // once met, met for good
+  if (!state.config.core && state.players.find((p) => p.id === who)?.met.includes(goal)) return 10000;   // once met, met for good
   const alone: GameState = { ...state, players: state.players.map((p) => (p.id === who ? { ...p, goals: [goal], met: [] } : p)) };
   return scores(alone, content).find((r) => r.p === who)?.points ?? 0;
+}
+
+/** Is this goal in the bag? In the core game that means right now: it can be lost again. */
+export const holdsGoal = (state: GameState, p: PlayerState, goal: string): boolean => (state.config.core ? goalPoints(state, p.id, goal) >= 10000 : p.met.includes(goal));
+/** Core game: where a player stands on a goal, in its own unit: "$2,300 / $7,500", "23 / 40". */
+export function levelOf(state: GameState, p: PlayerState, goal: string): { level: Level; now: number; need: number; text: string } | null {
+  const c = IX.goal.get(goal)?.target[0];
+  if (!c || !('level' in c)) return null;
+  const now = levelValue(ixOf(content), state, p, c.level), need = levelNeed(state, c.level), f = c.level === 'money' ? money : String;
+  return { level: c.level, now, need, text: `${f(now)} / ${f(need)}` };
 }
 
 /** From here down the week counts as nearly over, and the board says so. */
@@ -129,11 +139,18 @@ export interface WeekEnd {
 }
 /** How the week ends for the player from here: fed or not, and whether next week starts burnt out. Dice, news and other players can still move the vibes. */
 export function weekEnd(state: GameState, me: PlayerState, pv: PlanPreview, m: Mode): WeekEnd {
-  const o = pv.outlook, hungry = o.food === 'hungry', burnout = o.vibes < state.config.burnoutThreshold;
+  const core = state.config.core;
+  const o = pv.outlook, hungry = o.food === 'hungry', burnout = o.vibes < (core?.runDownBelow ?? state.config.burnoutThreshold);
   const fed = hungry
     ? t(m, `Nothing to eat: next week starts ${state.config.hungerHours} hours short.`)
     : o.food === 'fridge' ? `Fed from the fridge (${o.groceries} week${o.groceries === 1 ? '' : 's'} left).` : 'Fed.';
   const off = o.spoils ? ' Your groceries will spoil: no fridge.' : '';
+  if (core) {
+    const due = (IX.housing.get(me.housing)?.rent ?? 0) + (me.owed ?? 0), short = due - pv.cashAfter - me.stats.savings;
+    const rent = short > 0 ? ` Rent is ${money(due)} and you're ${money(short)} short: the rest comes out of your wages.` : ` Rent: ${money(due)}.`;
+    const tired = burnout && !hungry ? t(m, ' You are running on empty: that can end at the doctor\'s. Get some rest.') : '';
+    return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off}${rent} Vibes end the week at about ${o.vibes}.${tired}`, warn: hungry || burnout || o.spoils || short > 0 };
+  }
   const low = burnout ? ` Burnout next week: everything takes twice as long. Rest or have some fun to stay at ${state.config.burnoutThreshold} or more.` : '';
   return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off} Vibes end the week at about ${o.vibes}.${low}`, warn: hungry || burnout || o.spoils };
 }

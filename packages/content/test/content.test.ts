@@ -111,7 +111,7 @@ describe('broken fixtures fail with clear messages', () => {
 
 describe('the core game', () => {
   it('has the same town and people, four goals, and a number for everything it keeps', () => {
-    expect(core.locations.map((l) => [l.id, l.ring, l.keeper])).toEqual(content.locations.map((l) => [l.id, l.ring, l.keeper]));
+    expect(core.locations.map((l) => [l.id, l.ring, l.keeper.name])).toEqual(content.locations.map((l) => [l.id, l.ring, l.keeper.name]));
     expect(core.jobs.map((j) => j.id)).toEqual(content.jobs.map((j) => j.id));
     expect(core.goals).toHaveLength(4);
     expect(core.goals.flatMap((g) => g.target)).toEqual(['money', 'vibes', 'education', 'career'].map((level) => ({ level })));

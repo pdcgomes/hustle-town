@@ -141,6 +141,13 @@ function startGame(r: RoomState, now: number, rnd: Rnd): void {
       maxWeeks: r.game.maxWeeks, length,
     },
   });
+  if (content.config.core) openFirstWeek(r, now); // everyone has the same goals: nothing to pick
+}
+
+function openFirstWeek(r: RoomState, now: number): void {
+  const g = r.game as GameInfo;
+  g.week = 1; g.deadline = deadlineFor(r, now, 1); r.stage = 'planning';
+  append(r, now, { t: 'WeekOpened', body: { week: 1, deadline: g.deadline } });
 }
 
 function closeDraft(r: RoomState, now: number): void {
@@ -151,9 +158,7 @@ function closeDraft(r: RoomState, now: number): void {
   }
   r.heldGoals = {};
   append(r, now, { t: 'DraftClosed', body: {} });
-  const g = r.game as GameInfo;
-  g.week = 1; g.deadline = deadlineFor(r, now, 1); r.stage = 'planning';
-  append(r, now, { t: 'WeekOpened', body: { week: 1, deadline: g.deadline } });
+  openFirstWeek(r, now);
 }
 
 function closeWeek(r: RoomState, now: number, rnd: Rnd): void {

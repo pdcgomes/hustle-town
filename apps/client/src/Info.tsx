@@ -1,11 +1,11 @@
 import { content as C } from '@hustle/content';
-import { scores } from '@hustle/engine';
+import { ixOf, jobCap, scores } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
 import { Bar, GoalPips, Panel, useMode } from './ui';
 import { BigPawn, Ico } from './board/art';
-import { goalPoints } from './planning';
+import { goalPoints, holdsGoal, levelOf } from './planning';
 import {
-  IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, t, tx,
+  CORE, IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, shiftPay, t, tx,
 } from './text';
 
 export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number }) {
@@ -14,13 +14,20 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
       <div><dt>Cash</dt><dd data-ref="stat:cash">{money(p.stats.cash)}</dd></div>
       <div><dt>Savings</dt><dd data-ref="stat:savings">{money(p.stats.savings)}</dd></div>
       <div><dt>Vibes</dt><dd data-ref="stat:vibes">{p.stats.vibes}</dd></div>
-      <div><dt>Clout</dt><dd data-ref="stat:clout">{p.stats.clout}</dd></div>
+      {CORE ? <div><dt>Reliability</dt><dd data-ref="stat:reliability">{p.stats.reliability}</dd></div> : <div><dt>Clout</dt><dd data-ref="stat:clout">{p.stats.clout}</dd></div>}
+      {!!p.owed && <div><dt>Rent owed</dt><dd data-ref="stat:owed" className="why">{money(p.owed)}</dd></div>}
       <div><dt>XP</dt><dd data-ref="stat:experience">{p.stats.experience}</dd></div>
       {(p.freeClasses ?? 0) > 0 && <div><dt>Free modules</dt><dd data-ref="stat:freeClasses">{p.freeClasses}</dd></div>}
       {netWorth !== undefined && <div><dt>Net worth</dt><dd data-ref="stat:netWorth">{money(netWorth)}</dd></div>}
     </dl>
   );
 }
+
+/** What counts toward each of the core game's goals. */
+const LEVEL_HELP = {
+  money: 'Cash, savings and coins, less any rent you owe.', vibes: 'How you feel. Shifts wear it down; rest, fun and good news lift it.',
+  education: 'Courses passed, any of them.', career: `Your reliability, as long as you have a job. Goes up with every shift, down ${CORE?.reliabilityFade ?? 0} every week.`,
+} as const;
 
 export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerState; reveal?: boolean }) {
   const mode = useMode();
@@ -29,12 +36,12 @@ export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerStat
       {p.goals.map((g) => {
         const def = IX.goal.get(g)!;
         const pts = goalPoints(state, p.id, g);
-        const met = p.met.includes(g);
+        const met = holdsGoal(state, p, g), lv = levelOf(state, p, g);
         return (
           <li key={g} data-ref={`goal:${g}`}>
-            <div className="split"><Ico n={`fam-${def.family ?? 'mixed'}`} /><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
+            <div className="split"><Ico n={`fam-${def.family ?? 'mixed'}`} /><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{lv ? lv.text : met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
             <Bar value={pts} max={10000} />
-            <span className="muted small">{describeConds(def.target, mode)}{!reveal && p.met.includes(g) ? t(mode, ' · yours for good. Go wild.', ' · done for good') : ''}</span>
+            <span className="muted small">{lv ? LEVEL_HELP[lv.level] : describeConds(def.target, mode)}{!reveal && !lv && met ? t(mode, ' · yours for good. Go wild.', ' · done for good') : ''}</span>
           </li>
         );
       })}
@@ -53,13 +60,14 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
         <StatGrid p={me} netWorth={nw} />
         <p className="muted small">At {locName(me.location, mode)}. {me.hours} hours this week{me.burnout ? ' (burnout: actions take twice as long)' : ''}{me.owedHours ? `, after ${me.owedHours} owed to deals` : ''}.</p>
       </Panel>
-      <Panel dataRef="panel:my-goals" title="Your life goals (secret)">
+      <Panel dataRef="panel:my-goals" title={CORE ? 'Hold all four at once to win' : 'Your life goals (secret)'}>
         <GoalList state={state} p={me} />
       </Panel>
       <Panel dataRef="panel:my-stuff" title="Your stuff">
         <ul className="plain">
-          <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({money(job.wage)}/h, {job.shiftHours}h shifts){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job. Rent-a-slacker is not a title.'}</li>
-          <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · vibes {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk</li>
+          <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({CORE ? <>{money(shiftPay(job))} for a {job.shiftHours}h shift</> : <>{money(job.wage)}/h, {job.shiftHours}h shifts</>}){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job. Rent-a-slacker is not a title.'}</li>
+          {CORE && job && <li data-ref="row:room">This job can take you to <b>{jobCap(ixOf(C), state, me, job, 'experience')} experience</b> and <b>{jobCap(ixOf(C), state, me, job, 'reliability')} reliability</b>. A better job or another course raises both.</li>}
+          <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · vibes {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk{me.owed ? <> · <span className="why">you owe {money(me.owed)}, taken from half of each shift</span></> : null}</li>
           <li data-ref="row:food">Food: {me.items.some((i) => IX.item.get(i.id)?.keepsFood) ? <><b>{me.groceries} week{me.groceries === 1 ? '' : 's'}</b> of groceries in the fridge</> : me.groceries ? <><b>groceries with no fridge</b>, they spoil on Sunday</> : 'no fridge, so buy a meal every week'}{me.hungry ? '. You went hungry last week' : ''}{me.sick ? '. You saw the doctor' : ''}</li>
           {me.items.map((i) => (
             <li key={i.id} data-ref={`item:${i.id}`} className={i.weeksLeft !== undefined && i.weeksLeft <= state.config.wearWarnWeeks && IX.item.get(i.id)?.category === 'outfit' ? 'warn' : undefined}>{itemName(i.id, mode)}{i.weeksLeft !== undefined ? ` · ${i.weeksLeft} wk left` : ''} · pawn {money(IX.item.get(i.id)?.resale ?? 0)}</li>
@@ -85,7 +93,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
       <Panel dataRef="panel:rivals" title="The competition">
         <ul className="plain">
           {state.players.filter((p) => p.id !== me.id).map((p) => (
-            <li key={p.id} data-ref={`player:${p.id}`}><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{p.bot ? ' (bot)' : ''} <GoalPips met={p.met.length} of={p.goals.length} /> · {locName(p.location, mode)} · {money(p.stats.cash)} cash · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
+            <li key={p.id} data-ref={`player:${p.id}`}><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{p.bot ? ' (bot)' : ''} <GoalPips met={p.met.length} of={p.goals.length} /> · {locName(p.location, mode)} · {CORE ? p.goals.map((g) => { const l = levelOf(state, p, g); return l ? `${l.level} ${l.level === 'money' ? money(l.now) : l.now}` : ''; }).join(', ') : `${money(p.stats.cash)} cash`} · {p.job ? jobTitle(p.job, mode) : 'jobless'}</li>
           ))}
         </ul>
       </Panel>
@@ -108,12 +116,12 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
               {(l.jobs ?? []).map((id) => {
                 const j = IX.job.get(id)!;
                 const free = j.openings - (state.jobs[id]?.filled.length ?? 0);
-                return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(j.wage * j.shiftHours)}/shift ({j.shiftHours}h) · {free}/{j.openings} open{j.requires.length ? ` · needs ${describeConds(j.requires, mode)}` : ''}</li>;
+                return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(shiftPay(j))}/shift ({j.shiftHours}h) · {free}/{j.openings} open{j.requires.length ? ` · needs ${describeConds(j.requires, mode)}` : ''}</li>;
               })}
               {l.enrolFee !== undefined && <li data-ref={`enrol:${l.id}`}>Enrolment: {money(l.enrolFee)} for each course</li>}
               {(l.courses ?? []).map((id) => {
                 const c = IX.course.get(id)!;
-                return <li key={id} data-ref={`course:${id}`}>Course: {tx(c.name, mode)} · {c.classesNeeded} modules, {money(c.cost)} and {c.classHours}h each{c.requires?.length ? ` · needs ${describeConds(c.requires, mode)}` : ''}</li>;
+                return <li key={id} data-ref={`course:${id}`}>Course: {tx(c.name, mode)} · {c.classesNeeded} modules, {c.cost ? `${money(c.cost)} and ` : ''}{c.classHours}h each{c.requires?.length ? ` · needs ${describeConds(c.requires, mode)}` : ''}</li>;
               })}
               {(l.shop ?? []).map((id) => {
                 const i = IX.item.get(id)!;

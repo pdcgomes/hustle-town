@@ -1,17 +1,28 @@
 // Being turned down for a job: why, what would fix it, and who says so. Free: nothing here reaches the engine.
 import type { Condition } from '@hustle/content';
-import { meets } from '@hustle/engine';
+import { content } from '@hustle/content';
+import { ixOf, jobCap, meets } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
 import { IX, cfg, courseName, describeCond, itemName, locName, money, playerName, type Mode } from './text';
 
-export type Lack = 'course' | 'outfit' | 'clout' | 'experience' | 'vibes' | 'opening';
+export type Lack = 'course' | 'outfit' | 'clout' | 'experience' | 'reliability' | 'vibes' | 'opening';
 export interface Missing { kind: Lack; text: string }
-const ORDER: Lack[] = ['course', 'outfit', 'clout', 'experience', 'vibes', 'opening'];
+const ORDER: Lack[] = ['course', 'outfit', 'clout', 'experience', 'reliability', 'vibes', 'opening'];
 
 const place = (id: string, m: Mode): string => { const n = locName(id, m).replace(/ of .*$/, ''); return id === 'polytechnic' ? `the ${n}` : n; };
 const num = (n: number): string => n.toLocaleString('en-GB');
 
-function fix(c: Condition, me: PlayerState, m: Mode): Missing {
+/** Core game: how many shifts would close the gap, or that this job can't. */
+function byWorking(state: GameState, me: PlayerState, stat: 'experience' | 'reliability', need: number): Missing {
+  const n = need - (me.stats[stat] ?? 0), job = me.job ? IX.job.get(me.job) : undefined;
+  const how = !job ? 'get a job and turn up for it'
+    : jobCap(ixOf(content), state, me, job, stat) < need ? "your job can't take you that far. Pass a course or find a better one"
+      : `about ${n} shift${n === 1 ? '' : 's'} in your job${stat === 'reliability' ? ', and it fades every week' : ''}`;
+  return { kind: stat, text: `${num(n)} more ${stat}: ${how}` };
+}
+
+function fix(state: GameState, c: Condition, me: PlayerState, m: Mode): Missing {
+  if (state.config.core && 'stat' in c && c.gte !== undefined && (c.stat === 'experience' || c.stat === 'reliability')) return byWorking(state, me, c.stat, c.gte);
   if ('completedCourse' in c) {
     const k = IX.course.get(c.completedCourse)!, left = k.classesNeeded - (me.courses[k.id] ?? 0);
     const first = (k.requires ?? []).flatMap((r) => ('completedCourse' in r && (me.courses[r.completedCourse] ?? 0) < (IX.course.get(r.completedCourse)?.classesNeeded ?? 1) ? [courseName(r.completedCourse, m)] : []));
@@ -35,7 +46,7 @@ function fix(c: Condition, me: PlayerState, m: Mode): Missing {
 export function missingFor(state: GameState, who: string, jobId: string, m: Mode): Missing[] {
   const job = IX.job.get(jobId), me = state.players.find((p) => p.id === who);
   if (!job || !me) return [];
-  const out = job.requires.filter((c) => !meets(state, who, c)).map((c) => fix(c, me, m));
+  const out = job.requires.filter((c) => !meets(state, who, c)).map((c) => fix(state, c, me, m));
   const filled = state.jobs[jobId]?.filled ?? [];
   if (filled.length >= job.openings) {
     const names = filled.map((id) => playerName(state, id));
@@ -62,6 +73,10 @@ export const HUB_LINES: Record<Lack, Line[]> = {
   experience: [
     ["Lots of enthusiasm! Very little experience! We've all had a night like that! :)", "Lots of enthusiasm! Very little experience! You've described every founder we've ever deactivated! :)"],
     ['You finished the application very quickly! Experience teaches you to last longer! :)', "Your experience loaded instantly! There wasn't much to load! :)"],
+  ],
+  reliability: [
+    ["Your last boss says you pull out early! We need someone who stays! :)", 'Your last boss says you leave early! And arrive late! :)'],
+    ["We asked for a reference! They asked who you were! :)", 'We asked for a reference! They laughed for a while! :)'],
   ],
   vibes: [
     ["Our camera says you're only faking it! Management can always tell! :)", 'Our camera rated your smile! Two stars! Practise on a houseplant! :)'],

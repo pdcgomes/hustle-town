@@ -185,6 +185,7 @@ function levelsOf(json: string): BotLevels {
 export function fromJson(json: string): Session | null {
   try {
     const { snapshot: snap, state } = snapshotFromJson(json);
+    if (!state.config.core !== !content.config.core) return null; // saved under the other rules: can't be played on
     const botLevels = levelsOf(json); // missing in old saves: their bots stay engine bots
     try {
       const r = replay(snap.opts, snap.log);

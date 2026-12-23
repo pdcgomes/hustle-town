@@ -50,7 +50,7 @@ export function weekSounds(events: GameEvent[], week: number, listenFor: (p: str
   const has = (f: (e: GameEvent) => boolean) => on.some(f);
   return [
     ...(has((e) => e.e === 'interacted' && !e.blocked && listenFor(e.target)) ? ['sabotage'] : []),
-    ...(has((e) => e.e === 'fired' && !!e.p && listenFor(e.p)) ? ['fired'] : []),
+    ...(has((e) => (e.e === 'fired' || e.e === 'goal-lost') && !!e.p && listenFor(e.p)) ? ['fired'] : []),
     ...(has((e) => e.e === 'hired' && !!e.p && listenFor(e.p)) ? ['hired'] : []),
     ...(has((e) => e.e === 'goal-met' && !!e.p && listenFor(e.p)) ? ['goal'] : []),
   ];

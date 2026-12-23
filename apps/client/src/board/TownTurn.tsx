@@ -9,7 +9,7 @@ import { Pranks, WeekPanel } from '../screens/Turn';
 import { MeTab, TownTab } from '../Info';
 import { mine } from '../deals';
 import { LAST_HOURS, mischief, nowOf, weekEnd } from '../planning';
-import { failText, money, playerName, t } from '../text';
+import { SOCIAL, failText, money, playerName, t } from '../text';
 import { sfx } from '../audio/player';
 import type { Rect, Stop, TownMap } from './data';
 import { IdleWindow, LocationWindow } from './Window';
@@ -168,8 +168,8 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   ];
   const stop = open ? stopOn(town, open) : undefined;
   const tabs = [
-    { v: 'week', label: 'Week' }, { v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' },
-    { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }, { v: 'mischief', label: t(mode, 'Mischief', 'Pranks') },
+    { v: 'week', label: 'Week' }, ...(SOCIAL ? [{ v: 'deals', label: offers ? `Deals (${offers})` : 'Deals' }] : []),
+    { v: 'me', label: 'Me & goals' }, { v: 'town', label: 'Town' }, ...(SOCIAL ? [{ v: 'mischief', label: t(mode, 'Mischief', 'Pranks') }] : []),
     ...(room ? [{ v: 'room', label: 'Table' }] : []),
   ];
   const pranks = useMemo(() => (sheet === 'mischief' ? mischief(state, me.id) : []), [sheet, state, me.id]);

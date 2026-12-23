@@ -1,7 +1,7 @@
 // Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
 import { content as C } from '@hustle/content';
 import { headStartFor } from '@hustle/engine';
-import type { ActionDef, Condition, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
+import type { ActionDef, Condition, JobDef, Level, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
 import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
@@ -26,6 +26,14 @@ export const IX = {
   action: actions,
 };
 export const cfg = C.config;
+/** The core game's rules, when they are on (docs/design/core-first.md). */
+export const CORE = C.config.core;
+/** Deals and sabotage exist in this game. */
+export const SOCIAL = C.interactions.length > 0;
+/** What a full shift pays before anything is taken off. */
+export const shiftPay = (j: JobDef): number => j.wage * (j.paidHours ?? j.shiftHours);
+/** "$80 a shift" in the core game, "$10/h" in the full one. */
+export const payText = (j: JobDef): string => (CORE ? `${money(shiftPay(j))} a shift` : `${money(j.wage)}/h`);
 
 export const locName = (id: string, m: Mode): string => tx(IX.loc.get(id)?.name, m) || id;
 export const jobTitle = (id: string, m: Mode): string => tx(IX.job.get(id)?.title, m) || id;
@@ -36,9 +44,10 @@ export const assetName = (id: string, m: Mode): string => tx(IX.asset.get(id)?.n
 export const goalName = (id: string, m: Mode): string => tx(IX.goal.get(id)?.name, m) || id;
 
 const STAT_NAME: Record<string, string> = {
-  cash: 'Cash', savings: 'Savings', vibes: 'Vibes', clout: 'Clout', experience: 'Experience',
+  cash: 'Cash', savings: 'Savings', vibes: 'Vibes', clout: 'Clout', experience: 'Experience', reliability: 'Reliability',
   education: 'Courses done', career: 'Career tier', netWorth: 'Net worth',
 };
+export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Vibes', education: 'Courses', career: 'Career' };
 export const statName = (s: string): string => STAT_NAME[s] ?? s;
 
 export function describeCond(c: Condition, m: Mode): string {
@@ -49,6 +58,7 @@ export function describeCond(c: Condition, m: Mode): string {
     if (c.gte !== undefined) return `${statName(c.stat)} ${f(c.gte)}+`;
     return `${statName(c.stat)} at most ${f(c.lte ?? 0)}`;
   }
+  if ('level' in c) return LEVEL_NAME[c.level];
   if ('hasItem' in c) return `Own ${itemName(c.hasItem, m)}`;
   if ('lacksItem' in c) return `Don't own ${itemName(c.lacksItem, m)}`;
   if ('completedCourse' in c) return `Finish ${courseName(c.completedCourse, m)}`;
@@ -93,7 +103,7 @@ export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): strin
   if (k) {
     const miss = (k.requires ?? []).flatMap((c) => ('completedCourse' in c ? ((p.courses[c.completedCourse] ?? 0) < (IX.course.get(c.completedCourse)?.classesNeeded ?? 1) ? [courseName(c.completedCourse, m)] : []) : 'stat' in c && c.stat === 'experience' && p.stats.experience < (c.gte ?? 0) ? [`${c.gte} experience`] : []));
     if (miss.length) return `needs ${miss.join(' and ')}`;
-    return step.do === 'action' && step.action === 'enrol' ? `then ${k.classesNeeded} modules at ${money(k.cost)}` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
+    return step.do === 'action' && step.action === 'enrol' ? `then ${k.classesNeeded} ${k.cost ? `modules at ${money(k.cost)}` : 'free modules'}` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
   }
   const it = step.do === 'action' && step.action === 'buy-item' ? IX.item.get(step.arg ?? '') : undefined;
   if (!it) return '';

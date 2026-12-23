@@ -31,7 +31,7 @@ export function bark(trigger: string, state: GameState, salt: string, m: Mode): 
   return null;
 }
 
-const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered', 'hungry', 'food-spoiled', 'doctor', 'wearing-out']);
+const BARKED = new Set(['hired', 'fired', 'burnout', 'course-done', 'world-event', 'asset-moved', 'interacted', 'goal-met', 'game-won', 'step-failed', 'rent-paid', 'deal-answered', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'goal-lost', 'rent-owed']);
 
 export function barkKey(ev: GameEvent): string | null {
   switch (ev.e) {
@@ -131,7 +131,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         break;
       case 'item': push(ev.gained ? 'good' : 'bad', `${ev.gained ? 'Got' : 'Lost'} ${itemName(ev.item, m)}`, `event:item item:${ev.item}`); break;
       case 'hired': push('good', `${who} is hired: ${jobTitle(ev.job, m)}!`, `event:hired job:${ev.job}`); break;
-      case 'fired': push('bad', `${who} is fired from ${jobTitle(ev.job, m)}.`, `event:fired job:${ev.job}`); break;
+      case 'fired': push('bad', `${who} is fired from ${jobTitle(ev.job, m)}${ev.why ? ': too few shifts to rely on' : ''}.`, `event:fired job:${ev.job}`); break;
       case 'course-done': push('good', `${who} finishes ${courseName(ev.course, m)}.`, `event:course-done course:${ev.course}`); break;
       case 'step-failed': {
         const st = plans[ev.p ?? '']?.[ev.step];
@@ -140,7 +140,7 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       }
       case 'hungry': push('bad', `${who} went hungry: ${ev.hours} hours gone from next week.`, 'event:hungry'); break;
       case 'food-spoiled': push('bad', t(m, `${who}'s groceries went bad: no fridge.`), 'event:food-spoiled'); break;
-      case 'doctor': push('bad', `${who} ends up at the doctor${ev.cause === 'spoiled' ? ' after eating the spoiled food' : ', too hungry to stand'}: ${ev.hours} hours of next week${ev.cost ? ` and ${money(ev.cost)}` : ''}.`, `event:doctor cause:${ev.cause}`); break;
+      case 'doctor': push('bad', `${who} ends up at the doctor${ev.cause === 'run-down' ? ', completely run down' : ev.cause === 'spoiled' ? ' after eating the spoiled food' : ', too hungry to stand'}: ${ev.hours} hours of next week${ev.cost ? ` and ${money(ev.cost)}` : ''}.`, `event:doctor cause:${ev.cause}`); break;
       case 'wearing-out': push('bad', `${who}'s ${itemName(ev.item, m)} has ${ev.weeks} weeks of wear left.`, `event:wearing-out item:${ev.item}`); break;
       case 'burnout':
         push(ev.on ? 'bad' : 'good', ev.on ? `${who} is running on fumes (burnout).` : `${who} has recovered from burnout.`, 'event:burnout');
@@ -191,6 +191,9 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       }
       case 'asset-moved': push(ev.pct >= 0 ? 'good' : 'bad', `${assetName(ev.asset, m)} ${ev.pct >= 0 ? 'up' : 'down'} ${Math.abs(ev.pct)}%.`, `event:asset-moved asset:${ev.asset}`); break;
       case 'rent-paid': push('bad', `${who} pays rent: ${money(ev.amount)}.`, 'event:rent-paid'); break;
+      case 'rent-owed': push('bad', `${who} is ${money(ev.short)} short on the rent${ev.fee ? ` and gets a ${money(ev.fee)} late fee` : ''}. Owes ${money(ev.owed)}, taken from half of each shift.`, 'event:rent-owed'); break;
+      case 'rent-docked': push('bad', `${money(ev.amount)} of it goes straight to the rent. ${ev.owed ? `${money(ev.owed)} to go.` : 'All paid up.'}`, 'event:rent-docked'); break;
+      case 'goal-lost': push('bad', `${t(m, `${who} lets a goal slip`, `${who} loses a goal`)}${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}.`, `event:goal-lost${ev.goal ? ` goal:${ev.goal}` : ''}`); break;
       case 'goal-met': push('good', `${who} nails a life goal${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}!`, `event:goal-met${ev.goal ? ` goal:${ev.goal}` : ''}`); break;
       case 'catch-up': {
         const bits = [ev.credits > 0 ? `${ev.credits} free class${ev.credits > 1 ? 'es' : ''}` : ''];

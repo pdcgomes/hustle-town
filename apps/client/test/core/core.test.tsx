@@ -1,0 +1,96 @@
+// The core game's screens: four goals that can be lost, rent, reliability, and nothing left over from the features that are off.
+import { cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
+import type { GameEvent } from '@hustle/engine';
+import { GoalList, MeTab } from '../../src/Info';
+import { buildHeadlines } from '../../src/headlines';
+import { lengthNote } from '../../src/length';
+import { holdsGoal, levelOf, nowOf, weekEnd } from '../../src/planning';
+import { missingFor } from '../../src/refusals';
+import { Board } from '../../src/screens/Board';
+import { fromJson, newSession, play, routeOf, toJson } from '../../src/session';
+import { buildStory } from '../../src/story';
+import { IX, shiftPay } from '../../src/text';
+import { Live, table } from '../live';
+
+afterEach(cleanup);
+const q = (r: string) => document.querySelector<HTMLElement>(`[data-ref="${r}"]`);
+const GOALS = ['core-money', 'core-vibes', 'core-education', 'core-career'];
+/** A table where the person's stats are what they start with, plus these. */
+const seat = (stats: Record<string, number>, over: object = {}) => table('go', { ...over, stats: stats as never });
+
+it('starts straight in week 1 with the same four goals for everyone', () => {
+  const s = newSession({ seed: 'go', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
+  expect(routeOf(s.state, s.botLevels)).toEqual({ kind: 'plan', who: 'p1' });
+  for (const p of s.state.players) expect(p.goals).toEqual(GOALS);
+});
+it('the panel shows all four with where you stand, and no deals or mischief', () => {
+  render(<Live start={table('go')} />);
+  expect(GOALS.map((g) => q(`progress:${g}`)!.textContent)).toEqual(['Money$200/7.5k', 'Vibes20/40', 'Courses0/4', 'Career0/40']);
+  expect(q('button:deals')).toBeNull();
+  fireEvent.click(q('button:goals')!);
+  expect(q('goal:core-money')!.textContent).toContain('$200 / $7,500');
+  expect(q('tab:me')!.textContent).toContain('Reliability20');
+  expect(document.body.textContent).not.toMatch(/Mischief|Pranks|Deals|Clout|secret|for good/);
+});
+it('a goal reached can be lost again', () => {
+  const up = seat({ vibes: 45 });
+  expect(holdsGoal(up.state, up.state.players[0]!, 'core-vibes')).toBe(true);
+  const down = seat({ vibes: 30 }, { met: ['core-vibes'] }), d = down.state.players[0]!;
+  expect(holdsGoal(down.state, d, 'core-vibes')).toBe(false);
+  expect(levelOf(down.state, d, 'core-vibes')).toMatchObject({ now: 30, need: 40, text: '30 / 40' });
+  render(<GoalList state={down.state} p={d} />);
+  expect(q('goal:core-vibes')!.textContent).toContain('30 / 40');
+});
+it('warns about rent you cannot pay, and shows what you owe', () => {
+  const s = seat({ cash: 40 }, { owed: 90 }), p = s.state.players[0]!;
+  const end = weekEnd(s.state, p, nowOf(s.state, 'p1'), 'mild');
+  expect(end.text).toContain("Rent is $240 and you're $200 short");
+  expect(end.warn).toBe(true);
+  render(<MeTab state={s.state} me={p} />);
+  expect(q('stat:owed')!.textContent).toBe('$90');
+  expect(q('row:housing')!.textContent).toContain('you owe $90');
+});
+it('says how far a job can take you', () => {
+  const s = seat({ reliability: 20, experience: 10 }, { job: 'fry-cook' });
+  render(<MeTab state={s.state} me={s.state.players[0]!} />);
+  expect(q('row:job')!.textContent).toContain(`$${shiftPay(IX.job.get('fry-cook')!)} for a 6h shift`);
+  expect(q('row:room')!.textContent).toMatch(/\d+ experience and \d+ reliability/);
+  const miss = missingFor(s.state, 'p1', 'store-director', 'mild');
+  expect(miss.map((m) => m.kind)).toEqual(expect.arrayContaining(['course', 'reliability', 'experience']));
+  expect(miss.find((m) => m.kind === 'reliability')!.text).toContain("your job can't take you that far");
+});
+it('the reports tell rent, sackings and lost goals', () => {
+  const s = table('go').state;
+  const at = (e: object): GameEvent => ({ week: 1, p: 'p1', ...e }) as GameEvent;
+  const evs = [
+    at({ e: 'rent-owed', short: 100, fee: 10, owed: 110 }), at({ e: 'rent-docked', amount: 40, owed: 70 }),
+    at({ e: 'fired', job: 'fry-cook', why: 'unreliable' }), at({ e: 'goal-lost', goal: 'core-vibes' }),
+    at({ e: 'doctor', cause: 'run-down', hours: 10, cost: 100 }),
+  ];
+  for (const m of ['spicy', 'mild'] as const) {
+    const lines = buildStory(evs, s, 1, m, false).flatMap((x) => x.lines.map((l) => l.text)).join('\n');
+    for (const w of ['$100 short on the rent', '$40 of it goes straight to the rent', 'too few shifts to rely on', 'Good Vibes', 'completely run down']) expect(lines).toContain(w);
+    const heads = JSON.stringify(buildHeadlines(evs, s, 1, m).players[0]);
+    expect(heads).toContain('Loses');
+    expect(heads).toContain('Sacked');
+  }
+  const brunch = buildHeadlines([at({ e: 'pool-event', event: 'weekend-brunch', pool: 'weekend' })], s, 1, 'mild').players[0];
+  expect(JSON.stringify(brunch)).toContain('Weekend: Bottomless Brunch (−$45)');
+});
+it('the scoreboard shows reliability and says goals can slip', () => {
+  render(<Board state={table('go').state} />);
+  expect(q('table:scoreboard')!.textContent).toContain('Reliability');
+  expect(document.body.textContent).toMatch(/all four goals/);
+});
+it('describes each length by its goals', () => {
+  expect(lengthNote('quick')).toBe('$5,000, 30 vibes, 3 courses and 30 reliability. Usually about 11 weeks.');
+  expect(lengthNote('standard')).toContain('$7,500, 40 vibes, 4 courses and 40 reliability');
+});
+it('plays a whole game against a person who only ever ends the week, and the save can be loaded', () => {
+  let s = newSession({ seed: 'whole', length: 'quick', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
+  for (let i = 0; i < 60 && s.state.phase !== 'game-over'; i++) s = play(s, s.state.phase === 'week-end' ? { t: 'next-week' } : { t: 'submit-plan', p: 'p1', plan: [] });
+  expect(s.state.phase).toBe('game-over');
+  expect(s.state.winners).toEqual(['p2']);
+  expect(fromJson(toJson(s))!.state).toEqual(s.state);
+});

@@ -236,6 +236,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .ticker { display: inline-block; animation: ticker linear infinite alternate; } @keyframes ticker { 0%, 25% { transform: none; } 75%, 100% { transform: translateX(calc(var(--run) * -1)); } } /* slides to the end of the line and back */
 @media (prefers-reduced-motion: reduce) { .ticker { animation-timing-function: step-end; } }
 .idle-text.news { color: #fff; } .idle-text.goalname { color: #FFF1D6; } .idle-text.goalname.met { color: #7BE0A3; } .idle-text.idle-chip { color: #FF8FC8; }
+.idle-text.goalname.level { display: flex; justify-content: space-between; } .idle-text.goalname.level span + span { color: #C9A9CF; } .idle-text.goalname.level.met span + span { color: inherit; }
 .hbar i { display: block; height: 100%; transition: width .5s steps(8); }
 
 .stage.dim::after { content: ''; position: absolute; inset: 0; background: rgba(20, 8, 28, .45); pointer-events: none; }

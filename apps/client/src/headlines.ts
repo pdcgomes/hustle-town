@@ -3,7 +3,7 @@
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { bark, barkKey, mergeHeadStarts, type Chip } from './story';
-import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
+import { IX, assetName, courseName, describeGrant, describeMods, effectBits, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
 
 export const MAX_HEADLINES = 3;
 export interface Headline { key: string; ref: string; text: string; good: boolean; sub?: string }
@@ -53,10 +53,12 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
       switch (ev.e) {
         case 'goal-met': add(100, true, 'headline:goal-met', `${t(m, 'Nails a life goal', 'Reaches a life goal')}${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}! ${p.met.length} of ${p.goals.length}`, ev); break;
         case 'hired': add(80 + (IX.job.get(ev.job)?.tier ?? 0), true, 'headline:hired', `${t(m, 'Talks their way in', 'Gets the job')}: ${jobTitle(ev.job, m)}`, ev); break;
-        case 'fired': add(79, false, 'headline:fired', `${t(m, 'Shown the door', 'Loses the job')}: ${jobTitle(ev.job, m)}`, ev); break;
+        case 'fired': add(79, false, 'headline:fired', `${ev.why ? t(m, 'Sacked for being a no-show', 'Sacked for not turning up') : t(m, 'Shown the door', 'Loses the job')}: ${jobTitle(ev.job, m)}`, ev); break;
+        case 'goal-lost': add(90, false, 'headline:goal-lost', `${t(m, 'Loses their grip', 'Loses a goal')}${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}. ${p.met.length} of ${p.goals.length}`, ev); break;
+        case 'rent-owed': add(74, false, 'headline:rent-owed', t(m, `Short on the rent: now owes ${money(ev.owed)}`), ev); break;
         case 'burnout': add(ev.on ? 72 : 35, !ev.on, 'headline:burnout', ev.on ? t(m, 'Burns out. Everything takes twice as long', 'Burnout: everything takes twice as long') : t(m, 'Back from the dead: no more burnout', 'Recovers from burnout'), ev); break;
         case 'hungry': add(70, false, 'headline:hungry', t(m, `Goes hungry: ${ev.hours} hours lost next week`), ev); break;
-        case 'doctor': add(73, false, `headline:doctor cause:${ev.cause}`, `${ev.cause === 'spoiled' ? t(m, 'Eats something with a pulse. Off to the doctor', 'Eats something spoiled. Off to the doctor') : t(m, 'Faints from hunger into a doctor\'s arms', 'Too hungry to stand. Off to the doctor')}: ${ev.hours} hours${ev.cost ? ` and ${money(ev.cost)}` : ''}`, ev); break;
+        case 'doctor': add(73, false, `headline:doctor cause:${ev.cause}`, `${ev.cause === 'run-down' ? t(m, 'Runs on empty until the tank falls off. Off to the doctor', 'Runs on empty. Off to the doctor') : ev.cause === 'spoiled' ? t(m, 'Eats something with a pulse. Off to the doctor', 'Eats something spoiled. Off to the doctor') : t(m, 'Faints from hunger into a doctor\'s arms', 'Too hungry to stand. Off to the doctor')}: ${ev.hours} hours${ev.cost ? ` and ${money(ev.cost)}` : ''}`, ev); break;
         case 'food-spoiled': add(58, false, 'headline:food-spoiled', t(m, 'Groceries go bad: no fridge'), ev); break;
         case 'wearing-out': add(43, false, `headline:wearing-out item:${ev.item}`, `${itemName(ev.item, m)} is wearing thin: ${ev.weeks} weeks left`, ev); break;
         case 'course-done': add(62, true, 'headline:course-done', `${t(m, 'Certified', 'Passes')}: ${courseName(ev.course, m)}`, ev); break;
@@ -65,7 +67,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
           else if (ev.action === 'work-shift' || ev.action === 'gig') work++;
           break;
         case 'interacted': add(ev.blocked ? 57 : 60, !ev.blocked, 'headline:sabotage', hitText(ev.interaction, 'did', name(ev.target), m), ev, ev.blocked ? t(m, 'Blocked. Awkward.', 'Blocked.') : undefined); break;
-        case 'pool-event': { const d = IX.event.get(ev.event); if (d) add(48, true, `headline:event event:${d.id}`, fill(tx(d.headline, m), { player: p.name, target: '', amount: '', place: '', item: '' }), ev); break; }
+        case 'pool-event': { const d = IX.event.get(ev.event); if (d) { const w = d.pool === 'weekend', bits = w ? effectBits(d.effects ?? []) : ''; add(48, !w || !bits.includes('−') || /\+/.test(bits), `headline:event event:${d.id}`, `${w ? 'Weekend: ' : ''}${fill(tx(d.headline, m), { player: p.name, target: '', amount: '', place: '', item: '' })}${w && bits !== 'nothing' ? ` (${bits})` : ''}`, ev); } break; }
         case 'item': { const price = IX.item.get(ev.item)?.price ?? 0; if (price >= 100) add((ev.gained ? 40 : 44) + Math.min(9, price / 300), ev.gained, `headline:item item:${ev.item}`, `${ev.gained ? t(m, 'Treats themselves', 'Buys') : t(m, 'Parts with', 'Loses')}: ${itemName(ev.item, m)}`, ev); break; }
         case 'catch-up': add(30, true, 'headline:catch-up', t(m, 'Gets a pity boost from the town', 'Gets a helping hand from the town'), ev); break;
         case 'head-start': add(38, true, 'headline:head-start', `${t(m, 'Dreams big, starts ahead', 'Starts ahead')}: ${describeGrant(ev.grant)}`, ev); break;

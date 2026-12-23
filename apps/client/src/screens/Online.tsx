@@ -17,7 +17,7 @@ import { Over } from './Over';
 import { Deals } from './Deals';
 import { Chat, HostTools, Watching } from './OnlineSocial';
 import { createRoomOnServer, loadCopy, loadDevice, lastRoom, probeRoom, rememberRoom, saveCopy, saveName, serverBase, ServerSaid } from '../online/device';
-import { cfg, t } from '../text';
+import { CORE, SOCIAL, cfg, t } from '../text';
 import { Art, BigPawn } from '../board/art';
 
 const RULESET = rulesetHash(content);
@@ -325,9 +325,9 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
       <Panel dataRef="panel:waiting" title={`Week ${s.week || 1} · ${clock}`} aside={<span className="muted">{c.link === 'live' ? '● live' : '○ reconnecting'}</span>}>
         <p>{t(mode, `${what === 'plans' ? 'That was your week.' : 'Locked in.'} Now we wait on ${names(waitingOn(done)) || 'the clock'}.`, `Done. Waiting for ${names(waitingOn(done)) || 'the timer'}.`)}</p>
         {v.paused && <p className="banner warn" role="status" data-ref="banner:paused">{t(mode, 'The host froze the clock. Take your time.', 'The host paused the timer.')}</p>}
-        <p className="muted small">{t(mode, "Life goals stay secret until the end. Not even the host can peek.", "Goals stay hidden until the end. That includes the host.")}</p>
+        <p className="muted small">{CORE ? 'Everyone is after the same four goals. First to hold them all at once wins.' : t(mode, "Life goals stay secret until the end. Not even the host can peek.", "Goals stay hidden until the end. That includes the host.")}</p>
       </Panel>
-      {what === 'plans' && me && s.phase === 'planning' && <Deals state={s} me={me} bots={{}} onDeal={sendDeal} error={c.lastError?.startsWith('deal') || c.lastError === 'no-deal' ? c.lastError : null} />}
+      {SOCIAL && what === 'plans' && me && s.phase === 'planning' && <Deals state={s} me={me} bots={{}} onDeal={sendDeal} error={c.lastError?.startsWith('deal') || c.lastError === 'no-deal' ? c.lastError : null} />}
     </main>
   );
 

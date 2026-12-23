@@ -1,4 +1,12 @@
-# Contract: Engine API — v0.5.1 — locked candidate
+# Contract: Engine API — v0.6.0 — locked candidate
+
+> **v0.6.0 (the core game; decided by the Director 2026-12-23, `docs/design/core-first.md`):** on when `config.core` exists; without it every rule below is unchanged.
+> - **Goals:** everyone gets every goal in the content at creation and the game starts in `planning` (no draft). Goals are public. A goal is a `{level: money|vibes|education|career}` condition measured against `config.core.goals`. `met` is recounted at every week end, so it can shrink: `goal-met`, `goal-lost`. First to hold all at a week end wins.
+> - **Levels:** money = net worth less `owed`; vibes; education = courses passed; career = `stats.reliability` while employed, else 0.
+> - **Work:** a shift pays `wage × paidHours`, and adds 1 experience and 1 reliability up to the job's ceiling (`jobCap`). Reliability fades by `reliabilityFade` a week; below the job's minimum less `fireMargin`: `fired` with `why: 'unreliable'`. Applying takes `applyHours`.
+> - **Rent:** taken at week end from cash, then savings; the rest goes to `PlayerState.owed` plus `lateFee` (`rent-owed`). While owing, `dockPct` of each shift goes to it (`rent-docked`). Cash never goes below 0.
+> - **Weekend:** one event from pool `weekend` per player per week. Vibes under `runDownBelow`: a `runDownPct` chance of the doctor (`cause: 'run-down'`).
+> - Snapshots and rooms from before 0.6.0 can't be continued under the core.
 
 > **v0.5.1 (corrected by the Director 2026-12-23):** enrolment is **per course**, not per school. `{do:'action', action:'enrol', arg: <course>}` pays the location's `enrolFee` and adds the course to `PlayerState.enrolled`; it needs the course's `requires`. Two courses at once are two fees. A head start's passed courses need none. Saves from v0.5.0: courses already started stay paid for; an unused school fee is refunded.
 
