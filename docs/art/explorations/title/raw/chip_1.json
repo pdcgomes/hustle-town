@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   96,
+   128
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "seed": 11,
+  "text": "A washed-up television game show host in his sixties. Enormous swept-up silver pompadour hair, deep orange fake tan, one eyebrow raised, winking one eye, a huge too-white toothy grin, a sparkling magenta sequin dinner jacket with wide padded shoulders, open shirt collar with a gold medallion. Holds a silver microphone near his chin in one hand and points at the viewer with the other. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "c89781dc-183c-4e7d-baf9-257c4f6eb35b",
+  "status": "completed",
+  "created_at": "2026-12-23T19:25:32.968959+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 96,
+   "action": "Removing background",
+   "height": 128,
+   "images": [
+    {
+     "type": "base64",
+     "width": 96,
+     "base64": "<image>",
+     "height": 128
+    }
+   ],
+   "prompt": "A washed-up television game show host in his sixties. Enormous swept-up silver pompadour hair, deep orange fake tan, one eyebrow raised, winking one eye, a huge too-white toothy grin, a sparkling magenta sequin dinner jacket with wide padded shoulders, open shirt collar with a gold medallion. Holds a silver microphone near his chin in one hand and points at the viewer with the other. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "e3a6a38d-d081-537f-91c2-1ac6fd5736b5",
+   "image_id": "e3a6a38d-d081-537f-91c2-1ac6fd5736b5",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/e3a6a38d-d081-537f-91c2-1ac6fd5736b5/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T192546Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=78cbec62c6ebeb268a52b88931886b32bab2c8a052a53afcf96fbd388fee948a",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "59032674-8890-4f02-84e9-22c2a7727dfd",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 96,
+     "base64": "<image>",
+     "height": 128
+    }
+   ],
+   "source_image_id": "e3a6a38d-d081-537f-91c2-1ac6fd5736b5",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T19:25:32.990432+00:00"
+  }
+ }
+}

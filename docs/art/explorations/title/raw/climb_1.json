@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   196,
+   256
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/vignette.png",
+  "no_background": false,
+  "seed": 11,
+  "text": "Tall title picture: a crowded town stacked up a steep hill at dusk, seen from the bottom. At the very bottom a damp basement flat with one lit window and bins outside, above it crooked shops with pink and cyan neon and tatty apartment blocks with washing lines, stairs and ladders zigzagging up between them, and at the very top one gleaming golden penthouse with a rooftop pool and searchlights. The top third behind the penthouse is open dusk sky, plum to orange, with a big pale moon, plain and calm. Foreground at the bottom is an empty cracked pavement. No people, no writing anywhere."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 9.0
+  },
+  "id": "38ac7b2d-1b75-458b-a6ea-aa9d6a24275e",
+  "status": "completed",
+  "created_at": "2026-12-23T19:25:32.840104+00:00",
+  "last_response": {
+   "seed": 11,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 196,
+   "action": "Correcting pixels",
+   "height": 256,
+   "images": [
+    {
+     "type": "base64",
+     "width": 196,
+     "base64": "<image>",
+     "height": 256
+    }
+   ],
+   "prompt": "Tall title picture: a crowded town stacked up a steep hill at dusk, seen from the bottom. At the very bottom a damp basement flat with one lit window and bins outside, above it crooked shops with pink and cyan neon and tatty apartment blocks with washing lines, stairs and ladders zigzagging up between them, and at the very top one gleaming golden penthouse with a rooftop pool and searchlights. The top third behind the penthouse is open dusk sky, plum to orange, with a big pale moon, plain and calm. Foreground at the bottom is an empty cracked pavement. No people, no writing anywhere. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ba6caa7a-649f-5556-99ff-43d0936d3cac",
+   "image_id": "ba6caa7a-649f-5556-99ff-43d0936d3cac",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ba6caa7a-649f-5556-99ff-43d0936d3cac/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T192603Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=bf75e74a587b5dc262fd3d30bc5526a591c0015522b2618ec9dc68417c905731",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 9
+   },
+   "generation_id": "45110665-0a06-4bea-9d83-02ed81affaa1",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 196,
+     "base64": "<image>",
+     "height": 256
+    }
+   ],
+   "source_image_id": "ba6caa7a-649f-5556-99ff-43d0936d3cac",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T19:25:32.879411+00:00"
+  }
+ }
+}

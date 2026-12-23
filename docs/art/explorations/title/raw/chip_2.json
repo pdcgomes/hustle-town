@@ -1,0 +1,65 @@
+{
+ "tool": "pixellab",
+ "job": {
+  "endpoint": "create-image-pro-flash",
+  "size": [
+   96,
+   128
+  ],
+  "style_ref": "docs/art/explorations/bakeoff/final/portrait.png",
+  "no_background": true,
+  "seed": 12,
+  "text": "A smarmy ageing television show host. Tall stiff silver quiff, leathery orange tan with laugh lines, heavy half-closed eyelids, long chin, gleaming white grin on one side of the mouth. Magenta sequin tuxedo jacket with black satin lapels, frilly shirt, big undone bow tie, gold rings. One arm spread wide in welcome, the other holding a thin long-stemmed silver microphone. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+ },
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "response": {
+  "usage": {
+   "type": "generations",
+   "generations": 6.0
+  },
+  "id": "608473ed-328d-41ad-92d0-d00123464e8c",
+  "status": "completed",
+  "created_at": "2026-12-23T19:25:50.718116+00:00",
+  "last_response": {
+   "seed": 12,
+   "type": "message_done",
+   "model": "pro_flash",
+   "width": 96,
+   "action": "Removing background",
+   "height": 128,
+   "images": [
+    {
+     "type": "base64",
+     "width": 96,
+     "base64": "<image>",
+     "height": 128
+    }
+   ],
+   "prompt": "A smarmy ageing television show host. Tall stiff silver quiff, leathery orange tan with laugh lines, heavy half-closed eyelids, long chin, gleaming white grin on one side of the mouth. Magenta sequin tuxedo jacket with black satin lapels, frilly shirt, big undone bow tie, gold rings. One arm spread wide in welcome, the other holding a thin long-stemmed silver microphone. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing. Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+   "status": "completed",
+   "asset_id": "ce9c0aef-e643-514b-8430-3183d6dcf6d7",
+   "image_id": "ce9c0aef-e643-514b-8430-3183d6dcf6d7",
+   "job_kind": "creator-image",
+   "progress": 1.0,
+   "image_url": "https://s3.eu-central-003.backblazeb2.com/pixellab-generations/production/creator/09acf7a4-3986-4c5e-ad23-d41a3387d116/ce9c0aef-e643-514b-8430-3183d6dcf6d7/image.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=0037e6521c1d7c20000000001%2F20261223%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261223T192609Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=76ab3f49d912c02ab846370224d84483ae8e84b48c36a8edff0c8d58b991edbe",
+   "billing_usage": {
+    "usd": 0.0,
+    "type": "generations",
+    "generations": 6
+   },
+   "generation_id": "d54f6816-7aad-4816-b97f-c73ff5352aff",
+   "billing_charged": true,
+   "original_images": [
+    {
+     "type": "base64",
+     "width": 96,
+     "base64": "<image>",
+     "height": 128
+    }
+   ],
+   "source_image_id": "ce9c0aef-e643-514b-8430-3183d6dcf6d7",
+   "creator_image_saved": true,
+   "generation_started_at": "2026-12-23T19:25:50.745681+00:00"
+  }
+ }
+}

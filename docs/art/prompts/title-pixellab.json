@@ -1,0 +1,30 @@
+{
+ "note": "Title screen and Chip Shimmer, round 1. Scenes are for an upright phone (196x256 shown at x2); the logo and all words are drawn by script on the blank board.",
+ "style": "Rich 16-colour-era VGA adventure game pixel art, 1990 point-and-click look, crisp dark outlines, chunky readable shapes, moody with warm lamplight, deep plum, teal and gold colours.",
+ "jobs": {
+  "street_1": {
+   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "text": "Tall title picture of a shabby strip mall street at night after rain, seen straight down the middle of the road. The top third is a huge empty billboard on rusty steel legs, its face a plain flat dark plum rectangle with a border of small gold light bulbs, completely blank. Under it, seedy little shops on both sides with glowing pink and cyan neon tubes, a burger joint with a giant burger on the roof, a nightclub door with a red carpet, a pawn shop. A beaten-up car, a shopping trolley, a flickering street lamp, overflowing bins. Wet asphalt in the foreground with long pink and teal reflections, empty in the middle because a character will stand there. No people, no writing anywhere."
+  },
+  "studio_1": {
+   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "text": "Tall title picture of a tacky low-budget television game show stage. The top third is a huge empty sign with a border of glowing gold light bulbs, its face a plain flat dark plum rectangle, completely blank. Below it magenta curtains open on a painted cardboard skyline of a scruffy town at night with a crooked cardboard moon. A big colourful prize wheel stands on the left, a pile of cheap prizes with a toaster and a tired sofa on the right. Gold spotlights from above, a cable and a bucket catching a leak on the floor. Shiny checkered stage floor in the foreground, empty in the middle because a character will stand there. No people, no writing anywhere."
+  },
+  "climb_1": {
+   "endpoint": "create-image-pro-flash", "size": [196, 256], "style_ref": "docs/art/explorations/bakeoff/final/vignette.png", "no_background": false, "seed": 11,
+   "text": "Tall title picture: a crowded town stacked up a steep hill at dusk, seen from the bottom. At the very bottom a damp basement flat with one lit window and bins outside, above it crooked shops with pink and cyan neon and tatty apartment blocks with washing lines, stairs and ladders zigzagging up between them, and at the very top one gleaming golden penthouse with a rooftop pool and searchlights. The top third behind the penthouse is open dusk sky, plum to orange, with a big pale moon, plain and calm. Foreground at the bottom is an empty cracked pavement. No people, no writing anywhere."
+  },
+  "chip_1": {
+   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 11,
+   "text": "A washed-up television game show host in his sixties. Enormous swept-up silver pompadour hair, deep orange fake tan, one eyebrow raised, winking one eye, a huge too-white toothy grin, a sparkling magenta sequin dinner jacket with wide padded shoulders, open shirt collar with a gold medallion. Holds a silver microphone near his chin in one hand and points at the viewer with the other. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_2": {
+   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 12,
+   "text": "A smarmy ageing television show host. Tall stiff silver quiff, leathery orange tan with laugh lines, heavy half-closed eyelids, long chin, gleaming white grin on one side of the mouth. Magenta sequin tuxedo jacket with black satin lapels, frilly shirt, big undone bow tie, gold rings. One arm spread wide in welcome, the other holding a thin long-stemmed silver microphone. Seen from the front, from the hips up, filling the canvas. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  },
+  "chip_3": {
+   "endpoint": "create-image-pro-flash", "size": [96, 128], "style_ref": "docs/art/explorations/bakeoff/final/portrait.png", "no_background": true, "seed": 13,
+   "text": "Full figure of a short, barrel-chested old television game show host. Gigantic silver pompadour almost as tall as his face, orange fake tan, squinting happy eyes, enormous white grin wider than his face, magenta sequin jacket, plum trousers with thin legs, white shoes, gold medallion on a hairy chest. Leans forward with a silver microphone held out to the viewer, other hand on his hip. Whole body visible from hair to shoes with a small margin. Exaggerated comic caricature, light from the upper left, one clean dark outline. No writing."
+  }
+ }
+}

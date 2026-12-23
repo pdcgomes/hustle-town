@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T19:21:52+00:00",
+  "updated": "2026-12-23T19:27:47+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -106,6 +106,13 @@
       "detail": "Same game page as before, new rules. Start with Quick against an Easy bot. Worth noticing: is money tight but fair, do you ever lose a goal, do you ever fear for your job?",
       "unblocks": "Adding the extras back, one at a time",
       "blocking": true
+    },
+    {
+      "id": "title-pick",
+      "title": "Pick a title scene and a Chip",
+      "detail": "Three painted title ideas for the phone, each with a different Chip: A the strip at night, B the game show stage, C the climb from Mum's basement to the penthouse. They can be mixed. Pictures are in our chat and in docs/art/explorations/title.",
+      "unblocks": "The new title screen, and Chip redrawn everywhere",
+      "blocking": false
     },
     {
       "id": "start-cash",
@@ -1183,6 +1190,11 @@
     {
       "at": "2026-12-23T19:21:52+00:00",
       "text": "Built the core game: rules, balance, bots and screens. Ready to play",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T19:27:47+00:00",
+      "text": "Painted three title screen ideas and three new Chips with PixelLab (45 generations, 1,527 left)",
       "who": "Co-Producer"
     }
   ]
