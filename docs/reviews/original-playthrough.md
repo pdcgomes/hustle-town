@@ -26,6 +26,23 @@
 
 *Fries were cheaper ($58 to $68) but were not bought, so whether they feed you is unknown.
 
+## What happens when you don't pay the rent
+A second, solo game, five weeks, rent ignored on purpose with more than enough cash in hand.
+- A "rent is due" notice comes at the start of week 4. Nothing is taken from your cash; you have to go and pay.
+- From week 5 the landlord takes $18 out of each $32 shift, a little over half, although the player held $672.
+- The Rent Office was closed in week 5, so the late rent could not be paid there that week.
+- No eviction and no game over by the middle of week 5. What happens after several months unpaid wasn't tested.
+
+## Trial: charging rent at Mum's (simulator, 200 games each, four sharp bots, nothing else changed)
+| Mum's rent a week | Quick, mean weeks (hit the limit) | Standard | Long |
+|---|---|---|---|
+| $0 (today) | 8.8 (2.5%) | 11.7 (0%) | 14.4 (0%) |
+| $60 | 9.2 (2.5%) | 11.9 (0.5%) | 14.8 (0%) |
+| $120 | 9.8 (12%) | 12.3 (1.5%) | 15.3 (0%) |
+| $180 | 10.4 (18.5%) | 13.0 (6.5%) | 15.7 (0%) |
+
+The bots move house for their goals, not to save rent, so this says nothing about whether people would move out.
+
 ## What it felt like
 - **Money is the pressure.** Four weeks ended with $98 and $325 rent owed. Food ate about three of the eight or so shifts a week allows.
 - **Refusals were the weakest part.** Three in three weeks took about 15 hours. One was luck, and none said what to do next. This supports keeping our requirements visible.
