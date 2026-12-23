@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T20:17:24+00:00",
+  "updated": "2026-12-23T20:27:02+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -110,9 +110,10 @@
     {
       "id": "title-pick",
       "title": "Pick the Hustle Town lettering",
-      "detail": "Scene C (the climb) and Chip A are chosen and in the game. Four letterings to choose from: 1 sunset block letters, 2 mismatched shop signs (in the game for now), 3 brush script, 4 gold bling. Pictures are in our chat and in docs/art/explorations/title.",
+      "detail": "Picked: B, the mismatched shop signs. It is in the game.",
       "unblocks": "The finished title screen",
-      "blocking": false
+      "blocking": false,
+      "done": true
     },
     {
       "id": "start-cash",
@@ -875,6 +876,12 @@
       "decision": "The title shows the climb from the basement to the penthouse, with the winking, pointing Chip",
       "why": "It tells what the game is about, and he has the most personality",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-23T20:27:02+00:00",
+      "decision": "The Hustle Town lettering is the mismatched shop signs",
+      "why": "It has the most character and looks like part of the town",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1206,6 +1213,11 @@
     {
       "at": "2026-12-23T20:17:24+00:00",
       "text": "New title screen (the climb) and the new Chip are in the game, on the title, in his comments and at the winner's podium. Four letterings painted; 1,459 generations left",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T20:27:02+00:00",
+      "text": "Lettering picked: the mismatched shop signs. The title screen is finished",
       "who": "Co-Producer"
     }
   ]
