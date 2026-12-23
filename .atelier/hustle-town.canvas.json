@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T10:14:30+00:00",
+  "updated": "2026-12-23T12:43:48+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -1117,6 +1117,11 @@
     {
       "at": "2026-12-23T10:14:30+00:00",
       "text": "Enrolment is now paid for each course, not once for the whole school",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-23T12:43:48+00:00",
+      "text": "Clock redrawn cleanly; players now stand in the middle of the road",
       "who": "Co-Producer"
     }
   ]

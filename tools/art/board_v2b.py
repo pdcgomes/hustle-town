@@ -913,42 +913,39 @@ def p_bank(cv, b, mild=False):
 
 
 # ---------------------------------------------------------------- week clock tower (overlay geometry = live)
+def disc(L, cx, cy, r, col):
+    """A round of odd width on a whole pixel: no flat-topped sides, no single-pixel spikes."""
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r + .6 * r:
+                L.px(cx + dx, cy + dy, col)
+
+
 def clock_tower(cv, x, g):
-    w = 24
-    face_top = g - 31
+    w = 25                                             # odd, so the dial has a middle pixel
+    face_top = g - 33
     rt = face_top - 4
     b = {"x0": x, "x1": x + w - 1, "g": g, "face_top": face_top, "roof_top": rt, "depth": 4}
     cast(cv, b)
     L = L_()
-    L.rect(x - 1, rt, w + 2, face_top - rt + 1, "ink3")
     for j in range(face_top - rt):
-        L.hline(x - 1, rt + j, w + 2, "ink4" if j < 2 else "ink3")
-    for xx in range(x + 1, x + w - 1, 3):
+        L.hline(x - 1, rt + j, w + 2, ("ink5", "ink4", "ink3", "ink3")[j])
+    for xx in range(x + 2, x + w - 1, 4):
         L.vline(xx, rt + 1, face_top - rt - 1, "ink2")
-    L.hline(x - 1, rt, w + 2, "ink5"); L.vline(x + w, rt, face_top - rt, "ink2")
     L.rect(x, face_top, w, g - face_top, "stone2")
-    for yy in range(face_top + 3, g, 4):
-        L.hline(x + 1, yy, w - 2, "stone1")
-        for xx in range(x + 2 + (2 if (yy // 4) % 2 else 0), x + w - 1, 5):
-            L.px(xx, yy + 1, "stone1")
     L.vline(x, face_top, g - face_top, "stone3"); L.vline(x + w - 1, face_top, g - face_top, "stone1")
-    L.hline(x - 1, face_top, w + 2, "stone4"); L.hline(x - 1, face_top + 1, w + 2, "stone1")
-    cx, cy = x + w // 2 - .5, face_top + 11.5
-    L.ellipse(cx, cy, 9, 9, "ink0"); L.ellipse(cx, cy, 8, 8, "gold5"); L.ellipse(cx, cy, 7, 7, "stone4")
-    L.ellipse(cx - .5, cy - .5, 6.6, 6.6, "stone4")
-    for k in range(16):
-        a = -math.pi / 2 + k * math.tau / 16
-        r0 = 5.2 if k % 4 == 0 else 6.0
-        for r in np.arange(r0, 6.9, .5):
-            L.px(int(math.floor(cx + .5 + r * math.cos(a))), int(math.floor(cy + .5 + r * math.sin(a))), "ink2" if k % 4 else "coral1")
-    L.px(int(cx), int(cy), "ink0"); L.px(int(cx) + 1, int(cy), "ink0")
-    py = face_top + 22
-    L.rect(x, py, w, 9, "ink0"); L.rect(x + 1, py + 1, 11, 7, "gold6"); L.hline(x + 1, py + 1, 11, "gold7")
-    L.text("WK", x + 2, py + 2, "ink1", None, "F5")
-    L.rect(x + 12, py + 1, 11, 7, "ink1")
+    L.hline(x - 1, face_top, w + 2, "stone4"); L.hline(x, face_top + 1, w, "stone1")
+    cx, cy = x + w // 2, face_top + 11
+    disc(L, cx, cy, 9, "ink0"); disc(L, cx, cy, 8, "gold5"); disc(L, cx, cy, 7, "stone4")
+    for k in (6, 7):
+        for dx, dy in ((k, 0), (-k, 0), (0, k), (0, -k)):
+            L.px(cx + dx, cy + dy, "ink2")
+    L.px(cx, cy, "ink0")
+    py = g - 11                                        # the week board; the number is part of the overlay
+    L.rect(x, py, w, 11, "ink0"); L.rect(x + 1, py + 1, w - 2, 9, "ink1")
+    L.stamp(x + 2, py + 3, ["w...w.w..w", "w...w.w.w.", "w.w.w.ww..", "w.w.w.w.w.", ".w.w..w..w"], {"w": "gold5"})
     commit(cv, L)
-    return {"x": x + 3, "y": face_top + 2, "w": 19, "h": py + 8 - face_top - 2,
-            "dial": (cx, cy), "num": (x + 12, py + 1, 10, 7)}
+    return {"x": x, "y": face_top + 2, "w": w, "h": g - face_top - 2, "dial": (cx, cy), "num": (x + 13, py + 2, 11, 7)}
 
 
 # ---------------------------------------------------------------- 6 Polytechnic
@@ -1638,16 +1635,37 @@ def validate(doc):
     return errs
 
 
-def clock_overlay(week, weeks=16):
-    import board_town as bt
-    bt.CLOCK.clear(); bt.CLOCK.update(CLOCK)
-    return bt.clock_overlay(week, weeks)
+HOUR = {1: [(0, -1), (1, -2), (1, -3), (2, -4)], 2: [(1, 0), (2, -1), (3, -1), (4, -2)], 3: [(1, 0), (2, 0), (3, 0), (4, 0)]}
+
+
+def clock_overlay(week, weeks=12):
+    """The hands and the number, pasted at clock.x, clock.y. The short hand points at the week as if it were the hour."""
+    c = CLOCK
+    ov = Canvas(c["w"], c["h"], None)
+    cx, cy = c["dial"][0] - c["x"], c["dial"][1] - c["y"]
+    for dx, dy in ((3, 5), (5, 3)):                    # a dot for each hour between the dashes (the plate's clean-up drops lone pixels, so they live here)
+        for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            ov.px(cx + sx * dx, cy + sy * dy, "stone1")
+    for r in range(1, 6):
+        ov.px(cx, cy - r, "ink0")
+    turn, h = divmod((week - 1) % 12, 3)               # one quarter is drawn, the others are it turned round
+    for dx, dy in HOUR[h + 1]:
+        for _ in range(turn):
+            dx, dy = -dy, dx
+        ov.px(cx + dx, cy + dy, "coral2")
+    ov.px(cx, cy, "ink0")
+    from fonts import text_width
+    nx, ny, nw, _nh = c["num"]
+    s = str(week)
+    ov.text(s, nx - c["x"] + (nw - text_width(s, "F7")) // 2, ny - c["y"], "gold7", None, "F7")
+    return ov
 
 
 def stage_idle(plate, stops, loop, week=3):
     import board_town as bt
     bt.IDLE = IDLE
     bt.CLOCK.clear(); bt.CLOCK.update(CLOCK)
+    bt.clock_overlay = clock_overlay
     return bt.stage_idle(plate, stops, loop, week)
 
 
@@ -1655,6 +1673,7 @@ def stage_visit(plate, stops, loop, mild=False, mouth="mouth1"):
     import board_town as bt
     bt.WIN = WIN
     bt.CLOCK.clear(); bt.CLOCK.update(CLOCK)
+    bt.clock_overlay = clock_overlay
     return bt.stage_visit(plate, stops, loop, mild=mild, mouth=mouth)
 
 

@@ -55,3 +55,16 @@ export function pointAlong(poly: Pt[], dist: number): Pt {
   }
   return poly[poly.length - 1]!;
 }
+
+/** Pixels between pawns that share a stop. */
+export const PAWN_GAP = 6;
+/** Where pawn `k` of `n` at a stop stands, relative to it: spread evenly along the road either side, so everyone stays on it; alone means dead centre. */
+export function standAt(loop: Pt[], x: number, y: number, k: number, n: number): Pt {
+  const d = (k - (n - 1) / 2) * PAWN_GAP;
+  if (d === 0 || loop.length < 2) return [0, 0];
+  const i = nearestIndex(loop, x, y), step = d > 0 ? 1 : -1;
+  const way: Pt[] = [[x, y]];
+  for (let j = 1; j < loop.length && polyLength(way) < Math.abs(d); j++) way.push(loop[(i + step * j + loop.length * j) % loop.length]!);
+  const p = pointAlong(way, Math.abs(d));
+  return [Math.round(p[0] - x), Math.round(p[1] - y)];
+}

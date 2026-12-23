@@ -16,7 +16,7 @@ import { usePortraitPhone, useStageScale, useTown, useViewport, useWalkers } fro
 import { FLING_HOLD_MS, FLING_MAX, FLING_MIN, clampView, fitView, flingStep, isTap, minZoom, screenToNative, split, zoomAt, type View } from './panzoom';
 import { NATIVE_H, NATIVE_W, toNative } from './scale';
 import { useContext } from 'react';
-import type { Pt } from './path';
+import { standAt, type Pt } from './path';
 
 export const rectStyle = (r: Rect, s: number): CSSProperties => ({ position: 'absolute', left: r.x * s, top: r.y * s, width: r.w * s, height: r.h * s });
 
@@ -53,19 +53,25 @@ export function Scene(p: SceneProps) {
   return portrait && !view.text ? <PortraitScene {...p} /> : <LandscapeScene {...p} />;
 }
 
-/** Pawns sharing a stop fan out a little. */
-function useSlots(p: SceneProps): Record<string, [number, number]> {
-  return useMemo(() => {
-    const at: Record<string, number> = {};
-    const m: Record<string, [number, number]> = {};
-    for (const pl of p.state.players) {
-      const pt = p.journeys[pl.id];
-      const key = pt ? `${pt[pt.length - 1]![0]},${pt[pt.length - 1]![1]}` : pl.location;
-      const k = at[key] = (at[key] ?? -1) + 1;
-      m[pl.id] = [(k % 3) * 5 - 5, Math.floor(k / 3) * 3];
-    }
-    return m;
-  }, [p.state.players, p.journeys]);
+/** Pawns sharing a stop line up along the road, centred on it. */
+function useSlots(p: SceneProps, pos: Record<string, Pt>): Record<string, [number, number]> {
+  const town = useTown();
+  const ends = useMemo(() => {
+    const end = (pl: GameState['players'][number]): Pt => {
+      const j = p.journeys[pl.id], st = town.stops.find((x) => x.id === pl.location);
+      return j?.[j.length - 1] ?? [st?.x ?? 0, st?.y ?? 0];
+    };
+    const all = p.state.players.map((pl) => ({ id: pl.id, at: end(pl) }));
+    return all.map((e) => {
+      const here = all.filter((o) => o.at[0] === e.at[0] && o.at[1] === e.at[1]);
+      return { ...e, off: standAt(town.path.points, e.at[0], e.at[1], here.indexOf(e), here.length) };
+    });
+  }, [p.state.players, p.journeys, town]);
+  // on the way a pawn keeps to the middle of the road, and takes its own place over the last few steps
+  return Object.fromEntries(ends.map(({ id, at, off }) => {
+    const now = pos[id] ?? at, near = Math.max(0, 1 - Math.hypot(now[0] - at[0], now[1] - at[1]) / 12);
+    return [id, [Math.round(off[0] * near), Math.round(off[1] * near)]];
+  }));
 }
 
 /** What each stop brought, rising off the pawn that got there; pops at the same spot stack instead of covering each other. */
@@ -92,7 +98,7 @@ function TownLayers({ p, hover, pos, sinceMs }: { p: SceneProps; hover: string |
   const mild = useMode() === 'mild';
   const town = useTown();
   const stops = town.stops;
-  const slot = useSlots(p);
+  const slot = useSlots(p, pos);
   const outline = (id: string | null | undefined, cls: string) => {
     const st = stops.find((x) => x.id === id);
     return st ? <div key={cls} className={`hitbox ${cls}`} style={rectStyle(st.hit, s)} /> : null;
@@ -105,10 +111,11 @@ function TownLayers({ p, hover, pos, sinceMs }: { p: SceneProps; hover: string |
       {hover && hover !== p.selected && outline(hover, 'hover')}
       {outline(p.selected, 'sel')}
       {p.state.players.map((pl, i) => {
-        const at = pos[pl.id] ?? [stops.find((x) => x.id === pl.location)?.x ?? 0, stops.find((x) => x.id === pl.location)?.y ?? 0];
-        const off = slot[pl.id] ?? [0, 0];
-        return <Token key={pl.id} index={i} x={at[0] + off[0]} y={at[1] + off[1]} active={pl.id === p.activePlayer} dataRef={`token:${pl.id}`} label={pl.name} />;
-      })}
+        const st = stops.find((x) => x.id === pl.location), at = pos[pl.id] ?? [st?.x ?? 0, st?.y ?? 0], off = slot[pl.id] ?? [0, 0];
+        return { pl, i, x: at[0] + off[0], y: at[1] + off[1] };
+      }).sort((a, b) => a.y - b.y).map(({ pl, i, x, y }) => (   // whoever stands lower is in front
+        <Token key={pl.id} index={i} x={x} y={y} active={pl.id === p.activePlayer} dataRef={`token:${pl.id}`} label={pl.name} />
+      ))}
       <Pops p={p} pos={pos} slot={slot} sinceMs={sinceMs} width={town.size[0]} />
     </>
   );

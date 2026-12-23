@@ -57,7 +57,7 @@ v.FORK = {k: (x + DX, y) for k, (x, y) in {0: (46, 126), 1: (50, 60), 5: (184, 6
 v.RIVER = at([(262, 121, 9), (240, 122, 9), (212, 124, 9), (190, 127, 9), (165, 136, 10), (140, 150, 11), (115, 165, 11),
               (90, 182, 10), (66, 198, 9), (46, 208, 9), (20, 213, 9), (-6, 214, 9), (-28, 214, 9)])
 ROOM = (57, 65, 120, 113)              # the room window, safe frame: it covers the square and stops short of the paths
-CLOCK_AT = (106, 104)                  # clock tower: left, ground line
+CLOCK_AT = (105, 104)                  # clock tower: left, ground line
 bp._flow.clear()
 lot.on()
 bp.BREEZES.clear()
