@@ -243,7 +243,7 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .jobboard { display: block; }
 .jb-head { display: flex; align-items: center; background: #2a1240; box-sizing: border-box; }
 .jb-row { all: unset; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; cursor: pointer; border-bottom: 1px solid #3a1c52; }
-.jb-row.locked { cursor: default; }
+.jb-row.mine { cursor: default; }
 .jb-row:not(.locked):hover { background: #3a1c52; }
 .jb-row.mine { background: #2d2412; }
 .jb-row:focus-visible { outline: 2px solid #7ae8f0; outline-offset: -2px; }
@@ -326,5 +326,6 @@ details { border-top: 1px solid var(--muted); padding: 4px 0; } summary { cursor
 .mrow.course:has(.times) { flex-wrap: wrap; } .mrow.course:has(.times) .mrow-btn { flex: 1 1 100%; } .mrow.course:has(.times) .lab { white-space: normal; }
 .mrow.course:has(.times) .times { margin-left: auto; padding-bottom: 2px; }
 /* a dialog never outgrows the screen: it scrolls, and its way out stays in view */
+.refusal { display: flex; gap: 10px; align-items: center; } .refusal img { width: 72px; flex: none; image-rendering: pixelated; } .refusal p { margin: 0; }
 .dialog { max-height: calc(100dvh - 24px); overflow-y: auto; } .dialog .dlgfoot { position: sticky; bottom: -12px; padding: 8px 0 12px; background: inherit; }
 @media (max-height: 600px) { .dialog h3 { margin: 6px 0 2px; } .dialog p { margin: 4px 0; } .dialog li { margin: 2px 0; } }

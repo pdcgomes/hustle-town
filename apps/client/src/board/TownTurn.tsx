@@ -23,6 +23,7 @@ import { COL } from './Pix';
 import { useOpenSound } from '../audio/hooks';
 import { useMenuVars, useTown, walkTime } from './hooks';
 import { outcome, useBusy, useCount, useFresh } from './live';
+import { Refused, refusedJob, type Refusal } from '../screens/Refused';
 import { Certified } from '../screens/Certified';
 import { weekPops } from './pops';
 import { weekJourneys } from './walks';
@@ -110,6 +111,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   const [open, setOpen] = useState<string | null>(null);
   const [sheet, setSheet] = useState<SheetTab | null>(null);
   const [asking, setAsking] = useState(false);
+  const [nope, setNope] = useState<Refusal | null>(null);   // the job you were just turned down for
   const [no, setNo] = useState<string | null>(null);   // why the last tap did nothing
   const offers = mine(state, me.id).incoming.length;
   const names = (id: string) => playerName(state, id);
@@ -140,6 +142,8 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
   const locked = busy || walking;
   const act = (steps: PlanStep[]) => {
     if (locked || !steps.length) return;
+    const turned = refusedJob(state, me, steps[0]);
+    if (turned) { setNo(null); setNope(turned); return; }
     const why = refusal(state, me, steps[0]!);
     if (why) { setNo(why); sfx('blocked'); return; }
     setNo(null); setSheet(null);
@@ -200,6 +204,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
         {said && (no || !sheet) && <p className="board-error" role="alert" data-ref="text:error">{said}</p>}
       </Scene>
       {!walking && <Certified fresh={fresh.mine} at={fresh.mineKey} state={state} me={me} />}
+      {nope && <Refused r={nope} state={state} me={me} onClose={() => setNope(null)} />}
       {asking && <EndDialog hours={pv.hoursLeft} onCancel={() => setAsking(false)} onEnd={() => { setAsking(false); onEnd(); }} />}
     </div>
   );

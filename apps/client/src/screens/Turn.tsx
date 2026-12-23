@@ -13,6 +13,7 @@ import { playerName } from '../text';
 import { buildStory } from '../story';
 import { outcome, useFresh } from '../board/live';
 import { Certified } from './Certified';
+import { Refused, refusedJob, type Refusal } from './Refused';
 import { EndDialog, refusal, type TurnProps } from '../board/TownTurn';
 
 type Tab = 'week' | 'deals' | 'me' | 'town';
@@ -24,6 +25,7 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
   const [again, setAgain] = useState(false);
   const [asking, setAsking] = useState(false);
   const [no, setNo] = useState<string | null>(null);
+  const [nope, setNope] = useState<Refusal | null>(null);
   const pv = useMemo(() => nowOf(state, me.id), [state, me.id]);
   const cands = useMemo(() => candidates(state, me.id), [state, me.id]);
   const pranks = useMemo(() => mischief(state, me.id), [state, me.id]);
@@ -35,6 +37,8 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
   const result = useMemo(() => outcome(fresh.mine, state, me.id, mode), [fresh.mineKey, state.week, me.id, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const act = (steps: PlanStep[]) => {
     if (busy || !steps.length) return;
+    const turned = refusedJob(state, me, steps[0]);
+    if (turned) { setNo(null); setNope(turned); return; }
     const why = refusal(state, me, steps[0]!);
     setNo(why);
     if (!why) onAct(steps);
@@ -85,6 +89,7 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
         </div>
       )}
       <Certified fresh={fresh.mine} at={fresh.mineKey} state={state} me={me} />
+      {nope && <Refused r={nope} state={state} me={me} onClose={() => setNope(null)} />}
       {asking && <EndDialog hours={pv.hoursLeft} onCancel={() => setAsking(false)} onEnd={() => { setAsking(false); onEnd(); }} />}
     </main>
   );

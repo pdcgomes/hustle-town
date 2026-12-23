@@ -65,6 +65,9 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   // every course taught here stays on the list until it is passed, so the player sees what comes next and what it takes
   for (const id of loc?.courses ?? []) if ((me.courses[id] ?? 0) < IX.course.get(id)!.classesNeeded) add({ do: 'action', action: loc!.enrolFee === undefined || me.enrolled.includes(id) ? 'take-class' : 'enrol', arg: id });
 
+  // jobs here you wouldn't get go last: tapping one tells you why (the job centre has its board for that)
+  if (at !== cfg.jobCentre) for (const j of [...IX.job.values()].filter((x) => x.location === at && x.id !== me.job).sort((a, b) => a.tier - b.tier)) add({ do: 'action', action: 'apply-job', arg: j.id });
+
   const all = out.map((step) => {
     const next = previewPlan(state, who, [...plan, step]);
     const last = next.steps[next.steps.length - 1];
@@ -81,8 +84,9 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   }).filter((c) => !(c.fail === 'no-time' || c.fail === 'invalid'));
   // the courses sit together: what you can study now first, what is still locked after it
   const study = all.filter((c) => c.group === 'study'), first1 = all.findIndex((c) => c.group === 'study');
-  const locked = (c: Cand) => Number(c.fail === 'unqualified');
-  return first1 < 0 ? all : [...all.slice(0, first1), ...study.sort((a, b) => locked(a) - locked(b)), ...all.slice(first1).filter((c) => c.group !== 'study')];
+  const locked = (c: Cand) => Number(c.fail === 'unqualified'), noJob = (c: Cand) => !!c.fail && c.step.do === 'action' && c.step.action === 'apply-job';
+  const sorted = first1 < 0 ? all : [...all.slice(0, first1), ...study.sort((a, b) => locked(a) - locked(b)), ...all.slice(first1).filter((c) => c.group !== 'study')];
+  return [...sorted.filter((c) => !noJob(c)), ...sorted.filter(noJob)];
 }
 
 /** 0..10000 score of one goal for one player, asked of the engine (so no goal maths is duplicated here). */

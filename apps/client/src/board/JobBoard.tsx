@@ -33,7 +33,7 @@ export interface JobBoardProps {
   onApply: (jobId: string) => void;
 }
 
-/** The job centre's list: every job grouped by employer, with a tick or cross per requirement; qualified, open jobs are tappable. */
+/** The job centre's list: every job grouped by employer, with its tier and a tick or cross per requirement; tap one to apply, or to hear why not. */
 export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
   const s = useScale();
   const mode = useMode();
@@ -61,7 +61,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
             const title = tx(j.title, mode);
             return (
               <button key={j.id} type="button" className={`jb-row${open ? '' : ' locked'}${mine ? ' mine' : ''}`} data-ref={`option:action:apply-job job:${j.id}`}
-                aria-disabled={!open} title={why || undefined} onClick={() => { if (open) onApply(j.id); }} style={{ padding: `${1 * s}px ${3 * s}px ${1 * s}px ${6 * s}px`, gap: 1 * s }}>
+                aria-disabled={mine} title={why || undefined} onClick={() => { if (!mine) onApply(j.id); }} style={{ padding: `${1 * s}px ${3 * s}px ${1 * s}px ${6 * s}px`, gap: 1 * s }}>
                 <span className="jb-l1" style={{ height: 10 * s }}>
                   <PixelText text={fitText(title, rect.w - (mine ? 142 : 112))} color={open ? COL.stone3 : mine ? COL.gold7 : COL.stone2} />
                   <span className="jb-fill" />
@@ -71,6 +71,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
                   <PixelText text={left === 0 ? 'Full' : `${left} open`} color={left === 0 ? COL.coral3 : open ? COL.cyan4 : COL.stone2} />
                 </span>
                 <span className="jb-l2" style={{ gap: `${1 * s}px ${5 * s}px` }}>
+                  <PixelText text={`Tier ${j.tier}`} color={COL.stone1} />
                   {marks.length === 0 && <PixelText text="No requirements" color={COL.stone2} />}
                   {marks.map((m, i) => (
                     <span key={i} className="jb-req" style={{ gap: 2 * s }}>

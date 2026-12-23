@@ -1,6 +1,6 @@
 # Job applications: hidden or open requirements?
 
-*Status: the game designer's proposal, waiting for the Director. Not built.*
+*Status: approved by the Director and built, 2026-12-23. The lines are in `apps/client/src/refusals.ts`; a course not started yet reads "6 modules at the Polytechnic".*
 
 *2026-12-23. **[V]** verified in our code or data, **[J]** judgement. Nothing here has been playtested.*
 

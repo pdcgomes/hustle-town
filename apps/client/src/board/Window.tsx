@@ -6,6 +6,7 @@ import { candidates, goalPoints, nearlyDone, times, wearingOut, weekEnd, type Ca
 import { ShiftTimes } from '../ui';
 import { IX, buyNote, cfg, failText, goalName, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
 import { bark } from '../story';
+import { missingFor } from '../refusals';
 import type { Outcome } from './live';
 import { useMode } from '../ui';
 import { BOARD, boardImage, keeperFrame, vignetteOf, winArt, type Rect, type Stop } from './data';
@@ -110,7 +111,7 @@ function MenuRow({ c, me, names, onDo }: { c: Cand; me: PlayerState; names: (id:
       onDo({ ...st, qty: n });
     } else onDo(st);
   };
-  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : buyNote(st, me, mode);
+  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : c.fail && st.do === 'action' && st.action === 'apply-job' ? (c.fail === 'job-full' ? 'full' : 'not qualified') : buyNote(st, me, mode);
   const ref = `option:${stepRefSafe(st)}`, ref2 = `button:do ${stepRefSafe(st)}`;
   return (
     <div className={`mrow${c.fail ? ' locked' : ''}${c.group === 'study' ? ' course' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
@@ -178,7 +179,7 @@ export function LocationWindow({ state, me, stop, result, hoursLeft, onAct, onEn
   useEffect(() => { setBoard(false); }, [stop.id]);
   const showBoard = hub && board;
   const recruiter = useMemo(() => (showBoard ? bark('job-board', state, `${me.id}:${stop.id}`, mode) ?? '' : ''), [showBoard, state, me.id, stop.id, mode]);
-  const applyAt = (jobId: string) => { add({ do: 'action', action: 'apply-job', at: stop.id, arg: jobId }); setBoard(false); };
+  const applyAt = (jobId: string) => { add({ do: 'action', action: 'apply-job', at: stop.id, arg: jobId }); if (!missingFor(state, me.id, jobId, mode).length) setBoard(false); };
   const portrait = useContext(PortraitCtx);
   const slot = useContext(RoomCtx);
   const sayMore = () => { setLine((l) => l + 1); setTalk((n) => n + 1); };
