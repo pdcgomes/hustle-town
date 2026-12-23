@@ -51,7 +51,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (opts.mode !== 'simultaneous' && opts.mode !== 'sequential') throw new Error('bad mode');
   if (opts.players.length < 1 || opts.players.length > 6) throw new Error('1–6 players');
   const config = { ...c.config, ...(opts.config ?? {}) };
-  for (const [k, v] of Object.entries(config)) if (k !== 'headStart' && k !== 'jobCentre' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [k, v] of [...Object.entries(config), ...Object.entries({ ...config.core, ...config.core?.goals })]) if (k !== 'headStart' && k !== 'jobCentre' && k !== 'core' && k !== 'goals' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
   for (const [d, grant] of Object.entries(config.headStart ?? {})) {
     if (!(['1', '2', '3'].includes(d) || c.goals.some((g) => g.id === d)) || !isObj(grant) || Object.entries(grant).some(([k, v]) => (k === 'courses' ? !Array.isArray(v) || !v.every((x) => ix.course.has(x as Id)) : !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0))) throw new Error(`config.headStart.${d} is not a valid grant`);
   }
@@ -63,7 +63,8 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
     return {
       id: o.id, name: o.name, avatar: o.avatar, ...(o.bot ? { bot: o.bot } : {}),
       location: ix.tier1.homeLocation,
-      stats: { cash: config.startCash, savings: 0, vibes: config.startVibes, clout: 0, experience: 0 },
+      stats: { cash: config.startCash, savings: 0, vibes: config.startVibes, clout: 0, experience: config.core?.startExperience ?? 0, ...(config.core ? { reliability: config.core.startReliability } : {}) },
+      ...(config.core ? { owed: 0 } : {}),
       idleWeeks: 0, housing: ix.tier1.id, items: [], courses: {}, holdings: {},
       offered: offerFor(c, config.goalOffer, config.goalKeep, opts.seed, o.id), goals: [], met: [], flags: {},
       hours: config.hoursPerWeek, clock: 0, acts: 0, burnout: false, owedHours: 0, freeClasses: 0, enrolled: [], used: {},
@@ -78,7 +79,8 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
     pools: Object.fromEntries([...ix.pool.keys()].map((k) => [k, { drawn: [] }])),
   };
   const ctx: Ctx = { c, ix, s, ev: [], salt: '', dry: false };
-  for (const p of s.players) if (p.bot) { p.goals = botGoals(s, p.id, c); grantHeadStart(ctx, p); }
+  if (allGoals(s)) for (const p of s.players) p.goals = c.goals.map((g) => g.id);
+  else for (const p of s.players) if (p.bot) { p.goals = botGoals(s, p.id, c); grantHeadStart(ctx, p); }
   finishDraft(ctx);
   return s;
 }
@@ -392,6 +394,7 @@ export function viewFor(state: GameState, viewer: string): PlayerView {
   const v = clone(state) as unknown as PlayerView;
   v.players = v.players.map((p) => {
     if (over || p.id === viewer) return p;
+    if (allGoals(state)) return p; // everyone has the same goals: nothing to hide
     const { offered: _o, goals: _g, met: _m, ...rest } = p as PlayerState;
     return rest;
   });
@@ -399,7 +402,10 @@ export function viewFor(state: GameState, viewer: string): PlayerView {
   if (planning) v.pending.plans = has(v.pending.plans, viewer) ? { [viewer]: v.pending.plans[viewer] as PlanStep[] } : {};
   return v;
 }
-export function eventsFor(events: GameEvent[], viewer: string): GameEvent[] {
+/** Every life goal is everyone's goal, so there is nothing to pick and nothing to hide. */
+const allGoals = (s: GameState): boolean => !!s.config.core && s.config.goalKeep === s.config.goalOffer;
+export function eventsFor(events: GameEvent[], viewer: string, c: Content = bundled): GameEvent[] {
+  if (c.config.core) return events; // everyone has the same goals
   return events.map((e) => {
     if (e.e === 'goal-met' && e.p !== viewer) { const { goal: _g, ...rest } = e; return rest as GameEvent; }
     return e;

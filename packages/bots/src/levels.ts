@@ -1,6 +1,7 @@
+import { planCore } from './core';
 import { content as bundled } from '@hustle/content';
 import type { Content } from '@hustle/content';
-import { botGoals, previewPlan, rng, type GameState, type Id, type PlanStep, type PlayerId, type PlayerState } from '@hustle/engine';
+import { botGoals, botPlan, previewPlan, rng, type GameState, type Id, type PlanStep, type PlayerId, type PlayerState } from '@hustle/engine';
 import { DEFAULTS, planKernel, type Params } from './kernel';
 import est from './est.json';
 import { bix, flat, holds, viewOf, type BIx } from './util';
@@ -164,6 +165,7 @@ export function paramsFor(s: GameState, me: PlayerState, level: BotKind, c: Cont
  * With `social` (default) the bot may add a sabotage step (see social.ts); `{ social: false }` plays the pure economy.
  */
 export function planWeek(state: GameState, playerId: PlayerId, level: BotKind, content: Content = bundled, opts: { social?: boolean } = {}): PlanStep[] {
+  if (state.config.core) return level === 'autopilot' ? botPlan(state, playerId, 'autopilot', content) : planCore(state, playerId, level === 'easy', content);
   const found = state.players.find((q) => q.id === playerId);
   if (!found) throw new Error(`unknown player ${playerId}`);
   // taking over part-way through a week: plan what is left of it as if it were a short week

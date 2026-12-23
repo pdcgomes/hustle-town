@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { content, rawContent, loadContent, ContentError } from '../src';
+import { content as core, fullContent as content, rawContent, loadContent, ContentError, CORE_LENGTHS } from '../src';
 
 const clone = () => structuredClone(rawContent) as any;
 const problems = (raw: unknown): string => {
@@ -106,5 +106,22 @@ describe('broken fixtures fail with clear messages', () => {
     expect(problems(null)).toMatch(/\(root\)|expected object/);
     const r = clone(); delete r.barks;
     expect(problems(r)).toMatch(/barks/);
+  });
+});
+
+describe('the core game', () => {
+  it('has the same town and people, four goals, and a number for everything it keeps', () => {
+    expect(core.locations.map((l) => [l.id, l.ring, l.keeper])).toEqual(content.locations.map((l) => [l.id, l.ring, l.keeper]));
+    expect(core.jobs.map((j) => j.id)).toEqual(content.jobs.map((j) => j.id));
+    expect(core.goals).toHaveLength(4);
+    expect(core.goals.flatMap((g) => g.target)).toEqual(['money', 'vibes', 'education', 'career'].map((level) => ({ level })));
+    expect(content.config.core).toBeUndefined();
+  });
+  it('every course costs the same to join and has the same number of classes', () => {
+    for (const k of core.courses) expect([k.cost, k.classHours, k.classesNeeded, core.locations.find((l) => l.id === k.location)?.enrolFee]).toEqual([0, 6, 6, 125]);
+  });
+  it('longer games ask for more of everything', () => {
+    const g = (l: 'quick' | 'long') => CORE_LENGTHS[l].core!.goals;
+    for (const k of ['money', 'vibes', 'education', 'career'] as const) { expect(g('quick')[k]).toBeLessThan(core.config.core!.goals[k]); expect(g('long')[k]).toBeGreaterThan(core.config.core!.goals[k]); }
   });
 });

@@ -60,6 +60,7 @@ export function statOf(ix: BIx, s: GameState, v: V, stat: string): number {
   }
 }
 export function holds(ix: BIx, s: GameState, v: V, c: Condition): boolean {
+  if ('level' in c) return false; // core goals: core.ts
   if ('stat' in c) {
     const x = statOf(ix, s, v, c.stat);
     return (c.gte === undefined || x >= c.gte) && (c.lte === undefined || x <= c.lte);

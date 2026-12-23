@@ -1,5 +1,5 @@
-import type { Config, HeadStart, Id, PlayerId, PoolId, StatId, StoredStat, Txt } from '@hustle/content';
-export type { Id, PlayerId, PoolId, StatId, StoredStat, Txt, Config, HeadStart };
+import type { Config, HeadStart, Id, Level, PlayerId, PoolId, StatId, StoredStat, Txt } from '@hustle/content';
+export type { Id, Level, PlayerId, PoolId, StatId, StoredStat, Txt, Config, HeadStart };
 
 export type BotLevel = 'autopilot' | 'easy' | 'sharp';
 export type Mode = 'simultaneous' | 'sequential';
@@ -9,7 +9,7 @@ export type Why = 'invalid' | 'closed' | 'limit' | 'not-enrolled' | 'unqualified
 export interface PlayerState {
   id: PlayerId; name: string; avatar: Id; bot?: BotLevel;
   location: Id;
-  stats: { cash: number; savings: number; vibes: number; clout: number; experience: number };
+  stats: { cash: number; savings: number; vibes: number; clout: number; experience: number; /** core game only */ reliability?: number };
   job?: Id; idleWeeks: number;
   housing: Id; items: { id: Id; weeksLeft?: number }[];
   courses: Record<Id, number>;
@@ -20,6 +20,8 @@ export interface PlayerState {
   /** Hours of this week already spent, and how many steps they took (both 0 at the week start). */
   clock: number; acts: number;
   owedHours: number;
+  /** Core game: rent not paid yet. Part of every shift's pay goes to it. */
+  owed?: number;
   /** Courses whose enrolment fee is paid. */
   enrolled: Id[];
   /** Free class credits: each waives the fee of the next module you take (hours still apply). */
@@ -79,12 +81,12 @@ export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'rolled'; outcome: number; text: Txt } | { e: 'say'; text: Txt }
   | { e: 'stat'; stat: StatId; delta: number; reason: string }
   | { e: 'item'; item: Id; gained: boolean }
-  | { e: 'hired' | 'fired'; job: Id } | { e: 'course-done'; course: Id }
+  | { e: 'hired'; job: Id } | { e: 'fired'; job: Id; /** core game: too unreliable (else: two weeks without a shift) */ why?: 'unreliable' } | { e: 'course-done'; course: Id }
   | { e: 'step-failed'; step: number; why: Why }
   | { e: 'burnout'; on: boolean }
   /** Week end: nothing eaten; `hours` come off next week. */
   | { e: 'hungry'; hours: number } | { e: 'food-spoiled'; weeks: number }
-  | { e: 'doctor'; cause: 'hungry' | 'spoiled'; hours: number; cost: number }
+  | { e: 'doctor'; cause: 'hungry' | 'spoiled' | 'run-down'; hours: number; cost: number }
   | { e: 'wearing-out'; item: Id; weeks: number }
   | { e: 'interacted'; interaction: Id; target: PlayerId; blocked: boolean }
   | { e: 'deal-offered'; deal: string } | { e: 'deal-answered'; deal: string; accept: boolean }
@@ -92,6 +94,10 @@ export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   | { e: 'world-event'; event: Id } | { e: 'pool-event'; event: Id; pool: PoolId }
   | { e: 'modifier-ended'; event: Id }
   | { e: 'asset-moved'; asset: Id; pct: number } | { e: 'rent-paid'; amount: number }
+  /** Core game. Week end: `short` more could not be paid; `owed` in all, fee included. A shift: `amount` of the pay went to the rent, `owed` is left. */
+  | { e: 'rent-owed'; short: number; fee: number; owed: number } | { e: 'rent-docked'; amount: number; owed: number }
+  /** Core game: a goal that held last week no longer does. */
+  | { e: 'goal-lost'; goal?: Id }
   | { e: 'goal-met'; goal?: Id } | { e: 'catch-up'; credits: number; nudges: ({ stat: StoredStat; delta: number } | { course: Id })[]; cash: number; vibes: number }
   | { e: 'head-start'; goal: Id; grant: HeadStart }
   | { e: 'free-class-used'; course: Id; saved: number }

@@ -4,13 +4,16 @@ export type PoolId = string;
 export type PlayerId = string;
 export type Txt = { spicy: string; mild?: string };
 export type Tag = 'work' | 'study' | 'social' | 'post' | 'sabotage' | 'deal' | 'rest' | 'shop';
-export type StoredStat = 'cash' | 'savings' | 'vibes' | 'clout' | 'experience';
+export type StoredStat = 'cash' | 'savings' | 'vibes' | 'clout' | 'experience' | 'reliability';
 export type StatId = StoredStat | 'education' | 'career' | 'netWorth';
+export type Level = 'money' | 'vibes' | 'education' | 'career';
 export type Family = 'wealth' | 'education' | 'career' | 'clout';
 export type Service = 'bank' | 'pawn' | 'exchange' | 'lettings';
 
 export type Condition =
   | { stat: StatId; gte?: number; lte?: number }
+  /** Core game: one of the four goals; how much it takes comes from the game's length (`config.core.goals`). */
+  | { level: Level }
   | { hasItem: Id }
   | { lacksItem: Id }
   | { completedCourse: Id }
@@ -49,6 +52,7 @@ export interface LocationDef {
 }
 export interface JobDef {
   id: Id; title: Txt; location: Id; tier: number; wage: number; shiftHours: number;
+  /** Hours a full shift pays for (default: as long as it takes). */ paidHours?: number;
   xpPerShift: number; vibesPerShift: number; requires: Condition[]; openings: number;
 }
 export interface GigDef {
@@ -93,7 +97,23 @@ export interface InteractionDef {
 }
 export interface BarkDef { trigger: string; lines: Txt[]; weight?: number }
 export interface HeadStart { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number; /** courses already passed on day one */ courses?: Id[] }
+/** The core game (docs/design/core-first.md). Present = its rules are on; absent = the full game's rules. */
+export interface CoreRules {
+  /** What each goal takes: dollars in hand (cash, savings, coins, less rent owed), vibes, courses passed, reliability in a job. */
+  goals: Record<Level, number>;
+  applyHours: number; startExperience: number; startReliability: number;
+  /** Lost every week end. Each shift adds 1 (and 1 experience) up to the job's own minimum + `room` + `roomPerCourse` a course. */
+  reliabilityFade: number; room: number; roomPerCourse: number;
+  /** Fired at a week end when reliability is more than this far below the job's minimum. */
+  fireMargin: number;
+  hiredVibes: number; courseVibes: number; courseReliability: number;
+  /** Rent you can't pay is owed: a fee each week it happens, and this share of every shift's pay until it's cleared. */
+  lateFee: number; dockPct: number;
+  /** Ending a week with fewer vibes than this may mean a doctor's visit. */
+  runDownBelow: number; runDownPct: number;
+}
 export interface Config {
+  core?: CoreRules;
   /** Location id of the central job centre: `apply-job` for any job is also valid here (and still at the job's own workplace). */
   jobCentre: string;
   hoursPerWeek: number; hoursPerStep: number; startCash: number; startVibes: number; maxWeeks: number;

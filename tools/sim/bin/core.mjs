@@ -1,0 +1,13 @@
+#!/usr/bin/env node
+// Bundles src/core.ts (balance runs for the core game) with esbuild, then runs it.
+import { buildSync } from 'esbuild';
+import { renameSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const out = join(root, '.cache', 'core.mjs');
+mkdirSync(join(root, '.cache'), { recursive: true });
+buildSync({ entryPoints: [join(root, 'src', 'core.ts')], bundle: true, platform: 'node', format: 'esm', target: 'node22', outfile: `${out}.${process.pid}.tmp`, logLevel: 'error', external: ['node:*'] });
+renameSync(`${out}.${process.pid}.tmp`, out); // whole or not at all: several runs may start at once
+await import(pathToFileURL(out).href);

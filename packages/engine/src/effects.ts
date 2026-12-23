@@ -13,10 +13,10 @@ export function emit(ctx: Ctx, body: EventBody, p?: string, hour?: number): void
 }
 
 export function changeStat(ctx: Ctx, pl: PlayerState, stat: keyof PlayerState['stats'], delta: number, reason: string, hour?: number): void {
-  const old = pl.stats[stat];
+  const old = pl.stats[stat] ?? 0;
   let v = old + delta;
   if (stat === 'vibes') v = clampVibes(v);
-  else if (stat !== 'cash') v = Math.max(0, v);
+  else if (stat !== 'cash' || ctx.s.config.core) v = Math.max(0, v);
   v = tr(v);
   if (v === old) return;
   pl.stats[stat] = v;

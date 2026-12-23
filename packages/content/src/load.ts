@@ -12,7 +12,7 @@ export class ContentError extends Error {
 
 const ENGINE_EVENTS = new Set(['cmd-rejected', 'moved', 'action', 'rolled', 'stat', 'item', 'hired', 'fired', 'course-done',
   'step-failed', 'burnout', 'interacted', 'deal-offered', 'deal-answered', 'deal-settled', 'world-event', 'pool-event',
-  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won']);
+  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won', 'rent-owed', 'rent-docked', 'goal-lost']);
 const QUALIFIERS: Record<string, string[]> = {
   'asset-moved': ['moon', 'crash'], interacted: ['landed', 'blocked'], 'deal-answered': ['accepted', 'declined'],
   'step-failed': ['broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'],
@@ -98,6 +98,7 @@ export function loadContent(raw: unknown): Content {
 
   if (!LOC.has(c.config.jobCentre)) err('config.jobCentre', `unknown location ${c.config.jobCentre}`);
   if (c.config.goalKeep > c.config.goalOffer) err('config', 'goalKeep > goalOffer');
+  if (c.config.core) { poolsDrawn.add('weekend'); poolsReferenced.add('weekend'); }
   if (c.config.personalEventPct > 0) { poolsDrawn.add('personal'); poolsReferenced.add('personal'); }
 
   // locations
@@ -214,7 +215,7 @@ export function loadContent(raw: unknown): Content {
   // pools and flags
   for (const p of [...poolsWithEvents].sort()) if (!poolsDrawn.has(p)) err('pools', `pool ${p} has events but nothing draws it`);
   for (const p of [...poolsReferenced].sort()) if (!poolsWithEvents.has(p)) err('pools', `pool ${p} is drawn but has no events`);
-  if (!poolsWithEvents.has('world')) err('pools', 'world pool is empty');
+  if (!c.config.core && !poolsWithEvents.has('world')) err('pools', 'world pool is empty');
   for (const f of [...flagsRead].sort()) if (!flagsSet.has(f)) err('flags', `flag ${f} is read but never set`);
   for (const f of [...flagsSet].sort()) if (!flagsRead.has(f)) err('flags', `flag ${f} is set but never read`);
 

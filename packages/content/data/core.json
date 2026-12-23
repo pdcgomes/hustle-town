@@ -1,0 +1,58 @@
+{
+ "config": {
+  "startCash": 200, "startVibes": 20, "maxWeeks": 24, "goalOffer": 4, "goalKeep": 4, "hoursPerStep": 1,
+  "burnoutThreshold": 0, "burnoutHoursPct": 100, "personalEventPct": 0,
+  "catchUpFromWeek": 999, "catchUpCredits": 0, "catchUpNudgePct": 0, "catchUpXp": 0, "catchUpClasses": 0, "catchUpNudges": 0,
+  "headStart": { "1": {}, "2": {}, "3": {} },
+  "hungerVibes": 3, "spoiledVibes": 2, "doctorCost": 100, "doctorVibes": 4,
+  "core": {
+   "goals": { "money": 7500, "vibes": 40, "education": 4, "career": 40 },
+   "applyHours": 4, "startExperience": 10, "startReliability": 20,
+   "reliabilityFade": 5, "room": 25, "roomPerCourse": 5, "fireMargin": 5,
+   "hiredVibes": 3, "courseVibes": 5, "courseReliability": 5,
+   "lateFee": 10, "dockPct": 50, "runDownBelow": 10, "runDownPct": 25
+  }
+ },
+ "tiers": {
+  "1": { "reliability": 0, "experience": 0 },
+  "2": { "reliability": 20, "experience": 15 },
+  "3": { "reliability": 30, "experience": 30 },
+  "4": { "reliability": 35, "experience": 35 },
+  "5": { "reliability": 45, "experience": 45 },
+  "6": { "reliability": 50, "experience": 55 }
+ },
+ "extraCourses": { "chart-whisperer": ["intro-adulting"], "clip-intern": ["marketing-cert"], "content-producer": ["retail-resilience"], "head-of-content": ["business-admin"] },
+ "shift": { "shiftHours": 6, "paidHours": 8, "xpPerShift": 1, "vibesPerShift": -1 },
+ "class": { "cost": 0, "classHours": 6, "classesNeeded": 6 },
+ "enrolFee": 125,
+ "housing": {
+  "moms-basement": { "rent": 150, "deposit": 0, "vibesPerWeek": -1 },
+  "roommate-room": { "rent": 200, "deposit": 200, "vibesPerWeek": 1 },
+  "studio-flat": { "rent": 300, "deposit": 500, "vibesPerWeek": 4 },
+  "van-life": { "rent": 50, "deposit": 1500, "vibesPerWeek": 1 },
+  "owner-condo": { "rent": 200, "deposit": 5000, "vibesPerWeek": 8 }
+ },
+ "prices": {
+  "sad-fries": 140, "burger-combo": 180, "regret-platter": 280, "groceries-small": 230, "groceries-big": 420, "mini-fridge": 600,
+  "interview-outfit": 310, "power-suit": 740, "streetwear-drip": 180, "kombucha-shot": 60, "gym-pass": 120
+ },
+ "items": {
+  "burger-combo": { "consumable": { "effects": [{ "eat": 1 }] } },
+  "regret-platter": { "consumable": { "effects": [{ "eat": 4 }] } },
+  "kombucha-shot": { "consumable": { "effects": [{ "stat": "vibes", "add": 3 }] } },
+  "streetwear-drip": { "passive": { "vibesPerWeek": 1 } },
+  "gold-chain": { "passive": { "vibesPerWeek": 4 } },
+  "designer-sunglasses": { "passive": { "vibesPerWeek": 2 } }
+ },
+ "actions": {
+  "nap-on-beanbag": { "hours": 6, "vibes": 5 }, "couch-decompress": { "hours": 6, "vibes": 6 }, "sleep-in-van": { "hours": 6, "vibes": 6 },
+  "soak-in-own-tub": { "hours": 6, "vibes": 9 }, "sample-crawl": { "hours": 1, "vibes": 1 }, "complain-at-support-kiosk": { "hours": 1, "vibes": 1 },
+  "lift-heavy": { "hours": 3, "cost": 40, "vibes": 4 }, "guided-breathing": { "hours": 3, "cost": 40, "vibes": 4 },
+  "silent-retreat": { "hours": 10, "cost": 300, "vibes": 15 }, "dance-it-off": { "hours": 4, "cost": 90, "vibes": 7 },
+  "scarf-staff-meal": { "hours": 1, "cost": 90 }, "haggle-mystery-box": {}, "beg-for-fee-waiver": {}
+ },
+ "off": {
+  "actions": ["shill-your-bags", "study-group-selfie", "gym-selfie", "club-selfie", "film-a-video", "film-polished-video", "sponsored-post-small", "sponsored-post-big", "sponsored-post-mega"],
+  "items": ["burner-phone", "ring-light", "laptop", "cloud-backup", "padlock-wallet", "verified-badge"]
+ }
+}

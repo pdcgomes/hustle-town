@@ -28,7 +28,7 @@ export function playGame(o: GameOpts): GameRec {
     kind, offered: [...s.players[i]!.offered], kept: [], met: [], underdog: 0, freeUsed: 0, burnoutWeeks: 0, hungryWeeks: 0, doctorVisits: 0, groceryWeeks: 0, stepFails: 0, nw: [],
     dealsProposed: 0, dealsAccepted: 0, dealsSettled: 0, dealCash: 0, dealClout: 0, ixLanded: 0, ixBlocked: 0, ixVictim: 0, ixCash: 0,
   }));
-  for (let i = 0; i < n; i++) {
+  if (s.phase === 'goal-draft') for (let i = 0; i < n; i++) {
     const goals = o.goals?.[i] ?? pickGoals(s, ids[i]!, o.seats[i]!, c);
     rec[i]!.kept = goals;
     s = apply(s, { t: 'pick-goals', p: ids[i]!, goals }, c).state;

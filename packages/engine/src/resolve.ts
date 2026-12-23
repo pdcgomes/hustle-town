@@ -1,6 +1,6 @@
 import type { Config, EventDef, HeadStart, LifeGoalDef } from '@hustle/content';
 import {
-  closedSet, cmpProgress, courseComplete, hasFridge, holdsAll, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
+  closedSet, cmpProgress, courseComplete, hasFridge, holdsAll, jobMin, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
 } from './core';
 import { applyAssetPrice, applyEffects, applyPoolEvent, changeStat, drawFromPool, emit, type Ctx } from './effects';
 import { chance, pickIndex, rng } from './rng';
@@ -139,14 +139,48 @@ function mealtime(ctx: Ctx, p: PlayerState): void {
     emit(ctx, { e: 'hungry', hours: cfg.hungerHours }, p.id);
     changeStat(ctx, p, 'vibes', -cfg.hungerVibes, 'hungry');
   }
-  const cause = m.spoils ? 'spoiled' : p.hungry ? 'hungry' : undefined;
-  if (!cause || !chance(rng(s.seed, ctx.salt, s.week, 'weekend', p.id, 'doctor'), cause === 'spoiled' ? cfg.doctorSpoiledPct : cfg.doctorHungryPct)) return;
+  const core = cfg.core;
+  const cause = m.spoils ? 'spoiled' : p.hungry ? 'hungry' : core && p.stats.vibes < core.runDownBelow ? 'run-down' : undefined;
+  const odds = cause === 'spoiled' ? cfg.doctorSpoiledPct : cause === 'hungry' ? cfg.doctorHungryPct : core?.runDownPct ?? 0;
+  if (!cause || !chance(rng(s.seed, ctx.salt, s.week, 'weekend', p.id, 'doctor'), odds)) return;
   p.sick = true;
   p.owedHours += cfg.doctorHours;
   const cost = Math.max(0, Math.min(p.stats.cash, cfg.doctorCost)); // the doctor takes what you have, never more
   emit(ctx, { e: 'doctor', cause, hours: cfg.doctorHours, cost }, p.id);
   changeStat(ctx, p, 'cash', -cost, 'doctor');
   changeStat(ctx, p, 'vibes', -cfg.doctorVibes, 'doctor');
+}
+
+/** Core game: rent (and what was owed) comes out of cash, then savings; the rest is owed, with a fee. Never into debt with cash. */
+function payRent(ctx: Ctx, p: PlayerState, rent: number): void {
+  const before = p.owed ?? 0, due = rent + before;
+  if (due <= 0) return;
+  const cash = Math.min(due, Math.max(0, p.stats.cash)), saved = Math.min(due - cash, p.stats.savings);
+  p.stats.cash -= cash; p.stats.savings -= saved;
+  if (cash + saved > 0) emit(ctx, { e: 'rent-paid', amount: cash + saved }, p.id);
+  const short = due - cash - saved, fee = short > 0 ? ctx.s.config.core!.lateFee : 0;
+  p.owed = short + fee;
+  if (short > 0) emit(ctx, { e: 'rent-owed', short, fee, owed: p.owed }, p.id);
+}
+
+/** Core game, between the bills and the count: a weekend with a price tag, then a week's worth of being forgotten at work. */
+function coreWeekend(ctx: Ctx, order: PlayerState[]): void {
+  const { s, ix } = ctx, core = s.config.core!;
+  for (const p of order) {
+    const r = rng(s.seed, ctx.salt, s.week, 'weekend', p.id, 'weekend');
+    const ev = drawFromPool(ctx, 'weekend', r);
+    if (ev) applyPoolEvent(ctx, ev, p, r);
+    changeStat(ctx, p, 'reliability', -core.reliabilityFade, 'fade');
+    const job = p.job ? ix.job.get(p.job) : undefined;
+    if (job && (p.stats.reliability ?? 0) < jobMin(job, 'reliability') - core.fireMargin) leaveJob(ctx, p, 'unreliable');
+  }
+}
+
+function leaveJob(ctx: Ctx, p: PlayerState, why?: 'unreliable'): void {
+  const job = p.job as string, slot = ctx.s.jobs[job];
+  if (slot) slot.filled = slot.filled.filter((x) => x !== p.id);
+  emit(ctx, { e: 'fired', job, ...(why ? { why } : {}) }, p.id);
+  delete p.job; p.idleWeeks = 0;
 }
 
 /** Engine-api §Week end, steps 1–13. */
@@ -162,7 +196,8 @@ export function weekEnd(ctx: Ctx): void {
   const modVibes = sumMod(ix, s, 'vibesPerWeek');
   for (const p of order) {
     const h = ix.housing.get(p.housing);
-    if (h && h.rent > 0) {
+    if (s.config.core) payRent(ctx, p, h?.rent ?? 0);
+    else if (h && h.rent > 0) {
       const amount = h.rent + pct(h.rent, rentPct);
       p.stats.cash -= amount;
       emit(ctx, { e: 'rent-paid', amount }, p.id);
@@ -197,10 +232,7 @@ export function weekEnd(ctx: Ctx): void {
     else if (job && closed.has(job.location)) continue; // closed week: excused (neither counts nor resets)
     else p.idleWeeks += 1;
     if (p.idleWeeks >= 2) {
-      const slot = s.jobs[p.job];
-      if (slot) slot.filled = slot.filled.filter((x) => x !== p.id);
-      emit(ctx, { e: 'fired', job: p.job }, p.id);
-      delete p.job; p.idleWeeks = 0;
+      leaveJob(ctx, p);
     }
   }
 
@@ -240,11 +272,22 @@ export function weekEnd(ctx: Ctx): void {
     }
   }
 
+  if (s.config.core) coreWeekend(ctx, order); // 9b
+
   for (const p of order) { // 10
     for (const [f, until] of Object.entries(p.flags)) if (until === w) delete p.flags[f];
   }
 
   for (const p of order) { // 11
+    if (s.config.core) { // goals have to hold now: last week's can be lost again
+      const now = p.goals.filter((g) => holdsAll(ix, s, p, ix.goal.get(g)?.target));
+      for (const g of p.goals) {
+        const had = p.met.includes(g), has = now.includes(g);
+        if (had !== has) emit(ctx, { e: has ? 'goal-met' : 'goal-lost', goal: g }, p.id);
+      }
+      p.met = now;
+      continue;
+    }
     for (const g of p.goals) {
       if (!p.met.includes(g) && holdsAll(ix, s, p, ix.goal.get(g)?.target)) {
         p.met.push(g);

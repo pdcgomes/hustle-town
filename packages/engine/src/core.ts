@@ -1,4 +1,4 @@
-import type { Condition, EventDef, JobDef, Modifiers, StatId } from '@hustle/content';
+import type { Condition, EventDef, JobDef, Level, Modifiers, StatId } from '@hustle/content';
 import type { Ix } from './ix';
 import type { GameState, PlayerState } from './types';
 
@@ -8,7 +8,7 @@ export const ceilDiv = (a: number, b: number): number => Math.floor((a + b - 1) 
 export const clampVibes = (v: number): number => Math.min(100, Math.max(0, v));
 
 export function netWorth(ix: Ix, s: GameState, p: PlayerState): number {
-  let n = p.stats.cash + p.stats.savings;
+  let n = p.stats.cash + p.stats.savings - (p.owed ?? 0);
   for (const [a, u] of Object.entries(p.holdings)) n += u * (s.assets[a]?.price ?? 0);
   for (const it of p.items) n += ix.item.get(it.id)?.resale ?? 0;
   n += ix.housing.get(p.housing)?.equity ?? 0;
@@ -24,8 +24,30 @@ export function statValue(ix: Ix, s: GameState, p: PlayerState, stat: StatId): n
     case 'education': return ix.c.courses.filter((c) => courseComplete(ix, p, c.id)).length;
     case 'career': return p.job ? (ix.job.get(p.job)?.tier ?? 0) : 0;
     case 'netWorth': return netWorth(ix, s, p);
-    default: return p.stats[stat];
+    default: return p.stats[stat] ?? 0;
   }
+}
+/** Core game: how a player stands on one of the four goals, in the goal's own unit. */
+export function levelValue(ix: Ix, s: GameState, p: PlayerState, l: Level): number {
+  switch (l) {
+    case 'money': {
+      let n = p.stats.cash + p.stats.savings - (p.owed ?? 0);
+      for (const [a, u] of Object.entries(p.holdings)) n += u * (s.assets[a]?.price ?? 0);
+      return n;
+    }
+    case 'vibes': return p.stats.vibes;
+    case 'education': return statValue(ix, s, p, 'education');
+    case 'career': return p.job ? (p.stats.reliability ?? 0) : 0;
+  }
+}
+export const levelNeed = (s: Pick<GameState, 'config'>, l: Level): number => s.config.core?.goals[l] ?? Infinity;
+/** The least of a stat a job asks for (0 if it doesn't say). */
+export const jobMin = (job: JobDef | undefined, stat: StatId): number =>
+  Math.max(0, ...(job?.requires ?? []).map((r) => ('stat' in r && r.stat === stat ? r.gte ?? 0 : 0)));
+/** Core game: a job teaches (and builds trust) only so far; courses stretch it. */
+export function jobCap(ix: Ix, s: GameState, p: PlayerState, job: JobDef, stat: 'experience' | 'reliability'): number {
+  const r = s.config.core;
+  return r ? jobMin(job, stat) + r.room + r.roomPerCourse * statValue(ix, s, p, 'education') : Infinity;
 }
 export const hasItem = (p: PlayerState, id: string): boolean => p.items.some((i) => i.id === id);
 export const hasFridge = (ix: Ix, p: PlayerState): boolean => p.items.some((i) => ix.item.get(i.id)?.keepsFood === true);
@@ -41,6 +63,7 @@ export function holds(ix: Ix, s: GameState, p: PlayerState, c: Condition): boole
     const v = statValue(ix, s, p, c.stat);
     return (c.gte === undefined || v >= c.gte) && (c.lte === undefined || v <= c.lte);
   }
+  if ('level' in c) return levelValue(ix, s, p, c.level) >= levelNeed(s, c.level);
   if ('hasItem' in c) return hasItem(p, c.hasItem);
   if ('lacksItem' in c) return !hasItem(p, c.lacksItem);
   if ('completedCourse' in c) return courseComplete(ix, p, c.completedCourse);
@@ -66,6 +89,7 @@ export function condScore(ix: Ix, s: GameState, p: PlayerState, c: Condition): n
   if ('stat' in c && c.gte !== undefined && c.gte > 0) {
     return Math.min(10000, tr((Math.max(0, statValue(ix, s, p, c.stat)) * 10000) / c.gte));
   }
+  if ('level' in c) return tr((Math.max(0, levelValue(ix, s, p, c.level)) * 10000) / levelNeed(s, c.level));
   if ('completedCourse' in c) {
     const d = ix.course.get(c.completedCourse);
     return d ? tr((classesDone(p, d.id) * 10000) / d.classesNeeded) : 0;
@@ -88,8 +112,8 @@ export const goalMet = (ix: Ix, s: GameState, p: PlayerState, goal: string): boo
 };
 export function progress(ix: Ix, s: GameState, p: PlayerState): { met: number; points: number } {
   let met = 0, points = 0;
-  for (const g of p.goals) { // a goal that held at a week end stays met (contract v0.3.7)
-    if (p.met.includes(g)) { met++; points += 10000; } else points += goalScore(ix, s, p, g);
+  for (const g of p.goals) { // full game: a goal that held at a week end stays met (contract v0.3.7). Core: it has to hold now.
+    if (s.config.core ? goalMet(ix, s, p, g) : p.met.includes(g)) { met++; points += 10000; } else points += goalScore(ix, s, p, g);
   }
   return { met, points };
 }

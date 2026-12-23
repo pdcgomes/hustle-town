@@ -12,7 +12,7 @@ const text = z.string().refine((s) => s.trim().length > 0, 'empty text')
     'unknown placeholder (allowed: {player} {target} {amount} {place} {item})');
 export const Txt = z.strictObject({ spicy: text, mild: text.optional() });
 
-export const STORED = ['cash', 'savings', 'vibes', 'clout', 'experience'] as const;
+export const STORED = ['cash', 'savings', 'vibes', 'clout', 'experience', 'reliability'] as const;
 export const STATS = [...STORED, 'education', 'career', 'netWorth'] as const;
 export const TAGS = ['work', 'study', 'social', 'post', 'sabotage', 'deal', 'rest', 'shop'] as const;
 const Tag = z.enum(TAGS);
@@ -40,6 +40,7 @@ function keyed<T>(what: string, table: Record<string, () => z.ZodType>): z.ZodTy
 export const ConditionSchema: z.ZodType<Condition> = keyed<Condition>('condition', {
   stat: () => z.strictObject({ stat: z.enum(STATS), gte: int.optional(), lte: int.optional() })
     .refine((c) => c.gte !== undefined || c.lte !== undefined, 'stat condition needs gte or lte'),
+  level: () => z.strictObject({ level: z.enum(['money', 'vibes', 'education', 'career']) }),
   hasItem: () => z.strictObject({ hasItem: id }),
   lacksItem: () => z.strictObject({ lacksItem: id }),
   completedCourse: () => z.strictObject({ completedCourse: id }),
@@ -72,7 +73,15 @@ export const EffectSchema: z.ZodType<Effect> = keyed<Effect>('effect', {
 });
 const Effects = z.array(EffectSchema);
 
+const CoreSchema = z.strictObject({
+  goals: z.strictObject({ money: int.min(1), vibes: int.min(1).max(100), education: int.min(1), career: int.min(1) }),
+  applyHours: int.min(0), startExperience: int.min(0), startReliability: int.min(0),
+  reliabilityFade: int.min(0), room: int.min(0), roomPerCourse: int.min(0), fireMargin: int.min(0),
+  hiredVibes: int.min(0), courseVibes: int.min(0), courseReliability: int.min(0),
+  lateFee: int.min(0), dockPct: int.min(0).max(100), runDownBelow: int.min(0), runDownPct: int.min(0).max(100),
+});
 export const ConfigSchema = z.strictObject({
+  core: CoreSchema.optional(),
   jobCentre: z.string().min(1), hoursPerWeek: int.min(0), hoursPerStep: int.min(0), startCash: int, startVibes: int.min(0).max(100),
   maxWeeks: int.min(1), burnoutThreshold: int.min(0), burnoutHoursPct: int.min(100),
   goalOffer: int.min(0), goalKeep: int.min(0), savingsInterestBp: int.min(0), assetFeePct: int.min(0),
@@ -101,7 +110,7 @@ export const LocationSchema = z.strictObject({
 });
 export const JobSchema = z.strictObject({
   id, title: Txt, location: id, tier: int.min(1).max(6), wage: int.min(1), shiftHours: int.min(1),
-  xpPerShift: int.min(0), vibesPerShift: int, requires: Conds, openings: int.min(1),
+  paidHours: int.min(1).optional(), xpPerShift: int.min(0), vibesPerShift: int, requires: Conds, openings: int.min(1),
 });
 export const GigSchema = z.strictObject({
   id, label: Txt, hours: int.min(1), basePay: int.min(0),

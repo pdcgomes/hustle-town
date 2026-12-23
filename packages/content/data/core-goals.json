@@ -1,0 +1,66 @@
+[
+ {
+  "id": "core-money",
+  "name": {
+   "spicy": "Money in the Bank"
+  },
+  "flavor": {
+   "spicy": "Enough to be asked for a loan by people you've never met."
+  },
+  "target": [
+   {
+    "level": "money"
+   }
+  ],
+  "difficulty": 1,
+  "family": "wealth"
+ },
+ {
+  "id": "core-vibes",
+  "name": {
+   "spicy": "Good Vibes"
+  },
+  "flavor": {
+   "spicy": "Happy enough that strangers ask what you're on.",
+   "mild": "Happy enough that strangers ask how you do it."
+  },
+  "target": [
+   {
+    "level": "vibes"
+   }
+  ],
+  "difficulty": 1
+ },
+ {
+  "id": "core-education",
+  "name": {
+   "spicy": "A Proper Education"
+  },
+  "flavor": {
+   "spicy": "Certificates, plural. Mum has bought a frame."
+  },
+  "target": [
+   {
+    "level": "education"
+   }
+  ],
+  "difficulty": 1,
+  "family": "education"
+ },
+ {
+  "id": "core-career",
+  "name": {
+   "spicy": "A Steady Career"
+  },
+  "flavor": {
+   "spicy": "A boss who trusts you with the keys. And the alarm code."
+  },
+  "target": [
+   {
+    "level": "career"
+   }
+  ],
+  "difficulty": 1,
+  "family": "career"
+ }
+]

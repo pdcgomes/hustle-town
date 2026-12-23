@@ -1,6 +1,6 @@
 import type { Condition, Effect } from '@hustle/content';
 import {
-  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, missingOutfit, pct, sumMod, travelHours, wagePctFor,
+  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, jobCap, missingOutfit, pct, sumMod, travelHours, wagePctFor,
 } from './core';
 import { applyEffects, changeStat, emit, type Ctx } from './effects';
 import { pickIndex, rng, type Rng } from './rng';
@@ -70,10 +70,16 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
         loc: job.location, work: job.shiftHours, flex: true, act: { action: 'work-shift' }, unq: missingOutfit(ix, p, job) !== undefined, // no outfit, no shift
         run(_r, hour, { did, of }) {
           const share = (n: number): number => Math.trunc((n * did) / of) || 0; // a short shift pays, teaches and tires in proportion
-          let pay = job.wage * job.shiftHours;
+          let pay = job.wage * (job.paidHours ?? job.shiftHours);
           pay += pct(pay, wagePctFor(ix, s, job.id));
-          changeStat(ctx, p, 'cash', share(pay), 'work-shift', hour);
-          changeStat(ctx, p, 'experience', share(job.xpPerShift), 'work-shift', hour);
+          const core = s.config.core, earned = share(pay);
+          const docked = core && p.owed ? Math.min(p.owed, pct(earned, core.dockPct)) : 0; // rent owed comes off the top
+          changeStat(ctx, p, 'cash', earned - docked, 'work-shift', hour);
+          if (docked) { p.owed = p.owed! - docked; emit(ctx, { e: 'rent-docked', amount: docked, owed: p.owed }, p.id, hour); }
+          if (core) { // turning up is what counts, for however long
+            if (p.stats.experience < jobCap(ix, s, p, job, 'experience')) changeStat(ctx, p, 'experience', job.xpPerShift, 'work-shift', hour);
+            if ((p.stats.reliability ?? 0) < jobCap(ix, s, p, job, 'reliability')) changeStat(ctx, p, 'reliability', 1, 'work-shift', hour);
+          } else changeStat(ctx, p, 'experience', share(job.xpPerShift), 'work-shift', hour);
           changeStat(ctx, p, 'vibes', share(job.vibesPerShift), 'work-shift', hour);
           use(p, 'work-shift');
         },
@@ -86,7 +92,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       const hub = ix.loc.has(ctx.c.config.jobCentre) ? ctx.c.config.jobCentre : undefined;
       if (!(step.at === undefined || step.at === job.location || step.at === hub)) return INVALID;
       return {
-        loc: step.at ?? job.location, work: 1, act: { action: 'apply-job', arg: job.id },
+        loc: step.at ?? job.location, work: s.config.core?.applyHours ?? 1, act: { action: 'apply-job', arg: job.id },
         unq: !holdsAll(ix, s, p, job.requires),
         full: (s.jobs[job.id]?.filled.length ?? 0) >= job.openings,
         run(_r, hour) {
@@ -94,6 +100,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
           s.jobs[job.id]?.filled.push(p.id);
           p.job = job.id; p.idleWeeks = 0;
           emit(ctx, { e: 'hired', job: job.id }, p.id, hour);
+          if (s.config.core) changeStat(ctx, p, 'vibes', s.config.core.hiredVibes, 'hired', hour);
         },
       };
     }
@@ -122,7 +129,11 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
           else if (c.cost) changeStat(ctx, p, 'cash', -c.cost, c.id, hour);
           p.courses[c.id] = nth;
           use(p, c.id);
-          if (courseComplete(ix, p, c.id)) emit(ctx, { e: 'course-done', course: c.id }, p.id, hour);
+          if (courseComplete(ix, p, c.id)) {
+            emit(ctx, { e: 'course-done', course: c.id }, p.id, hour);
+            const core = s.config.core;
+            if (core) { changeStat(ctx, p, 'vibes', core.courseVibes, c.id, hour); changeStat(ctx, p, 'reliability', core.courseReliability, c.id, hour); }
+          }
         },
       };
     }

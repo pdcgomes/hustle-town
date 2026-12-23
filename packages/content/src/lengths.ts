@@ -1,4 +1,5 @@
 import configJson from '../data/config.json';
+import coreJson from '../data/core.json';
 import type { Config, HeadStart } from './types';
 
 /** How long a game lasts: the goals set the pace (as in the genre's classics), the week limit makes sure it ends. */
@@ -13,13 +14,25 @@ const FASTER: HeadStart = { cash: 150, experience: 70, freeClasses: 3 };
 const quickStarts: Record<string, HeadStart> = { ...configJson.headStart, 2: FASTER, 'first-stack': {}, 'barista-baron': configJson.headStart['2'] };
 
 /**
- * Config overrides per length, tuned with bot games (`docs/decisions.md` 2026-12-22): typical finish in week 8, 11 and 14.
+ * The full game's config overrides per length, tuned with bot games (`docs/decisions.md` 2026-12-22): typical finish in week 8, 11 and 14.
  * Everyone in an online room must agree on these: bump `ENGINE_VERSION` (packages/net) when they change.
  */
-export const GAME_LENGTHS: Record<GameLength, Partial<Config>> = {
+export const FULL_LENGTHS: Record<GameLength, Partial<Config>> = {
   quick: { goalKeep: 2, goalOffer: 5, maxWeeks: 12,
     headStart: { ...quickStarts, 'steady-paycheck': CAREER, 'corner-office': CAREER, 'top-brass': CAREER, 'big-brain': EDUCATION, professor: EDUCATION } },
   standard: {},
   long: { goalKeep: 5, goalOffer: 8, maxWeeks: 24 },
 };
+const core = coreJson.config.core;
+/**
+ * The core game: a length sets how high the four goals are (same for everyone). `maxWeeks` only makes sure a game ends.
+ * Everyone in an online room must agree on these: bump `ENGINE_VERSION` (packages/net) when they change.
+ */
+export const GAME_LENGTHS: Record<GameLength, Partial<Config>> = {
+  quick: { maxWeeks: 18, core: { ...core, goals: { money: 5000, vibes: 30, education: 3, career: 30 } } },
+  standard: {},
+  long: { maxWeeks: 30, core: { ...core, goals: { money: 12000, vibes: 50, education: 6, career: 50 } } },
+};
+/** The core lengths by name, also when `GAME_LENGTHS` is aliased to the full game (tests). */
+export const CORE_LENGTHS = GAME_LENGTHS;
 export const isGameLength = (x: unknown): x is GameLength => typeof x === 'string' && Object.hasOwn(GAME_LENGTHS, x);

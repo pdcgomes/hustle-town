@@ -1,0 +1,422 @@
+[
+ {
+  "id": "weekend-laundry",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Laundry Day"
+  },
+  "body": {
+   "spicy": "One red sock went in with the whites. You own a pink wardrobe now. The machine kept $15."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -15
+   }
+  ]
+ },
+ {
+  "id": "weekend-brunch",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Bottomless Brunch"
+  },
+  "body": {
+   "spicy": "The brunch was bottomless. By three o'clock, so was a man called Keith. $45.",
+   "mild": "The brunch was bottomless. The bill was not. $45."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -45
+   }
+  ]
+ },
+ {
+  "id": "weekend-bus",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Rode The Night Bus"
+  },
+  "body": {
+   "spicy": "You rode it to the end of the line for no reason. The driver nodded. You nodded. $20."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -20
+   }
+  ]
+ },
+ {
+  "id": "weekend-plant",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Bought A Plant"
+  },
+  "body": {
+   "spicy": "It is called Denise. She was $25 and she is already disappointed in you."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -25
+   }
+  ]
+ },
+ {
+  "id": "weekend-quiz",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Pub Quiz"
+  },
+  "body": {
+   "spicy": "Second last. Your team name got the biggest cheer and a written warning. $30.",
+   "mild": "Second last. Your team name got a polite cheer. $30."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -30
+   }
+  ]
+ },
+ {
+  "id": "weekend-nap",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Slept Through It"
+  },
+  "body": {
+   "spicy": "You lay down on Saturday for five minutes. It is Monday. Snacks: $15."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -15
+   }
+  ]
+ },
+ {
+  "id": "weekend-mum",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Helped Mum In The Garden"
+  },
+  "body": {
+   "spicy": "She asked if you were seeing anyone. You kept digging. New trowel: $20."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -20
+   }
+  ]
+ },
+ {
+  "id": "weekend-yoga",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Hot Yoga"
+  },
+  "body": {
+   "spicy": "Forty strangers, one small room, no windows. You made a noise in the silence. $40.",
+   "mild": "Forty people, one small room, no windows. You fell over in the silence. $40."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -40
+   }
+  ]
+ },
+ {
+  "id": "weekend-market",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Farmers' Market"
+  },
+  "body": {
+   "spicy": "You spent $35 on one tomato and a conversation about the tomato."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -35
+   }
+  ]
+ },
+ {
+  "id": "weekend-film",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Went To The Pictures"
+  },
+  "body": {
+   "spicy": "Three hours long, no subtitles, everyone very naked and very sad. $40.",
+   "mild": "Three hours long, no subtitles, everyone very sad. $40."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -40
+   }
+  ]
+ },
+ {
+  "id": "weekend-app",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "First Date"
+  },
+  "body": {
+   "spicy": "They brought a slideshow about their ex. It had chapters. You split the bill: $25."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -25
+   }
+  ]
+ },
+ {
+  "id": "weekend-duck",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Fed The Ducks"
+  },
+  "body": {
+   "spicy": "The ducks wanted more. The ducks followed you home. $15 on bread, for safety."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -15
+   }
+  ]
+ },
+ {
+  "id": "weekend-karaoke",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Karaoke Night"
+  },
+  "body": {
+   "spicy": "You did the slow one. With hip movements. Your landlord was there. $50.",
+   "mild": "You did the slow one. All of it. Your landlord was there. $50."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -50
+   }
+  ]
+ },
+ {
+  "id": "weekend-sofa",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Watched Other People Cook"
+  },
+  "body": {
+   "spicy": "Nine hours of baking shows. You ate toast throughout. $15."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -15
+   }
+  ]
+ },
+ {
+  "id": "weekend-birthday",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Somebody's Birthday"
+  },
+  "body": {
+   "spicy": "You don't know whose. You bought a present, a round and a hat. $90."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -90
+   }
+  ]
+ },
+ {
+  "id": "weekend-tent",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Went Camping"
+  },
+  "body": {
+   "spicy": "The tent slept two. It rained on six. You know each other very well now. $110.",
+   "mild": "The tent slept two. It rained on six. $110."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -110
+   }
+  ]
+ },
+ {
+  "id": "weekend-haircut",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Bold New Haircut"
+  },
+  "body": {
+   "spicy": "You asked for something younger. It looks like it belongs to someone younger, and they want it back. $70."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -70
+   }
+  ]
+ },
+ {
+  "id": "weekend-dog",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Minded A Friend's Dog"
+  },
+  "body": {
+   "spicy": "It ate one shoe from every pair you own. The friend says that means it likes you. $120."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -120
+   }
+  ]
+ },
+ {
+  "id": "weekend-wedding",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "A Cousin's Wedding"
+  },
+  "body": {
+   "spicy": "Gift, suit cleaning, and an open bar that closed when it saw you coming. $220."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -220
+   },
+   {
+    "stat": "vibes",
+    "add": 2
+   }
+  ]
+ },
+ {
+  "id": "weekend-stag",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Stag Weekend"
+  },
+  "body": {
+   "spicy": "What happens in Skegton stays in Skegton. Apart from the photos, and the ferret. $250.",
+   "mild": "What happens in Skegton stays in Skegton. Apart from the ferret. $250."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -250
+   },
+   {
+    "stat": "vibes",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "weekend-spa",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Spa Day For Two"
+  },
+  "body": {
+   "spicy": "You went alone and used both robes. $180."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -180
+   },
+   {
+    "stat": "vibes",
+    "add": 3
+   }
+  ]
+ },
+ {
+  "id": "weekend-festival",
+  "pool": "weekend",
+  "weight": 2,
+  "headline": {
+   "spicy": "Music Festival"
+  },
+  "body": {
+   "spicy": "You saw one band, from behind a tall man. You are still finding glitter, in places. $240.",
+   "mild": "You saw one band, from behind a tall man. You are still finding glitter. $240."
+  },
+  "target": "drawer",
+  "effects": [
+   {
+    "stat": "cash",
+    "add": -240
+   },
+   {
+    "stat": "vibes",
+    "add": 3
+   }
+  ]
+ }
+]
