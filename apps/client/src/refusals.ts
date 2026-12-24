@@ -141,7 +141,7 @@ export const KEEPER_LINES: Record<string, { unqualified: Line[]; full: Line[] }>
   'rent-a-hovel': {
     unqualified: [
       ["Sorry! I've had my fingers burnt taking beginners round the back!", "I'd love to! But you've got no licence and I've only just got mine back!"],
-      ["I've had a good look round your CV! I was in and out in a minute!", "I held your CV up to the light! Lovely paper! Shame about the rest!"],
+      ["I've had a look round your CV! I was in and out in a minute!", "I held your CV up to the light! Lovely paper! Shame about the rest!"],
     ],
     full: [["Already let! They're very comfortable on top and won't budge!", "Already let, I'm afraid! You're welcome to view it from the pavement!"]],
   },
@@ -168,7 +168,7 @@ export const KEEPER_LINES: Record<string, { unqualified: Line[]; full: Line[] }>
   },
   'content-house': {
     unqualified: [
-      ["That's just a teaser, babe. We need the full uncensored CV.", 'We read your CV out on a live, bestie. Your dentist joined and asked if you were okay.'],
+      ["That's just a teaser, babe. We need the full uncensored CV.", 'We read your CV out live, bestie. Your dentist joined to ask if you're okay.'],
       ["Amateur stuff does well, babe. Just not on this channel.", "Okay, so we love you, but could you hold this light instead? For free?"],
     ],
     full: [["That slot's filled, babe. They're on their ninth take and nobody's complaining.", "That slot's taken, bestie. You can be in the background if you don't blink."]],

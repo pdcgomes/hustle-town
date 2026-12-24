@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-24T15:17:46+00:00",
+  "updated": "2026-12-24T18:01:50+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,8 +94,8 @@
     }
   ],
   "now": {
-    "doing": "The three changes against settling are built, tested and in the game.",
-    "detail": "Top jobs are worth chasing, better jobs want you out of Mum's, and kombucha is two shots a week. In bot games climbing now wins in Standard and Long, and is about level with stopping in Quick. Games are as long as before: Quick 10 weeks, Standard 12, Long 14.",
+    "doing": "The game's text has been rewritten so it sounds like people wrote it.",
+    "detail": "Chip, the shopkeepers, most of the job refusals and the weekends have new lines, and jobs and items now have plain names. The style guide has rules to stop the old tone coming back. Text for the extras that are switched off gets the same treatment as each one returns.",
     "waiting": "you to play it; the go-live checklist (first deploy); the innuendo dial.",
     "next": "Your verdict on the core game. Then one extra at a time, burglary first in line."
   },
@@ -894,6 +894,12 @@
       "decision": "Three rules against settling: top jobs worth chasing, a proper address for better jobs, two kombucha shots a week. No general price rises.",
       "why": "Stopping at a comfortable job used to win. Price rises didn't change that and held back whoever was last; rent now grows as you move up instead.",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-24T18:01:50+00:00",
+      "decision": "Lose the generated tone from all text; plain names for jobs and items.",
+      "why": "Every line used the same few joke shapes, and our own style guide asked for them.",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1240,6 +1246,11 @@
     {
       "at": "2026-12-24T15:17:46+00:00",
       "text": "A designer and a balance expert found the game's sweet spots; the Director approved three changes and they are built: better top jobs, a proper address for better jobs, two kombucha shots a week. Also two openings at tier 4, which fixed most of Quick's job shortage.",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-24T18:01:50+00:00",
+      "text": "The Director wanted the generated tone gone from the text. Everything in the current game was rewritten and checked by a second reader; the style guide now lists what to avoid.",
       "who": "Co-Producer"
     }
   ]
