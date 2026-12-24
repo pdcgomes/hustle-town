@@ -8,6 +8,7 @@ import { Resolve } from './Resolve';
 import { mine } from '../deals';
 import { MeTab, StatGrid, TownTab } from '../Info';
 import { GROUPS, LAST_HOURS, candidates, mischief, nearlyDone, nowOf, times, wearingOut, weekEnd, whatFits, type Cand, type Mischief } from '../planning';
+import type { CoreRules } from '@hustle/content';
 import { SOCIAL, IX, buyNote, effectBits, failText, itemName, locName, money, stepLabel, stepRef, tx, whyText } from '../text';
 import { playerName } from '../text';
 import { buildStory } from '../story';
@@ -79,7 +80,7 @@ export function Turn({ state, me, events, onAct, onEnd, error, onHandOver, onDea
                 <div key={g} className="group" data-ref={`group:${g}`}>
                   <h3>{title}</h3>
                   <ul className="opts">
-                    {list.map((c) => <Option key={c.key} c={c} me={me} names={names} onAct={add} />)}
+                    {list.map((c) => <Option key={c.key} c={c} me={me} core={state.config.core} names={names} onAct={add} />)}
                   </ul>
                 </div>
               );
@@ -164,12 +165,12 @@ export function LastHours({ state, me, pv, onAct }: { state: GameState; me: Play
   );
 }
 
-export function Option({ c, me, names, onAct }: { c: Cand; me: PlayerState; names: (id: string) => string; onAct: (s: PlanStep, n?: number) => void }) {
+export function Option({ c, me, core, names, onAct }: { c: Cand; me: PlayerState; core?: CoreRules; names: (id: string) => string; onAct: (s: PlanStep, n?: number) => void }) {
   const mode = useMode();
   const [qty, setQty] = useState(c.step.do === 'action' ? String(c.step.qty ?? 1) : '1');
   const s = c.step;
   const label = stepLabel(c.qty && s.do === 'action' ? { ...s, qty: Number(qty) || 0 } : s, mode, names, c.short);
-  const meta = [buyNote(s, me, mode), c.hours ? `${c.hours}h` : '', c.free ? 'on the house' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
+  const meta = [buyNote(s, me, mode, core), c.hours ? `${c.hours}h` : '', c.free ? 'on the house' : '', c.spend > 0 ? `−${money(c.spend)}` : c.spend < 0 ? `+${money(-c.spend)}` : ''].filter(Boolean).join(' · ');
   const go = () => {
     if (c.qty && s.do === 'action') {
       const n = Math.trunc(Number(qty));

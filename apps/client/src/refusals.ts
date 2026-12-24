@@ -1,13 +1,13 @@
 // Being turned down for a job: why, what would fix it, and who says so. Free: nothing here reaches the engine.
 import type { Condition } from '@hustle/content';
 import { content } from '@hustle/content';
-import { ixOf, jobCap, meets } from '@hustle/engine';
+import { ixOf, jobCap, jobNeeds, meets } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { IX, cfg, courseName, describeCond, itemName, locName, money, playerName, type Mode } from './text';
+import { IX, cfg, courseName, describeCond, homeNeed, itemName, locName, money, playerName, type Mode } from './text';
 
-export type Lack = 'course' | 'outfit' | 'clout' | 'experience' | 'reliability' | 'vibes' | 'opening';
+export type Lack = 'course' | 'address' | 'outfit' | 'clout' | 'experience' | 'reliability' | 'vibes' | 'opening';
 export interface Missing { kind: Lack; text: string }
-const ORDER: Lack[] = ['course', 'outfit', 'clout', 'experience', 'reliability', 'vibes', 'opening'];
+const ORDER: Lack[] = ['course', 'address', 'outfit', 'clout', 'experience', 'reliability', 'vibes', 'opening'];
 
 const place = (id: string, m: Mode): string => { const n = locName(id, m).replace(/ of .*$/, ''); return id === 'polytechnic' ? `the ${n}` : n; };
 const num = (n: number): string => n.toLocaleString('en-GB');
@@ -28,6 +28,10 @@ function fix(state: GameState, c: Condition, me: PlayerState, m: Mode): Missing 
     const first = (k.requires ?? []).flatMap((r) => ('completedCourse' in r && (me.courses[r.completedCourse] ?? 0) < (IX.course.get(r.completedCourse)?.classesNeeded ?? 1) ? [courseName(r.completedCourse, m)] : []));
     return { kind: 'course', text: `${courseName(k.id, m)}: ${left < k.classesNeeded ? `${left} of ${k.classesNeeded} modules to go,` : `${left} modules`} at ${place(k.location, m)}${first.length ? `, after ${first.join(' and ')}` : ''}` };
   }
+  if ('housingTierGte' in c) {
+    const h = [...IX.housing.values()].filter((x) => x.tier >= c.housingTierGte).sort((a, b) => a.tier - b.tier)[0], at = [...IX.loc.values()].find((l) => l.services?.includes('lettings'));
+    return { kind: 'address', text: `${homeNeed(c.housingTierGte)}${h && at ? `: from ${money(h.rent)} a week and ${money(h.deposit)} up front at ${place(at.id, m)}` : ''}` };
+  }
   if ('hasItem' in c) {
     const it = IX.item.get(c.hasItem), shop = [...IX.loc.values()].find((l) => l.shop?.includes(c.hasItem));
     return { kind: 'outfit', text: `${itemName(c.hasItem, m)}${it && shop ? `: ${money(it.price)} at ${place(shop.id, m)}` : ''}` };
@@ -46,7 +50,7 @@ function fix(state: GameState, c: Condition, me: PlayerState, m: Mode): Missing 
 export function missingFor(state: GameState, who: string, jobId: string, m: Mode): Missing[] {
   const job = IX.job.get(jobId), me = state.players.find((p) => p.id === who);
   if (!job || !me) return [];
-  const out = job.requires.filter((c) => !meets(state, who, c)).map((c) => fix(state, c, me, m));
+  const out = jobNeeds(state, job).filter((c) => !meets(state, who, c)).map((c) => fix(state, c, me, m));
   const filled = state.jobs[jobId]?.filled ?? [];
   if (filled.length >= job.openings) {
     const names = filled.map((id) => playerName(state, id));
@@ -61,6 +65,10 @@ export const HUB_LINES: Record<Lack, Line[]> = {
   course: [
     ['Your file has a gap! We tried to fill it! It needs a qualification! :)', 'Your file has a gap! It is shaped exactly like a certificate! :)'],
     ['You said you learn on the job! The job said not on it, please! :)', 'You said you learn on the job! The job would like proof first! :)'],
+  ],
+  address: [
+    ["Management visits at home! Yours can't fit two in one bed! :)", 'Management visits at home! There was nowhere to sit! :)'],
+    ['We sent someone to your address! They keep mentioning the mattress! :)', 'We looked up your address! The map apologised! :)'],
   ],
   outfit: [
     ["We love what you're nearly wearing! Compliance would prefer more of it! :)", 'We love your outfit! Compliance has asked us to stop lying! :)'],

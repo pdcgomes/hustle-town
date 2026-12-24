@@ -70,6 +70,8 @@ export interface ItemDef {
   category: 'food' | 'outfit' | 'gadget' | 'vehicle' | 'appliance' | 'luxury';
   passive?: { travelDiscount?: number; vibesPerWeek?: number; cloutPerWeek?: number };
   consumable?: { effects: Effect[] };
+  /** How many one player may buy in a week. */
+  limitPerWeek?: number;
   lastsWeeks?: number;
   /** A fridge: groceries keep instead of spoiling. */
   keepsFood?: true;
@@ -113,6 +115,8 @@ export interface CoreRules {
   runDownBelow: number; runDownPct: number;
   /** Stuck in a rut: extra happiness lost every week end after this many weeks in a row in the starting home, in the same tier-1 job, or living on bought meals. */
   rut?: Record<Rut, { after: number; vibes: number }>;
+  /** A proper address: job tier → the lowest home tier that gets you hired. Checked on applying only: moving down later doesn't cost the job. */
+  address?: Record<string, number>;
 }
 export type Rut = 'home' | 'job' | 'meals';
 export interface Config {

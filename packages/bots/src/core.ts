@@ -1,5 +1,5 @@
 import type { Condition, Content, CourseDef, HousingDef, JobDef } from '@hustle/content';
-import { apply, holdsAll, ixOf, rng, travelHours, type GameState, type PlanStep, type PlayerState, ruts } from '@hustle/engine';
+import { apply, holdsAll, ixOf, jobNeeds, rng, travelHours, type GameState, type PlanStep, type PlayerState, ruts } from '@hustle/engine';
 
 /**
  * Bots for the core game. One planner, two temperaments: `sharp` studies toward better pay, keeps the rent and a meal covered and
@@ -30,7 +30,7 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
   const pay = (j: JobDef): number => j.wage * (j.paidHours ?? j.shiftHours);
   const outfitOf = (j: JobDef): string | undefined => { const r = j.requires.find((x) => 'hasItem' in x) as { hasItem: string } | undefined; return r?.hasItem; };
   const price = (i: string): number => ix.item.get(i)?.price ?? 0;
-  const rent = ix.housing.get(me().housing)?.rent ?? 0;
+  const rent = ix.housing.get(me().housing)?.rent ?? 0; // of the home the week started in
   const homeVibes = (): number => (ix.housing.get(me().housing)?.vibesPerWeek ?? 0) + me().items.reduce((a, i) => a + (ix.item.get(i.id)?.passive?.vibesPerWeek ?? 0), 0)
     - ruts(ix, s, me()).reduce((a, r) => a + r.vibes, 0);
   const fridge = (): boolean => me().items.some((i) => ix.item.get(i.id)?.keepsFood);
@@ -42,10 +42,15 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
   if (easy) { /* a slow start to the week */ const idle = dice.next() % 9; s = { ...s, players: s.players.map((p) => (p.id === id ? { ...p, hours: Math.max(0, p.hours - idle) } : p)) }; }
 
   // ---- a (better) job
-  const canHave = (j: JobDef, extra?: string): boolean => {
-    const fit = outfitOf(j);
-    const rest = j.requires.filter((r) => !('hasItem' in r) && !(extra && 'completedCourse' in r && r.completedCourse === extra)) as Condition[];
-    return holdsAll(ix, s, me(), rest) && (s.jobs[j.id]?.filled.length ?? 0) < j.openings && (!fit || has(fit) || me().stats.cash >= price(fit) + (me().job ? bills() : 0));
+  const free = (j: JobDef): boolean => (s.jobs[j.id]?.filled.length ?? 0) < j.openings;
+  /** The cheapest home that is good enough for this job; nothing when the one they have will do. */
+  const moveFor = (j: JobDef): HousingDef | undefined => {
+    const need = core.address?.[j.tier] ?? 0;
+    return (ix.housing.get(me().housing)?.tier ?? 0) >= need ? undefined : c.housing.filter((h) => h.tier >= need).sort((a, b) => a.deposit - b.deposit)[0];
+  };
+  const canHave = (j: JobDef): boolean => {
+    const fit = outfitOf(j), home = moveFor(j), dear = (fit && !has(fit) ? price(fit) : 0) + (home ? home.deposit + home.rent - rent : 0);
+    return holdsAll(ix, s, me(), j.requires.filter((r) => !('hasItem' in r)) as Condition[]) && free(j) && (!dear || me().stats.cash >= dear + (me().job ? bills() : 0));
   };
   const seek = (): void => {
     const now = me().job ? ix.job.get(me().job!) : undefined;
@@ -53,7 +58,8 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
       .sort((a, b) => pay(b) - pay(a) - (near(b.location) - near(a.location)) * 4);
     if (now && easy && pct(50)) return;
     for (const j of better.slice(0, 3)) {
-      const fit = outfitOf(j);
+      const fit = outfitOf(j), home = moveFor(j);
+      if (home && (left() < 8 + core.applyHours || !act('move-in', home.id))) continue; // a new address is only worth it with time left to apply
       if (fit && !has(fit) && !act('buy-item', fit)) continue;
       if (act('apply-job', j.id)) return;
     }
@@ -82,7 +88,7 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
     const mine = me().job ? pay(ix.job.get(me().job!)!) : 0;
     for (const j of c.jobs) {
       const want = [...new Set(j.requires.flatMap((r) => ('completedCourse' in r ? path(r.completedCourse) : [])).filter((k) => !passed(k)))];
-      if (!want.length || (want.length > need && need < 1) || pay(j) <= mine) continue;
+      if (!want.length || (want.length > need && need < 1) || pay(j) <= mine || !free(j)) continue;
       const wait = j.requires.reduce((a, r) => ('stat' in r && r.gte ? Math.max(a, r.gte - (me().stats[r.stat as 'experience'] ?? 0)) : a), 0);
       const v = (pay(j) - mine) / (want.length + 0.6 + wait / 8) - (want.length > need ? 40 : 0);
       if (!best || v > best.v) best = { k: want[0]!, v };

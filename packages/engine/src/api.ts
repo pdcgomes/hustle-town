@@ -51,7 +51,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (opts.mode !== 'simultaneous' && opts.mode !== 'sequential') throw new Error('bad mode');
   if (opts.players.length < 1 || opts.players.length > 6) throw new Error('1–6 players');
   const config = { ...c.config, ...(opts.config ?? {}) };
-  for (const [k, v] of [...Object.entries(config), ...Object.entries({ ...config.core, ...config.core?.goals }), ...Object.values(config.core?.rut ?? {}).flatMap((r) => Object.entries(r))]) if (k !== 'headStart' && k !== 'jobCentre' && k !== 'core' && k !== 'goals' && k !== 'rut' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [k, v] of [...Object.entries(config), ...Object.entries({ ...config.core, ...config.core?.goals }), ...Object.values(config.core?.rut ?? {}).flatMap((r) => Object.entries(r)), ...Object.entries(config.core?.address ?? {})]) if (k !== 'headStart' && k !== 'jobCentre' && k !== 'core' && k !== 'goals' && k !== 'rut' && k !== 'address' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
   for (const [d, grant] of Object.entries(config.headStart ?? {})) {
     if (!(['1', '2', '3'].includes(d) || c.goals.some((g) => g.id === d)) || !isObj(grant) || Object.entries(grant).some(([k, v]) => (k === 'courses' ? !Array.isArray(v) || !v.every((x) => ix.course.has(x as Id)) : !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0))) throw new Error(`config.headStart.${d} is not a valid grant`);
   }

@@ -1,16 +1,17 @@
 // The core game's screens: four goals that can be lost, rent, reliability, and nothing left over from the features that are off.
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
+import { GAME_LENGTHS, content } from '@hustle/content';
 import { previewPlan, type GameEvent } from '@hustle/engine';
 import { GoalList, MeTab } from '../../src/Info';
 import { buildHeadlines } from '../../src/headlines';
 import { lengthNote } from '../../src/length';
-import { holdsGoal, levelOf, nowOf, weekEnd } from '../../src/planning';
+import { candidates, holdsGoal, levelOf, nowOf, weekEnd } from '../../src/planning';
 import { missingFor } from '../../src/refusals';
 import { Board } from '../../src/screens/Board';
 import { fromJson, newSession, play, routeOf, toJson } from '../../src/session';
 import { buildStory } from '../../src/story';
-import { IX, shiftPay } from '../../src/text';
+import { IX, buyNote, shiftPay } from '../../src/text';
 import { Live, table } from '../live';
 
 afterEach(cleanup);
@@ -107,4 +108,23 @@ it('a rut is explained: a warning, the cost, Chip, and the week ahead', () => {
   }
   const p = { ...s.players[0]!, ate: true, rut: { home: 3, job: 0, meals: 1 } }, now = { ...s, players: [p, ...s.players.slice(1)] };
   expect(weekEnd(now, p, previewPlan(now, 'p1', []), 'mild').text).toContain("Stuck in a rut: still at Mum's −2, living on takeaway −1. Happiness ends the week at about");
+});
+
+it('says a job wants a better address, and what a home is good for', () => {
+  const all = Object.fromEntries(content.courses.map((c) => [c.id, c.classesNeeded])), s = seat({ reliability: 60, experience: 60, cash: 900 }, { courses: all, location: 'rent-a-hovel', items: [{ id: 'interview-outfit' }, { id: 'power-suit' }] });
+  expect(missingFor(s.state, 'p1', 'loan-officer', 'mild')).toEqual([{ kind: 'address', text: 'A place of your own: from $200 a week and $200 up front at Rent-a-Hovel Realty' }]);
+  expect(missingFor(s.state, 'p1', 'vp-of-regret', 'mild')[0]!.text).toMatch(/^A studio or better: from \$300 a week/);
+  const note = (home: string, core = s.state.config.core) => buyNote({ do: 'action', action: 'move-in', arg: home }, s.state.players[0]!, 'mild', core);
+  expect(note('roommate-room')).toBe('$200 a week, +1 happiness, good up to tier 4 jobs');
+  expect(note('roommate-room', GAME_LENGTHS.quick.core)).toBe('$200 a week, +1 happiness, good for any job');
+  expect(note('moms-basement')).toBe('$150 a week, −1 happiness');
+  expect(note('owner-condo')).toBe('$5,000 up front, $200 a week, +8 happiness, good for any job');
+});
+it('kombucha stays on the menu after two, and says why there is no more', () => {
+  const at = (used: object) => candidates(seat({ cash: 900 }, { location: 'kombucha-loft', used }).state, 'p1').find((c) => 'arg' in c.step && c.step.arg === 'kombucha-shot')!;
+  const say = (used: object) => buyNote(at(used).step, seat({}, { used }).state.players[0]!);
+  expect(at({}).fail).toBeUndefined();
+  expect(say({})).toBe('+3 happiness, 2 left this week');
+  expect(at({ '@buy:kombucha-shot': 2 }).fail).toBe('limit');
+  expect(say({ '@buy:kombucha-shot': 2 })).toBe("2 a week, you've had them");
 });

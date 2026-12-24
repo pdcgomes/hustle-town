@@ -187,3 +187,36 @@ describe('core game: stuck in a rut', () => {
     expect(weeks(game({ config: { core: old } }), 5).map((e) => cost(e, 'home'))).toEqual([0, 0, 0, 0, 0]);
   });
 });
+
+describe('core game: a ladder worth climbing', () => {
+  const salt = '0'.repeat(16), pass = Object.fromEntries(C.courses.map((k) => [k.id, k.classesNeeded]));
+  const ready = (over: object = {}, config = {}): GameState => set(game({ config }), { location: 'bank-of-mild-regret', courses: pass, items: [{ id: 'interview-outfit' }, { id: 'power-suit' }], ...over }, { reliability: 60, experience: 60, cash: 900 });
+  const apply1 = (s: GameState, job: string): string | undefined => { const r = apply(s, { t: 'act', p: 'a', step: act('apply-job', job), salt }, C); const f = r.events.find((e) => e.e === 'step-failed'); return f && 'why' in f ? f.why : A(r.state).job ?? undefined; };
+  it("better jobs want a proper address: not Mum's for tier 4, a studio for the top", () => {
+    expect(apply1(ready(), 'bank-teller')).toBe('bank-teller');
+    expect(apply1(ready(), 'loan-officer')).toBe('unqualified');
+    expect(apply1(ready({ housing: 'roommate-room' }), 'loan-officer')).toBe('loan-officer');
+    expect(apply1(ready({ housing: 'roommate-room' }), 'vp-of-regret')).toBe('unqualified');
+    expect(apply1(ready({ housing: 'studio-flat' }), 'vp-of-regret')).toBe('vp-of-regret');
+    expect(apply1(ready({ housing: 'roommate-room' }, CORE_LENGTHS.quick), 'vp-of-regret')).toBe('vp-of-regret');
+  });
+  it('is only asked when hiring, and a game saved before the rule never asks', () => {
+    const s = { ...ready({ job: 'loan-officer', housing: 'moms-basement' }), jobs: { ...game().jobs, 'loan-officer': { filled: ['a'] } } };
+    expect(A(week(s, [act('work-shift')]).s).job).toBe('loan-officer');
+    const { address: _gone, ...old } = core;
+    expect(apply1(ready({}, { core: old }), 'vp-of-regret')).toBe('vp-of-regret');
+  });
+  it('each step up pays more than the last, and from tier 4 every job hires two', () => {
+    const pay = (t: number): number[] => C.jobs.filter((j) => j.tier === t).map((j) => j.wage);
+    for (const t of [1, 2, 3, 4, 5]) expect(Math.max(...pay(t)), `tier ${t}`).toBeLessThanOrEqual(Math.min(...pay(t + 1)));
+    for (const j of C.jobs) if (j.tier >= 4) expect(j.openings, j.id).toBe(2);
+  });
+  it('two kombucha shots a week, two more the week after', () => {
+    let s = set(game(), { location: 'kombucha-loft' }, { cash: 900, vibes: 20 });
+    const shot = (): string | undefined => { const r = apply(s, { t: 'act', p: 'a', step: act('buy-item', 'kombucha-shot'), salt }, C); s = r.state; const f = r.events.find((e) => e.e === 'step-failed'); return f && 'why' in f ? f.why : undefined; };
+    expect([shot(), shot(), shot()]).toEqual([undefined, undefined, 'limit']);
+    expect(A(s).stats).toMatchObject({ vibes: 26, cash: 780 });
+    s = apply(week(s).s, { t: 'next-week' }, C).state;
+    expect(A(s).used).toEqual({});
+  });
+});

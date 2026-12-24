@@ -4,6 +4,7 @@ import { priority } from '@hustle/engine';
 import type { GameState, PlanPreview, PlanStep, PlayerState } from '@hustle/engine';
 import { candidates, goalPoints, holdsGoal, levelOf, nearlyDone, times, wearingOut, weekEnd, type Cand } from '../planning';
 import { ShiftTimes } from '../ui';
+import type { CoreRules } from '@hustle/content';
 import { CORE, LEVEL_NAME, SOCIAL, IX, buyNote, cfg, failText, goalName, itemName, locName, money, playerName, stepLabel, stepRef as stepRefSafe, tx, t } from '../text';
 import { bark } from '../story';
 import { missingFor } from '../refusals';
@@ -95,7 +96,7 @@ function Bubble({ text, rect, stopId, onPage, onEnd }: { text: string; rect: Rec
 }
 
 /** One menu row: label left, cost / pay / hours right (10 native px tall). */
-function MenuRow({ c, me, names, onDo }: { c: Cand; me: PlayerState; names: (id: string) => string; onDo: (s: PlanStep, n?: number) => void }) {
+function MenuRow({ c, me, core, names, onDo }: { c: Cand; me: PlayerState; core?: CoreRules; names: (id: string) => string; onDo: (s: PlanStep, n?: number) => void }) {
   const s = useScale();
   const portrait = useContext(PortraitCtx);
   const mode = useMode();
@@ -111,7 +112,7 @@ function MenuRow({ c, me, names, onDo }: { c: Cand; me: PlayerState; names: (id:
       onDo({ ...st, qty: n });
     } else onDo(st);
   };
-  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : c.fail && st.do === 'action' && st.action === 'apply-job' ? (c.fail === 'job-full' ? 'full' : 'not qualified') : buyNote(st, me, mode);
+  const note = c.fail === 'unqualified' && st.do === 'action' && st.action === 'work-shift' ? failText(c.fail, st, me).toLowerCase() : c.fail && st.do === 'action' && st.action === 'apply-job' ? (c.fail === 'job-full' ? 'full' : 'not qualified') : buyNote(st, me, mode, core);
   const ref = `option:${stepRefSafe(st)}`, ref2 = `button:do ${stepRefSafe(st)}`;
   return (
     <div className={`mrow${c.fail ? ' locked' : ''}${c.group === 'study' ? ' course' : ''}`} data-ref={ref} style={{ minHeight: portrait ? 34 : 10 * s }} title={c.fail ? `${failText(c.fail, st, me)} (yet)` : undefined}>
@@ -201,7 +202,7 @@ export function LocationWindow({ state, me, stop, result, hoursLeft, onAct, onEn
           <button type="button" className="mrow-btn" data-ref="button:job-board" onClick={() => setBoard(true)} style={pad}><span className="lab">{'Job board'}</span></button>
         </div>
       )}
-      {cands.map((c) => <MenuRow key={c.key} c={c} me={me} names={names} onDo={add} />)}
+      {cands.map((c) => <MenuRow key={c.key} c={c} me={me} core={state.config.core} names={names} onDo={add} />)}
       {!cands.length && hoursLeft > 0 && <div className="mrow" style={row}><span className="lab muted" data-ref="line:nothing-here" style={pad}>{t(mode, 'Nothing to do here this week.', 'Nothing available here this week.')}</span></div>}
       {SOCIAL && <div className="mrow" data-ref="option:mischief" style={row}>
         <button type="button" className="mrow-btn" data-ref="button:mischief" onClick={() => onSheet('mischief')} style={pad}><span className="lab">{t(mode, 'Mischief…', 'Pranks…')}</span></button>

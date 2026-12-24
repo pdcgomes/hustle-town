@@ -37,6 +37,9 @@ So their prices can't be dropped into today's goals. The goals, lengths and pric
 | Length | Quick, Standard and Long set how high the goals are. See the table below. A week limit stays only as a backstop (20, 24 and 30 weeks). |
 | Jobs | Experience, reliability, courses and an outfit. Reliability rises with each shift and fades every week. Too low and you're fired. It is also your Career score. |
 | Shift, class | 6 hours each. A shift pays 8. Six classes a course, free after the $125 enrolment. |
+| The ladder | Tier 4 pays 10% less than in the full game, tier 5 5% more, tier 6 15% more. Tiers 3, 5 and 6 ask for less reliability and experience than they did (26/26, 36/40, 40/46). From tier 4 every job hires two. |
+| A proper address | Tier 4 jobs want you out of Mum's. Tiers 5 and 6 want a studio or better (in Quick any place of your own will do). Only asked when hiring. |
+| Kombucha | Two shots a week. |
 | Rent | Mum charges. It is taken every week from cash, then savings. What's missing becomes a debt with a $10 fee, taken from half of each shift. No eviction. |
 | Food, clothes | Dear enough to plan for: a week's food is about two starter shifts. |
 | Weekend | A random line and a small cost (sometimes happiness) between weeks. |
@@ -57,7 +60,7 @@ Every number is in `packages/content/data/core.json` and `src/lengths.ts`. Weeks
 
 | | Money | Happiness | Courses | Reliability | Weeks |
 |---|---|---|---|---|---|
-| Quick | $4,500 | 30 | 3 | 30 | 10 / 10 / 10 |
+| Quick | $4,500 | 30 | 3 | 30 | 10 / 10 / 11 |
 | Standard | $7,000 | 40 | 4 | 40 | 12 / 12 / 12 |
 | Long | $11,000 | 50 | 6 | 50 | 14 / 14 / 15 |
 
@@ -65,6 +68,24 @@ Every number is in `packages/content/data/core.json` and `src/lengths.ts`. Weeks
 - No game hit the week limit. Good play has about $400 in week 4.
 - Money and happiness are the last goals to land. A goal is lost at some point in 10% of Quick seats and about 1% of the longer games.
 - **Weak spots:** no bot is ever fired (they always work enough), so that is only covered by a unit test. An easy bot never beats a sharp one in Standard. Every sharp bot starts on the same shelf job and most go through the bank.
+
+## Sweet spots (2026-12-24)
+A game designer and a balance expert looked for places where a player can settle and stop thinking. The strongest: get one tier 4 job, stay at Mum's, live on takeaway, and buy a dozen kombucha shots in the last week. The Director approved three changes: the ladder, the address and the kombucha limit (table above). General price rises were tried in 15 forms and left out: they hardly slowed the best strategies and held back whoever was last. Rent still grows with your career, because the address rule moves you from $150 to $200 to $300.
+
+Measured on the built rules (`before` → `after`; bots take turns as on one device, 60 to 80 games a row; the first row is a search over scripted careers, about 30 games each, against three good bots):
+
+| | Quick | Standard | Long |
+|---|---|---|---|
+| Climbing against stopping at tier 4, weeks | 3.4 slower → 0.2 slower | level → 0.8 faster | 0.4 → 2.3 faster |
+| A good bot's own finish, week | 10.2 → 10.7 | 12.5 → 12.7 | 15.1 → 15.1 |
+| Four good bots: last behind first, weeks | 0.7 → 1.4 | 1.3 → 1.6 | 1.8 → 1.9 |
+| Four easy bots: first to finish, week | 14.0 → 13.9 | 16.8 → 16.3 | 20.7 → 19.7 |
+| Four easy bots: last behind first, weeks | 7.3 → 7.0 | 8.0 → 7.6 | 8.3 → 8.2 |
+| Easy bots who leave Mum's | 59% → 84% | 79% → 98% | 78% → 100% |
+
+- The lab version left Quick short of good jobs. Two things fixed most of it: a second opening at tier 4 as well, and bots that no longer train for a job that is already full.
+- **Still weak:** three in four players take the bank teller job on the way up (cutting it to two openings spreads people out but holds back whoever is last). Happiness can still be rescued in the last week, for about $400 to $500 and half a week's shifts. Good bots still beat easy ones in every mixed game.
+- **Tried and dropped:** asking for a raise (rewarded staying put), overtime costing more happiness (no effect), a living-cost bill per job tier (slowed everyone by 2 weeks), a charge on idle cash (taxes the Money goal).
 
 ## Order of work
 1. Done: the core rules and goals in the engine, and bots that can play them.

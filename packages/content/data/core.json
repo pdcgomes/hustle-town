@@ -11,16 +11,17 @@
    "reliabilityFade": 5, "room": 25, "roomPerCourse": 5, "fireMargin": 5,
    "hiredVibes": 3, "courseVibes": 5, "courseReliability": 5,
    "lateFee": 10, "dockPct": 50, "runDownBelow": 10, "runDownPct": 25,
-   "rut": { "home": { "after": 3, "vibes": 2 }, "job": { "after": 3, "vibes": 1 }, "meals": { "after": 1, "vibes": 1 } }
+   "rut": { "home": { "after": 3, "vibes": 2 }, "job": { "after": 3, "vibes": 1 }, "meals": { "after": 1, "vibes": 1 } },
+   "address": { "4": 2, "5": 3, "6": 3 }
   }
  },
  "tiers": {
   "1": { "reliability": 0, "experience": 0 },
   "2": { "reliability": 20, "experience": 15 },
-  "3": { "reliability": 30, "experience": 30 },
-  "4": { "reliability": 35, "experience": 35 },
-  "5": { "reliability": 45, "experience": 45 },
-  "6": { "reliability": 50, "experience": 55 }
+  "3": { "reliability": 26, "experience": 26 },
+  "4": { "reliability": 35, "experience": 35, "wagePct": 90, "openings": 2 },
+  "5": { "reliability": 36, "experience": 40, "wagePct": 105, "openings": 2 },
+  "6": { "reliability": 40, "experience": 46, "wagePct": 115, "openings": 2 }
  },
  "extraCourses": { "chart-whisperer": ["intro-adulting"], "clip-intern": ["marketing-cert"], "content-producer": ["retail-resilience"], "head-of-content": ["business-admin"] },
  "shift": { "shiftHours": 6, "paidHours": 8, "xpPerShift": 1, "vibesPerShift": -1 },
@@ -40,7 +41,7 @@
  "items": {
   "burger-combo": { "consumable": { "effects": [{ "eat": 1 }] } },
   "regret-platter": { "consumable": { "effects": [{ "eat": 4 }] } },
-  "kombucha-shot": { "consumable": { "effects": [{ "stat": "vibes", "add": 3 }] } },
+  "kombucha-shot": { "consumable": { "effects": [{ "stat": "vibes", "add": 3 }] }, "limitPerWeek": 2 },
   "streetwear-drip": { "passive": { "vibesPerWeek": 1 } },
   "gold-chain": { "passive": { "vibesPerWeek": 4 } },
   "designer-sunglasses": { "passive": { "vibesPerWeek": 2 } }

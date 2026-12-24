@@ -1,4 +1,6 @@
-# Contract: Game data — v0.4.1 — locked candidate
+# Contract: Game data — v0.4.2 — locked candidate
+
+> **v0.4.2 (2026-12-24):** `config.core.address` = `{ "<job tier>": <home tier> }` (optional). `ItemDef.limitPerWeek` (optional): how many one player may buy in a week. In `core.json` a tier may carry `wagePct` (of the full game's wage) and `openings`.
 
 > **v0.4.1 (2026-12-24):** `config.core.rut` = `{home, job, meals}`, each `{after, vibes}` (optional). Bark triggers `rut:home`, `rut:job`, `rut:meals`, `rut:home-soon`, `rut:job-soon`.
 
@@ -131,6 +133,7 @@ interface ItemDef { id: Id; name: Txt; price: number; resale: number;   // resal
   passive?: { travelDiscount?: number;   // percent off travel hours, 1..100; best single item counts
               vibesPerWeek?: number; cloutPerWeek?: number };   // applied at each week end while held
   consumable?: { effects: Effect[] };    // applied on purchase; never enters inventory
+  limitPerWeek?: number;                 // purchases per player per week; omitted = unlimited
   lastsWeeks?: number; }                 // removed after this many week ends
 ```
 A player holds at most one of each non-consumable item. A consumable has no `passive` or `lastsWeeks`.

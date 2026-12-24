@@ -4,7 +4,7 @@ export { botGoals, botPlan } from './bots';
 export { rng, fnv1a32, fnv1a64, sfc32, pickIndex, chance } from './rng';
 export type { Rng } from './rng';
 export { canonical } from './canon';
-export { pct, tr, netWorth, priority, travelHours, holdsAll, jobCap, jobMin, levelNeed, levelValue } from './core';
+export { pct, tr, netWorth, priority, travelHours, holdsAll, jobCap, jobMin, jobNeeds, levelNeed, levelValue } from './core';
 export { ixOf } from './ix';
 export { isPlan, isStep, MAX_ACTS, MAX_PLAN_STEPS } from './plan';
 export { headStartFor, ruts } from './resolve';

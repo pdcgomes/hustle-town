@@ -44,7 +44,7 @@ describe('the lines', () => {
   const sets = [...Object.values(HUB_LINES), ...Object.values(KEEPER_LINES).flatMap((k) => [k.unqualified, k.full])];
   it('cover every workplace, stay short, and have a joke of their own for each setting', () => {
     for (const l of new Set(content.jobs.map((j) => j.location))) if (l !== cfg.jobCentre) expect(KEEPER_LINES[l], l).toBeTruthy();
-    expect(sets.flat().length).toBe(47);
+    expect(sets.flat().length).toBe(49);
     for (const [a, b] of sets.flat()) { expect(a).not.toBe(b); for (const x of [a, b]) expect(x.replace(' :)', '').split(/\s+/).length, x).toBeLessThanOrEqual(15); }
   });
   it('none comes back before its set is used up', () => {

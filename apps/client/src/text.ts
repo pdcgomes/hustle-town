@@ -1,7 +1,7 @@
 // Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
 import { content as C } from '@hustle/content';
 import { headStartFor } from '@hustle/engine';
-import type { ActionDef, Condition, JobDef, Level, Rut, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
+import type { ActionDef, Condition, CoreRules, JobDef, Level, Rut, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
 import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
@@ -52,6 +52,8 @@ export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Happi
 export const RUT_NAME: Record<Rut, string> = { home: "still at Mum's", job: 'same basic job', meals: 'living on takeaway' };
 export const statName = (s: string): string => STAT_NAME[s] ?? s;
 
+/** What a home of this tier or better is called when a job asks for one. */
+export const homeNeed = (tier: number): string => (tier <= 2 ? 'A place of your own' : tier === 3 ? 'A studio or better' : `Home tier ${tier} or better`);
 export function describeCond(c: Condition, m: Mode): string {
   if ('stat' in c) {
     const isMoney = ['cash', 'savings', 'netWorth'].includes(c.stat);
@@ -65,8 +67,7 @@ export function describeCond(c: Condition, m: Mode): string {
   if ('lacksItem' in c) return `Don't own ${itemName(c.lacksItem, m)}`;
   if ('completedCourse' in c) return `Finish ${courseName(c.completedCourse, m)}`;
   if ('housingTierGte' in c) {
-    const h = C.housing.find((x) => x.tier === c.housingTierGte);
-    return h ? `Live somewhere like ${housingName(h.id, m)} or better` : `Housing tier ${c.housingTierGte}+`;
+    return homeNeed(c.housingTierGte);
   }
   if ('housingIs' in c) return `Live in ${housingName(c.housingIs, m)}`;
   if ('flag' in c) return c.is === false ? `Not "${c.flag}"` : `Has "${c.flag}"`;
@@ -100,7 +101,14 @@ export const failText = (why: string, step?: PlanStep, p?: PlayerState): string 
   why === 'unqualified' && step?.do === 'action' && step.action === 'work-shift' ? (p?.job ? 'Needs a work outfit' : 'No job here') : whyText(why);
 
 /** What a purchase does for you, when its name doesn't say: "meal, +3 happiness", "2 weeks of food". */
-export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): string {
+export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild', core?: CoreRules): string {
+  if (core && step.do === 'action' && step.action === 'move-in') {
+    const h = IX.housing.get(step.arg ?? '');
+    if (!h) return '';
+    const best = Math.max(0, ...Object.entries(core.address ?? {}).filter(([, need]) => h.tier >= need).map(([tier]) => Number(tier)));
+    const top = Math.max(0, ...Object.keys(core.address ?? {}).map(Number));
+    return `${p.stats.cash < h.deposit ? `${money(h.deposit)} up front, ` : ''}${money(h.rent)} a week, ${signed(h.vibesPerWeek)} happiness${!best ? '' : best === top ? ', good for any job' : `, good up to tier ${best} jobs`}`;
+  }
   const k = step.do === 'action' && (step.action === 'take-class' || step.action === 'enrol') ? IX.course.get(step.arg ?? '') : undefined;
   if (k) {
     const miss = (k.requires ?? []).flatMap((c) => ('completedCourse' in c ? ((p.courses[c.completedCourse] ?? 0) < (IX.course.get(c.completedCourse)?.classesNeeded ?? 1) ? [courseName(c.completedCourse, m)] : []) : 'stat' in c && c.stat === 'experience' && p.stats.experience < (c.gte ?? 0) ? [`${c.gte} experience`] : []));
@@ -112,6 +120,11 @@ export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): strin
   if (it.keepsFood) return 'keeps groceries fresh';
   if (it.category === 'outfit' && it.lastsWeeks) return `lasts ${it.lastsWeeks} weeks`;
   const bits: string[] = [];
+  if (it.limitPerWeek) {
+    const left = it.limitPerWeek - (p.used[`@buy:${it.id}`] ?? 0);
+    if (left <= 0) return `${it.limitPerWeek} a week, you've had them`;
+    bits.push(...(it.consumable?.effects ?? []).flatMap((e) => ('stat' in e && e.stat === 'vibes' ? [`${signed(e.add)} happiness`] : [])), `${left} left this week`);
+  }
   for (const e of it.consumable?.effects ?? []) {
     if ('eat' in e) bits.push(e.eat ? `meal, ${signed(e.eat)} happiness` : 'meal');
     if ('groceries' in e) bits.push(`${e.groceries} weeks of food${p.items.some((x) => IX.item.get(x.id)?.keepsFood) ? '' : ', needs a fridge'}`);

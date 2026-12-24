@@ -81,6 +81,7 @@ const CoreSchema = z.strictObject({
   hiredVibes: int.min(0), courseVibes: int.min(0), courseReliability: int.min(0),
   lateFee: int.min(0), dockPct: int.min(0).max(100), runDownBelow: int.min(0), runDownPct: int.min(0).max(100),
   rut: z.strictObject({ home: RutSchema, job: RutSchema, meals: RutSchema }).optional(),
+  address: z.record(z.string().regex(/^[1-6]$/), int.min(1)).optional(),
 });
 export const ConfigSchema = z.strictObject({
   core: CoreSchema.optional(),
@@ -129,7 +130,7 @@ export const ItemSchema = z.strictObject({
   passive: z.strictObject({
     travelDiscount: int.min(1).max(100).optional(), vibesPerWeek: int.optional(), cloutPerWeek: int.optional(),
   }).optional(),
-  consumable: z.strictObject({ effects: Effects }).optional(),
+  consumable: z.strictObject({ effects: Effects }).optional(), limitPerWeek: int.min(1).optional(),
   lastsWeeks: int.min(1).optional(),
   keepsFood: z.literal(true).optional(),
 }).refine((i) => !i.consumable || (!i.passive && i.lastsWeeks === undefined), 'a consumable has no passive or lastsWeeks');

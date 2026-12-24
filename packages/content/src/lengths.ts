@@ -25,11 +25,11 @@ export const FULL_LENGTHS: Record<GameLength, Partial<Config>> = {
 };
 const core = coreJson.config.core;
 /**
- * The core game: a length sets how high the four goals are (same for everyone). `maxWeeks` only makes sure a game ends.
+ * The core game: a length sets how high the four goals are (same for everyone). In Quick a shared room is address enough for any job. `maxWeeks` only makes sure a game ends.
  * Everyone in an online room must agree on these: bump `ENGINE_VERSION` (packages/net) when they change.
  */
 export const GAME_LENGTHS: Record<GameLength, Partial<Config>> = {
-  quick: { maxWeeks: 20, core: { ...core, goals: { money: 4500, vibes: 30, education: 3, career: 30 } } },
+  quick: { maxWeeks: 20, core: { ...core, goals: { money: 4500, vibes: 30, education: 3, career: 30 }, address: { 4: 2, 5: 2, 6: 2 } } },
   standard: {},
   long: { maxWeeks: 30, core: { ...core, goals: { money: 11000, vibes: 50, education: 6, career: 50 } } },
 };

@@ -62,6 +62,9 @@ export function candidates(state: GameState, who: string, at = state.players.fin
   // a shift stays on the menu when the outfit for it is gone, so the player sees why
   if (me.job && IX.job.get(me.job)?.location === at) add({ do: 'action', action: 'work-shift' });
 
+  // a treat with a weekly limit stays too, so the player sees why there's no more
+  for (const id of loc?.shop ?? []) if (IX.item.get(id)?.limitPerWeek) add({ do: 'action', action: 'buy-item', arg: id });
+
   // every course taught here stays on the list until it is passed, so the player sees what comes next and what it takes
   for (const id of loc?.courses ?? []) if ((me.courses[id] ?? 0) < IX.course.get(id)!.classesNeeded) add({ do: 'action', action: loc!.enrolFee === undefined || me.enrolled.includes(id) ? 'take-class' : 'enrol', arg: id });
 

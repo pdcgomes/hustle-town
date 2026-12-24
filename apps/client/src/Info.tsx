@@ -1,5 +1,5 @@
 import { content as C } from '@hustle/content';
-import { ixOf, jobCap, scores } from '@hustle/engine';
+import { ixOf, jobCap, jobNeeds, scores } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
 import { Bar, GoalPips, Panel, useMode } from './ui';
 import { BigPawn, Ico } from './board/art';
@@ -116,7 +116,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
               {(l.jobs ?? []).map((id) => {
                 const j = IX.job.get(id)!;
                 const free = j.openings - (state.jobs[id]?.filled.length ?? 0);
-                return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(shiftPay(j))}/shift ({j.shiftHours}h) · {free}/{j.openings} open{j.requires.length ? ` · needs ${describeConds(j.requires, mode)}` : ''}</li>;
+                return <li key={id} data-ref={`job:${id}`}>Job: {tx(j.title, mode)} · tier {j.tier} · {money(shiftPay(j))}/shift ({j.shiftHours}h) · {free}/{j.openings} open{jobNeeds(state, j).length ? ` · needs ${describeConds(jobNeeds(state, j), mode)}` : ''}</li>;
               })}
               {l.enrolFee !== undefined && <li data-ref={`enrol:${l.id}`}>Enrolment: {money(l.enrolFee)} for each course</li>}
               {(l.courses ?? []).map((id) => {
@@ -125,7 +125,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
               })}
               {(l.shop ?? []).map((id) => {
                 const i = IX.item.get(id)!;
-                return <li key={id} data-ref={`item:${id}`}>Item: {tx(i.name, mode)} · {money(i.price)} (pawn {money(i.resale)}){i.passive ? ` · ${passiveText(i.passive)}` : ''}</li>;
+                return <li key={id} data-ref={`item:${id}`}>Item: {tx(i.name, mode)} · {money(i.price)} (pawn {money(i.resale)}){i.limitPerWeek ? ` · max ${i.limitPerWeek}/wk` : ''}{i.passive ? ` · ${passiveText(i.passive)}` : ''}</li>;
               })}
               {l.actions.map((a) => (
                 <li key={a.id} data-ref={`action:${a.id}`}>{tx(a.label, mode)} · {a.hours}h{a.cost ? ` · ${money(a.cost)}` : ''}{a.limitPerWeek ? ` · max ${a.limitPerWeek}/wk` : ''}{a.requires?.length ? ` · needs ${describeConds(a.requires, mode)}` : ''}</li>

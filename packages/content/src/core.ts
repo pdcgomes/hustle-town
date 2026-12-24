@@ -13,7 +13,7 @@ type Table<T> = Record<string, T>;
  */
 export function coreRaw(full: Content): Raw {
   const offActions = new Set(core.off.actions), offItems = new Set(core.off.items);
-  const tiers = core.tiers as Table<{ reliability: number; experience: number }>;
+  const tiers = core.tiers as Table<{ reliability: number; experience: number; wagePct?: number; openings?: number }>;
   const housing = core.housing as Table<object>, prices = core.prices as Table<number>, items = core.items as Table<object>;
   const extra = core.extraCourses as Table<string[]>;
   const actions = core.actions as Table<{ hours?: number; cost?: number; vibes?: number }>;
@@ -36,7 +36,7 @@ export function coreRaw(full: Content): Raw {
       const need: Condition[] = [];
       if (t.reliability) need.push({ stat: 'reliability', gte: t.reliability });
       if (t.experience) need.push({ stat: 'experience', gte: t.experience });
-      return { ...j, ...core.shift, requires: [...noStats(j.requires), ...(extra[j.id] ?? []).map((completedCourse) => ({ completedCourse })), ...need] };
+      return { ...j, ...core.shift, wage: Math.round((j.wage * (t.wagePct ?? 100)) / 100), openings: t.openings ?? j.openings, requires: [...noStats(j.requires), ...(extra[j.id] ?? []).map((completedCourse) => ({ completedCourse })), ...need] };
     }),
     gigs: [],
     courses: full.courses.map((k) => ({ ...k, ...core.class, ...(k.requires ? { requires: noStats(k.requires) } : {}) })),

@@ -2,21 +2,21 @@
 import { useState } from 'react';
 import { content } from '@hustle/content';
 import type { Condition, CourseDef, JobDef } from '@hustle/content';
-import { meets } from '@hustle/engine';
+import { jobNeeds, meets } from '@hustle/engine';
 import type { GameEvent, GameState, PlayerState } from '@hustle/engine';
 import { Btn, Dialog, useMode } from '../ui';
 import { courseName, itemName, jobTitle, locName, money, payText, statName, describeCond, t, type Mode } from '../text';
 
 const wants = (rs: Condition[] | undefined, course: string): boolean => (rs ?? []).some((c) => 'completedCourse' in c && c.completedCourse === course);
 const short = (c: Condition, m: Mode): string =>
-  'stat' in c && c.gte !== undefined ? `${c.gte} ${statName(c.stat).toLowerCase()}` : 'hasItem' in c ? itemName(c.hasItem, m) : 'completedCourse' in c ? courseName(c.completedCourse, m) : describeCond(c, m);
+  'stat' in c && c.gte !== undefined ? `${c.gte} ${statName(c.stat).toLowerCase()}` : 'hasItem' in c ? itemName(c.hasItem, m) : 'completedCourse' in c ? courseName(c.completedCourse, m) : describeCond(c, m).replace(/^A /, 'a ');
 
 export interface Opened<T> { it: T; /** what is still missing */ still: Condition[] }
 /** The courses and jobs that ask for this course, with whatever else they still want from this player. */
 export function opens(state: GameState, me: string, course: string): { courses: Opened<CourseDef>[]; jobs: Opened<JobDef>[] } {
   const still = (rs: Condition[] | undefined) => (rs ?? []).filter((c) => !meets(state, me, c));
   const by = <T,>(xs: T[], rs: (x: T) => Condition[] | undefined): Opened<T>[] => xs.filter((x) => wants(rs(x), course)).map((it) => ({ it, still: still(rs(it)) })).sort((a, b) => a.still.length - b.still.length);
-  return { courses: by(content.courses, (c) => c.requires), jobs: by(content.jobs, (j) => j.requires) };
+  return { courses: by(content.courses, (c) => c.requires), jobs: by(content.jobs, (j) => jobNeeds(state, j)) };
 }
 
 /** Shown once for each course the newest move finished. */

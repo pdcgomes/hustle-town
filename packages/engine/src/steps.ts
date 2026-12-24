@@ -1,6 +1,6 @@
 import type { Condition, Effect } from '@hustle/content';
 import {
-  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, jobCap, missingOutfit, pct, sumMod, travelHours, wagePctFor,
+  blockedTags, ceilDiv, closedSet, courseComplete, gigsOff, hasItem, holdsAll, jobCap, jobNeeds, missingOutfit, pct, sumMod, travelHours, wagePctFor,
 } from './core';
 import { applyEffects, changeStat, emit, type Ctx } from './effects';
 import { pickIndex, rng, type Rng } from './rng';
@@ -93,7 +93,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       if (!(step.at === undefined || step.at === job.location || step.at === hub)) return INVALID;
       return {
         loc: step.at ?? job.location, work: s.config.core?.applyHours ?? 1, act: { action: 'apply-job', arg: job.id },
-        unq: !holdsAll(ix, s, p, job.requires),
+        unq: !holdsAll(ix, s, p, jobNeeds(s, job)),
         full: (s.jobs[job.id]?.filled.length ?? 0) >= job.openings,
         run(_r, hour) {
           if (p.job) { const old = s.jobs[p.job]; if (old) old.filled = old.filled.filter((x) => x !== p.id); }
@@ -147,9 +147,11 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
       const food = (it.consumable?.effects ?? []).reduce((a, e) => a + ('groceries' in e ? e.groceries : 0), 0);
       return {
         loc: at, work: 0, act: { action: 'buy-item', arg: it.id }, broke: p.stats.cash < it.price,
+        ...(it.limitPerWeek ? { limitKey: `@buy:${it.id}`, limit: it.limitPerWeek } : {}),
         ...(food > 0 && p.groceries + food > s.config.foodWeeks ? { limitKey: '@food', limit: 0 } : {}), // no more room
         run(r, hour) {
           changeStat(ctx, p, 'cash', -it.price, it.id, hour);
+          if (it.limitPerWeek) use(p, `@buy:${it.id}`);
           applyEffects(ctx, p, [{ giveItem: it.id }], it.id, r, hour);
         },
       };

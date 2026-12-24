@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.7.0 — locked candidate
+# Contract: Engine API — v0.8.0 — locked candidate
+
+> **v0.8.0 (a ladder worth climbing; approved by the Director 2026-12-24):** `config.core.address` maps a job tier to the lowest home tier that gets you hired (`unqualified` otherwise). Checked by `apply-job` only: moving down later doesn't cost the job. `jobNeeds(state, job)` is exported and returns everything a job asks for, address included: use it instead of `job.requires` wherever requirements are shown or checked. `ItemDef.limitPerWeek`: the engine counts purchases in `used['@buy:<item>']` and fails the next one with `limit`. Games saved without `address` play on without it.
 
 > **v0.7.0 (stuck in a rut; decided by the Director 2026-12-24):** core game only, on when `config.core.rut` exists. `PlayerState.rut` counts week ends in a row: `home` (starting home), `job` (same tier-1 job; 0 again on `hired`), `meals` (fed by bought meals; groceries in a fridge end it, going hungry doesn't). Past `after` weeks each costs `vibes` every week end (`stat` with reason `rut-<kind>`), before food is counted. Event `{e:'rut', kind, weeks, vibes}`; `vibes: 0` is the warning a week before (home and job only). `Outlook.ruts` lists the ones that will cost this week; `ruts(ix, state, player)` is exported for bots. The stat is still called `vibes` everywhere in code and data; players read **Happiness**.
 

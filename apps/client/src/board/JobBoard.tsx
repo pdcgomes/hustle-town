@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { content } from '@hustle/content';
 import type { Condition } from '@hustle/content';
-import { meets } from '@hustle/engine';
+import { jobNeeds, meets } from '@hustle/engine';
 import type { GameState, PlayerState } from '@hustle/engine';
-import { CORE, shiftPay, courseName, itemName, locName, money, statName, describeCond, tx } from '../text';
+import { CORE, shiftPay, courseName, itemName, locName, homeNeed, money, statName, describeCond, tx } from '../text';
 import { useMode } from '../ui';
 import { COL, PixelText, useScale } from './Pix';
 import type { Rect } from './data';
@@ -17,6 +17,7 @@ export function reqLabel(c: Condition, mode: 'spicy' | 'mild'): string {
   }
   if ('completedCourse' in c) return courseName(c.completedCourse, mode);
   if ('hasItem' in c) return itemName(c.hasItem, mode);
+  if ('housingTierGte' in c) return c.housingTierGte <= 2 ? 'Own place' : homeNeed(c.housingTierGte);
   return describeCond(c, mode);
 }
 
@@ -51,7 +52,7 @@ export function JobBoard({ state, me, rect, onApply }: JobBoardProps) {
         <div key={g.loc} data-ref={`group:${g.loc}`}>
           <div className="jb-head" style={{ height: 11 * s, paddingLeft: 4 * s, paddingTop: 1 * s }}><PixelText text={fitText(locName(g.loc, mode), rect.w - 22)} color={COL.gold6} /></div>
           {g.jobs.map((j) => {
-            const reqs = j.requires ?? [];
+            const reqs = jobNeeds(state, j);
             const marks = reqs.map((c) => ({ c, ok: meets(state, me.id, c) }));
             const left = Math.max(0, j.openings - (state.jobs[j.id]?.filled.length ?? 0));
             const mine = me.job === j.id;

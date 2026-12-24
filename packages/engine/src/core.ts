@@ -77,6 +77,12 @@ export function holds(ix: Ix, s: GameState, p: PlayerState, c: Condition): boole
 export const holdsAll = (ix: Ix, s: GameState, p: PlayerState, cs: Condition[] | undefined): boolean =>
   (cs ?? []).every((c) => holds(ix, s, p, c));
 
+/** What a job asks of an applicant: its own requirements plus, in the core game, a proper address. */
+export function jobNeeds(s: GameState, job: JobDef): Condition[] {
+  const home = s.config.core?.address?.[job.tier];
+  return home === undefined ? job.requires : [...job.requires, { housingTierGte: home }];
+}
+
 /** 0..10000 progress toward one condition (engine-api §Goal progress). */
 export function condScore(ix: Ix, s: GameState, p: PlayerState, c: Condition): number {
   if (holds(ix, s, p, c)) return 10000;

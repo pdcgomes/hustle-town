@@ -1,6 +1,6 @@
 import { content as bundled } from '@hustle/content';
 import type { Content } from '@hustle/content';
-import { ceilDiv, hasFridge, holdsAll, missingOutfit, travelHours } from './core';
+import { ceilDiv, hasFridge, holdsAll, jobNeeds, missingOutfit, travelHours } from './core';
 import { derivedSalt } from './salt';
 import { ixOf } from './ix';
 import type { BotLevel, GameState, Id, PlanStep, PlayerId } from './types';
@@ -45,7 +45,7 @@ export function botPlan(state: GameState, p: PlayerId, _level: BotLevel = 'autop
   let target = cur;
   for (const j of c.jobs) {
     if (j.id === me.job || j.tier <= (target?.tier ?? 0)) continue;
-    if ((state.jobs[j.id]?.filled.length ?? 0) < j.openings && holdsAll(ix, state, me, j.requires)) target = j;
+    if ((state.jobs[j.id]?.filled.length ?? 0) < j.openings && holdsAll(ix, state, me, jobNeeds(state, j))) target = j;
   }
   // eat on the way home: the cheapest ready meal in town, unless the fridge covers it
   let meal: { id: Id; at: Id; price: number } | undefined;
