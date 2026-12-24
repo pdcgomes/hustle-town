@@ -17,7 +17,7 @@ for (const text of [true, false]) describe(text ? 'text screen' : 'town board', 
   it('nothing before you enrol; then modules, one tap each or several; then the certificate and what it opens', () => {
     render(<Live start={student()} />); enter();
     expect(q('option:action:enrol course:intro-adulting')!.textContent).toContain('then 4 modules at $20');
-    expect(q('option:action:enrol course:business-admin')!.textContent).toContain('needs Intro to Adulting 101');
+    expect(q('option:action:enrol course:business-admin')!.textContent).toContain('needs How to Open Your Own Post');
     expect(q('button:do action:take-class course:intro-adulting')).toBeNull();
     fireEvent.click(q('button:do action:enrol course:business-admin')!);
     expect(me()).toMatchObject({ enrolled: [], stats: { cash: 900 } });
@@ -29,7 +29,7 @@ for (const text of [true, false]) describe(text ? 'text screen' : 'town board', 
     expect(document.querySelector('[data-ref="option:action:take-class course:intro-adulting"]')!.textContent).toContain('module 2 of 4');
     expect(q('button:do action:take-class course:intro-adulting times:4')!.disabled).toBe(true);   // only three left
     fireEvent.click(q('button:do action:take-class course:intro-adulting times:3')!);
-    expect(q('line:result')!.textContent).toContain('3 modules of Intro to Adulting 101 (4 of 4)');
+    expect(q('line:result')!.textContent).toContain('3 modules of How to Open Your Own Post (4 of 4)');
     const d = q('dialog:certified course:intro-adulting')!;
     expect(d.textContent).toContain('Certified!');
     expect(d.querySelector('[data-ref="course:business-admin"]')!.textContent).toContain('ready');

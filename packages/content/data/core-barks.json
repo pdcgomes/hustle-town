@@ -3,11 +3,11 @@
   "trigger": "goal-lost",
   "lines": [
    {
-    "spicy": "You had it, and it slipped right out of your hand. It happens to a lot of people.",
-    "mild": "You had it, and it slipped right out of your hand. Butterfingers!"
+    "spicy": "It slipped out, champ. Put it back in and carry on like nothing happened.",
+    "mild": "You dropped one, champ. Pick it up and carry on like nothing happened."
    },
    {
-    "spicy": "Goals are like house plants, folks. Turn your back for one week..."
+    "spicy": "One of your goals has gone off again. You've got to keep feeding them."
    }
   ]
  },
@@ -15,11 +15,11 @@
   "trigger": "rent-owed",
   "lines": [
    {
-    "spicy": "Short on the rent! Every landlord's favourite kind of foreplay.",
-    "mild": "Short on the rent! Every landlord's favourite phone call."
+    "spicy": "You're short on the rent, and no, they won't take it in kisses. I asked.",
+    "mild": "You're short on the rent. They've already rung twice and hung up."
    },
    {
-    "spicy": "No eviction, folks. They just take it out of your wages. Forever-ish."
+    "spicy": "You won't be thrown out. They'll have it from your wages until it's paid."
    }
   ]
  },
@@ -27,11 +27,11 @@
   "trigger": "rut:home-soon",
   "lines": [
    {
-    "spicy": "Three weeks in Mum's basement. She's started knocking before she comes in. Nobody wants to know why.",
-    "mild": "Three weeks in Mum's basement. She's started labelling the milk."
+    "spicy": "Three weeks at Mum's. She's started knocking, and coughing first.",
+    "mild": "Three weeks at Mum's. She's put your name on the milk."
    },
    {
-    "spicy": "Mum's asking when you're moving out. She's already measured your room for a jacuzzi."
+    "spicy": "Your mum's asked when you're moving out. She's measured your room for a sunbed."
    }
   ]
  },
@@ -39,14 +39,14 @@
   "trigger": "rut:home",
   "lines": [
    {
-    "spicy": "Still at Mum's! Nothing says romance like 'keep it down, she's watching her programmes'.",
-    "mild": "Still at Mum's! She's put you on the washing-up rota."
+    "spicy": "Still at Mum's! You brought somebody home and she got out the baby photos.",
+    "mild": "Still at Mum's! You're on the washing-up rota until March."
    },
    {
-    "spicy": "The basement is getting to you. You've started naming the damp patches."
+    "spicy": "The basement's getting you down. You've started talking to the boiler."
    },
    {
-    "spicy": "Mum made you a chore chart. There were stickers. You wanted one."
+    "spicy": "Mum gave you a gold star for hoovering. You've put it on your wall."
    }
   ]
  },
@@ -54,11 +54,11 @@
   "trigger": "rut:job-soon",
   "lines": [
    {
-    "spicy": "Three weeks on the bottom rung. The view is mostly other people's bottoms.",
-    "mild": "Three weeks on the bottom rung. The view is mostly other people's shoes."
+    "spicy": "Three weeks at the bottom, and you've had a good look at everyone else's.",
+    "mild": "Three weeks in the same job. You know which floor tile is loose."
    },
    {
-    "spicy": "Same job, same apron, same stain. Somebody up there is hiring, you know."
+    "spicy": "Same job, same apron. Have a look at GIGI's board, there's better going."
    }
   ]
  },
@@ -66,11 +66,11 @@
   "trigger": "rut:job",
   "lines": [
    {
-    "spicy": "Stuck at the bottom again! Some people pay good money for that.",
-    "mild": "Stuck at the bottom again! The only way is up. Or sideways, into a shelf."
+    "spicy": "Still on the bottom. You could've at least asked to swap by now.",
+    "mild": "Still on the bottom. Derek borrowed your name badge and got promoted."
    },
    {
-    "spicy": "Another week in the same dead-end job. Your name badge has given up on you."
+    "spicy": "You've been in that job so long they've hung a coat on you."
    }
   ]
  },
@@ -78,11 +78,11 @@
   "trigger": "rut:meals",
   "lines": [
    {
-    "spicy": "Takeaway again! You've got more sauce on you than a bad date.",
-    "mild": "Takeaway again! Your blood type is now ketchup."
+    "spicy": "Takeaway again? You've got sauce in places I'd only show a doctor.",
+    "mild": "Takeaway again? You've got a drawer that's just little sauces."
    },
    {
-    "spicy": "They know your order, your name and your cholesterol. Buy a vegetable."
+    "spicy": "They start cooking when you turn the corner. Buy a vegetable, champ."
    }
   ]
  }

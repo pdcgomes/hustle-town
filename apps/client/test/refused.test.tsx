@@ -18,11 +18,11 @@ describe('what is missing', () => {
     const s = at('burger-bunker', { job: 'fry-cook', courses: {} }).state;
     const xp = content.jobs.find((j) => j.id === 'fry-cook')!.xpPerShift;
     expect(missingFor(s, 'p1', 'franchise-manager', 'spicy')).toEqual([
-      { kind: 'course', text: 'Diploma in Business Administration-ish: 6 modules at the Polytechnic, after Intro to Adulting 101' },
+      { kind: 'course', text: 'Diploma in Business and Photocopying: 6 modules at the Polytechnic, after How to Open Your Own Post' },
       { kind: 'outfit', text: expect.stringMatching(/: \$200 at MegaMart$/) },
       { kind: 'experience', text: `140 more experience: about ${Math.ceil(140 / xp)} shifts in your job` },
     ]);
-    expect(missingFor(at('burger-bunker', { courses: { 'intro-adulting': 4, 'business-admin': 2 } }).state, 'p1', 'franchise-manager', 'spicy')[0]!.text).toBe('Diploma in Business Administration-ish: 4 of 6 modules to go, at the Polytechnic');
+    expect(missingFor(at('burger-bunker', { courses: { 'intro-adulting': 4, 'business-admin': 2 } }).state, 'p1', 'franchise-manager', 'spicy')[0]!.text).toBe('Diploma in Business and Photocopying: 4 of 6 modules to go, at the Polytechnic');
     const idle = at('burger-bunker').state;
     expect(missingFor(idle, 'p1', 'content-producer', 'spicy').map((x) => x.text)).toEqual([expect.any(String), '1,200 more clout: film and post at Content House', '120 more experience: work shifts to earn it']);
     expect(missingFor(idle, 'p1', 'fry-cook', 'spicy')).toEqual([]);

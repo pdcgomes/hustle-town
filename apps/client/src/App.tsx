@@ -142,7 +142,7 @@ export function App({ initial }: { initial: Bundle }) {
         <footer className="foot" data-ref="footer">build {BUILD_ID}</footer>
         {replace && (
           <Dialog dataRef="replace-game" title="Replace the game in progress?">
-            <p>{t(mode, 'Starting a new game bins the saved one. No séance will bring it back.', 'Starting a new game overwrites the saved one. The old one is gone for good.')}</p>
+            <p>{t(mode, 'Starting a new game bins the saved one, and you can\'t get it back.', 'Starting a new game overwrites the saved one. The old one is gone for good.')}</p>
             <div className="row">
               <Btn dataRef="button:cancel" onClick={() => setReplace(null)}>Keep old game</Btn>
               <Btn dataRef="button:replace" kind="danger" onClick={() => startGame(replace)}>Start new game</Btn>

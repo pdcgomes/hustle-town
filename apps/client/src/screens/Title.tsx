@@ -51,7 +51,7 @@ export function Title(p: Props) {
 
 export function Tagline() {
   const mode = useMode();
-  return <p className="tagline" data-ref="panel:hero">{t(mode, 'One winner. Everyone else gets paid in exposure.', 'One winner. Everyone else gets a participation sticker.')}</p>;
+  return <p className="tagline" data-ref="panel:hero">{t(mode, "One of you gets rich. The rest stay at Mum's.")}</p>;
 }
 
 /** Two short names, or the first and how many more. */
@@ -65,7 +65,7 @@ function MainMenu({ resume, onResume, onNew, onOnline, onOptions }: Props) {
       {resume && (
         <Btn dataRef="button:resume" kind="primary" onClick={onResume}><Ico n="play" /><span>Continue{sub(`${resume.over ? t(mode, 'It’s over. Relive it', 'Finished game') : resume.week < 1 ? t(mode, 'Picking life goals', 'Picking goals') : `Week ${resume.week}`}: ${who(resume.names)}`)}</span></Btn>
       )}
-      <Btn dataRef="button:new-game" {...(resume ? {} : { kind: 'primary' as const })} onClick={onNew}><Ico n="dice" /><span>New game{sub(t(mode, 'Same sofa, new grudge', 'Share one device'))}</span></Btn>
+      <Btn dataRef="button:new-game" {...(resume ? {} : { kind: 'primary' as const })} onClick={onNew}><Ico n="dice" /><span>New game{sub(t(mode, 'Everyone on one sofa', 'Share one device'))}</span></Btn>
       <Btn dataRef="button:play-online" onClick={onOnline}><Ico n="globe" /><span>Play online{sub(t(mode, 'Ruin friends remotely', 'A device each'))}</span></Btn>
       <Btn dataRef="button:options" onClick={onOptions}><Ico n="gear" /><span>Options</span></Btn>
     </nav>

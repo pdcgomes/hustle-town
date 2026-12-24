@@ -77,7 +77,7 @@ export function HostTools({ c, phase }: { c: RoomClient; phase: GameState['phase
       )}
       {!v.ending && (ending
         ? <div className="row">
-            <Btn dataRef="button:confirm-end-game" kind="danger" onClick={() => { c.endGame(); setEnding(false); }}>{t(mode, 'Yes, call it. Count the money.', 'Yes, end the game after this week')}</Btn>
+            <Btn dataRef="button:confirm-end-game" kind="danger" onClick={() => { c.endGame(); setEnding(false); }}>{t(mode, 'Yes, finish after this week', 'Yes, end the game after this week')}</Btn>
             <Btn dataRef="button:cancel-end-game" onClick={() => setEnding(false)}>Play on</Btn>
           </div>
         : <Btn dataRef="button:end-game" onClick={() => setEnding(true)}>{t(mode, 'End the game after this week', 'End the game after this week')}</Btn>)}

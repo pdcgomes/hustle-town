@@ -41,7 +41,7 @@ export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerStat
           <li key={g} data-ref={`goal:${g}`}>
             <div className="split"><Ico n={`fam-${def.family ?? 'mixed'}`} /><b>{tx(def.name, mode)}</b><span className={met ? 'ok' : 'muted'}>{lv ? lv.text : met ? 'Met' : `${Math.floor(pts / 100)}%`}</span></div>
             <Bar value={pts} max={10000} />
-            <span className="muted small">{lv ? LEVEL_HELP[lv.level] : describeConds(def.target, mode)}{!reveal && !lv && met ? t(mode, ' · yours for good. Go wild.', ' · done for good') : ''}</span>
+            <span className="muted small">{lv ? LEVEL_HELP[lv.level] : describeConds(def.target, mode)}{!reveal && !lv && met ? t(mode, ' · yours for good', ' · done for good') : ''}</span>
           </li>
         );
       })}
@@ -65,7 +65,7 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
       </Panel>
       <Panel dataRef="panel:my-stuff" title="Your stuff">
         <ul className="plain">
-          <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({CORE ? <>{money(shiftPay(job))} for a {job.shiftHours}h shift</> : <>{money(job.wage)}/h, {job.shiftHours}h shifts</>}){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job. Rent-a-slacker is not a title.'}</li>
+          <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({CORE ? <>{money(shiftPay(job))} for a {job.shiftHours}h shift</> : <>{money(job.wage)}/h, {job.shiftHours}h shifts</>}){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job yet. GIGI has the full list.'}</li>
           {CORE && job && <li data-ref="row:room">This job can take you to <b>{jobCap(ixOf(C), state, me, job, 'experience')} experience</b> and <b>{jobCap(ixOf(C), state, me, job, 'reliability')} reliability</b>. A better job or another course raises both.</li>}
           <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · happiness {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk{me.owed ? <> · <span className="why">you owe {money(me.owed)}, taken from half of each shift</span></> : null}</li>
           <li data-ref="row:food">Food: {me.items.some((i) => IX.item.get(i.id)?.keepsFood) ? <><b>{me.groceries} week{me.groceries === 1 ? '' : 's'}</b> of groceries in the fridge</> : me.groceries ? <><b>groceries with no fridge</b>, they spoil on Sunday</> : 'no fridge, so buy a meal every week'}{me.hungry ? '. You went hungry last week' : ''}{me.sick ? '. You saw the doctor' : ''}</li>
@@ -78,7 +78,7 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
           {Object.entries(me.holdings).map(([id, n]) => (
             <li key={id} data-ref={`holding:${id}`}>{n} × {assetName(id, mode)} @ {money(state.assets[id]?.price ?? 0)}</li>
           ))}
-          {me.items.length === 0 && Object.keys(me.holdings).length === 0 && <li className="muted">No items, no assets, no regrets. Yet.</li>}
+          {me.items.length === 0 && Object.keys(me.holdings).length === 0 && <li className="muted">Nothing yet. The shops are open.</li>}
         </ul>
       </Panel>
     </div>

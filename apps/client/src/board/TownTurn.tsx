@@ -93,7 +93,7 @@ export function EndDialog({ hours, onEnd, onCancel }: { hours: number; onEnd: ()
   const mode = useMode();
   return (
     <Dialog dataRef="end-week" title={`End the week with ${hours} hours left?`}>
-      <p>{t(mode, "They don't carry over. Nobody has ever got rich by lying down. Well, nobody you know.", "They don't carry over to next week.")}</p>
+      <p>{t(mode, "They don't carry over, so it's a lie-down or one more shift.", "They don't carry over to next week.")}</p>
       <div className="row">
         <Btn dataRef="button:cancel" onClick={onCancel}>Keep going</Btn>
         <Btn dataRef="button:confirm-end" kind="danger" onClick={onEnd}>End my week</Btn>

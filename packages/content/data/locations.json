@@ -5,10 +5,10 @@
    "spicy": "Mum's Basement"
   },
   "blurb": {
-   "spicy": "Free rent, free laundry, free commentary. Your childhood bedroom, preserved as a monument to potential."
+   "spicy": "Your old bedroom, next to the boiler. Mum charges rent now, but the washing's included."
   },
   "tagline": {
-   "spicy": "Free rent, free commentary"
+   "spicy": "Mum does the washing"
   },
   "ring": 0,
   "keeper": {
@@ -17,13 +17,13 @@
    },
    "greeting": [
     {
-     "spicy": "There's lasagna. There's also A Conversation. Take both."
+     "spicy": "There's lasagne in the oven. Your Auntie Jean's been asking what you do."
     },
     {
-     "spicy": "Shoes off, dreams on hold. Have you eaten?"
+     "spicy": "Shoes off, I've just done the floor. Have you eaten?"
     },
     {
-     "spicy": "I'm not saying move out. I'm saying the Wi-Fi password just changed."
+     "spicy": "Stay as long as you like, love. I've only put an advert in the window."
     }
    ]
   },
@@ -53,11 +53,11 @@
    "spicy": "Burger Bunker"
   },
   "blurb": {
-   "spicy": "Fortified fast food. The meat is a mystery; the shifts are long and hard.",
-   "mild": "Fortified fast food. The meat is a mystery, and the sauce is under NDA."
+   "spicy": "Burgers out of a concrete bunker, run like the army. The shifts are long and hard.",
+   "mild": "Burgers out of a concrete bunker, run like the army. Don't ask about the sauce."
   },
   "tagline": {
-   "spicy": "Fast food, slow regret"
+   "spicy": "Burgers, chips and shouting"
   },
   "ring": 1,
   "keeper": {
@@ -66,14 +66,14 @@
    },
    "greeting": [
     {
-     "spicy": "At ease, recruit. Fries are hot. Morale is not."
+     "spicy": "At ease, recruit. The fries are fresh. They were fresh on Sunday as well."
     },
     {
-     "spicy": "You want it fast or you want it with dignity? We only stock fast."
+     "spicy": "What'll it be, recruit? You've got ten seconds, there's a coach party coming."
     },
     {
      "spicy": "Welcome to the Bunker. Everyone here handles meat for minimum wage.",
-     "mild": "Welcome to the Bunker. Our burgers survived three health inspections. Barely."
+     "mild": "Welcome to the Bunker. Wipe your feet and don't lean on the fryer."
     }
    ]
   },
@@ -117,10 +117,10 @@
    "spicy": "MegaMart"
   },
   "blurb": {
-   "spicy": "Aisle after aisle of things you don't need, at prices you can't afford. Self-checkout judges silently."
+   "spicy": "You came in for milk. That was forty minutes ago and you're holding a paddling pool."
   },
   "tagline": {
-   "spicy": "Aisles of things you regret"
+   "spicy": "You came in for milk"
   },
   "ring": 2,
   "keeper": {
@@ -129,14 +129,14 @@
    },
    "greeting": [
     {
-     "spicy": "Unexpected item in your bagging area? Hon, that's your whole life."
+     "spicy": "Unexpected item in the bagging area, hon. It's your elbow. It's always the elbow."
     },
     {
-     "spicy": "Loyalty card? We're very loyal to you, hon. Our data team especially."
+     "spicy": "Have you got a loyalty card, hon? It's one cent off turnips."
     },
     {
-     "spicy": "Back again? Those cucumbers aren't going to squeeze themselves, hon.",
-     "mild": "Back again? Those coupons aren't going to clip themselves, hon."
+     "spicy": "You've been squeezing those melons ten minutes, hon. Buy one or move along.",
+     "mild": "That trolley doesn't steer, hon. You want to pull it from the front."
     }
    ]
   },
@@ -210,10 +210,10 @@
    "spicy": "Pawn & Prosper"
   },
   "blurb": {
-   "spicy": "Turn treasured possessions into slightly less cash. Every item has a story; every story has a discount."
+   "spicy": "Vinnie buys anything and pays forty bucks for it. He did it to a piano once."
   },
   "tagline": {
-   "spicy": "Cash for your cherished junk"
+   "spicy": "Forty bucks for anything"
   },
   "ring": 3,
   "keeper": {
@@ -222,14 +222,14 @@
    },
    "greeting": [
     {
-     "spicy": "What've you got? Don't tell me. Forty bucks."
+     "spicy": "What've you got? Put it on the counter. Forty bucks. What is it?"
     },
     {
-     "spicy": "Sentimental value? Lovely. I pay in regular value."
+     "spicy": "Your grandad's watch? Lovely. He must've been proud. Forty bucks."
     },
     {
-     "spicy": "I've handled bigger, I've handled smaller. Let's see what you're packing.",
-     "mild": "I've seen better, I've seen worse. Let's see what's in the bag."
+     "spicy": "Get it out then, let's have a look. I've handled bigger.",
+     "mild": "Get it out then, let's have a look. Is the dog for sale?"
     }
    ]
   },
@@ -253,7 +253,7 @@
          }
         ],
         "text": {
-         "spicy": "A sock, a spoon and someone's retainer. Vinnie calls it 'a very fair forty'."
+         "spicy": "You get a sock, a spoon and a used retainer. Vinnie says the spoon's the good bit."
         }
        },
        {
@@ -265,7 +265,7 @@
          }
         ],
         "text": {
-         "spicy": "A working watch and a dead phone. Vinnie swears he's never seen either."
+         "spicy": "A working watch and a dead phone. The phone rings on the way home."
         }
        },
        {
@@ -277,7 +277,7 @@
          }
         ],
         "text": {
-         "spicy": "Actual gold! Vinnie's face falls. 'Forty bucks,' he says, weakly. You take eighty."
+         "spicy": "It's real gold. Vinnie offers you forty bucks for it. You hold out for eighty."
         }
        }
       ]
@@ -313,10 +313,10 @@
    "spicy": "Crypto Kiosk"
   },
   "blurb": {
-   "spicy": "A shopping-centre booth selling tomorrow's money today. Refunds: never. Yachts: theoretically."
+   "spicy": "A stall in the shopping centre that sells coins you can't hold. Blaze will explain, at length."
   },
   "tagline": {
-   "spicy": "Tomorrow's money, today's gamble"
+   "spicy": "Coins you can't hold"
   },
   "ring": 4,
   "keeper": {
@@ -325,14 +325,14 @@
    },
    "greeting": [
     {
-     "spicy": "Fam. FAM. Have you heard of the blockchain? Don't answer. Buy."
+     "spicy": "Fam, sit down. Have you got five minutes and your entire savings?"
     },
     {
-     "spicy": "Diamond hands, baby. Mine are diamond because I sold the actual diamonds."
+     "spicy": "I was up nine grand at breakfast, fam. Can I borrow a dollar?"
     },
     {
-     "spicy": "Get in early, go in deep, stay in forever. That's the whole whitepaper.",
-     "mild": "Buy high, sell low. Wait. Other way. That's the whole whitepaper."
+     "spicy": "Get in early, go in deep, fam. I learnt it from a man in a sauna.",
+     "mild": "Buy low, sell high, fam. Or the other one. I've got it written down."
     }
    ]
   },
@@ -391,10 +391,10 @@
    "spicy": "Bank of Mild Regret"
   },
   "blurb": {
-   "spicy": "Your money, safely kept and gently shrunk. Interest rates so low they need a hug."
+   "spicy": "Marble pillars, one cashier, and a chain where the pen used to be."
   },
   "tagline": {
-   "spicy": "Your money, gently shrunk"
+   "spicy": "The pen's gone"
   },
   "ring": 5,
   "keeper": {
@@ -403,14 +403,14 @@
    },
    "greeting": [
     {
-     "spicy": "Welcome back. Your balance has been… noticed."
+     "spicy": "Welcome back. We were just talking about your balance. Quietly, because of the others."
     },
     {
-     "spicy": "Deposit, withdraw, or just sit quietly and regret? The first regret's free."
+     "spicy": "Paying in or taking out? If it's taking out, I'll need a moment."
     },
     {
-     "spicy": "Pulling out early? There's a penalty for that. There always is.",
-     "mild": "Withdrawing early? There's a fee for that. There's a fee for this sentence."
+     "spicy": "Pulling out early? There's a penalty, I'm afraid. I don't enjoy it either.",
+     "mild": "Withdrawing already? There's a fee, I'm afraid. I don't enjoy it either."
     }
    ]
   },
@@ -433,7 +433,7 @@
          }
         ],
         "text": {
-         "spicy": "Gerald whispers 'fine' and waives it. The whisper is still $0. This once."
+         "spicy": "Gerald looks over both shoulders and waives the fee. He asks you to leave separately."
         }
        },
        {
@@ -445,7 +445,7 @@
          }
         ],
         "text": {
-         "spicy": "Denied. Gerald whispers 'no' and bills you a small fee for the whisper."
+         "spicy": "Gerald says no, very softly, then bills you for the appointment."
         }
        }
       ]
@@ -472,7 +472,7 @@
    "spicy": "Polytechnic of Questionable Accreditation"
   },
   "blurb": {
-   "spicy": "Degrees in eight weeks or your money back. Money not back. Accreditation pending since 1997."
+   "spicy": "They'll teach anybody anything. The accreditation people keep ringing and the Dean keeps moving offices."
   },
   "tagline": {
    "spicy": "Accreditation pending since 1997"
@@ -484,14 +484,14 @@
    },
    "greeting": [
     {
-     "spicy": "Welcome, scholar! Tuition is due. In a philosophical sense, so are we all."
+     "spicy": "Welcome, scholar! We take the money first now. We had some trouble the other way."
     },
     {
-     "spicy": "Our graduates work everywhere. Mostly at Burger Bunker, but everywhere."
+     "spicy": "Our graduates work all over town, scholar. One of them made your lunch."
     },
     {
-     "spicy": "Our night classes are very hands-on. Legally, that's all I can say.",
-     "mild": "Our night classes are very hands-on. Bring an apron and a waiver."
+     "spicy": "The evening class is very hands-on, scholar. Wear something you don't mind losing.",
+     "mild": "The evening class is very hands-on, scholar. Last week Barry glued the door shut."
     }
    ]
   },
@@ -560,10 +560,10 @@
    "spicy": "Gig-O-Matic HQ"
   },
   "blurb": {
-   "spicy": "The app that makes you your own boss, then fires you. Surge pricing for them, not you."
+   "spicy": "GIGI runs the job board for the whole town. She has never had a day off."
   },
   "tagline": {
-   "spicy": "Be your own boss, briefly"
+   "spicy": "Jobs for the whole town"
   },
   "ring": 7,
   "keeper": {
@@ -572,22 +572,21 @@
    },
    "greeting": [
     {
-     "spicy": "Hi! I'm GIGI! You're an independent contractor! That means no!"
+     "spicy": "Hi! I'm GIGI! I filled in your form for you! Your surname is Tuesday!"
     },
     {
-     "spicy": "Your rating is 4.2 stars! Below 4.3, you'll be gently deactivated! :)"
+     "spicy": "Your rating is 4.2 stars! One customer said you breathed! :)"
     },
     {
-     "spicy": "Need a quickie? Fifteen-minute gigs! No strings! No benefits!",
-     "mild": "Need cash fast? Fifteen-minute gigs! No strings! No benefits! No lunch!"
+     "spicy": "Fancy a quickie? It's fifteen minutes and you'll need a van! :)",
+     "mild": "Need cash? It's fifteen minutes' work and three hours on the bus! :)"
     },
     {
-     "spicy": "Every job in town, one cheerful screen! I'm GIGI, and I'm very hands-on with your career!",
-     "mild": "Every job in town, one cheerful screen! I'm GIGI, and I'm very hands-on with your career path!"
+     "spicy": "Tap a job and I'll ring them for you! I ring every nine seconds! :)"
     },
     {
-     "spicy": "Looking for a position? I've got openings in every department, and some of them even pay!",
-     "mild": "Looking for a position? I've got openings in every department, and some of them even pay!"
+     "spicy": "Looking for a position? I can get you into most of them today! :)",
+     "mild": "Looking for a job? I can get you a lanyard today! :)"
     }
    ]
   },
@@ -622,10 +621,10 @@
    "spicy": "The Blocks"
   },
   "blurb": {
-   "spicy": "Grey towers of shared flats and thin walls. You'll know your neighbours' lives, tastes and plumbing."
+   "spicy": "Three towers and one lift. You can follow next door's telly without turning yours on."
   },
   "tagline": {
-   "spicy": "Thin walls, thick details"
+   "spicy": "The lift's out again"
   },
   "ring": 8,
   "keeper": {
@@ -634,11 +633,11 @@
    },
    "greeting": [
     {
-     "spicy": "Lift's broken. Stairs are broken. Hope's holding up."
+     "spicy": "Lift's broken. I've got the part, but it's on the ninth floor."
     },
     {
-     "spicy": "Walls are thin, so you'll learn a lot about your neighbours. Mostly volume.",
-     "mild": "Walls are thin, so you'll learn all your neighbours' playlists. Every one."
+     "spicy": "Walls are thin here. Number twelve's back from honeymoon, so I'd buy earplugs.",
+     "mild": "Walls are thin here. Number twelve's just been given a tuba."
     }
    ]
   },
@@ -646,7 +645,7 @@
    {
     "id": "couch-decompress",
     "label": {
-     "spicy": "Decompress on the couch"
+     "spicy": "Lie on the sofa"
     },
     "hours": 6,
     "requires": [
@@ -673,10 +672,10 @@
    "spicy": "Rent-a-Hovel Realty"
   },
   "blurb": {
-   "spicy": "Charming homes full of character, damp and someone else's furniture. Your deposit is technically a donation."
+   "spicy": "Damp flats at silly prices. Landon does the viewings from the doorway, because of the smell."
   },
   "tagline": {
-   "spicy": "Damp, charming, deposit lost"
+   "spicy": "Viewings by torchlight"
   },
   "ring": 9,
   "keeper": {
@@ -685,14 +684,14 @@
    },
    "greeting": [
     {
-     "spicy": "Bijou! Characterful! Damp-adjacent! When can you move in?"
+     "spicy": "Come in! Duck! The next room's got lovely high ceilings! Duck again!"
     },
     {
-     "spicy": "Rent's going up. No reason. It's vibes-based pricing."
+     "spicy": "The rent's gone up! I looked at a boat and it just felt right!"
     },
     {
-     "spicy": "It's cosy. You'll be right on top of your roommates. Some of them like that.",
-     "mild": "It's cosy. You'll hear your roommates think. Some of them don't."
+     "spicy": "One bed between four! You'd be amazed how quickly people make friends!",
+     "mild": "One kettle between nine! You'd be amazed how quickly people make friends!"
     }
    ]
   },
@@ -740,10 +739,10 @@
    "spicy": "Kombucha Co-Working Loft"
   },
   "blurb": {
-   "spicy": "Hot desks, cold brew, lukewarm startups. Everyone's a founder; nobody's a customer."
+   "spicy": "Rows of people on laptops, all founders. Ask what they've founded and they go for a walk."
   },
   "tagline": {
-   "spicy": "Lukewarm startups, cold brew"
+   "spicy": "Desks, beanbags, warm kombucha"
   },
   "ring": 10,
   "keeper": {
@@ -752,14 +751,14 @@
    },
    "greeting": [
     {
-     "spicy": "Welcome to the hive! Grab a beanbag, find yourself, find funding."
+     "spicy": "Welcome to the hive! Take any beanbag. You won't get out without help."
     },
     {
-     "spicy": "Today's kombucha is called \"Synergy\". It's mostly vinegar and ambition."
+     "spicy": "Today's kombucha is rhubarb. It's moved a bit since this morning, so just sip."
     },
     {
-     "spicy": "Let's circle back, touch base, and penetrate a new market together.",
-     "mild": "Let's circle back, touch base, and leverage our learnings. Then circle back again."
+     "spicy": "We're hoping to penetrate the garden centre market by spring. Have a flapjack.",
+     "mild": "We've pivoted to garden centres. We haven't told the garden centres. Have a flapjack."
     }
    ]
   },
@@ -818,10 +817,10 @@
    "spicy": "SWOLE Gym"
   },
   "blurb": {
-   "spicy": "Lift heavy, grunt louder, post the mirror selfie. Results not guaranteed. Protein shakes mandatory."
+   "spicy": "There's a mirror on every wall and a queue for each one. Bring your own towel."
   },
   "tagline": {
-   "spicy": "Lift heavy, post harder"
+   "spicy": "Bring your own towel"
   },
   "ring": 11,
   "keeper": {
@@ -830,14 +829,14 @@
    },
    "greeting": [
     {
-     "spicy": "Bro. BRO. You've never lifted a feeling, have you?"
+     "spicy": "Bro, is that your warm-up or are you waiting for someone?"
     },
     {
-     "spicy": "Rule one: hydrate. Rule two: tell everyone you hydrate."
+     "spicy": "Drink water, bro. I knew a guy who didn't, and now he does yoga."
     },
     {
-     "spicy": "Everyone's grunting, sweating and moaning. Relax, it's leg day.",
-     "mild": "Everyone's grunting and quietly crying. Relax, it's leg day."
+     "spicy": "Don't mind the moaning, bro. That's Keith. It's leg day.",
+     "mild": "Don't mind the crying, bro. That's Keith. It's leg day."
     }
    ]
   },
@@ -919,10 +918,10 @@
    "spicy": "Club Velvet Hangover"
   },
   "blurb": {
-   "spicy": "Bottle service, bad decisions and Bouncer Brad. What happens here goes straight online."
+   "spicy": "The floor's so sticky people leave without their shoes. Brad's on the door and keeps the spares."
   },
   "tagline": {
-   "spicy": "Bad decisions, bottle service"
+   "spicy": "Sticky floor, loud music"
   },
   "ring": 12,
   "keeper": {
@@ -931,14 +930,14 @@
    },
    "greeting": [
     {
-     "spicy": "You're not on the list. Nobody's on the list. I just like having a list."
+     "spicy": "You're not on the list. It's a takeaway menu, but you're still not on it."
     },
     {
-     "spicy": "Chain's from my mum. Tattoo's for my mum. Be nice or I'll tell her."
+     "spicy": "My mum gave me this chain. Be nice, she's inside on the fruit machine."
     },
     {
-     "spicy": "Arms up. I pat everybody down. It's policy. Also cardio.",
-     "mild": "Arms up. I pat everybody down. Mum says I'm very thorough."
+     "spicy": "Arms up, please. That's either a torch or you're very glad to be here.",
+     "mild": "Arms up, please. What's this? Right, the sandwich stays with me."
     }
    ]
   },
@@ -961,7 +960,7 @@
         "weight": 3,
         "effects": [],
         "text": {
-         "spicy": "You danced like nobody was watching. Everybody was. Brad gave a thumbs-up."
+         "spicy": "You danced with your eyes shut. Brad had to walk you back from the car park."
         }
        },
        {
@@ -973,7 +972,7 @@
          }
         ],
         "text": {
-         "spicy": "Your move catches on. It's called 'the Regret Worm'. Strangers do it in car parks."
+         "spicy": "Your move's caught on. Three people are copying it and one's pulled a muscle."
         }
        }
       ]
@@ -1046,10 +1045,10 @@
    "spicy": "Content House"
   },
   "blurb": {
-   "spicy": "Six influencers, one ring light, zero privacy. The drama is scripted; the mould is real."
+   "spicy": "Six influencers in a rented house, filming each other eat. Kenzie cries at four, for the light."
   },
   "tagline": {
-   "spicy": "Six influencers, zero privacy"
+   "spicy": "Somebody's always filming"
   },
   "ring": 13,
   "keeper": {
@@ -1058,14 +1057,14 @@
    },
    "greeting": [
     {
-     "spicy": "OMG hiiii, don't move, you're in my content. Okay, now move."
+     "spicy": "Omg hi! Can you come in again, but like you mean it?"
     },
     {
-     "spicy": "Smash that like button. No, the actual button. The doorbell's broken."
+     "spicy": "Shh, we're rolling. Can you do that face again, but sadder?"
     },
     {
-     "spicy": "We're doing a collab. It's super intimate. Bring a ring light and no shame.",
-     "mild": "We're doing a collab. Bring a ring light and a sponsor."
+     "spicy": "We're doing a collab in the hot tub, babe. Bring towels. The last one went long.",
+     "mild": "We're doing a collab, bestie. Bring a ladder and don't tell the landlord."
     }
    ]
   },

@@ -16,7 +16,7 @@ export function Resolve({ state, events, onNext, over, nextLabel }: { state: Gam
       <header className="mast">
         <Art name="masthead" />
         <h1>Week {state.week} of {state.config.maxWeeks}: what happened</h1>
-        {full && <p className="price">{t(mode, '$2. No refunds, no fact-checks.', 'Late edition. $2.')}</p>}
+        {full && <p className="price">{t(mode, '$2. Yesterday\'s is $1.', 'Late edition. $2.')}</p>}
       </header>
       {full ? <FullStory state={state} events={events} over={over} /> : <Headlines state={state} events={events} over={over} />}
       <div className="bfoot">

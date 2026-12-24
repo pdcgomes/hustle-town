@@ -2,7 +2,7 @@
  {
   "id": "intro-adulting",
   "name": {
-   "spicy": "Intro to Adulting 101"
+   "spicy": "How to Open Your Own Post"
   },
   "location": "polytechnic",
   "cost": 20,
@@ -12,7 +12,7 @@
  {
   "id": "business-admin",
   "name": {
-   "spicy": "Diploma in Business Administration-ish"
+   "spicy": "Diploma in Business and Photocopying"
   },
   "location": "polytechnic",
   "cost": 70,
@@ -42,7 +42,7 @@
  {
   "id": "finance-degree",
   "name": {
-   "spicy": "Bachelor of Financial Regret"
+   "spicy": "Finance Degree"
   },
   "location": "polytechnic",
   "cost": 75,
@@ -57,7 +57,7 @@
  {
   "id": "coding-bootcamp",
   "name": {
-   "spicy": "Coding Bootcamp (Six Weeks, Allegedly)"
+   "spicy": "Coding Bootcamp"
   },
   "location": "polytechnic",
   "cost": 70,
@@ -72,7 +72,7 @@
  {
   "id": "data-science",
   "name": {
-   "spicy": "Data Science for the Terminally Online"
+   "spicy": "Data Science with Barry"
   },
   "location": "polytechnic",
   "cost": 115,
@@ -87,7 +87,7 @@
  {
   "id": "mba",
   "name": {
-   "spicy": "MBA (Mostly Bragging Allowed)"
+   "spicy": "MBA by Post"
   },
   "location": "polytechnic",
   "cost": 135,
@@ -106,7 +106,7 @@
  {
   "id": "food-safety",
   "name": {
-   "spicy": "Food Safety Certificate (Sticker Included)"
+   "spicy": "Food Safety Certificate"
   },
   "location": "burger-bunker",
   "cost": 20,
@@ -116,7 +116,7 @@
  {
   "id": "retail-resilience",
   "name": {
-   "spicy": "Retail Resilience Workshop (Bring Tissues)"
+   "spicy": "Dealing with the Public"
   },
   "location": "megamart",
   "cost": 20,
@@ -126,7 +126,7 @@
  {
   "id": "trading-101",
   "name": {
-   "spicy": "Trading 101: Buy High, Cry Later"
+   "spicy": "Trading for Beginners"
   },
   "location": "crypto-kiosk",
   "cost": 60,
@@ -136,7 +136,7 @@
  {
   "id": "appraisal-cert",
   "name": {
-   "spicy": "Appraisal Certificate (Everything Is Forty Bucks)"
+   "spicy": "Antiques and How to Haggle"
   },
   "location": "pawn-and-prosper",
   "cost": 50,
@@ -146,7 +146,7 @@
  {
   "id": "real-estate-license",
   "name": {
-   "spicy": "Real Estate License"
+   "spicy": "Estate Agent Licence"
   },
   "location": "rent-a-hovel",
   "cost": 70,
@@ -171,7 +171,7 @@
  {
   "id": "mixology",
   "name": {
-   "spicy": "Mixology (Pour Responsibly)"
+   "spicy": "Cocktail Making"
   },
   "location": "club-velvet-hangover",
   "cost": 65,
@@ -191,7 +191,7 @@
  {
   "id": "marketing-cert",
   "name": {
-   "spicy": "Marketing Certificate (Synergy Module)"
+   "spicy": "Marketing Certificate"
   },
   "location": "content-house",
   "cost": 60,

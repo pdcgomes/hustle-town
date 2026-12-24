@@ -7,7 +7,7 @@
    "spicy": "Laundry Day"
   },
   "body": {
-   "spicy": "One red sock went in with the whites. You own a pink wardrobe now. The machine kept $15."
+   "spicy": "One red sock went in with the whites, so everything you own is pink. The machine kept $15."
   },
   "target": "drawer",
   "effects": [
@@ -26,7 +26,7 @@
   },
   "body": {
    "spicy": "The brunch was bottomless. By three o'clock, so was a man called Keith. $45.",
-   "mild": "The brunch was bottomless. The bill was not. $45."
+   "mild": "You had nine orange juices and felt strange until Tuesday. $45."
   },
   "target": "drawer",
   "effects": [
@@ -44,7 +44,7 @@
    "spicy": "Rode The Night Bus"
   },
   "body": {
-   "spicy": "You rode it to the end of the line for no reason. The driver nodded. You nodded. $20."
+   "spicy": "You rode it to the end of the line. The driver asked if you were all right. $20."
   },
   "target": "drawer",
   "effects": [
@@ -62,7 +62,7 @@
    "spicy": "Bought A Plant"
   },
   "body": {
-   "spicy": "It is called Denise. She was $25 and she is already disappointed in you."
+   "spicy": "You called it Denise and put it on the radiator. New Denise: $25."
   },
   "target": "drawer",
   "effects": [
@@ -99,7 +99,7 @@
    "spicy": "Slept Through It"
   },
   "body": {
-   "spicy": "You lay down on Saturday for five minutes. It is Monday. Snacks: $15."
+   "spicy": "You lay down for five minutes on Saturday and it's Monday. Snacks: $15."
   },
   "target": "drawer",
   "effects": [
@@ -135,8 +135,8 @@
    "spicy": "Hot Yoga"
   },
   "body": {
-   "spicy": "Forty strangers, one small room, no windows. You made a noise in the silence. $40.",
-   "mild": "Forty people, one small room, no windows. You fell over in the silence. $40."
+   "spicy": "Forty strangers in a room with no windows, and you made a noise. $40.",
+   "mild": "You fell over during the quiet bit and took a row of people with you. $40."
   },
   "target": "drawer",
   "effects": [
@@ -154,7 +154,7 @@
    "spicy": "Farmers' Market"
   },
   "body": {
-   "spicy": "You spent $35 on one tomato and a conversation about the tomato."
+   "spicy": "You spent $35 on a tomato because the man had already bagged it."
   },
   "target": "drawer",
   "effects": [
@@ -191,7 +191,7 @@
    "spicy": "First Date"
   },
   "body": {
-   "spicy": "They brought a slideshow about their ex. It had chapters. You split the bill: $25."
+   "spicy": "They'd brought a slideshow about their ex, in chapters. You split the bill: $25."
   },
   "target": "drawer",
   "effects": [
@@ -209,7 +209,7 @@
    "spicy": "Fed The Ducks"
   },
   "body": {
-   "spicy": "The ducks wanted more. The ducks followed you home. $15 on bread, for safety."
+   "spicy": "They wanted more, and followed you home. One's still outside. $15 on bread."
   },
   "target": "drawer",
   "effects": [
@@ -227,8 +227,8 @@
    "spicy": "Karaoke Night"
   },
   "body": {
-   "spicy": "You did the slow one. With hip movements. Your landlord was there. $50.",
-   "mild": "You did the slow one. All of it. Your landlord was there. $50."
+   "spicy": "You did the slow one, with hip movements, in front of your landlord. $50.",
+   "mild": "You did the slow one, all eight minutes, in front of your landlord. $50."
   },
   "target": "drawer",
   "effects": [
@@ -246,7 +246,7 @@
    "spicy": "Watched Other People Cook"
   },
   "body": {
-   "spicy": "Nine hours of baking shows. You ate toast throughout. $15."
+   "spicy": "You watched nine hours of baking shows and ate toast. $15."
   },
   "target": "drawer",
   "effects": [
@@ -282,8 +282,8 @@
    "spicy": "Went Camping"
   },
   "body": {
-   "spicy": "The tent slept two. It rained on six. You know each other very well now. $110.",
-   "mild": "The tent slept two. It rained on six. $110."
+   "spicy": "The tent slept two and it rained the whole time. You know each other very well now. $110.",
+   "mild": "The tent slept two and there were six of you. It rained. $110."
   },
   "target": "drawer",
   "effects": [
@@ -301,7 +301,7 @@
    "spicy": "Bold New Haircut"
   },
   "body": {
-   "spicy": "You asked for something younger. It looks like it belongs to someone younger, and they want it back. $70."
+   "spicy": "The barber stopped halfway for a phone call and lost their place. $70."
   },
   "target": "drawer",
   "effects": [
@@ -337,7 +337,7 @@
    "spicy": "A Cousin's Wedding"
   },
   "body": {
-   "spicy": "Gift, suit cleaning, and an open bar that closed when it saw you coming. $220."
+   "spicy": "The free bar ran out two people ahead of you, and you'd bought them a toaster. $220."
   },
   "target": "drawer",
   "effects": [
@@ -359,8 +359,8 @@
    "spicy": "Stag Weekend"
   },
   "body": {
-   "spicy": "What happens in Skegton stays in Skegton. Apart from the photos, and the ferret. $250.",
-   "mild": "What happens in Skegton stays in Skegton. Apart from the ferret. $250."
+   "spicy": "You've come home with a ferret and the best man's trousers. $250.",
+   "mild": "You've come home with a ferret and a traffic cone. $250."
   },
   "target": "drawer",
   "effects": [
@@ -382,7 +382,7 @@
    "spicy": "Spa Day For Two"
   },
   "body": {
-   "spicy": "You went alone and used both robes. $180."
+   "spicy": "You went on your own and used both robes. $180."
   },
   "target": "drawer",
   "effects": [
@@ -404,8 +404,8 @@
    "spicy": "Music Festival"
   },
   "body": {
-   "spicy": "You saw one band, from behind a tall man. You are still finding glitter, in places. $240.",
-   "mild": "You saw one band, from behind a tall man. You are still finding glitter. $240."
+   "spicy": "You saw one band, from behind a tall man. There's glitter in your pants. $240.",
+   "mild": "You saw one band, from behind a tall man. There's still glitter in your ears. $240."
   },
   "target": "drawer",
   "effects": [

@@ -63,115 +63,115 @@ export function missingFor(state: GameState, who: string, jobId: string, m: Mode
 export type Line = readonly [string, string];
 export const HUB_LINES: Record<Lack, Line[]> = {
   course: [
-    ['Your file has a gap! We tried to fill it! It needs a qualification! :)', 'Your file has a gap! It is shaped exactly like a certificate! :)'],
-    ['You said you learn on the job! The job said not on it, please! :)', 'You said you learn on the job! The job would like proof first! :)'],
+    ['There\'s a hole in your file! You need a certificate to plug it! :)', 'Your file has a gap! I put a picture of a duck there for now! :)'],
+    ['You said you\'re good with your hands! We need that signed by a college! :)', 'You wrote \'fast learner\'! It has been nine years! :)'],
   ],
   address: [
-    ["Management visits at home! Yours can't fit two in one bed! :)", 'Management visits at home! There was nowhere to sit! :)'],
-    ['We sent someone to your address! They keep mentioning the mattress! :)', 'We looked up your address! The map apologised! :)'],
+    ["Management visits at home! Yours has a curtain where the front door goes! :)", 'Management visits at home! Your mum gave us soup! :)'],
+    ['We sent someone to your address! They keep mentioning the mattress! :)', 'We looked up your address! It says \'ring twice and ask for Mum\'! :)'],
   ],
   outfit: [
-    ["We love what you're nearly wearing! Compliance would prefer more of it! :)", 'We love your outfit! Compliance has asked us to stop lying! :)'],
-    ["Dress for the job you want! You've dressed for somebody's sofa! :)", "Dress for the job you want! You've dressed for laundry day! :)"],
+    ["We love what you're nearly wearing! Is there a bottom half! :)", 'We love your outfit! Is the stain part of it! :)'],
+    ["Dress for the job you want! You've dressed for somebody's sofa! :)", "Your shirt still has the hanger in it! We admire the posture! :)"],
   ],
   clout: [
-    ['This role needs exposure! Not that kind! We had to specify! :)', 'This role needs followers! Your mum counts once! :)'],
-    ["We looked you up! We couldn't find it! Is it in yet? :)", 'We searched for you! Did you mean: somebody else? :)'],
+    ['This role needs exposure! Please do your coat up, we meant online! :)', 'This role needs followers! Your mum counts once! :)'],
+    ["We found your profile! Twelve photos and one towel between them! :)", 'We searched for you! We found a dentist with your name! They seem nice! :)'],
   ],
   experience: [
-    ["Lots of enthusiasm! Very little experience! We've all had a night like that! :)", "Lots of enthusiasm! Very little experience! You've described every founder we've ever deactivated! :)"],
-    ['You finished the application very quickly! Experience teaches you to last longer! :)', "Your experience loaded instantly! There wasn't much to load! :)"],
+    ["Lots of enthusiasm! Very little experience! We've all had a night like that! :)", "Under 'experience' you wrote 'yes'! We need a little more! :)"],
+    ['You have one reference and it is your own bedroom ceiling! :)', "I read your work history twice! It took four seconds! :)"],
   ],
   reliability: [
-    ["Your last boss says you pull out early! We need someone who stays! :)", 'Your last boss says you leave early! And arrive late! :)'],
+    ["Your last boss says you're always off before breakfast! We open at seven! :)", 'Your last boss says you leave early! And arrive late! :)'],
     ["We asked for a reference! They asked who you were! :)", 'We asked for a reference! They laughed for a while! :)'],
   ],
   vibes: [
-    ["Our camera says you're only faking it! Management can always tell! :)", 'Our camera rated your smile! Two stars! Practise on a houseplant! :)'],
-    ['Your enthusiasm is flagged as limp! Perk up and present yourself again! :)', 'Your enthusiasm is flagged as drizzle! Come back sunnier! :)'],
+    ["Our camera says you're only faking it! Management can always tell! :)", 'You sighed eleven times on the form! It is a one-page form! :)'],
+    ['Your handshake went on for a minute! Management wants its hand back! :)', 'You look like you need a sit-down! We have removed the chairs! :)'],
   ],
   opening: [
     ["Someone's already in it! You're welcome to watch! :)", "Someone's already doing that job! You may wait! Unpaid! :)"],
-    ['That position is taken! So are most of the fun ones! :)', 'That position is filled! By a person! For now! :)'],
+    ['That position is taken! So are most of the fun ones! :)', 'That job went at nine! You came at ten past! :)'],
   ],
 };
 export const KEEPER_LINES: Record<string, { unqualified: Line[]; full: Line[] }> = {
   'burger-bunker': {
     unqualified: [
-      ["You want to handle my buns, recruit? There's an order to these things.", 'Denied, recruit. The last one we rushed through is still in the walk-in freezer.'],
-      ["I don't let just anyone near my sausage, recruit. Earn it.", 'Eager. I like that. The fryer likes it more. Come back trained.'],
+      ["You want to handle my buns, recruit? There's an order to these things.", 'Not yet, recruit. We rushed the last one and we still can\'t find the fryer.'],
+      ["I don't let just anyone near my sausage, recruit. Earn it.", 'I like you, recruit, but I like my eyebrows too. Come back trained.'],
     ],
-    full: [["That post's filled, recruit. Two behind my grill gets sweaty.", 'That post is manned, recruit. Fall out and await further fries.']],
+    full: [["That post's filled, recruit. Two behind my grill gets sweaty.", 'That post\'s filled, recruit. You can have some chips for the walk home.']],
   },
   megamart: {
     unqualified: [
-      ["I've swiped you both ways, hon. Nothing's going beep.", "Hon, that application's past its best-before. And you only just wrote it."],
+      ["I've swiped you both ways, hon. Nothing's going beep.", "Hon, you've filled this in on a returns form. You've put yourself down as faulty."],
       ["You can't just reach for the top shelf, hon. Start lower. Take your time.", "Hon, I've seen stronger applications on the back of a receipt."],
     ],
-    full: [["Somebody's already squeezed into that slot, hon. It was snug for one.", "That one's out of stock, hon. I checked the back. I didn't, but still."]],
+    full: [["Somebody's already squeezed into that slot, hon. It was snug for one.", "We've got somebody in that job, hon. I can put you on the list."]],
   },
   'pawn-and-prosper': {
     unqualified: [
-      ['You want behind my counter? Show me something worth handling first.', "Your credentials? I'll give you four bucks for the frame."],
-      ["I know quality by touch, friend. I'm keeping my hands in my pockets.", 'I appraised you, friend. Some wear, missing parts, no paperwork.'],
+      ['You want behind my counter? Show me something worth handling first.', "That's a certificate for swimming, friend. Forty bucks for the frame."],
+      ["I know quality by touch, friend. I'm keeping my hands in my pockets.", 'I can\'t take you without the paperwork, friend. It\'s the one thing I\'m strict about.'],
     ],
-    full: [["Spot's taken. I only want one pair of hands on the merchandise.", "Spot's taken. Make me an offer, and I'll still say no."]],
+    full: [["Spot's taken. I only want one pair of hands on the merchandise.", "Spot's taken. I'll ring you if they sneeze on something valuable."]],
   },
   'crypto-kiosk': {
     unqualified: [
-      ["Fam, you can't go in this deep on your first dip.", 'Fam, your CV is pre-launch. Come back with a roadmap.'],
-      ["You're all pump and no staying power, fam. I should know.", 'Fam, I believe in you. Not financially. Not for this.'],
+      ["Fam, slow down. You haven't even bought me a coin yet.", 'Fam, this CV\'s mostly drawings of rockets. I love it, but no.'],
+      ["Fam, you're all pump. I need someone who can hold it a bit.", 'Can\'t do it, fam. The last trainee sold the kiosk. I was in it.'],
     ],
-    full: [["That position's filled, fam. They went long. Very long.", "That seat's minted, fam. One of one. Total scarcity."]],
+    full: [["That position's filled, fam. They went in long and won't come out.", "There's one stool, fam, and there's someone on it."]],
   },
   'bank-of-mild-regret': {
     unqualified: [
-      ['Flattered. But the bank prefers a little warming up before anyone goes that deep.', 'Your application was processed in full confidence. The confidence was all yours.'],
-      ["I've gone through your particulars twice. I'm afraid once was plenty.", "I'm declining you gently. There's usually a fee for gently."],
+      ['You say you\'re flexible. Head office would like to know in which direction.', 'I showed your application to head office. They\'ve asked me to stop showing them things.'],
+      ["I've gone through your particulars twice. I'm afraid once was plenty.", "I'm afraid it's a no. Would you like it in writing? That's four dollars."],
     ],
-    full: [["That position is taken. We've tried it with two. Somebody always pulls out.", 'That position is occupied. Your regret has been noted, and will accrue interest.']],
+    full: [["That position is taken. They've asked for the blinds down, so I didn't enquire.", 'That desk is occupied, I\'m afraid. We only have the one good chair.']],
   },
   polytechnic: {
     unqualified: [
-      ['Enthusiasm is no substitute for technique, scholar. My evening students learn that the hard way.', "You lack the paperwork, scholar. We're a university. Paperwork is all we have."],
-      ["I've sat through your oral, scholar. You peaked during the introduction.", "I've graded your application, scholar. I had to invent a letter."],
+      ['Enthusiasm is no substitute for technique, scholar. My evening students learn that the hard way.', "You need the certificate, scholar. We sell them just down the corridor."],
+      ["I've sat through your oral, scholar. You peaked during the introduction.", "I've marked your application, scholar. You spelled polytechnic the way our sign does."],
     ],
-    full: [['That chair is occupied, scholar. And no, you may not share it. Again.', 'That chair is taken, scholar. We can only afford the one chair.']],
+    full: [['That chair is occupied, scholar. And no, you may not sit on their lap.', 'That post\'s been filled, scholar. They came with their own projector.']],
   },
   'rent-a-hovel': {
     unqualified: [
-      ["Charming frontage! But there's simply not enough going on round the back.", "Huge potential! By which I mean nothing's been installed yet!"],
-      ["Compact! Intimate! Over before you know it! That's your CV, I'm afraid!", "Your CV is open-plan! Mostly because there's nothing in it!"],
+      ["Sorry! I've had my fingers burnt taking beginners round the back!", "I'd love to! But you've got no licence and I've only just got mine back!"],
+      ["I've had a good look round your CV! I was in and out in a minute!", "I held your CV up to the light! Lovely paper! Shame about the rest!"],
     ],
     full: [["Already let! They're very comfortable on top and won't budge!", "Already let, I'm afraid! You're welcome to view it from the pavement!"]],
   },
   'kombucha-loft': {
     unqualified: [
-      ["I love your energy. I just don't want it inside the company yet.", "You're not ready, and that's a journey. Please journey over there."],
-      ["You popped your cork too early. Let's build some pressure first.", "You're still fermenting. Right now you're basically sweet tea."],
+      ["We'd love to have you inside the company. Just not this quarter.", "We don't really say no here. So this is going to be awkward."],
+      ["You're very keen, which is lovely, but you're steaming up the meeting room.", "We asked the group how they felt about you. One of them left the group."],
     ],
-    full: [['That beanbag holds one. We tried two at the retreat. Things got sticky.', "That beanbag's taken. Let's circle back when it deflates."]],
+    full: [['That beanbag\'s taken. They\'ve both gone quiet, so I\'d leave them to it.', "That beanbag's taken. There's a stool, but nobody's found the fourth leg."]],
   },
   'swole-gym': {
     unqualified: [
-      ['Bro, you went straight for the heavy stuff. Never skip foreplay. Warm-ups. I said warm-ups.', "Bro, that job's three plates. You're on the towel. Respect the towel."],
-      ["Great passion, bro. Weak finish. We'll work on your stamina.", "Bro, you can't spot a career you can't lift."],
+      ['Bro, you can\'t just stick it on the bar and hope. Come back stretched.', "Bro, not yet. You tried to bench the bench."],
+      ["Bro, I've seen you in the changing room. You talk too much. Clients hate it.", "You've got to build up to that job, bro. Start with the bins."],
     ],
-    full: [["Somebody's already on that one, bro. Wait your turn and wipe it down.", "That rack's taken, bro. Stretch. Hydrate. Grieve."]],
+    full: [["Somebody's already on that one, bro. Wait your turn and wipe it down.", "Somebody's got that job, bro. Keith's crying about it too."]],
   },
   'club-velvet-hangover': {
     unqualified: [
-      ["Not tonight. It takes more than a wink to get behind my bar.", "You're not on the list. This one's a real list."],
-      ["Checked your CV, front and back. I've had more action on the coat rack.", 'Checked your CV like a bag. Mostly tissues and a mint.'],
+      ["Not tonight. It takes more than a wink to get behind my bar.", "Can you carry six pints? That was four, and two of them are on me."],
+      ["Checked your CV, front and back. I've had more action on the coat rack.", 'I read your CV. My mum read it too. She said you\'ve got nice handwriting.'],
     ],
-    full: [["It's one in, one out. And they're still very much in.", "It's one in, one out. Nobody's out. I'd tell you."]],
+    full: [["It's one in, one out. And they're still very much in.", "It's one in, one out. I'll shout if anyone's sick."]],
   },
   'content-house': {
     unqualified: [
-      ["That's just a teaser, babe. We need the full uncensored CV.", 'Your CV buffered, and then nothing happened. Iconic, but no.'],
-      ["Amateur stuff does well, babe. Just not on this channel.", "Okay, so I love you, but you're giving 'audience'."],
+      ["That's just a teaser, babe. We need the full uncensored CV.", 'We read your CV out on a live, bestie. Your dentist joined and asked if you were okay.'],
+      ["Amateur stuff does well, babe. Just not on this channel.", "Okay, so we love you, but could you hold this light instead? For free?"],
     ],
-    full: [["That slot's filled, babe. We're not that kind of collab house. Today.", "That slot's taken, bestie. Like and subscribe for future openings!"]],
+    full: [["That slot's filled, babe. They're on their ninth take and nobody's complaining.", "That slot's taken, bestie. You can be in the background if you don't blink."]],
   },
 };
 

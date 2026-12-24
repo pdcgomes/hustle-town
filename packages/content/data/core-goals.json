@@ -5,7 +5,7 @@
    "spicy": "Money in the Bank"
   },
   "flavor": {
-   "spicy": "Enough to be asked for a loan by people you've never met."
+   "spicy": "Enough to buy a round without checking your phone first."
   },
   "target": [
    {
@@ -21,8 +21,7 @@
    "spicy": "Happiness"
   },
   "flavor": {
-   "spicy": "Happy enough that strangers ask what you're on.",
-   "mild": "Happy enough that strangers ask how you do it."
+   "spicy": "You've been whistling on the bus and people have moved seats."
   },
   "target": [
    {
@@ -37,7 +36,7 @@
    "spicy": "A Proper Education"
   },
   "flavor": {
-   "spicy": "Certificates, plural. Mum has bought a frame."
+   "spicy": "Your mum's had the certificates laminated and put one in the downstairs toilet."
   },
   "target": [
    {
@@ -53,7 +52,7 @@
    "spicy": "A Steady Career"
   },
   "flavor": {
-   "spicy": "A boss who trusts you with the keys. And the alarm code."
+   "spicy": "They've given you a key to the stationery cupboard."
   },
   "target": [
    {

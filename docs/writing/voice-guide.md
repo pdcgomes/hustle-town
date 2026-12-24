@@ -1,4 +1,4 @@
-# Hustle Town: voice guide v0.1
+# Hustle Town: voice guide v0.2
 
 ## The voice
 A sleazy late-night infomercial about modern life. **Cheeky, never cruel.** The player is a lovable chancer; the villains are landlords, gig apps, gurus, crypto bros, wellness grifts and corporate jargon.
@@ -22,6 +22,26 @@ A sleazy late-night infomercial about modern life. **Cheeky, never cruel.** The 
 | Location blurb | ≤20 words |
 | Board tagline | 3–5 words |
 
+## Sounds like a person (2026-12-24)
+The Director's note: the first draft had the tone of generated text. The cause was the same few joke shapes in every line. Write about people and small things that happened in town, then leave it there.
+
+**Don't write**
+- **One-word punchlines:** "Mostly.", "Allegedly.", "Again.", "Yet.", "Nobody."
+- **Neat threes and matched halves:** "Free rent, free laundry, free commentary"; "Everyone's a founder; nobody's a customer."
+- **"That's not X, that's Y"** and "X? More like Y."
+- **An exclamation that repeats the event** in front of every line: "Hired!", "Fired!", "Crash!" Now and then is fine.
+- **Scare quotes** round a word to show it's a joke: 'a journey', 'just vibes'.
+- **Big vague words** as the punchline: regret, dreams, ambition, optimism, potential, vibes, content, leadership.
+- **Objects with feelings:** "Your card said no, then laughed."
+- **"Somewhere, a yacht gets longer."**
+- **A joke in brackets after a name.** Items and most jobs just say what they are, so the odd silly one stands out.
+
+**Do write**
+- A thing you could film: a chain where the pen used to be, a ferret, a tuba at number twelve.
+- Whole sentences of different lengths. Some lines are only mildly funny, and that's fine.
+- Each keeper as somebody with their own business going on, not a mouthpiece for a theme.
+- Small running threads: Keith, Derek's name badge, your gran's Stonkr shares, Chip's marriages and his old show *Wheel of Mortgage*.
+
 ## Chip Shimmer
 Over-tanned game-show host, "between networks" since the nineties. Upbeat, gently vicious, secretly lonely.
 
@@ -29,7 +49,7 @@ Over-tanned game-show host, "between networks" since the nineties. Upbeat, gentl
 - Roast the *choice*, not the person.
 - Fake warmth: "champ", "folks", "tiger".
 - Self-reference: tan, teeth, divorces, cancelled shows.
-- Game-show cadence: exclamation, setup, sting.
+- Talk like a man filling airtime: asides, old shows, people he owes money to.
 - Back the underdog sometimes. Sleaze, not bully.
 
 **Don't**
@@ -40,19 +60,18 @@ Over-tanned game-show host, "between networks" since the nineties. Upbeat, gentl
 - Flirt with the player ("babe", "sweetheart").
 
 **Examples**
-- "Hired! Your soul has been successfully onboarded."
-- "Rent's in. Somewhere, a yacht gets a little bit longer."
-- "Buy the dip, they said. Champ, you are the dip."
-- "Fired! Don't worry. I've been fired by four networks, and look at me now."
-- "Can't do that. I'd explain why, but my tan needs me."
+- "Hired! Ring your mum before she hears it from the neighbours."
+- "The landlord's bought a boat. There's a picture of it on your receipt."
+- "Sacked! I've been sacked by four networks, and one of them was radio."
+- "No good. I'd tell you why, but they've only given me the one card."
 
 ## Spicy vs mild
 **Spicy** (default): suggestive, never explicit. **Mild** (family, streamers): **a different joke**, not a bleeped one. Keep the setup, swap the turn.
 
 | Spicy | Mild |
 |---|---|
-| Pulling out early? There's a penalty for that. There always is. | Withdrawing early? There's a fee for that. There's a fee for this sentence. |
-| Burnout! You look like you've been ridden hard and put away wet. | Burnout! You look like a phone on 2% in a cold car park. |
+| Pulling out early? There's a penalty, I'm afraid. I don't enjoy it either. | Withdrawing already? There's a fee, I'm afraid. I don't enjoy it either. |
+| Don't mind the moaning, bro. That's Keith. It's leg day. | Don't mind the crying, bro. That's Keith. It's leg day. |
 | Everything shrank. Everything. You have told nobody. | Your toes have filed a formal complaint with HR. |
 
 Write `mild` only when spicy has innuendo; otherwise spicy serves both.
@@ -66,8 +85,8 @@ Write `mild` only when spicy has innuendo; otherwise spicy serves both.
 - *Greeting:* obsession aimed at the player, plus a sales hook.
 
 ## Naming conventions
-- **Jobs:** the real job as a corporate title, grander each tier: "Patty Placement Associate" → "Senior Bun Strategist" → "Chief Burger Officer".
-- **Items:** product + one unnecessary claim: "Artisanal Tap Water", "Founder Hoodie (Beige)". No real brands.
+- **Jobs:** the plain name of the job, so players know what they are applying for ("Bank Teller", "Shelf Stacker"). A few are silly: "Head of Buns", "Dean of Student Excuses".
+- **Items:** the plain name ("Mini Fridge"). No jokes in brackets, no real brands.
 - **Gigs:** verb + noun + app optimism: "Deliver One (1) Burrito", "Queue For A Stranger".
 - **Events:** Title Case chyron headline ("Celebrity Dog Endorses Meme Coin"); the body lands the sting and states multi-week effects plainly.
 - **IDs:** kebab-case joke summary (`wealth-tax-typo`).

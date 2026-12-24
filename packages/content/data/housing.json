@@ -26,7 +26,7 @@
  {
   "id": "studio-flat",
   "name": {
-   "spicy": "Studio Flat (Bed Is Also Couch)"
+   "spicy": "Studio Flat"
   },
   "tier": 3,
   "rent": 220,
@@ -37,7 +37,7 @@
  {
   "id": "van-life",
   "name": {
-   "spicy": "Converted Van (Lifestyle, Not Emergency)"
+   "spicy": "Converted Van"
   },
   "tier": 4,
   "rent": 25,
@@ -50,7 +50,7 @@
  {
   "id": "owner-condo",
   "name": {
-   "spicy": "Own Your Own Condo"
+   "spicy": "Flat With a Balcony"
   },
   "tier": 5,
   "rent": 160,

@@ -304,7 +304,7 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
   const I = BOARD.idle;
   const order = priority(state, state.week);
   const ev = state.world.active.map((a) => IX.event.get(a.event)).find(Boolean);
-  const headline = ev ? tx(ev.headline, mode) : CORE && state.week === 1 ? 'First to hold all four goals at once wins.' : t(mode, 'Nothing is on fire. Yet.', 'A calm week in town. So far.');
+  const headline = ev ? tx(ev.headline, mode) : CORE && state.week === 1 ? 'First to hold all four goals at once wins.' : 'Quiet week. Somebody lost a glove.';
   const chip = bark('moved', state, `idle:${me.id}`, mode) ?? bark('game-start', state, 'idle', mode) ?? '';
   const end = weekEnd(state, me, pv, mode), worn = wearingOut(me);
   const care = end.warn ? end.text : worn ? `${itemName(worn.item, mode)}: ${worn.weeks} week${worn.weeks === 1 ? '' : 's'} of wear left. No outfit, no shifts.` : null;

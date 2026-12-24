@@ -11,7 +11,7 @@
  {
   "id": "interview-outfit",
   "name": {
-   "spicy": "Interview Outfit (Mostly Iron-On)"
+   "spicy": "Interview Outfit"
   },
   "price": 200,
   "category": "outfit",
@@ -21,7 +21,7 @@
  {
   "id": "power-suit",
   "name": {
-   "spicy": "Power Suit (Shoulders Included)"
+   "spicy": "Power Suit"
   },
   "price": 1100,
   "category": "outfit",
@@ -62,7 +62,7 @@
  {
   "id": "noise-cancelling-headphones",
   "name": {
-   "spicy": "Noise-Cancelling Headphones (Cancels Roommates)"
+   "spicy": "Noise-Cancelling Headphones"
   },
   "price": 220,
   "category": "gadget",
@@ -101,7 +101,7 @@
  {
   "id": "mini-fridge",
   "name": {
-   "spicy": "Mini Fridge (Fits One Oat Milk)"
+   "spicy": "Mini Fridge"
   },
   "price": 350,
   "category": "appliance",
@@ -114,7 +114,7 @@
  {
   "id": "espresso-machine",
   "name": {
-   "spicy": "Espresso Machine (Loud, Optimistic)"
+   "spicy": "Espresso Machine"
   },
   "price": 400,
   "category": "appliance",
@@ -126,7 +126,7 @@
  {
   "id": "hot-tub",
   "name": {
-   "spicy": "Inflatable Hot Tub (Seats One Sad Person)"
+   "spicy": "Inflatable Hot Tub"
   },
   "price": 1500,
   "category": "appliance",
@@ -150,7 +150,7 @@
  {
   "id": "scooter",
   "name": {
-   "spicy": "Electric Scooter (Mostly Electric)"
+   "spicy": "Electric Scooter"
   },
   "price": 700,
   "category": "vehicle",
@@ -162,7 +162,7 @@
  {
   "id": "used-hatchback",
   "name": {
-   "spicy": "Used Hatchback (One Previous Owner, Allegedly)"
+   "spicy": "Used Hatchback"
   },
   "price": 2800,
   "category": "vehicle",
@@ -174,7 +174,7 @@
  {
   "id": "gold-chain",
   "name": {
-   "spicy": "Gold-ish Chain"
+   "spicy": "Nearly Gold Chain"
   },
   "price": 1750,
   "category": "luxury",
@@ -186,7 +186,7 @@
  {
   "id": "designer-sunglasses",
   "name": {
-   "spicy": "Designer Sunglasses (Designer Unknown)"
+   "spicy": "Knock-off Sunglasses"
   },
   "price": 800,
   "category": "luxury",
@@ -211,8 +211,8 @@
  {
   "id": "sad-fries",
   "name": {
-   "spicy": "Small Sad Fries (Limp)",
-   "mild": "Small Sad Fries"
+   "spicy": "Small Limp Fries",
+   "mild": "Small Cold Fries"
   },
   "price": 9,
   "category": "food",
@@ -228,7 +228,7 @@
  {
   "id": "burger-combo",
   "name": {
-   "spicy": "Triple Regret Combo"
+   "spicy": "Triple Bunker Burger"
   },
   "price": 18,
   "category": "food",
@@ -244,8 +244,7 @@
  {
   "id": "regret-platter",
   "name": {
-   "spicy": "The Full Regret Platter (Extra Moist)",
-   "mild": "The Full Regret Platter"
+   "spicy": "Family Platter for One"
   },
   "price": 38,
   "category": "food",
@@ -261,7 +260,7 @@
  {
   "id": "groceries-small",
   "name": {
-   "spicy": "Groceries for 2 Weeks (Mostly Beige)"
+   "spicy": "Groceries for 2 Weeks"
   },
   "price": 26,
   "category": "food",
@@ -277,8 +276,7 @@
  {
   "id": "groceries-big",
   "name": {
-   "spicy": "Groceries for 4 Weeks (Firm Produce)",
-   "mild": "Groceries for 4 Weeks (With a Vegetable)"
+   "spicy": "Groceries for 4 Weeks"
   },
   "price": 48,
   "category": "food",
@@ -294,7 +292,7 @@
  {
   "id": "kombucha-shot",
   "name": {
-   "spicy": "Kombucha Shot (Murky)"
+   "spicy": "Kombucha Shot"
   },
   "price": 20,
   "category": "food",

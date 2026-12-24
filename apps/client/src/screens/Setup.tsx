@@ -42,7 +42,7 @@ export function Setup({ onStart, onOnline }: { onStart: (s: SetupT) => void; onO
             ))}
           </ul>
           <div className="row onlinehint" data-ref="line:two-people">
-            <span className="muted small">{t(mode, 'Two people to a device, bots in the rest. More than a couple? Take it online.', 'Up to two people on one device, with bots in the other seats. For more people, play online.')}</span>
+            <span className="muted small">{t(mode, 'Two people to a device, with bots in the other seats. If there are more of you, play online.', 'Up to two people on one device, with bots in the other seats. For more people, play online.')}</span>
             <Btn dataRef="button:setup-online" onClick={onOnline}>Play online</Btn>
           </div>
         </Panel>

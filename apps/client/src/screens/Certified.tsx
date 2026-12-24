@@ -30,10 +30,10 @@ export function Certified({ fresh, at, state, me }: { fresh: GameEvent[]; /** ch
   return (
     <Dialog dataRef={`certified course:${course}`} title="Certified!">
       <p><b>{courseName(course, mode)}</b></p>
-      <p>{t(mode, 'Framed, laminated and almost legally binding. Mum would cry.', 'Framed, laminated and well earned.')}</p>
+      <p>{t(mode, 'Your mum wants a copy for the fridge.')}</p>
       {o.courses.length > 0 && <><h3>New courses</h3><ul className="plain" data-ref="list:new-courses">{o.courses.map((c) => <li key={c.it.id} data-ref={`course:${c.it.id}`}>{courseName(c.it.id, mode)}{need(c.still)}</li>)}</ul></>}
       {o.jobs.length > 0 && <><h3>Jobs that require it</h3><ul className="plain" data-ref="list:new-jobs">{o.jobs.map((j) => <li key={j.it.id} data-ref={`job:${j.it.id}`}>{jobTitle(j.it.id, mode)} at {locName(j.it.location, mode).replace(/ of .*$/, '')}, {payText(j.it)}{need(j.still)}</li>)}</ul></>}
-      {!o.courses.length && !o.jobs.length && <p className="muted">{t(mode, 'It opens no doors, but it looks great above the toilet.', 'It counts towards your education.')}</p>}
+      {!o.courses.length && !o.jobs.length && <p className="muted">{t(mode, 'It won\'t get you a new job, but it covers the damp patch nicely.', 'It counts towards your education.')}</p>}
       <div className="row dlgfoot"><Btn dataRef="button:certified-ok" kind="primary" onClick={() => setSeen(at)}>{t(mode, 'Frame it', 'Great')}</Btn></div>
     </Dialog>
   );

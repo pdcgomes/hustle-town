@@ -21,8 +21,8 @@ export function Deals({ state, me, bots, onDeal, error }: { state: GameState; me
   return (
     <div className="stack" data-ref="tab:deals">
       <Panel dataRef="panel:deal-offers" title={`Offers for you${incoming.length ? ` (${incoming.length})` : ''}`}>
-        <p className="small muted">{t(mode, 'Both sides pay the hours out of next week. Money and clout land at week end. Two accepted deals a week, tops.')}</p>
-        {incoming.length === 0 && <p className="muted" data-ref="deal:none">{t(mode, 'Nobody wants a piece of you. Yet.', 'No offers on the table. Yet.')}</p>}
+        <p className="small muted">{t(mode, 'Both sides pay the hours out of next week. Money and clout arrive at the end of the week. You can take two deals a week.')}</p>
+        {incoming.length === 0 && <p className="muted" data-ref="deal:none">{t(mode, 'Nobody\'s asked you for anything this week.', 'No offers this week.')}</p>}
         <ul className="plain">
           {incoming.map((d) => {
             const it = IX.inter.get(d.interaction)!;

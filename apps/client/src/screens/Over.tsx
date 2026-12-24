@@ -25,7 +25,7 @@ export function Over({ state, events, onStory, onNew, cheer = true }: { state: G
     <main data-ref="screen:game-over" className="screen over">
       <div className="hero" data-ref="panel:winner">
         <WinnerArt seats={order} winners={order.filter((i) => won(i))} />
-        <p className="eyebrow">{t(mode, 'And the hustle goes to…')}</p>
+        <p className="eyebrow">{t(mode, 'And the winner is…')}</p>
         <h1>{winners.length ? winners.join(' & ') : 'Nobody'}</h1>
         <p>{state.week >= state.config.maxWeeks ? `After ${state.config.maxWeeks} weeks of questionable decisions.` : `Finished in week ${state.week}.`}</p>
         {line && <ChipSays dataRef="bark:game-won">{line}</ChipSays>}

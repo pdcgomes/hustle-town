@@ -59,6 +59,8 @@ export function mergeHeadStarts(events: GameEvent[]): GameEvent[] {
   return out;
 }
 
+const an = (w: string): string => `${/^[aeiou]/i.test(w) ? 'an' : 'a'} ${w}`;
+
 /** Build the story for one week from that week's events. `viewer` hides other players' goal names until game over. */
 export function buildStory(allEvents: GameEvent[], state: GameState, week: number, m: Mode, reveal: boolean): Section[] {
   // head starts happen at the goal draft (week 0): they are told with week 1
@@ -101,8 +103,8 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         const text = ((): string => {
           switch (ev.action) {
             case 'work-shift': return ev.short ? `${who} squeezes in ${ev.short} hour${ev.short === 1 ? '' : 's'} at ${locName(ev.at, m)}.` : `${who} clocks in at ${locName(ev.at, m)}.`;
-            case 'apply-job': return `${who} applies to be a ${jobTitle(a ?? '', m)}.`;
-            case 'enrol': return t(m, `${who} signs up for ${courseName(a ?? '', m)}. No refunds.`, `${who} enrols on ${courseName(a ?? '', m)}.`);
+            case 'apply-job': return `${who} applies to be ${an(jobTitle(a ?? '', m))}.`;
+            case 'enrol': return t(m, `${who} signs up for ${courseName(a ?? '', m)}.`, `${who} enrols on ${courseName(a ?? '', m)}.`);
             case 'take-class': return `${who} ${(ev as { times?: number }).times ? `gets through ${(ev as { times?: number }).times} modules` : 'gets through a module'} of ${courseName(a ?? '', m)}${ev.module ? ` (${ev.module} of ${ev.of})` : ''}.`;
             case 'buy-item': return `${who} buys ${itemName(a ?? '', m)}.`;
             case 'sell-item': return `${who} pawns ${itemName(a ?? '', m)}.`;
@@ -203,11 +205,11 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
         if (ev.cash) bits.push(money(ev.cash));
         if (ev.vibes) bits.push(`${signed(ev.vibes)} happiness`);
         const what = bits.filter(Boolean).join(', ');
-        push('good', m === 'mild' ? `A little help for ${who}, still way back: ${what}.` : `Pity party for ${who}, champ! Take the freebies: ${what}.`, 'event:catch-up');
+        push('good', m === 'mild' ? `A little help for ${who}, still way back: ${what}.` : `The town had a whip-round for ${who}: ${what}.`, 'event:catch-up');
         break;
       }
       case 'head-start':
-        push('good', m === 'mild' ? `${who} dreams big and starts ahead: ${describeGrant(ev.grant)}.` : `Ambition pays, tiger! ${who} starts ahead: ${describeGrant(ev.grant)}.`, 'event:head-start');
+        push('good', m === 'mild' ? `${who} dreams big and starts ahead: ${describeGrant(ev.grant)}.` : `${who} picked the hard goals and starts ahead: ${describeGrant(ev.grant)}.`, 'event:head-start');
         break;
       case 'free-class-used':
         push('good', m === 'mild' ? `${who}'s module is on the house, ${money(ev.saved)} saved.` : `On the house! ${who} skips the ${money(ev.saved)} fee for ${courseName(ev.course, m)}.`, `event:free-class-used course:${ev.course}`);

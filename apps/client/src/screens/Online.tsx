@@ -41,7 +41,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
   const [gone, setGone] = useState<string | null>(null);   // a room that is gone, which this device has a copy of
   const base = useMemo(() => serverBase(), []);
 
-  const need = (): string | null => (name.trim() ? null : t(mode, 'Give yourself a name first. Fame needs a label.', 'Please enter a name first.'));
+  const need = (): string | null => (name.trim() ? null : t(mode, 'You\'ll need a name first.', 'Please enter a name first.'));
   const create = async () => {
     const e = need(); if (e) { setErr(e); return; }
     saveName(name.trim()); setBusy(true); setErr(null);
@@ -68,7 +68,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
     saveName(name.trim()); setBusy(true); setErr(null);
     try {
       if (!transportFor && !(await probeRoom(base, c))) {
-        setErr(t(mode, "No such room. Either it's a typo or it's gone to the great lobby in the sky.", 'No room with that code. It may have expired.'));
+        setErr(t(mode, "No such room. Check the code, or ask for a new one.", 'No room with that code. It may have expired.'));
         setGone(loadCopy(c) ? c : null);
         setBusy(false); return;
       }
@@ -90,7 +90,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
       <div className="hero" data-ref="panel:hero">
         <Art name="online" />
         <h1>{t(mode, 'Hustle together', 'Play together')}</h1>
-        <p>{t(mode, 'Everyone hustles at once, live, on the same streets. First to the good job gets it.', 'Everyone plays at the same time, live, in the same town. First come, first served.')}</p>
+        <p>{t(mode, 'Everyone plays at once, in the same town. If you want the good job, get there first.', 'Everyone plays at the same time, live, in the same town. First come, first served.')}</p>
       </div>
       <Panel dataRef="panel:online-start" title="Play online">
         <div className="row" data-ref="field:your-name">
@@ -172,7 +172,7 @@ function Refused({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
   const why: Record<string, [string, string]> = {
     version: ['This room runs a different version of the game. Refresh the page and try again.', 'This room runs a different version of the game. Please refresh the page.'],
     token: ["That device name is already taken by someone else's key. Clear this site's data to start fresh.", 'This device id is bound to another key. Clear this site\'s data and try again.'],
-    full: ['The room is packed. Even the lobby has a fire marshal.', 'The room is full.'],
+    full: ['The room is full, and so is the lobby.', 'The room is full.'],
     expired: ['That room has expired. Make a new one.', 'That room has expired. Please make a new one.'],
     'no-room': ['No such room.', 'No such room.'],
     kicked: ['The host showed you the door. It stays shut.', 'The host removed you from this room.'],
@@ -340,7 +340,7 @@ function Game({ c, onLeave }: { c: RoomClient; onLeave: () => void }) {
     main = (
       <main className="screen" data-ref="screen:ended-early">
         <Panel dataRef="panel:ended-early" title="Game over, early">
-          <p>{t(mode, `The host called it after week ${s.week}. Nobody argues with the money.`, `The host ended the game after week ${s.week}. Here are the final scores.`)}</p>
+          <p>{t(mode, `The host called it after week ${s.week}. Here's how the money came out.`, `The host ended the game after week ${s.week}. Here are the final scores.`)}</p>
         </Panel>
         <Board state={s} />
       </main>

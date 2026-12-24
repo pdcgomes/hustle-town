@@ -29,7 +29,7 @@ export function Options() {
   return (
     <main className="screen options" data-ref="screen:options">
       <OptionsList />
-      <p className="muted small">{mode === 'spicy' ? 'Spicy: cheeky, never explicit.' : 'Mild: same town, family-friendly jokes.'} {t(mode, 'Text mode swaps the pixels for plain screens. No judgement.', 'Text mode shows plain screens without the pictures.')} All of it stays on this device.</p>
+      <p className="muted small">{mode === 'spicy' ? 'Spicy: cheeky, never explicit.' : 'Mild: same town, family-friendly jokes.'} {t(mode, 'Text mode swaps the pictures for plain screens.', 'Text mode shows plain screens without the pictures.')} All of it stays on this device.</p>
     </main>
   );
 }

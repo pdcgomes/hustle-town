@@ -17,12 +17,12 @@ const HIT: Record<string, { did: (who: string, m: Mode) => string; got: (by: str
     got: (x, m) => t(m, `Dragged through the mud online by ${x}`, `Gossiped about online by ${x}`),
   },
   'noise-complaint': {
-    did: (x, m) => t(m, `Reports ${x} for noise. Suspicious noise`, `Reports ${x} for noise`),
-    got: (x, m) => t(m, `Reported for suspicious noises by ${x}`, `Reported for noise by ${x}`),
+    did: (x, m) => t(m, `Reports ${x} for bedroom noises`, `Reports ${x} for noise`),
+    got: (x, m) => t(m, `Reported for bedroom noises by ${x}`, `Reported for noise by ${x}`),
   },
   'wallet-lift': {
     did: (x, m) => t(m, `Goes through ${x}'s pockets, for the wallet`, `Lifts ${x}'s wallet`),
-    got: (x, m) => t(m, `Pockets lovingly explored by ${x}. Wallet gone`, `Wallet lifted by ${x}`),
+    got: (x, m) => t(m, `Gets a cuddle from ${x} and loses a wallet`, `Wallet lifted by ${x}`),
   },
   'cv-typo-prank': {
     did: (x, m) => t(m, `Slips a filthy typo into ${x}'s résumé`, `Slips a typo into ${x}'s résumé`),
@@ -64,10 +64,10 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
         case 'wearing-out': add(43, false, `headline:wearing-out item:${ev.item}`, `${itemName(ev.item, m)} is wearing thin: ${ev.weeks} weeks left`, ev); break;
         case 'course-done': add(62, true, 'headline:course-done', `${t(m, 'Certified', 'Passes')}: ${courseName(ev.course, m)}`, ev); break;
         case 'action':
-          if (ev.action === 'move-in') add(71, true, 'headline:move-in', `${t(m, 'New bed, same habits', 'Moves home')}: ${housingName(ev.arg ?? '', m)}`, ev);
+          if (ev.action === 'move-in') add(71, true, 'headline:move-in', `${t(m, 'Moves house', 'Moves home')}: ${housingName(ev.arg ?? '', m)}`, ev);
           else if (ev.action === 'work-shift' || ev.action === 'gig') work++;
           break;
-        case 'interacted': add(ev.blocked ? 57 : 60, !ev.blocked, 'headline:sabotage', hitText(ev.interaction, 'did', name(ev.target), m), ev, ev.blocked ? t(m, 'Blocked. Awkward.', 'Blocked.') : undefined); break;
+        case 'interacted': add(ev.blocked ? 57 : 60, !ev.blocked, 'headline:sabotage', hitText(ev.interaction, 'did', name(ev.target), m), ev, ev.blocked ? t(m, 'Blocked, and everyone saw.', 'Blocked.') : undefined); break;
         case 'pool-event': { const d = IX.event.get(ev.event); if (d) { const w = d.pool === 'weekend', bits = w ? mine.flatMap((x) => (x.e === 'stat' && x.reason === d.id && x.delta ? [amount(x.stat, x.delta)] : [])).join(', ') : ''; // what it really cost them, not the price on the door
           add(48, !w || !bits.includes('−') || bits.includes('+'), `headline:event event:${d.id}`, `${w ? 'Weekend: ' : ''}${fill(tx(d.headline, m), { player: p.name, target: '', amount: '', place: '', item: '' })}${w && bits ? ` (${bits})` : ''}`, ev); } break; }
         case 'item': { const price = IX.item.get(ev.item)?.price ?? 0; if (price >= 100) add((ev.gained ? 40 : 44) + Math.min(9, price / 300), ev.gained, `headline:item item:${ev.item}`, `${ev.gained ? t(m, 'Treats themselves', 'Buys') : t(m, 'Parts with', 'Loses')}: ${itemName(ev.item, m)}`, ev); break; }
@@ -83,7 +83,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
       const d = state.pending.deals.find((x) => x.id === ev.deal);
       if (d ? d.from !== p.id && d.to !== p.id : ev.p !== p.id) continue;
       const other = d ? name(d.from === p.id ? d.to : d.from) : t(m, 'somebody', 'someone');
-      add(ev.ok ? 50 : 52, ev.ok, 'headline:deal', ev.ok ? t(m, `Shakes on it with ${other}. Firmly`, `Closes a deal with ${other}`) : t(m, `Deal with ${other} goes limp`, `Deal with ${other} falls through`), ev);
+      add(ev.ok ? 50 : 52, ev.ok, 'headline:deal', ev.ok ? t(m, `Shakes on it with ${other}, for a bit too long`, `Closes a deal with ${other}`) : t(m, `Deal with ${other} goes limp`, `Deal with ${other} falls through`), ev);
     }
     // the victim's side: who did it, and what it cost
     for (const ev of events) {
@@ -95,7 +95,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
     got.sort((a, b) => b.score - a.score);
     all.push(...got);
     const lines: Headline[] = got.slice(0, MAX_HEADLINES);
-    if (!lines.length) lines.push({ key: `${p.id}-q`, ref: 'headline:quiet', good: true, text: work ? t(m, `Keeps their head down: ${work} shift${work > 1 ? 's' : ''}`, `A steady week: ${work} shift${work > 1 ? 's' : ''}`) : t(m, 'Barely leaves the bed. Alone, sadly', 'A very quiet week') });
+    if (!lines.length) lines.push({ key: `${p.id}-q`, ref: 'headline:quiet', good: true, text: work ? t(m, `Keeps their head down: ${work} shift${work > 1 ? 's' : ''}`, `A steady week: ${work} shift${work > 1 ? 's' : ''}`) : t(m, 'Barely leaves the bed, and nobody else was in it', 'A very quiet week') });
 
     const sum = { money: 0, clout: 0, vibes: 0 };
     for (const e of mine) if (e.e === 'stat') { if (e.stat === 'cash' || e.stat === 'savings') sum.money += e.delta; else if (e.stat === 'clout') sum.clout += e.delta; else if (e.stat === 'vibes') sum.vibes += e.delta; }
