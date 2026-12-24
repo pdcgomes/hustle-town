@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-24T13:21:42+00:00",
+  "updated": "2026-12-24T15:17:46+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,16 +94,16 @@
     }
   ],
   "now": {
-    "doing": "A game designer and a balance expert are looking for places where players can settle into a sweet spot, starting with money.",
-    "detail": "Vibes is now called Happiness, and staying stuck (Mum's, the same basic job, takeaway) costs some each week. It's built and tested, and goes into the game once the Director has finished their Quick game. Bot games: Quick 10 weeks, Standard 12, Long 14.",
+    "doing": "The three changes against settling are built, tested and in the game.",
+    "detail": "Top jobs are worth chasing, better jobs want you out of Mum's, and kombucha is two shots a week. In bot games climbing now wins in Standard and Long, and is about level with stopping in Quick. Games are as long as before: Quick 10 weeks, Standard 12, Long 14.",
     "waiting": "you to play it; the go-live checklist (first deploy); the innuendo dial.",
-    "next": "The experts' findings, with a recommendation for the Director. Nothing changes in the rules before that."
+    "next": "Your verdict on the core game. Then one extra at a time, burglary first in line."
   },
   "needsYou": [
     {
       "id": "play-core",
       "title": "Play the core game",
-      "detail": "Same game page as before, new rules. Start with Quick against an Easy bot. Worth noticing: is money tight but fair, do you ever lose a goal, do you ever fear for your job?",
+      "detail": "Same game page, start a new game to get the newest rules. Worth noticing: do you feel pulled towards the next job, does having to move out for it feel like a step up or a chore, and is money tight but fair?",
       "unblocks": "Adding the extras back, one at a time",
       "blocking": true
     },
@@ -888,6 +888,12 @@
       "decision": "Vibes is called Happiness, and staying stuck costs some each week",
       "why": "Staying at Mum's, in a basic job or on takeaway should not be comfortable",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-24T15:17:46+00:00",
+      "decision": "Three rules against settling: top jobs worth chasing, a proper address for better jobs, two kombucha shots a week. No general price rises.",
+      "why": "Stopping at a comfortable job used to win. Price rises didn't change that and held back whoever was last; rent now grows as you move up instead.",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1229,6 +1235,11 @@
     {
       "at": "2026-12-24T13:21:42+00:00",
       "text": "Vibes renamed Happiness; three 'stuck in a rut' penalties built and all three lengths rebalanced. A designer and a balance expert start on the sweet-spot review",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-24T15:17:46+00:00",
+      "text": "A designer and a balance expert found the game's sweet spots; the Director approved three changes and they are built: better top jobs, a proper address for better jobs, two kombucha shots a week. Also two openings at tier 4, which fixed most of Quick's job shortage.",
       "who": "Co-Producer"
     }
   ]
