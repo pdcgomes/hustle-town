@@ -20,6 +20,7 @@ describe('Online screen on a LocalHub room', () => {
     render(<ModeCtx.Provider value="mild"><Online onExit={() => {}} transportFor={() => hub.transport()} createRoom={async () => ({ code: 'K7Q2M' })} /></ModeCtx.Provider>);
     expect(q('screen:online')).not.toBeNull();
     expect(q('button:create-room')).not.toBeNull();
+    fireEvent.change(document.getElementById('online-name')!, { target: { value: ' ' } });
     fireEvent.click(q('button:create-room')!);
     expect(await screen.findByText(/Give yourself a name|Please enter a name/)).toBeTruthy();
     fireEvent.change(document.getElementById('online-name')!, { target: { value: 'Hosty' } });

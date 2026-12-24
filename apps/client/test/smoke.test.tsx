@@ -74,7 +74,7 @@ describe('UI', () => {
     fireEvent.click(screen.getByText('Start game'));
     // pass screen then draft
     expect(screen.getByText(/Pass the device to/)).toBeTruthy();
-    fireEvent.click(screen.getByText(/I'm Alex/));
+    fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
     const offer = document.querySelectorAll('[data-ref="panel:offer"] button');
     expect(offer.length).toBe(content.config.goalOffer);
     // click until 3 are picked (blocked ones are disabled)
@@ -83,7 +83,7 @@ describe('UI', () => {
     }
     fireEvent.click(screen.getByText('Lock in my goals'));
     // plan privacy screen
-    fireEvent.click(screen.getByText(/I'm Alex/));
+    fireEvent.click(document.querySelector('[data-ref="button:ready"]')!);
     expect(document.querySelector('[data-ref^="screen:turn"]')).toBeTruthy();
     // one tap and you are there
     fireEvent.click(document.querySelector('[data-ref="group:go"] button')!);

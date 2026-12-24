@@ -18,7 +18,8 @@ import { Deals } from './Deals';
 import { Chat, HostTools, Watching } from './OnlineSocial';
 import { createRoomOnServer, loadCopy, loadDevice, lastRoom, probeRoom, rememberRoom, saveCopy, saveName, serverBase, ServerSaid } from '../online/device';
 import { CORE, SOCIAL, cfg, t } from '../text';
-import { Art, BigPawn } from '../board/art';
+import { Art, BigPawn, NameButton } from '../board/art';
+import { randomName } from '../names';
 
 const RULESET = rulesetHash(content);
 
@@ -33,7 +34,8 @@ export interface OnlineProps {
 export function Online({ initialCode, onExit, transportFor, createRoom }: OnlineProps) {
   const mode = useMode();
   const [code, setCode] = useState<string | null>(null);
-  const [name, setName] = useState(() => loadDevice().name);
+  const [name, setName] = useState(() => loadDevice().name || randomName());
+  const known = useRef(!!loadDevice().name.trim());   // a made-up name never joins a room by itself
   const [typed, setTyped] = useState(initialCode ?? '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -78,7 +80,7 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
   };
   // a join link opened the page: go straight in once there is a name
   const auto = useRef(false);
-  useEffect(() => { if (initialCode && !auto.current && name.trim()) { auto.current = true; void join(initialCode); } /* eslint-disable-next-line */ }, []);
+  useEffect(() => { if (initialCode && !auto.current && known.current) { auto.current = true; void join(initialCode); } /* eslint-disable-next-line */ }, []);
 
   if (code) {
     return <RoomScreen code={code} name={name.trim() || 'Player'} base={base} transportFor={transportFor} spectate={watch}
@@ -95,7 +97,10 @@ export function Online({ initialCode, onExit, transportFor, createRoom }: Online
       <Panel dataRef="panel:online-start" title="Play online">
         <div className="row" data-ref="field:your-name">
           <label className="label" htmlFor="online-name">Your name</label>
-          <input id="online-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
+          <span className="nameline">
+            <NameButton seat={0} dataRef="button:new-name" onClick={() => setName(randomName([name]))} />
+            <input id="online-name" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} />
+          </span>
         </div>
         <Btn dataRef="button:create-room" kind="primary" wide disabled={busy} onClick={() => void create()}>Create a room</Btn>
         <div className="row" data-ref="field:room-code">

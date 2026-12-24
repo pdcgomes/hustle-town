@@ -167,6 +167,9 @@
 .px .setup .tagline { color: #FF8FC8; text-align: center; }
 .px .setup-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: .6em; align-items: start; }
 .px .seats { gap: .3em; } .px .seat { gap: .35em; flex-wrap: nowrap; } .px .seat input { flex: 1; min-width: 4em; } .px .setup .seat .bigpawn { width: calc(var(--u) * 24); height: calc(var(--u) * 21); } .px .setup .seat .bigpawn img { left: calc(var(--u) * -2); }
+.nameline { display: flex; flex: 1 1 14em; gap: .5em; align-items: center; } .nameline input { flex: 1; min-width: 0; }
+.namebtn { position: relative; display: inline-flex; flex: none; padding: 0; border: 0; background: none; cursor: pointer; } .namebtn::after { content: ''; position: absolute; inset: -6px -4px; } /* a finger-sized target round a small portrait */
+.px .namebtn .bigpawn { width: calc(var(--u) * 24); height: calc(var(--u) * 21); } .px .namebtn .bigpawn img { left: calc(var(--u) * -2); } .px .namebtn .ico { position: absolute; right: calc(var(--u) * -3); bottom: calc(var(--u) * -3); } .px .namebtn:active .bigpawn { filter: brightness(1.4); } .namebtn:focus-visible { outline: 2px solid #FFC83D; outline-offset: 2px; }
 .px .choices { display: flex; flex-direction: column; gap: .25em; }
 .px .btn.choice { flex-direction: column; align-items: stretch; gap: 0; text-align: left; padding: .2em .6em; justify-content: center; } .px .choice small { margin-top: .1em; line-height: 1.1; font-size: 1em; font-weight: 400; color: #FFD0E6; text-shadow: none; } .px .choice[aria-pressed='true'] small { color: #3E1655; }
 .px .more[open] { display: flex; flex-direction: column; gap: .4em; } .px .more .row { flex-wrap: nowrap; } .px .more .row input { flex: 1; width: 7em; min-width: 0; }

@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { Btn, Panel, Seg, useMode } from '../ui';
-import { DEFAULT_NAMES, MAX_HUMANS, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
+import { MAX_HUMANS, MAX_SEATS, MIN_SEATS, randomSeed, type Seat, type Setup as SetupT } from '../session';
 import { t } from '../text';
 import type { GameLength } from '@hustle/content';
 import { LENGTH_OPTIONS, lengthNote } from '../length';
-import { BigPawn } from '../board/art';
+import { NameButton } from '../board/art';
+import { randomName } from '../names';
 import { Tagline } from './Title';
 
 /** New game: who sits where, and how long it goes on. The rest lives in Options (sound, jokes) or under More options (the seed). */
 export function Setup({ onStart, onOnline }: { onStart: (s: SetupT) => void; onOnline: () => void }) {
   const mode = useMode();
-  const [seats, setSeats] = useState<Seat[]>([
-    { name: DEFAULT_NAMES[0]!, bot: false }, { name: DEFAULT_NAMES[1]!, bot: true, level: 'sharp' },
-  ]);
+  const [seats, setSeats] = useState<Seat[]>(() => {
+    const you = randomName();
+    return [{ name: you, bot: false }, { name: randomName([you]), bot: true, level: 'sharp' }];
+  });
   const [length, setLength] = useState<GameLength>('standard');
   const [seed, setSeed] = useState(randomSeed());
   const setSeat = (i: number, patch: Partial<Seat>) => setSeats((a) => a.map((s, k) => (k === i ? { ...s, ...patch } : s)));
-  const resize = (n: number) => setSeats((a) => (n < a.length ? a.slice(0, n) : [...a, ...DEFAULT_NAMES.slice(a.length, n).map((name) => ({ name, bot: true, level: 'sharp' as const }))]));
+  const resize = (n: number) => setSeats((a) => (n < a.length ? a.slice(0, n) : [...a, { name: randomName(a.map((s) => s.name)), bot: true, level: 'sharp' as const }]));
   const humans = seats.filter((s) => !s.bot).length;
 
   return (
@@ -32,7 +34,7 @@ export function Setup({ onStart, onOnline }: { onStart: (s: SetupT) => void; onO
           <ul className="seats" data-ref="list:seats">
             {seats.map((s, i) => (
               <li key={i} data-ref={`seat:${i + 1}`} className="seat">
-                <BigPawn seat={i} />
+                <NameButton seat={i} dataRef={`button:new-name seat:${i + 1}`} onClick={() => setSeat(i, { name: randomName(seats.map((x) => x.name)) })} />
                 <input aria-label={`Seat ${i + 1} name`} data-ref={`field:name seat:${i + 1}`} value={s.name} maxLength={20} onChange={(e) => setSeat(i, { name: e.target.value })} />
                 <Seg dataRef={`toggle:seat-kind seat:${i + 1}`} value={s.bot ? 'bot' : 'human'}
                   options={[{ v: 'human', label: 'Human', disabled: s.bot && humans >= MAX_HUMANS }, { v: 'bot', label: 'Bot' }]} onChange={(v) => setSeat(i, { bot: v === 'bot', level: s.level ?? 'sharp' })} />

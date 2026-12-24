@@ -25,7 +25,6 @@ export type Route =
   | { kind: 'weekEnd' }
   | { kind: 'over' };
 
-export const DEFAULT_NAMES = ['Alex', 'Blake', 'Casey', 'Drew', 'Ellis', 'Finn'];
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 6;
 /** People sharing one device (Director, 2026-12-22): two. Bots fill the other seats; more people play online. */

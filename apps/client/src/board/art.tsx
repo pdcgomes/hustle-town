@@ -36,6 +36,12 @@ export function BigPawn({ seat, wear, style }: { seat: number; wear?: 'crown' | 
   return <span className="bigpawn" aria-hidden="true" style={style}><img src={uiArt(`pawn/p${seat % 6}`)} alt="" draggable={false} />{wear && <img src={uiArt(`pawn/${wear}`)} alt="" draggable={false} style={wear === 'crown' ? { top: '-13%' } : undefined} />}</span>;
 }
 
+/** The portrait next to a name: tap it for another name. */
+export function NameButton({ seat, dataRef, onClick }: { seat: number; dataRef: string; onClick: () => void }) {
+  const text = useView().text;
+  return <button type="button" className={text ? 'btn' : 'namebtn'} data-ref={dataRef} aria-label="New random name" title="New random name" onClick={onClick}>{text ? 'New name' : <><BigPawn seat={seat} /><Ico n="dice" /></>}</button>;
+}
+
 export const PassArt = ({ seat }: { seat: number }) => <Art name="pass"><BigPawn seat={seat} style={at(118, 27, 28, 36, 264, 72)} /></Art>;
 
 /** Podium for the top three, best first; everyone who won wears a crown. */
