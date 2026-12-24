@@ -283,3 +283,12 @@
 .px .paper .story-player .panel-h { margin: 0; flex-wrap: nowrap; } .px .paper .story-player h2 { display: flex; flex-wrap: wrap; align-items: center; gap: .2em .35em; text-transform: none; min-width: 0; } .px .paper .story-player .story { gap: 0; }
 .px .paper .weekchips { display: inline-flex; flex-wrap: wrap; gap: .3em; margin: 0; font-weight: 400; } .px .paper .weekchips .pill { margin: 0; }
 .px .paper .hl { font-weight: 400; } .px .paper .hl::before { content: ''; flex: none; width: calc(var(--u) * 4); height: calc(var(--u) * 4); background: currentColor; align-self: flex-start; margin-top: .45em; } .px .paper .townnews { margin: .3em 0 .6em; }
+
+/* how to play: on top of the title, a running game or an online room */
+.overtop { position: fixed; inset: 0; z-index: 19; }
+.howlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .55em; } .howlist li { display: flex; gap: .6em; align-items: flex-start; }
+.howlist .ico { width: calc(var(--u) * 24); height: calc(var(--u) * 24); flex: none; } .howlist li > span { flex: 1; min-width: 0; } .px .howlist b { color: #FFC83D; } .px .howto p b { color: #FFC83D; }
+ol.howlist { counter-reset: how; } ol.howlist li { counter-increment: how; } ol.howlist li::before { content: counter(how) '.'; font-weight: 700; flex: none; } .px ol.howlist li::before { color: #FF8FC8; }
+/* the smallest phones: How to play and Options share a row, so five buttons still leave the picture room */
+.mainpair { display: contents; }
+@media (max-height: 350px), (orientation: portrait) and (max-height: 620px) { .px .mainpair { display: grid; grid-template-columns: 1.25fr 1fr; gap: calc(var(--u) * 3); } .px .mainpair .btn { justify-content: center; text-align: center; padding: 0 .2em; } .px .mainpair small, .px .mainpair .ico { display: none; } }

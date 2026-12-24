@@ -2,6 +2,7 @@
 // The front door: what the title offers, where it leads, and what goes past it.
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { content } from '@hustle/content';
 import { App } from '../src/App';
 import { storeSave } from '../src/persist';
 import { newSession, toJson } from '../src/session';
@@ -19,7 +20,7 @@ describe('title screen', () => {
     expect(q('screen:title')).not.toBeNull();
     expect(q('art:title')).not.toBeNull();
     expect(q('button:resume')).toBeNull();
-    expect([...q('panel:main-menu').querySelectorAll('button')].map((b) => b.dataset.ref)).toEqual(['button:new-game', 'button:play-online', 'button:options']);
+    expect([...q('panel:main-menu').querySelectorAll('button')].map((b) => b.dataset.ref)).toEqual(['button:new-game', 'button:play-online', 'button:how-to-play', 'button:options']);
   });
   it('new game, options and online each open, and lead back', () => {
     render(<App initial={{}} />);
@@ -44,6 +45,27 @@ describe('title screen', () => {
     expect(q('button:resume').textContent).toMatch(/Continue.*goals.*Hu, Bo/);
     fireEvent.click(q('button:resume'));
     expect(document.querySelector('[data-ref^="screen:pass"]')).not.toBeNull();
+  });
+  it('How to play opens on top, from the title and from a running game, and closing it changes nothing underneath', () => {
+    render(<App initial={{}} />);
+    fireEvent.click(q('button:how-to-play'));
+    const text = q('screen:how-to-play').textContent!;
+    expect(text).toContain(`${content.config.hoursPerWeek} hours`);
+    expect(text).toContain(`${content.config.hungerHours} hours short`);
+    fireEvent.click(q('overlay:how-to-play').querySelector('[data-ref="button:back"]')!);
+    expect(q('screen:how-to-play')).toBeNull();
+    expect(q('screen:title')).not.toBeNull();
+    cleanup(); save();
+    render(<App initial={{}} />);
+    const now = () => (window.__hustle!.state as () => unknown)();
+    const before = now();
+    fireEvent.click(q('button:menu'));
+    fireEvent.click(q('button:menu-help'));
+    expect(q('screen:how-to-play')).not.toBeNull();
+    expect(document.querySelector('[data-ref^="screen:pass"]')).not.toBeNull();
+    fireEvent.click(q('overlay:how-to-play').querySelector('[data-ref="button:back"]')!);
+    expect(document.querySelector('[data-ref^="screen:pass"]')).not.toBeNull();
+    expect(now()).toBe(before);
   });
   it('a join link goes past it', () => {
     location.hash = '#/r/K7Q2M';

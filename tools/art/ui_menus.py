@@ -200,6 +200,7 @@ GLYPH = {
     "text": [".kkkkkkkkk.", ".kk.kkk.kk.", "....kkk....", "....kkk....", "....kkk....", "....kkk....", "....kkk....", "....kkk....", "...kkkkk..."],
     "fill": ["kkkk...kkkk", "kk.......kk", "k.k.....k.k", "k.........k", "...........", "k.........k", "k.k.....k.k", "kk.......kk", "kkkk...kkkk"],
     "chat": [".kkkkkkkkk.", "kkkkkkkkkkk", "kk..k..k.kk", "kk..k..k.kk", "kkkkkkkkkkk", ".kkkkkkkkk.", "..kkk......", "..kk.......", "..k........"],
+    "help": ["...kkkkk...", "..kk...kk..", "..kk...kk..", ".......kk..", ".....kkk...", "....kk.....", "....kk.....", "...........", "....kk....."],
     "back": ["....kk.....", "...kkk.....", "..kkkkkkkkk", ".kkkkkkkkkk", "kkkkkkkkkkk", ".kkkkkkkkkk", "..kkkkkkkkk", "...kkk.....", "....kk....."],
 }
 

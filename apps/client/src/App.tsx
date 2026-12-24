@@ -3,6 +3,7 @@ import { priority } from '@hustle/engine';
 import { Btn, Dialog, MenuCtx, ModeCtx, Seg } from './ui';
 import { Title, type ResumeInfo } from './screens/Title';
 import { Options } from './screens/Options';
+import { HowToOverlay } from './screens/HowTo';
 import { Setup } from './screens/Setup';
 import { useMenuVars } from './board/hooks';
 import { Pass } from './screens/Pass';
@@ -40,6 +41,7 @@ export function App({ initial }: { initial: Bundle }) {
   const [stage, setStage] = useState<Stage>(boot.saved?.state.phase === 'game-over' ? 'board' : 'story');
   const [error, setError] = useState<string | null>(null);
   const [replace, setReplace] = useState<SetupT | null>(null);
+  const [help, setHelp] = useState(false);   // on top of whatever is going on, so nothing underneath (a room, an open shop) is lost
   // online play: a join link (`#/r/CODE`) opens it straight away
   const [online, setOnline] = useState<{ code: string | null } | null>(() => { const c = codeFromLocation(location.hash, location.pathname, location.search); if (c) return { code: c }; const last = lastRoom(); return lastSurface() === 'online' && last ? { code: last } : null; });
   useEffect(() => { rememberSurface(online ? 'online' : 'hotseat'); }, [online]);
@@ -78,7 +80,7 @@ export function App({ initial }: { initial: Bundle }) {
     try { commit(fn()); setError(null); } catch (e) { setError(e instanceof Rejected ? e.message : String(e)); }
   };
 
-  const leave = (to: Page) => { setSess(null); setOnline(null); setPage(to); };
+  const leave = (to: Page) => { setSess(null); setOnline(null); setHelp(false); setPage(to); };
 
   let body;
   if (online) {
@@ -87,7 +89,7 @@ export function App({ initial }: { initial: Bundle }) {
     const home = () => setPage('title');
     body = page === 'setup' ? <Framed title="New game" onBack={home}><Setup onStart={tryStart} onOnline={() => setOnline({ code: null })} /></Framed>
       : page === 'options' ? <Framed title="Options" size="s" onBack={home}><Options /></Framed>
-      : <Title resume={resumeInfo} onNew={() => setPage('setup')} onOnline={() => setOnline({ code: null })} onOptions={() => setPage('options')}
+      : <Title resume={resumeInfo} onNew={() => setPage('setup')} onOnline={() => setOnline({ code: null })} onOptions={() => setPage('options')} onHelp={() => setHelp(true)}
           onResume={() => { if (saved) { setSess(saved); setStage(saved.state.phase === 'game-over' ? 'board' : 'story'); } }} />;
   } else if (route.kind === 'draft') {
     const me = playerOf(state, route.who);
@@ -120,7 +122,8 @@ export function App({ initial }: { initial: Bundle }) {
     setMode,
     actions: [
       ...(sess && !online ? [{ ref: 'button:menu-new-game', icon: 'dice', label: 'New game', run: () => leave('setup') }] : []),
-      { ref: 'button:menu-online', icon: online ? 'back' : 'globe', label: online ? 'Back to hot-seat' : 'Play online', run: () => setOnline(online ? null : { code: null }) },
+      { ref: 'button:menu-online', icon: online ? 'back' : 'globe', label: online ? 'Back to hot-seat' : 'Play online', run: () => { setHelp(false); setOnline(online ? null : { code: null }); } },
+      { ref: 'button:menu-help', icon: 'help', label: 'How to play', run: () => setHelp(true) },
       { ref: 'button:menu-title', icon: 'house', label: 'Main menu', run: () => leave('title') },
     ],
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,9 +139,11 @@ export function App({ initial }: { initial: Bundle }) {
           <Seg dataRef="toggle:text-mode-header" value={mode} options={[{ v: 'spicy', label: 'Spicy' }, { v: 'mild', label: 'Mild' }]} onChange={setMode} />
           <Btn dataRef="button:menu-online" onClick={() => setOnline(online ? null : { code: null })}>{online ? 'Hot-seat' : 'Online'}</Btn>
           {sess && !online && <Btn dataRef="button:menu-new-game" onClick={() => leave('setup')}>New game</Btn>}
+          {(sess || online) && <Btn dataRef="button:menu-help" onClick={() => setHelp(true)}>How to play</Btn>}
           {(sess || online || page !== 'title') && <Btn dataRef="button:menu-title" onClick={() => leave('title')}>Main menu</Btn>}
         </header>
         {body}
+        {help && <HowToOverlay onClose={() => setHelp(false)} />}
         <footer className="foot" data-ref="footer">build {BUILD_ID}</footer>
         {replace && (
           <Dialog dataRef="replace-game" title="Replace the game in progress?">

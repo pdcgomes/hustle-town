@@ -7,7 +7,7 @@ import { useMenuVars, usePortraitPhone, useStageScale, useViewport } from '../bo
 import { NATIVE_H, NATIVE_W } from '../board/scale';
 
 export interface ResumeInfo { week: number; phase: string; names: string[]; over: boolean }
-interface Props { resume: ResumeInfo | null; onResume: () => void; onNew: () => void; onOnline: () => void; onOptions: () => void }
+interface Props { resume: ResumeInfo | null; onResume: () => void; onNew: () => void; onOnline: () => void; onOptions: () => void; onHelp: () => void }
 
 /** The front door: the town on its hill at dusk, Chip, and the main menu. */
 export function Title(p: Props) {
@@ -57,7 +57,7 @@ export function Tagline() {
 /** Two short names, or the first and how many more. */
 const who = (n: string[]): string => (n.length === 2 && n.join('').length < 14 ? n.join(', ') : `${shortName(n[0] ?? '', 12)} +${n.length - 1}`);
 
-function MainMenu({ resume, onResume, onNew, onOnline, onOptions }: Props) {
+function MainMenu({ resume, onResume, onNew, onOnline, onOptions, onHelp }: Props) {
   const mode = useMode();
   const sub = (s: string) => <small>{s}</small>;
   return (
@@ -67,7 +67,10 @@ function MainMenu({ resume, onResume, onNew, onOnline, onOptions }: Props) {
       )}
       <Btn dataRef="button:new-game" {...(resume ? {} : { kind: 'primary' as const })} onClick={onNew}><Ico n="dice" /><span>New game{sub(t(mode, 'Everyone on one sofa', 'Share one device'))}</span></Btn>
       <Btn dataRef="button:play-online" onClick={onOnline}><Ico n="globe" /><span>Play online{sub(t(mode, 'Ruin friends remotely', 'A device each'))}</span></Btn>
-      <Btn dataRef="button:options" onClick={onOptions}><Ico n="gear" /><span>Options</span></Btn>
+      <div className="mainpair">
+        <Btn dataRef="button:how-to-play" onClick={onHelp}><Ico n="help" /><span>How to play{sub('New here? Read this')}</span></Btn>
+        <Btn dataRef="button:options" onClick={onOptions}><Ico n="gear" /><span>Options</span></Btn>
+      </div>
     </nav>
   );
 }
