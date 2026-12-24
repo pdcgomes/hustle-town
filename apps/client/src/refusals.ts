@@ -168,7 +168,7 @@ export const KEEPER_LINES: Record<string, { unqualified: Line[]; full: Line[] }>
   },
   'content-house': {
     unqualified: [
-      ["That's just a teaser, babe. We need the full uncensored CV.", 'We read your CV out live, bestie. Your dentist joined to ask if you're okay.'],
+      ["That's just a teaser, babe. We need the full uncensored CV.", 'We read your CV out live, bestie. Your dentist joined to check on you.'],
       ["Amateur stuff does well, babe. Just not on this channel.", "Okay, so we love you, but could you hold this light instead? For free?"],
     ],
     full: [["That slot's filled, babe. They're on their ninth take and nobody's complaining.", "That slot's taken, bestie. You can be in the background if you don't blink."]],
