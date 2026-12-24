@@ -12,10 +12,11 @@ export class ContentError extends Error {
 
 const ENGINE_EVENTS = new Set(['cmd-rejected', 'moved', 'action', 'rolled', 'stat', 'item', 'hired', 'fired', 'course-done',
   'step-failed', 'burnout', 'interacted', 'deal-offered', 'deal-answered', 'deal-settled', 'world-event', 'pool-event',
-  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won', 'rent-owed', 'rent-docked', 'goal-lost']);
+  'modifier-ended', 'asset-moved', 'rent-paid', 'say', 'goal-met', 'catch-up', 'head-start', 'free-class-used', 'hungry', 'food-spoiled', 'doctor', 'wearing-out', 'week-summary', 'game-won', 'rent-owed', 'rent-docked', 'goal-lost', 'rut']);
 const QUALIFIERS: Record<string, string[]> = {
   'asset-moved': ['moon', 'crash'], interacted: ['landed', 'blocked'], 'deal-answered': ['accepted', 'declined'],
   'step-failed': ['broke', 'unqualified', 'closed', 'no-time', 'job-full', 'limit', 'invalid'],
+  rut: ['home', 'job', 'meals', 'home-soon', 'job-soon'],
 };
 const CLIENT_TRIGGERS = new Set(['game-start', 'player-last', 'job-board']);
 

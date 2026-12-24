@@ -1,4 +1,6 @@
-# Contract: Game data — v0.4.0 — locked candidate
+# Contract: Game data — v0.4.1 — locked candidate
+
+> **v0.4.1 (2026-12-24):** `config.core.rut` = `{home, job, meals}`, each `{after, vibes}` (optional). Bark triggers `rut:home`, `rut:job`, `rut:meals`, `rut:home-soon`, `rut:job-soon`.
 
 > **v0.4.0 (the core game, 2026-12-23):** `@hustle/content` now exports the core game as `content`; the full game is `fullContent`. The core is the full data with `data/core.json` laid over it (every core number, and lists of what is switched off), plus `core-goals.json`, `core-barks.json` and `weekends.json`. New shapes: `config.core`, condition `{ "level": "money"|"vibes"|"education"|"career" }`, stat `reliability`, job `paidHours`, event pool `weekend`; bark triggers `goal-lost`, `rent-owed`, `rent-docked`.
 

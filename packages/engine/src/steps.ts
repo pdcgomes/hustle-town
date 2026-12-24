@@ -99,6 +99,7 @@ function prep(ctx: Ctx, p: PlayerState, step: PlanStep): PrepResult {
           if (p.job) { const old = s.jobs[p.job]; if (old) old.filled = old.filled.filter((x) => x !== p.id); }
           s.jobs[job.id]?.filled.push(p.id);
           p.job = job.id; p.idleWeeks = 0;
+          if (p.rut) p.rut = { ...p.rut, job: 0 };
           emit(ctx, { e: 'hired', job: job.id }, p.id, hour);
           if (s.config.core) changeStat(ctx, p, 'vibes', s.config.core.hiredVibes, 'hired', hour);
         },

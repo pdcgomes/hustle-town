@@ -1,7 +1,7 @@
 // The core game's screens: four goals that can be lost, rent, reliability, and nothing left over from the features that are off.
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import type { GameEvent } from '@hustle/engine';
+import { previewPlan, type GameEvent } from '@hustle/engine';
 import { GoalList, MeTab } from '../../src/Info';
 import { buildHeadlines } from '../../src/headlines';
 import { lengthNote } from '../../src/length';
@@ -26,10 +26,10 @@ it('starts straight in week 1 with the same four goals for everyone', () => {
 });
 it('the panel shows all four with where you stand, and no deals or mischief', () => {
   render(<Live start={table('go')} />);
-  expect(GOALS.map((g) => q(`progress:${g}`)!.textContent)).toEqual(['Money$200/7.5k', 'Vibes20/40', 'Courses0/4', 'Career0/40']);
+  expect(GOALS.map((g) => q(`progress:${g}`)!.textContent)).toEqual(['Money$200/7k', 'Happiness25/40', 'Courses0/4', 'Career0/40']);
   expect(q('button:deals')).toBeNull();
   fireEvent.click(q('button:goals')!);
-  expect(q('goal:core-money')!.textContent).toContain('$200 / $7,500');
+  expect(q('goal:core-money')!.textContent).toContain('$200 / $7,000');
   expect(q('tab:me')!.textContent).toContain('Reliability20');
   expect(document.body.textContent).not.toMatch(/Mischief|Pranks|Deals|Clout|secret|for good/);
 });
@@ -70,7 +70,7 @@ it('the reports tell rent, sackings and lost goals', () => {
   ];
   for (const m of ['spicy', 'mild'] as const) {
     const lines = buildStory(evs, s, 1, m, false).flatMap((x) => x.lines.map((l) => l.text)).join('\n');
-    for (const w of ['$100 short on the rent', '$40 of it goes straight to the rent', 'too few shifts to rely on', 'Good Vibes', 'completely run down']) expect(lines).toContain(w);
+    for (const w of ['$100 short on the rent', '$40 of it goes straight to the rent', 'too few shifts to rely on', 'Happiness', 'completely run down']) expect(lines).toContain(w);
     const heads = JSON.stringify(buildHeadlines(evs, s, 1, m).players[0]);
     expect(heads).toContain('Loses');
     expect(heads).toContain('Sacked');
@@ -85,8 +85,8 @@ it('the scoreboard shows reliability and says goals can slip', () => {
   expect(document.body.textContent).toMatch(/all four goals/);
 });
 it('describes each length by its goals', () => {
-  expect(lengthNote('quick')).toBe('$5,000, 30 vibes, 3 courses and 30 reliability. Usually about 11 weeks.');
-  expect(lengthNote('standard')).toContain('$7,500, 40 vibes, 4 courses and 40 reliability');
+  expect(lengthNote('quick')).toBe('$4,500, 30 happiness, 3 courses and 30 reliability. Usually about 11 weeks.');
+  expect(lengthNote('standard')).toContain('$7,000, 40 happiness, 4 courses and 40 reliability');
 });
 it('plays a whole game against a person who only ever ends the week, and the save can be loaded', () => {
   let s = newSession({ seed: 'whole', length: 'quick', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
@@ -94,4 +94,17 @@ it('plays a whole game against a person who only ever ends the week, and the sav
   expect(s.state.phase).toBe('game-over');
   expect(s.state.winners).toEqual(['p2']);
   expect(fromJson(toJson(s))!.state).toEqual(s.state);
+});
+it('a rut is explained: a warning, the cost, Chip, and the week ahead', () => {
+  const s = table('rut').state, at = (e: object): GameEvent => ({ week: 1, p: 'p1', ...e }) as GameEvent;
+  for (const m of ['spicy', 'mild'] as const) {
+    const evs = [at({ e: 'rut', kind: 'home', weeks: 3, vibes: 0 }), at({ e: 'rut', kind: 'meals', weeks: 2, vibes: 1 })];
+    const heads = JSON.stringify(buildHeadlines(evs, s, 1, m).players[0]);
+    expect(heads).toContain("still at Mum's, week 3. Next week it costs happiness");
+    expect(heads).toContain('living on takeaway, week 2 (Happiness −1)');
+    const story = buildStory(evs, s, 1, m, false).flatMap((x) => x.lines);
+    expect(story.filter((l) => l.kind === 'bark')).toHaveLength(2); // Chip has something to say about each
+  }
+  const p = { ...s.players[0]!, ate: true, rut: { home: 3, job: 0, meals: 1 } }, now = { ...s, players: [p, ...s.players.slice(1)] };
+  expect(weekEnd(now, p, previewPlan(now, 'p1', []), 'mild').text).toContain("Stuck in a rut: still at Mum's −2, living on takeaway −1. Happiness ends the week at about");
 });

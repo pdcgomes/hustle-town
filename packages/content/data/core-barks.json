@@ -22,5 +22,68 @@
     "spicy": "No eviction, folks. They just take it out of your wages. Forever-ish."
    }
   ]
+ },
+ {
+  "trigger": "rut:home-soon",
+  "lines": [
+   {
+    "spicy": "Three weeks in Mum's basement. She's started knocking before she comes in. Nobody wants to know why.",
+    "mild": "Three weeks in Mum's basement. She's started labelling the milk."
+   },
+   {
+    "spicy": "Mum's asking when you're moving out. She's already measured your room for a jacuzzi."
+   }
+  ]
+ },
+ {
+  "trigger": "rut:home",
+  "lines": [
+   {
+    "spicy": "Still at Mum's! Nothing says romance like 'keep it down, she's watching her programmes'.",
+    "mild": "Still at Mum's! She's put you on the washing-up rota."
+   },
+   {
+    "spicy": "The basement is getting to you. You've started naming the damp patches."
+   },
+   {
+    "spicy": "Mum made you a chore chart. There were stickers. You wanted one."
+   }
+  ]
+ },
+ {
+  "trigger": "rut:job-soon",
+  "lines": [
+   {
+    "spicy": "Three weeks on the bottom rung. The view is mostly other people's bottoms.",
+    "mild": "Three weeks on the bottom rung. The view is mostly other people's shoes."
+   },
+   {
+    "spicy": "Same job, same apron, same stain. Somebody up there is hiring, you know."
+   }
+  ]
+ },
+ {
+  "trigger": "rut:job",
+  "lines": [
+   {
+    "spicy": "Stuck at the bottom again! Some people pay good money for that.",
+    "mild": "Stuck at the bottom again! The only way is up. Or sideways, into a shelf."
+   },
+   {
+    "spicy": "Another week in the same dead-end job. Your name badge has given up on you."
+   }
+  ]
+ },
+ {
+  "trigger": "rut:meals",
+  "lines": [
+   {
+    "spicy": "Takeaway again! You've got more sauce on you than a bad date.",
+    "mild": "Takeaway again! Your blood type is now ketchup."
+   },
+   {
+    "spicy": "They know your order, your name and your cholesterol. Buy a vegetable."
+   }
+  ]
  }
 ]

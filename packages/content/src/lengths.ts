@@ -29,9 +29,9 @@ const core = coreJson.config.core;
  * Everyone in an online room must agree on these: bump `ENGINE_VERSION` (packages/net) when they change.
  */
 export const GAME_LENGTHS: Record<GameLength, Partial<Config>> = {
-  quick: { maxWeeks: 18, core: { ...core, goals: { money: 5000, vibes: 30, education: 3, career: 30 } } },
+  quick: { maxWeeks: 20, core: { ...core, goals: { money: 4500, vibes: 30, education: 3, career: 30 } } },
   standard: {},
-  long: { maxWeeks: 30, core: { ...core, goals: { money: 12000, vibes: 50, education: 6, career: 50 } } },
+  long: { maxWeeks: 30, core: { ...core, goals: { money: 11000, vibes: 50, education: 6, career: 50 } } },
 };
 /** The core lengths by name, also when `GAME_LENGTHS` is aliased to the full game (tests). */
 export const CORE_LENGTHS = GAME_LENGTHS;

@@ -3,7 +3,7 @@ import { content } from '@hustle/content';
 import { ixOf, legalSteps, levelNeed, levelValue, previewPlan, scores } from '@hustle/engine';
 import type { InteractionDef, Level } from '@hustle/content';
 import type { GameState, PlanPreview, PlanStep, PlayerState, Why } from '@hustle/engine';
-import { IX, cfg, money, t, type Mode } from './text';
+import { IX, cfg, money, RUT_NAME, t, type Mode } from './text';
 
 export type Group = 'go' | 'work' | 'study' | 'shop' | 'money' | 'home' | 'gigs' | 'here' | 'mischief';
 export const GROUPS: [Group, string][] = [
@@ -148,11 +148,12 @@ export function weekEnd(state: GameState, me: PlayerState, pv: PlanPreview, m: M
   if (core) {
     const due = (IX.housing.get(me.housing)?.rent ?? 0) + (me.owed ?? 0), short = due - pv.cashAfter - me.stats.savings;
     const rent = short > 0 ? ` Rent is ${money(due)} and you're ${money(short)} short: the rest comes out of your wages.` : ` Rent: ${money(due)}.`;
+    const rut = o.ruts?.length ? ` Stuck in a rut: ${o.ruts.map((r) => `${RUT_NAME[r.kind]} −${r.vibes}`).join(', ')}.` : '';
     const tired = burnout && !hungry ? t(m, ' You are running on empty: that can end at the doctor\'s. Get some rest.') : '';
-    return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off}${rent} Vibes end the week at about ${o.vibes}.${tired}`, warn: hungry || burnout || o.spoils || short > 0 };
+    return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off}${rent}${rut} Happiness ends the week at about ${o.vibes}.${tired}`, warn: hungry || burnout || o.spoils || short > 0 };
   }
   const low = burnout ? ` Burnout next week: everything takes twice as long. Rest or have some fun to stay at ${state.config.burnoutThreshold} or more.` : '';
-  return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off} Vibes end the week at about ${o.vibes}.${low}`, warn: hungry || burnout || o.spoils };
+  return { food: hungry ? 'HUNGRY' : 'FED', hungry, vibes: o.vibes, burnout, text: `${fed}${off} Happiness ends the week at about ${o.vibes}.${low}`, warn: hungry || burnout || o.spoils };
 }
 /** Weeks left in the outfit their job needs, when it is about to wear out. */
 export function wearingOut(me: PlayerState): { item: string; weeks: number } | null {

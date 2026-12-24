@@ -1,5 +1,5 @@
-import type { Condition, Content, CourseDef, JobDef } from '@hustle/content';
-import { apply, holdsAll, ixOf, rng, travelHours, type GameState, type PlanStep, type PlayerState } from '@hustle/engine';
+import type { Condition, Content, CourseDef, HousingDef, JobDef } from '@hustle/content';
+import { apply, holdsAll, ixOf, rng, travelHours, type GameState, type PlanStep, type PlayerState, ruts } from '@hustle/engine';
 
 /**
  * Bots for the core game. One planner, two temperaments: `sharp` studies toward better pay, keeps the rent and a meal covered and
@@ -31,7 +31,8 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
   const outfitOf = (j: JobDef): string | undefined => { const r = j.requires.find((x) => 'hasItem' in x) as { hasItem: string } | undefined; return r?.hasItem; };
   const price = (i: string): number => ix.item.get(i)?.price ?? 0;
   const rent = ix.housing.get(me().housing)?.rent ?? 0;
-  const homeVibes = (): number => (ix.housing.get(me().housing)?.vibesPerWeek ?? 0) + me().items.reduce((a, i) => a + (ix.item.get(i.id)?.passive?.vibesPerWeek ?? 0), 0);
+  const homeVibes = (): number => (ix.housing.get(me().housing)?.vibesPerWeek ?? 0) + me().items.reduce((a, i) => a + (ix.item.get(i.id)?.passive?.vibesPerWeek ?? 0), 0)
+    - ruts(ix, s, me()).reduce((a, r) => a + r.vibes, 0);
   const fridge = (): boolean => me().items.some((i) => ix.item.get(i.id)?.keepsFood);
   const covered = (): boolean => me().ate || (fridge() && me().groceries > 0);
   const meals = c.items.filter((i) => i.consumable?.effects.some((e) => 'eat' in e)).sort((a, b) => a.price - b.price);
@@ -60,7 +61,7 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
   const eat = (): void => {
     if (covered()) return;
     const cash = me().stats.cash, p = me();
-    if (!easy && !fridge() && cash > price('mini-fridge') + price('groceries-big') + rent + 100) act('buy-item', 'mini-fridge');
+    if (!fridge() && cash > (easy ? 150 : 0) + price('mini-fridge') + price('groceries-big') + rent + 100) act('buy-item', 'mini-fridge');
     if (fridge() && p.groceries === 0 && (cash >= price('groceries-big') + 40 ? act('buy-item', 'groceries-big') : cash >= price('groceries-small') && act('buy-item', 'groceries-small'))) return;
     if (p.location === 'burger-bunker' && !easy && act('scarf-staff-meal')) return;
     const fancy = meals.filter((m) => m.price <= cash / 6).pop();
@@ -131,13 +132,19 @@ export function planCore(state: GameState, id: string, easy: boolean, c: Content
     return Math.max(steady, income) + (easy ? (dice.next() % 3) - 1 : 0);
   };
   const studying = !!courseNow && (nPassed() < g.education || wage < 240);
-  const calm = closing ? g.vibes + 3 : easy ? 8 : 13;
+  const calm = closing || me().met.includes('core-vibes') ? g.vibes + 1 : easy ? 8 : 13;
   if (studying && ix.course.get(courseNow!)!.location === me().location && me().stats.cash > meals[0]!.price + 125) { const n = wantShifts(); study(Math.max(0, left() - n * 6 - 8)); work(n); }
   else if (studying) { work(wantShifts()); if (!forgets) eat(); if (!closing) rest(calm, rent); study(left() - 1); }
   if (!forgets) eat();
   // somewhere nicer to live, when the wage carries it and there is time for it to pay back
-  const flat = c.housing.find((h) => h.id === 'studio-flat');
-  if (flat && !easy && !closing && me().housing === ix.tier1.id && wage >= 240 && g.vibes >= 40 && money() < g.money * 0.6 && me().stats.cash > flat.deposit * 2 + flat.rent + 100 && left() > 14) act('move-in', flat.id);
+  if ((!easy || pct(30)) && !closing && left() > 14) {
+    const now = ix.housing.get(me().housing)!, stuck = ruts(ix, s, me()).find((r) => r.kind === 'home')!, rule = core.rut?.home;
+    const drag = now.id === ix.tier1.id && rule && (stuck.vibes || stuck.soon) ? rule.vibes : 0; // a point of happiness is about an hour of rest
+    const weeks = Math.min(8, (g.money * 0.9 - money()) / (wage * 4));
+    const worth = (h: HousingDef): number => ((h.vibesPerWeek - now.vibesPerWeek + drag) * wage / 6 - (h.rent - now.rent)) * weeks - h.deposit;
+    const best = c.housing.filter((h) => h.id !== now.id && !h.equity && me().stats.cash > h.deposit + h.rent + bills() - rent).sort((a, b) => worth(b) - worth(a))[0];
+    if (best && worth(best) > 0) act('move-in', best.id);
+  }
   // things that make home nicer, once there is money to spare
   if (!easy || pct(40)) for (const i of ['gym-pass', 'noise-cancelling-headphones', 'espresso-machine', 'hot-tub'])
     if (!me().items.some((x) => x.id === i) && me().stats.cash > price(i) * 2.5 + bills() && me().stats.vibes + homeVibes() < g.vibes + 5 && left() > 8) act('buy-item', i);

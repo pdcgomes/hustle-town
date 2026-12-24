@@ -1,5 +1,5 @@
-import type { Config, HeadStart, Id, Level, PlayerId, PoolId, StatId, StoredStat, Txt } from '@hustle/content';
-export type { Id, Level, PlayerId, PoolId, StatId, StoredStat, Txt, Config, HeadStart };
+import type { Config, HeadStart, Id, Level, PlayerId, PoolId, Rut, StatId, StoredStat, Txt } from '@hustle/content';
+export type { Id, Level, PlayerId, PoolId, StatId, Rut, StoredStat, Txt, Config, HeadStart };
 
 export type BotLevel = 'autopilot' | 'easy' | 'sharp';
 export type Mode = 'simultaneous' | 'sequential';
@@ -22,6 +22,8 @@ export interface PlayerState {
   owedHours: number;
   /** Core game: rent not paid yet. Part of every shift's pay goes to it. */
   owed?: number;
+  /** Core game: weeks in a row (week ends counted) in the starting home, in the same tier-1 job, and living on bought meals. */
+  rut?: Record<Rut, number>;
   /** Courses whose enrolment fee is paid. */
   enrolled: Id[];
   /** Free class credits: each waives the fee of the next module you take (hours still apply). */
@@ -97,6 +99,8 @@ export type GameEvent = { week: number; hour?: number; p?: PlayerId } & (
   /** Core game. Week end: `short` more could not be paid; `owed` in all, fee included. A shift: `amount` of the pay went to the rent, `owed` is left. */
   | { e: 'rent-owed'; short: number; fee: number; owed: number } | { e: 'rent-docked'; amount: number; owed: number }
   /** Core game: a goal that held last week no longer does. */
+  /** Core game: stuck in a rut for `weeks` weeks, costing `vibes`; 0 = a warning that it starts next week. */
+  | { e: 'rut'; kind: Rut; weeks: number; vibes: number }
   | { e: 'goal-lost'; goal?: Id }
   | { e: 'goal-met'; goal?: Id } | { e: 'catch-up'; credits: number; nudges: ({ stat: StoredStat; delta: number } | { course: Id })[]; cash: number; vibes: number }
   | { e: 'head-start'; goal: Id; grant: HeadStart }
@@ -127,6 +131,8 @@ export interface Outlook {
   /** Weeks of groceries left afterwards; `spoils` when they have no fridge to keep them in. */
   groceries: number; spoils: boolean;
   vibes: number;
+  /** Core game: the ruts that will cost happiness this week end (already in `vibes`). */
+  ruts?: { kind: Rut; vibes: number }[];
 }
 
 export type PlayerView = Omit<GameState, 'players' | 'pending'> & {

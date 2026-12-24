@@ -126,7 +126,7 @@ describe('core game: courses and weekends', () => {
     let s = set(game(), { location: 'polytechnic' });
     for (const step of [act('enrol', 'intro-adulting'), ...Array<PlanStep>(6).fill(act('take-class', 'intro-adulting'))]) s = apply(s, { t: 'act', p: 'a', step, salt: '0'.repeat(16) }, C).state;
     expect(A(s).clock).toBe(36);
-    expect(A(s).stats).toMatchObject({ cash: 75, vibes: 20 + core.courseVibes, reliability: 20 + core.courseReliability });
+    expect(A(s).stats).toMatchObject({ cash: 75, vibes: C.config.startVibes + core.courseVibes, reliability: 20 + core.courseReliability });
   });
   it('every weekend has a line, and never takes more than you have', () => {
     for (let n = 1; n < 30; n++) {
@@ -144,5 +144,46 @@ describe('core game: courses and weekends', () => {
   it('every job can be reached and every goal set can be held', () => {
     const p = set(game(), { items: C.items.map((i) => ({ id: i.id })), courses: Object.fromEntries(C.courses.map((k) => [k.id, k.classesNeeded])) }, { experience: 90, reliability: 90 });
     for (const j of C.jobs) expect(holdsAll(ix, p, A(p), j.requires), j.id).toBe(true);
+  });
+});
+
+describe('core game: stuck in a rut', () => {
+  const rut = core.rut!, cost = (ev: GameEvent[], kind: string): number => ev.reduce((a, e) => a + (e.e === 'stat' && e.reason === `rut-${kind}` ? e.delta : 0), 0);
+  const weeks = (s: GameState, n: number, each: (s: GameState, i: number) => GameState = (x) => x): GameEvent[][] => {
+    const out: GameEvent[][] = [];
+    for (let i = 1; i <= n; i++) {
+      const r = week(each(set(s, {}, { vibes: 60, cash: 900, reliability: 50 }), i), [], i);
+      out.push(r.ev); s = apply(r.s, { t: 'next-week' }, C).state;
+    }
+    return out;
+  };
+  it("Mum's: a warning in week 3, extra from week 4, nothing anywhere else", () => {
+    const ev = weeks(game(), 5);
+    expect(ev.map((e) => cost(e, 'home'))).toEqual([0, 0, 0, -rut.home.vibes, -rut.home.vibes]);
+    expect(ev[2]).toContainEqual(expect.objectContaining({ e: 'rut', kind: 'home', weeks: 3, vibes: 0 }));
+    expect(weeks(set(game(), { housing: 'roommate-room' }), 5).map((e) => cost(e, 'home'))).toEqual([0, 0, 0, 0, 0]);
+  });
+  it('a bottom job wears you down from week 4; a better one never does, and a new one starts the count again', () => {
+    const job = (id: string) => (s: GameState): GameState => ({ ...set(s, { job: id, idleWeeks: 0 }), jobs: { ...s.jobs, [id]: { filled: ['a'] } } });
+    expect(weeks(game(), 5, job('stock-shelver')).map((e) => cost(e, 'job'))).toEqual([0, 0, 0, -rut.job.vibes, -rut.job.vibes]);
+    expect(weeks(game(), 5, job('loan-officer')).map((e) => cost(e, 'job'))).toEqual([0, 0, 0, 0, 0]);
+    const other = C.jobs.find((j) => j.tier === 1 && j.id !== 'stock-shelver' && !j.requires.length)!;
+    const s = set(game(), { job: 'stock-shelver', location: other.location, rut: { home: 5, job: 5, meals: 0 } });
+    expect(A(apply(s, { t: 'act', p: 'a', step: act('apply-job', other.id), salt: '0'.repeat(16) }, C).state).rut).toEqual({ home: 5, job: 0, meals: 0 });
+  });
+  it('takeaway: the first week is free, groceries in a fridge end it, going hungry does not', () => {
+    const ate = (on: number[]) => (s: GameState, i: number): GameState => set(s, { ate: on.includes(i) });
+    expect(weeks(game(), 3, ate([1, 2, 3])).map((e) => cost(e, 'meals'))).toEqual([0, -rut.meals.vibes, -rut.meals.vibes]);
+    expect(weeks(game(), 3, ate([1, 3])).map((e) => cost(e, 'meals'))).toEqual([0, 0, -rut.meals.vibes]);
+    const stocked = (s: GameState, i: number): GameState => (i === 2 ? set(s, { groceries: 2, items: [{ id: 'mini-fridge' }] }) : set(s, { ate: true, groceries: 0 }));
+    expect(weeks(game(), 3, stocked).map((e) => cost(e, 'meals'))).toEqual([0, 0, 0]);
+  });
+  it('the week outlook counts it, and a game saved before the rule still plays', () => {
+    const s = set(game(), { ate: true, rut: { home: 3, job: 0, meals: 1 } }, { vibes: 50 });
+    const o = previewPlan(s, 'a', [], C).outlook;
+    expect(o.ruts).toEqual([{ kind: 'home', vibes: rut.home.vibes }, { kind: 'meals', vibes: rut.meals.vibes }]);
+    expect(o.vibes).toBe(50 + ix.housing.get('moms-basement')!.vibesPerWeek - rut.home.vibes - rut.meals.vibes);
+    const { rut: _gone, ...old } = core;
+    expect(weeks(game({ config: { core: old } }), 5).map((e) => cost(e, 'home'))).toEqual([0, 0, 0, 0, 0]);
   });
 });

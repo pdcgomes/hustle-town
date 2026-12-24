@@ -73,12 +73,14 @@ export const EffectSchema: z.ZodType<Effect> = keyed<Effect>('effect', {
 });
 const Effects = z.array(EffectSchema);
 
+const RutSchema = z.strictObject({ after: int.min(1), vibes: int.min(0) });
 const CoreSchema = z.strictObject({
   goals: z.strictObject({ money: int.min(1), vibes: int.min(1).max(100), education: int.min(1), career: int.min(1) }),
   applyHours: int.min(0), startExperience: int.min(0), startReliability: int.min(0),
   reliabilityFade: int.min(0), room: int.min(0), roomPerCourse: int.min(0), fireMargin: int.min(0),
   hiredVibes: int.min(0), courseVibes: int.min(0), courseReliability: int.min(0),
   lateFee: int.min(0), dockPct: int.min(0).max(100), runDownBelow: int.min(0), runDownPct: int.min(0).max(100),
+  rut: z.strictObject({ home: RutSchema, job: RutSchema, meals: RutSchema }).optional(),
 });
 export const ConfigSchema = z.strictObject({
   core: CoreSchema.optional(),

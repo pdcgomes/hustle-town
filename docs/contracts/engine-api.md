@@ -1,4 +1,6 @@
-# Contract: Engine API — v0.6.0 — locked candidate
+# Contract: Engine API — v0.7.0 — locked candidate
+
+> **v0.7.0 (stuck in a rut; decided by the Director 2026-12-24):** core game only, on when `config.core.rut` exists. `PlayerState.rut` counts week ends in a row: `home` (starting home), `job` (same tier-1 job; 0 again on `hired`), `meals` (fed by bought meals; groceries in a fridge end it, going hungry doesn't). Past `after` weeks each costs `vibes` every week end (`stat` with reason `rut-<kind>`), before food is counted. Event `{e:'rut', kind, weeks, vibes}`; `vibes: 0` is the warning a week before (home and job only). `Outlook.ruts` lists the ones that will cost this week; `ruts(ix, state, player)` is exported for bots. The stat is still called `vibes` everywhere in code and data; players read **Happiness**.
 
 > **v0.6.0 (the core game; decided by the Director 2026-12-23, `docs/design/core-first.md`):** on when `config.core` exists; without it every rule below is unchanged.
 > - **Goals:** everyone gets every goal in the content at creation and the game starts in `planning` (no draft). Goals are public. A goal is a `{level: money|vibes|education|career}` condition measured against `config.core.goals`. `met` is recounted at every week end, so it can shrink: `goal-met`, `goal-lost`. First to hold all at a week end wins.

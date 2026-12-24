@@ -35,7 +35,7 @@ function fix(state: GameState, c: Condition, me: PlayerState, m: Mode): Missing 
   if ('stat' in c && c.gte !== undefined && (c.stat === 'clout' || c.stat === 'experience' || c.stat === 'vibes')) {
     const n = Math.max(1, c.gte - me.stats[c.stat]);
     if (c.stat === 'clout') return { kind: 'clout', text: `${num(n)} more clout: film and post at ${place('content-house', m)}` };
-    if (c.stat === 'vibes') return { kind: 'vibes', text: `${num(n)} more vibes: rest or have some fun` };
+    if (c.stat === 'vibes') return { kind: 'vibes', text: `${num(n)} more happiness: rest or have some fun` };
     const xp = me.job ? IX.job.get(me.job)?.xpPerShift ?? 0 : 0, shifts = xp > 0 ? Math.ceil(n / xp) : 0;
     return { kind: 'experience', text: `${num(n)} more experience: ${shifts ? `about ${shifts} shift${shifts === 1 ? '' : 's'} in your job` : 'work shifts to earn it'}` };
   }

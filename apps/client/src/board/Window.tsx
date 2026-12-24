@@ -338,7 +338,7 @@ export function IdleWindow({ state, me, pv, result, offers, onTab, onEnd, onLast
           <div style={{ ...abs(I.week, s) }}><div style={{ position: 'absolute', left: 2 * s, top: 2 * s }}><PixelText text={`GOALS ${CORE ? goals.filter((g) => g.met).length : me.met.length} OF ${me.goals.length}`} color={COL.gold6} dataRef="text:goals" /></div></div>
           <div style={{ ...abs(I.player, s) }}><div style={{ position: 'absolute', right: 4 * s, top: 2 * s }}><PixelText text={who} color={COL.neon4} dataRef="text:whose-turn" /></div></div>
           {CORE ? goals.map((g, i) => { // four goals, two by two: name and standing over a bar
-            const right = i % 2, x = I.goals.x + right * 84, y = I.goals.y + Math.floor(i / 2) * 14, w = right ? 63 : 80; // money needs the wider column
+            const right = i % 2, x = I.goals.x + right * 76, y = I.goals.y + Math.floor(i / 2) * 14, w = right ? 71 : 72;
             return (
               <div key={g.id} data-ref={`progress:${g.id}`}>
                 <div className={`idle-text goalname level${g.met ? ' met' : ''}`} style={{ left: (x + 2) * s, top: y * s, width: (w - 2) * s, height: 10 * s }}><span>{g.lv ? LEVEL_NAME[g.lv.level] : g.name}</span><span>{g.lv ? shortLevel(g.lv) : ''}</span></div>

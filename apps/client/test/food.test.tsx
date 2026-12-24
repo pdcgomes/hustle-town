@@ -28,7 +28,7 @@ describe('the week-end line', () => {
   });
   it('warns before burnout, and about groceries with no fridge', () => {
     const low = table({ stats: { vibes: 36 } as PlayerState['stats'] });
-    expect(end(low, eat).text).toContain('Vibes end the week at');
+    expect(end(low, eat).text).toContain('Happiness ends the week at');
     const lower = table({ stats: { vibes: 30 } as PlayerState['stats'] });
     expect(end(lower, eat)).toMatchObject({ burnout: true, warn: true });
     expect(end(table({ groceries: 2 }), eat).text).toContain('will spoil');
@@ -52,7 +52,7 @@ describe('work outfits', () => {
 
 it('says what food and fridges do, and counts visits in goals', () => {
   const p = table().players[0]!;
-  expect(buyNote({ do: 'action', action: 'buy-item', arg: 'burger-combo' }, p)).toBe('meal, +3 vibes');
+  expect(buyNote({ do: 'action', action: 'buy-item', arg: 'burger-combo' }, p)).toBe('meal, +3 happiness');
   expect(buyNote({ do: 'action', action: 'buy-item', arg: 'groceries-small' }, p)).toBe('2 weeks of food, needs a fridge');
   expect(describeConds(IX.goal.get('gym-rat')!.target, 'mild')).toContain(', 8 times');
 });

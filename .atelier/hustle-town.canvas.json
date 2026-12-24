@@ -2,7 +2,7 @@
   "template": "studio",
   "title": "Hustle Town",
   "summary": "A comedic life-sim board game for 2–6 players in the browser. Pre-production (M0): the contracts, economy and writing are drafted; the art direction is VGA-era pixel art with one character scale.",
-  "updated": "2026-12-23T20:27:02+00:00",
+  "updated": "2026-12-24T13:21:42+00:00",
   "links": [
     {
       "label": "Go-live checklist",
@@ -94,10 +94,10 @@
     }
   ],
   "now": {
-    "doing": "The core game is ready to try: four goals you must hold at the same time, weekly rent, a reliability score that fades, and jobs you can lose.",
-    "detail": "Bot games: Quick usually takes 10 weeks, Standard 12, Long 14, and none ran out of time. Goal cards, clout, sabotage, deals, gigs, random events and catch-up help are switched off, not deleted.",
+    "doing": "A game designer and a balance expert are looking for places where players can settle into a sweet spot, starting with money.",
+    "detail": "Vibes is now called Happiness, and staying stuck (Mum's, the same basic job, takeaway) costs some each week. It's built and tested, and goes into the game once the Director has finished their Quick game. Bot games: Quick 10 weeks, Standard 12, Long 14.",
     "waiting": "you to play it; the go-live checklist (first deploy); the innuendo dial.",
-    "next": "Your play test of the core. Then we add things back one at a time, starting with the changing economy, each with a before-and-after trial."
+    "next": "The experts' findings, with a recommendation for the Director. Nothing changes in the rules before that."
   },
   "needsYou": [
     {
@@ -882,6 +882,12 @@
       "decision": "The Hustle Town lettering is the mismatched shop signs",
       "why": "It has the most character and looks like part of the town",
       "by": "Director"
+    },
+    {
+      "at": "2026-12-24T13:21:42+00:00",
+      "decision": "Vibes is called Happiness, and staying stuck costs some each week",
+      "why": "Staying at Mum's, in a basic job or on takeaway should not be comfortable",
+      "by": "Director"
     }
   ],
   "log": [
@@ -1218,6 +1224,11 @@
     {
       "at": "2026-12-23T20:27:02+00:00",
       "text": "Lettering picked: the mismatched shop signs. The title screen is finished",
+      "who": "Co-Producer"
+    },
+    {
+      "at": "2026-12-24T13:21:42+00:00",
+      "text": "Vibes renamed Happiness; three 'stuck in a rut' penalties built and all three lengths rebalanced. A designer and a balance expert start on the sweet-spot review",
       "who": "Co-Producer"
     }
   ]

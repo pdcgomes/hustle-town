@@ -111,7 +111,10 @@ export interface CoreRules {
   lateFee: number; dockPct: number;
   /** Ending a week with fewer vibes than this may mean a doctor's visit. */
   runDownBelow: number; runDownPct: number;
+  /** Stuck in a rut: extra happiness lost every week end after this many weeks in a row in the starting home, in the same tier-1 job, or living on bought meals. */
+  rut?: Record<Rut, { after: number; vibes: number }>;
 }
+export type Rut = 'home' | 'job' | 'meals';
 export interface Config {
   core?: CoreRules;
   /** Location id of the central job centre: `apply-job` for any job is also valid here (and still at the job's own workplace). */

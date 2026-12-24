@@ -3,7 +3,7 @@
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import { bark, barkKey, mergeHeadStarts, type Chip } from './story';
-import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, signed, statName, t, tx, failText, type Mode } from './text';
+import { IX, assetName, courseName, describeGrant, describeMods, fill, goalName, housingName, itemName, jobTitle, money, RUT_NAME, signed, statName, t, tx, failText, type Mode } from './text';
 
 export const MAX_HEADLINES = 3;
 export interface Headline { key: string; ref: string; text: string; good: boolean; sub?: string }
@@ -55,6 +55,7 @@ export function buildHeadlines(allEvents: GameEvent[], state: GameState, week: n
         case 'hired': add(80 + (IX.job.get(ev.job)?.tier ?? 0), true, 'headline:hired', `${t(m, 'Talks their way in', 'Gets the job')}: ${jobTitle(ev.job, m)}`, ev); break;
         case 'fired': add(79, false, 'headline:fired', `${ev.why ? t(m, 'Sacked for being a no-show', 'Sacked for not turning up') : t(m, 'Shown the door', 'Loses the job')}: ${jobTitle(ev.job, m)}`, ev); break;
         case 'goal-lost': add(90, false, 'headline:goal-lost', `${t(m, 'Loses their grip', 'Loses a goal')}${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}. ${p.met.length} of ${p.goals.length}`, ev); break;
+        case 'rut': add(ev.vibes ? 47 : 59, false, `headline:rut kind:${ev.kind}`, `${t(m, 'Stuck in a rut', 'In a rut')}: ${RUT_NAME[ev.kind]}, week ${ev.weeks}${ev.vibes ? ` (${amount('vibes', -ev.vibes)})` : '. Next week it costs happiness'}`, ev); break;
         case 'rent-owed': add(74, false, 'headline:rent-owed', t(m, `Short on the rent: now owes ${money(ev.owed)}`), ev); break;
         case 'burnout': add(ev.on ? 72 : 35, !ev.on, 'headline:burnout', ev.on ? t(m, 'Burns out. Everything takes twice as long', 'Burnout: everything takes twice as long') : t(m, 'Back from the dead: no more burnout', 'Recovers from burnout'), ev); break;
         case 'hungry': add(70, false, 'headline:hungry', t(m, `Goes hungry: ${ev.hours} hours lost next week`), ev); break;

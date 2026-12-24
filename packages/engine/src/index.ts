@@ -7,5 +7,5 @@ export { canonical } from './canon';
 export { pct, tr, netWorth, priority, travelHours, holdsAll, jobCap, jobMin, levelNeed, levelValue } from './core';
 export { ixOf } from './ix';
 export { isPlan, isStep, MAX_ACTS, MAX_PLAN_STEPS } from './plan';
-export { headStartFor } from './resolve';
+export { headStartFor, ruts } from './resolve';
 export * from './helpers';

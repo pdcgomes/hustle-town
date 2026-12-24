@@ -25,7 +25,7 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
       {!reveal && <Art name="scores" />}
       <div className="scroll">
         <table className="board" data-ref="table:scoreboard">
-          <thead><tr><th>#</th><th>Player</th><th>Goals</th><th>Net worth</th><th>Cash</th><th>Savings</th><th>Vibes</th><th>{CORE ? 'Reliability' : 'Clout'}</th><th>XP</th></tr></thead>
+          <thead><tr><th>#</th><th>Player</th><th>Goals</th><th>Net worth</th><th>Cash</th><th>Savings</th><th>Happiness</th><th>{CORE ? 'Reliability' : 'Clout'}</th><th>XP</th></tr></thead>
           <tbody>
             {rows.map(({ p, s }, i) => (
               <tr key={p.id} data-ref={`row:player:${p.id}`} className={state.winners?.includes(p.id) ? 'win' : ''}>
@@ -33,7 +33,7 @@ export function Board({ state, nextName, onNext, reveal, bots = {}, onHand, onTa
                 <td className="who"><BigPawn seat={state.players.indexOf(p)} /><b>{p.name}</b>{isBotSeat(state, p.id, bots) ? ` (${bots[p.id] ?? p.bot ?? 'easy'} bot)` : ''}<div className="small muted">{locName(p.location, mode)} · {p.job ? jobTitle(p.job, mode) : 'no job'} · {housingName(p.housing, mode)}</div></td>
                 <td className="goalsmet" data-label="Goals"><GoalPips met={s.met} of={p.goals.length} /></td>
                 <td className="worth" data-label="Worth">{money(s.netWorth)}</td><td data-label="Cash">{money(p.stats.cash)}</td><td data-label="Savings">{money(p.stats.savings)}</td>
-                <td data-label="Vibes">{p.stats.vibes}</td>{CORE ? <td data-label="Reliable">{p.stats.reliability}</td> : <td data-label="Clout">{p.stats.clout}</td>}<td data-label="XP">{p.stats.experience}</td>
+                <td data-label="Happiness">{p.stats.vibes}</td>{CORE ? <td data-label="Reliable">{p.stats.reliability}</td> : <td data-label="Clout">{p.stats.clout}</td>}<td data-label="XP">{p.stats.experience}</td>
               </tr>
             ))}
           </tbody>

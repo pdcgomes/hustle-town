@@ -164,7 +164,7 @@ export function TownTurn({ state, me, events, onAct, onEnd, error, onHandOver, o
     ...(note ? [{ text: note.toUpperCase(), color: COL.stone2 }] : []),
     { text: money(cash), color: cash < 0 ? COL.coral3 : COL.cyan4 },
     { text: wk.food, color: wk.hungry ? COL.coral3 : COL.green2 },
-    { text: `VIBES ${wk.vibes}`, color: wk.burnout ? COL.coral3 : COL.stone3 },
+    { text: `HAPPY ${wk.vibes}`, color: wk.burnout ? COL.coral3 : COL.stone3 },
   ];
   const stop = open ? stopOn(town, open) : undefined;
   const tabs = [

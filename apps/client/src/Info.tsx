@@ -13,7 +13,7 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
     <dl className="stats" data-ref={`stats:${p.id}`}>
       <div><dt>Cash</dt><dd data-ref="stat:cash">{money(p.stats.cash)}</dd></div>
       <div><dt>Savings</dt><dd data-ref="stat:savings">{money(p.stats.savings)}</dd></div>
-      <div><dt>Vibes</dt><dd data-ref="stat:vibes">{p.stats.vibes}</dd></div>
+      <div><dt>Happiness</dt><dd data-ref="stat:vibes">{p.stats.vibes}</dd></div>
       {CORE ? <div><dt>Reliability</dt><dd data-ref="stat:reliability">{p.stats.reliability}</dd></div> : <div><dt>Clout</dt><dd data-ref="stat:clout">{p.stats.clout}</dd></div>}
       {!!p.owed && <div><dt>Rent owed</dt><dd data-ref="stat:owed" className="why">{money(p.owed)}</dd></div>}
       <div><dt>XP</dt><dd data-ref="stat:experience">{p.stats.experience}</dd></div>
@@ -25,7 +25,7 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
 
 /** What counts toward each of the core game's goals. */
 const LEVEL_HELP = {
-  money: 'Cash, savings and coins, less any rent you owe.', vibes: 'How you feel. Shifts wear it down; rest, fun and good news lift it.',
+  money: 'Cash, savings and coins, less any rent you owe.', vibes: `How you feel. Shifts wear it down; rest, fun and good news lift it.${CORE?.rut ? ' So does getting out of a rut: weeks on end at Mum\'s, in the same basic job or on takeaway cost extra.' : ''}`,
   education: 'Courses passed, any of them.', career: `Your reliability, as long as you have a job. Goes up with every shift, down ${CORE?.reliabilityFade ?? 0} every week.`,
 } as const;
 
@@ -67,7 +67,7 @@ export function MeTab({ state, me }: { state: GameState; me: PlayerState }) {
         <ul className="plain">
           <li data-ref="row:job">{job ? <>Job: <b>{tx(job.title, mode)}</b> ({CORE ? <>{money(shiftPay(job))} for a {job.shiftHours}h shift</> : <>{money(job.wage)}/h, {job.shiftHours}h shifts</>}){me.idleWeeks > 0 ? ` · ${me.idleWeeks} week idle. Skip another shift and you're out` : ''}</> : 'No job. Rent-a-slacker is not a title.'}</li>
           {CORE && job && <li data-ref="row:room">This job can take you to <b>{jobCap(ixOf(C), state, me, job, 'experience')} experience</b> and <b>{jobCap(ixOf(C), state, me, job, 'reliability')} reliability</b>. A better job or another course raises both.</li>}
-          <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · vibes {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk{me.owed ? <> · <span className="why">you owe {money(me.owed)}, taken from half of each shift</span></> : null}</li>
+          <li data-ref="row:housing">Home: <b>{tx(home?.name, mode)}</b> · rent {money(home?.rent ?? 0)}/wk · happiness {home && home.vibesPerWeek >= 0 ? '+' : ''}{home?.vibesPerWeek}/wk{me.owed ? <> · <span className="why">you owe {money(me.owed)}, taken from half of each shift</span></> : null}</li>
           <li data-ref="row:food">Food: {me.items.some((i) => IX.item.get(i.id)?.keepsFood) ? <><b>{me.groceries} week{me.groceries === 1 ? '' : 's'}</b> of groceries in the fridge</> : me.groceries ? <><b>groceries with no fridge</b>, they spoil on Sunday</> : 'no fridge, so buy a meal every week'}{me.hungry ? '. You went hungry last week' : ''}{me.sick ? '. You saw the doctor' : ''}</li>
           {me.items.map((i) => (
             <li key={i.id} data-ref={`item:${i.id}`} className={i.weeksLeft !== undefined && i.weeksLeft <= state.config.wearWarnWeeks && IX.item.get(i.id)?.category === 'outfit' ? 'warn' : undefined}>{itemName(i.id, mode)}{i.weeksLeft !== undefined ? ` · ${i.weeksLeft} wk left` : ''} · pawn {money(IX.item.get(i.id)?.resale ?? 0)}</li>
@@ -138,7 +138,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
       <Panel dataRef="panel:market" title="Homes and markets">
         <ul className="plain small">
           {[...C.housing].sort((a, b) => a.tier - b.tier).map((h) => (
-            <li key={h.id} data-ref={`housing:${h.id}`}>{tx(h.name, mode)} · rent {money(h.rent)}/wk · deposit {money(h.deposit)} · vibes {h.vibesPerWeek >= 0 ? '+' : ''}{h.vibesPerWeek}/wk{h.equity ? ` · equity ${money(h.equity)}` : ''}</li>
+            <li key={h.id} data-ref={`housing:${h.id}`}>{tx(h.name, mode)} · rent {money(h.rent)}/wk · deposit {money(h.deposit)} · happiness {h.vibesPerWeek >= 0 ? '+' : ''}{h.vibesPerWeek}/wk{h.equity ? ` · equity ${money(h.equity)}` : ''}</li>
           ))}
           {C.assets.map((a) => (
             <li key={a.id} data-ref={`asset:${a.id}`}>{tx(a.name, mode)} · {money(state.assets[a.id]?.price ?? a.startPrice)} · fee {cfg.assetFeePct}%</li>
@@ -153,7 +153,7 @@ export function TownTab({ state, me }: { state: GameState; me: PlayerState }) {
 function passiveText(p: { travelDiscount?: number; vibesPerWeek?: number; cloutPerWeek?: number }): string {
   const o: string[] = [];
   if (p.travelDiscount) o.push(`${p.travelDiscount}% off travel`);
-  if (p.vibesPerWeek) o.push(`${p.vibesPerWeek > 0 ? '+' : ''}${p.vibesPerWeek} vibes/wk`);
+  if (p.vibesPerWeek) o.push(`${p.vibesPerWeek > 0 ? '+' : ''}${p.vibesPerWeek} happiness/wk`);
   if (p.cloutPerWeek) o.push(`${p.cloutPerWeek > 0 ? '+' : ''}${p.cloutPerWeek} clout/wk`);
   return o.join(', ');
 }

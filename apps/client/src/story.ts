@@ -3,7 +3,7 @@ import { content as C } from '@hustle/content';
 import { eventsFor } from '@hustle/engine';
 import type { GameEvent, GameState } from '@hustle/engine';
 import {
-  IX, assetName, describeGrant, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
+  RUT_NAME,  IX, assetName, describeGrant, courseName, fill, goalName, housingName, itemName, jobTitle, locName, money, signed, stepLabel,
   statName, t, tx, failText, type Mode,
 } from './text';
 
@@ -40,6 +40,7 @@ export function barkKey(ev: GameEvent): string | null {
     case 'step-failed': return `step-failed:${ev.why}`;
     case 'deal-answered': return `deal-answered:${ev.accept ? 'accepted' : 'declined'}`;
     case 'burnout': return ev.on ? 'burnout' : null;
+    case 'rut': return `rut:${ev.kind}${ev.vibes ? '' : '-soon'}`;
     default: return BARKED.has(ev.e) ? ev.e : null;
   }
 }
@@ -193,13 +194,14 @@ export function buildStory(allEvents: GameEvent[], state: GameState, week: numbe
       case 'rent-paid': push('bad', `${who} pays rent: ${money(ev.amount)}.`, 'event:rent-paid'); break;
       case 'rent-owed': push('bad', `${who} is ${money(ev.short)} short on the rent${ev.fee ? ` and gets a ${money(ev.fee)} late fee` : ''}. Owes ${money(ev.owed)}, taken from half of each shift.`, 'event:rent-owed'); break;
       case 'rent-docked': push('bad', `${money(ev.amount)} of it goes straight to the rent. ${ev.owed ? `${money(ev.owed)} to go.` : 'All paid up.'}`, 'event:rent-docked'); break;
+      case 'rut': push(ev.vibes ? 'bad' : 'plain', ev.vibes ? `${who} is stuck in a rut: ${RUT_NAME[ev.kind]}, week ${ev.weeks}.` : `${who}: ${RUT_NAME[ev.kind]} for ${ev.weeks} weeks. From next week it costs happiness.`, `event:rut kind:${ev.kind}`); break;
       case 'goal-lost': push('bad', `${t(m, `${who} lets a goal slip`, `${who} loses a goal`)}${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}.`, `event:goal-lost${ev.goal ? ` goal:${ev.goal}` : ''}`); break;
       case 'goal-met': push('good', `${who} nails a life goal${ev.goal ? `: ${goalName(ev.goal, m)}` : ''}!`, `event:goal-met${ev.goal ? ` goal:${ev.goal}` : ''}`); break;
       case 'catch-up': {
         const bits = [ev.credits > 0 ? `${ev.credits} free class${ev.credits > 1 ? 'es' : ''}` : ''];
         for (const nu of ev.nudges) bits.push('course' in nu ? `a class knocked off ${courseName(nu.course, m)}` : `${statName(nu.stat)} ${signed(nu.delta)}`);
         if (ev.cash) bits.push(money(ev.cash));
-        if (ev.vibes) bits.push(`${signed(ev.vibes)} vibes`);
+        if (ev.vibes) bits.push(`${signed(ev.vibes)} happiness`);
         const what = bits.filter(Boolean).join(', ');
         push('good', m === 'mild' ? `A little help for ${who}, still way back: ${what}.` : `Pity party for ${who}, champ! Take the freebies: ${what}.`, 'event:catch-up');
         break;

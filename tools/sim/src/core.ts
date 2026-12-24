@@ -21,14 +21,14 @@ function configOf(l: GameLength): Partial<Config> {
 }
 const config = configOf(length);
 
-interface Seat { kind: BotKind; hungry: number; doctor: number; owedWeeks: number; fired: number; slips: Record<string, number>; first: Record<string, number>; cash: number[]; pay: number[]; jobs: string[]; home: string; won: boolean; fails: number }
+interface Seat { kind: BotKind; hungry: number; doctor: number; owedWeeks: number; fired: number; slips: Record<string, number>; first: Record<string, number>; cash: number[]; pay: number[]; jobs: string[]; home: string; won: boolean; fails: number; rut: Record<string, number>; left: number }
 const all: { weeks: number; byGoals: boolean; seats: Seat[] }[] = [];
 const short = (plan: PlanStep[]): string => plan.map((x) => (x.do !== 'action' ? x.do : x.action === 'work-shift' ? 'W' : x.action === 'take-class' ? 'C' : x.arg ? `${x.action === 'buy-item' ? '$' : x.action + ':'}${x.arg}` : x.action)).join(' ').replace(/\b(W|C)( \1)*\b/g, (m) => m[0]! + m.split(' ').length);
 
 for (let n = 0; n < games; n++) {
   const seed = `${arg('seed', 'core')}-${n}`;
   let s: GameState = createGame(c, { seed, mode: 'simultaneous', config, players: seats.map((_, i) => ({ id: `p${i}`, name: `Bot ${i}`, avatar: `default${i}` })) });
-  const rec: Seat[] = seats.map((kind) => ({ kind, hungry: 0, doctor: 0, owedWeeks: 0, fired: 0, slips: {}, first: {}, cash: [], pay: [], jobs: [], home: '', won: false, fails: 0 }));
+  const rec: Seat[] = seats.map((kind) => ({ kind, hungry: 0, doctor: 0, owedWeeks: 0, fired: 0, slips: {}, first: {}, cash: [], pay: [], jobs: [], home: '', won: false, fails: 0, rut: {}, left: 0 }));
   while (s.phase === 'planning') {
     const plans = seats.map((k, i) => planWeek(s, `p${i}`, k, c));
     let ev: GameEvent[] = [];
@@ -39,13 +39,13 @@ for (let n = 0; n < games; n++) {
       const q = e.p ? rec[Number(e.p.slice(1))] : undefined;
       if (!q) continue;
       if (e.e === 'hungry') q.hungry++; else if (e.e === 'doctor') q.doctor++; else if (e.e === 'rent-owed') q.owedWeeks++; else if (e.e === 'fired') q.fired++;
-      else if (e.e === 'step-failed') q.fails++;
+      else if (e.e === 'step-failed') q.fails++; else if (e.e === 'rut') { if (e.vibes) q.rut[e.kind] = (q.rut[e.kind] ?? 0) + 1; }
       else if (e.e === 'goal-lost') q.slips[e.goal!] = (q.slips[e.goal!] ?? 0) + 1; else if (e.e === 'goal-met') q.first[e.goal!] ??= s.week;
       else if (e.e === 'hired') q.jobs.push(e.job);
     }
     s.players.forEach((p, i) => {
       const j = p.job ? ix.job.get(p.job) : undefined;
-      rec[i]!.cash.push(levelValue(ix, s, p, 'money')); rec[i]!.pay.push(j ? j.wage * (j.paidHours ?? j.shiftHours) : 0); rec[i]!.home = p.housing;
+      rec[i]!.cash.push(levelValue(ix, s, p, 'money')); rec[i]!.pay.push(j ? j.wage * (j.paidHours ?? j.shiftHours) : 0); rec[i]!.home = p.housing; if (p.housing !== ix.tier1.id) rec[i]!.left ||= s.week;
       if (trace) console.log(`${p.id} w${s.week} ${p.clock}/${p.hours}h ${LEVELS.map((l) => l.slice(0, 3) + ' ' + levelValue(ix, s, p, l)).join(', ')} owed ${p.owed} xp ${p.stats.experience} ${p.job ?? '-'} | ${short(plans[i]!)} | ${ev.filter((e) => e.p === p.id && ['hungry', 'doctor', 'fired', 'rent-owed', 'goal-lost', 'goal-met', 'step-failed'].includes(e.e)).map((e) => e.e + ('goal' in e ? ':' + e.goal : '')).join(' ')}`);
     });
     if (s.phase === 'week-end') s = apply(s, { t: 'next-week' }, c).state;
@@ -64,5 +64,7 @@ for (const kind of new Set(seats)) {
   console.log(`  ${kind}: wins ${(100 * mean(x.map((k) => +k.won))).toFixed(0)}% | money wk 2,4,6,8,10,12: ${[2, 4, 6, 8, 10, 12].map((n) => at((k) => k.cash, n)).join(', ')} | shift pay: ${[2, 4, 6, 8, 10, 12].map((n) => at((k) => k.pay, n)).join(', ')}`);
   console.log(`    per game: hungry ${mean(x.map((k) => k.hungry)).toFixed(1)}, doctor ${mean(x.map((k) => k.doctor)).toFixed(1)}, weeks owing rent ${mean(x.map((k) => k.owedWeeks)).toFixed(1)}, fired ${mean(x.map((k) => k.fired)).toFixed(2)}, lost a goal ${(100 * mean(x.map((k) => +(Object.keys(k.slips).length > 0)))).toFixed(0)}% (${count(x.flatMap((k) => Object.keys(k.slips)))}), failed steps ${mean(x.map((k) => k.fails)).toFixed(2)}`);
   console.log(`    first week each goal held (median): ${LEVELS.map((l) => `${l} ${q(x.map((k) => k.first[`core-${l}`]).filter((k): k is number => !!k), .5)} (${(100 * mean(x.map((k) => +!!k.first[`core-${l}`]))).toFixed(0)}%)`).join(', ')}`);
+  const out = x.map((k) => k.left).filter(Boolean);
+  console.log(`    weeks in a rut per game: ${['home', 'job', 'meals'].map((k) => `${k} ${mean(x.map((y) => y.rut[k] ?? 0)).toFixed(1)}`).join(', ')} | moved out ${(100 * out.length / x.length).toFixed(0)}%, week ${q(out, .5)}`);
   console.log(`    jobs held: ${count(x.flatMap((k) => [...new Set(k.jobs)]))} | last home: ${count(x.map((k) => k.home))}`);
 }

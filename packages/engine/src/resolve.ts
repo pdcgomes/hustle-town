@@ -1,11 +1,11 @@
-import type { Config, EventDef, HeadStart, LifeGoalDef } from '@hustle/content';
+import type { Config, EventDef, HeadStart, LifeGoalDef, Rut } from '@hustle/content';
 import {
   closedSet, cmpProgress, courseComplete, hasFridge, holdsAll, jobMin, netWorth, nudgesFor, pct, priority, progress, sumMod, tr,
 } from './core';
 import { applyAssetPrice, applyEffects, applyPoolEvent, changeStat, drawFromPool, emit, type Ctx } from './effects';
 import { chance, pickIndex, rng } from './rng';
 import { runStep } from './steps';
-import type { PlanStep, PlayerState } from './types';
+import type { GameState, PlanStep, PlayerState } from './types';
 
 /** The head start a goal gives in this game (contract v0.3.8): the config entry for the goal itself, else the one for its difficulty. */
 export function headStartFor(config: Config, goal: Pick<LifeGoalDef, 'id' | 'difficulty'>): HeadStart {
@@ -124,6 +124,33 @@ export function larder(ix: Ctx['ix'], p: PlayerState): { food: 'ate' | 'fridge' 
   return { food, groceries: fridge ? p.groceries - (food === 'fridge' ? 1 : 0) : 0, spoils: !fridge && p.groceries > 0 };
 }
 
+/** Core game: where each rut would stand if the week ended now. Shared with the plan preview and the bots. */
+export function ruts(ix: Ctx['ix'], s: GameState, p: PlayerState): { kind: Rut; weeks: number; vibes: number; soon: boolean }[] {
+  const rules = s.config.core?.rut;
+  if (!rules) return [];
+  const was = p.rut ?? { home: 0, job: 0, meals: 0 }, stocked = hasFridge(ix, p) && p.groceries > 0;
+  const weeks: Record<Rut, number> = {
+    home: p.housing === ix.tier1.id ? was.home + 1 : 0,
+    job: p.job && ix.job.get(p.job)?.tier === 1 ? was.job + 1 : 0, // back to 0 on being hired
+    meals: stocked ? 0 : was.meals + (p.ate ? 1 : 0), // food at home ends it; going hungry doesn't
+  };
+  return (['home', 'job', 'meals'] as const).map((kind) => ({
+    kind, weeks: weeks[kind], soon: weeks[kind] === rules[kind].after,
+    vibes: weeks[kind] > rules[kind].after && (kind !== 'meals' || p.ate) ? rules[kind].vibes : 0,
+  }));
+}
+function rutWeek(ctx: Ctx, p: PlayerState): void {
+  const all = ruts(ctx.ix, ctx.s, p);
+  if (!all.length) return;
+  p.rut = { home: 0, job: 0, meals: 0 };
+  for (const r of all) {
+    p.rut[r.kind] = r.weeks;
+    if (!r.vibes && !(r.soon && r.kind !== 'meals')) continue; // a first week of takeaway is a treat, not a warning
+    emit(ctx, { e: 'rut', kind: r.kind, weeks: r.weeks, vibes: r.vibes }, p.id);
+    changeStat(ctx, p, 'vibes', -r.vibes, `rut-${r.kind}`);
+  }
+}
+
 /** Contract v0.3.9: eat or start next week short; groceries without a fridge spoil; either may end at the doctor's. */
 function mealtime(ctx: Ctx, p: PlayerState): void {
   const { s, ix } = ctx, cfg = s.config;
@@ -222,7 +249,7 @@ export function weekEnd(ctx: Ctx): void {
     }
   }
 
-  for (const p of order) mealtime(ctx, p); // 3b
+  for (const p of order) { rutWeek(ctx, p); mealtime(ctx, p); } // 3b
 
   const closed = closedSet(ix, s); // 4
   for (const p of order) {

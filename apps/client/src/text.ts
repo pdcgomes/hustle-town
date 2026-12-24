@@ -1,7 +1,7 @@
 // Content lookups and the small amount of client-side copy. Every new string has a spicy and a mild reading.
 import { content as C } from '@hustle/content';
 import { headStartFor } from '@hustle/engine';
-import type { ActionDef, Condition, JobDef, Level, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
+import type { ActionDef, Condition, JobDef, Level, Rut, Effect, EventDef, HeadStart, Modifiers, Txt } from '@hustle/content';
 import type { GameState, PlanStep, PlayerState } from '@hustle/engine';
 
 export type Mode = 'spicy' | 'mild';
@@ -44,10 +44,12 @@ export const assetName = (id: string, m: Mode): string => tx(IX.asset.get(id)?.n
 export const goalName = (id: string, m: Mode): string => tx(IX.goal.get(id)?.name, m) || id;
 
 const STAT_NAME: Record<string, string> = {
-  cash: 'Cash', savings: 'Savings', vibes: 'Vibes', clout: 'Clout', experience: 'Experience', reliability: 'Reliability',
+  cash: 'Cash', savings: 'Savings', vibes: 'Happiness', clout: 'Clout', experience: 'Experience', reliability: 'Reliability',
   education: 'Courses done', career: 'Career tier', netWorth: 'Net worth',
 };
-export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Vibes', education: 'Courses', career: 'Career' };
+export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Happiness', education: 'Courses', career: 'Career' };
+/** Why a rut hurts, for the report and the week sheet. */
+export const RUT_NAME: Record<Rut, string> = { home: "still at Mum's", job: 'same basic job', meals: 'living on takeaway' };
 export const statName = (s: string): string => STAT_NAME[s] ?? s;
 
 export function describeCond(c: Condition, m: Mode): string {
@@ -84,7 +86,7 @@ export function describeMods(mod: Modifiers, m: Mode): string {
   if (mod.closed?.length) out.push(`Closed: ${mod.closed.map((l) => locName(l, m)).join(', ')}`);
   if (mod.blockedTags?.length) out.push(`No ${mod.blockedTags.join('/')} actions`);
   if (mod.hoursDelta) out.push(`${signed(mod.hoursDelta)} hours a week`);
-  if (mod.vibesPerWeek) out.push(`${signed(mod.vibesPerWeek)} vibes a week`);
+  if (mod.vibesPerWeek) out.push(`${signed(mod.vibesPerWeek)} happiness a week`);
   return out.join(' · ');
 }
 
@@ -97,7 +99,7 @@ export const whyText = (why: string): string => WHY[why] ?? why;
 export const failText = (why: string, step?: PlanStep, p?: PlayerState): string =>
   why === 'unqualified' && step?.do === 'action' && step.action === 'work-shift' ? (p?.job ? 'Needs a work outfit' : 'No job here') : whyText(why);
 
-/** What a purchase does for you, when its name doesn't say: "meal, +3 vibes", "2 weeks of food". */
+/** What a purchase does for you, when its name doesn't say: "meal, +3 happiness", "2 weeks of food". */
 export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): string {
   const k = step.do === 'action' && (step.action === 'take-class' || step.action === 'enrol') ? IX.course.get(step.arg ?? '') : undefined;
   if (k) {
@@ -111,7 +113,7 @@ export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild'): strin
   if (it.category === 'outfit' && it.lastsWeeks) return `lasts ${it.lastsWeeks} weeks`;
   const bits: string[] = [];
   for (const e of it.consumable?.effects ?? []) {
-    if ('eat' in e) bits.push(e.eat ? `meal, ${signed(e.eat)} vibes` : 'meal');
+    if ('eat' in e) bits.push(e.eat ? `meal, ${signed(e.eat)} happiness` : 'meal');
     if ('groceries' in e) bits.push(`${e.groceries} weeks of food${p.items.some((x) => IX.item.get(x.id)?.keepsFood) ? '' : ', needs a fridge'}`);
   }
   return bits.join(', ');
@@ -158,7 +160,7 @@ export const playerName = (s: GameState, id: string): string => s.players.find((
 export function describeGrant(g: { cash?: number; vibes?: number; clout?: number; experience?: number; freeClasses?: number; courses?: string[] }, mode: Mode = 'mild'): string {
   const bits: string[] = [];
   if (g.cash) bits.push(money(g.cash));
-  if (g.vibes) bits.push(`+${g.vibes} vibes`);
+  if (g.vibes) bits.push(`+${g.vibes} happiness`);
   if (g.clout) bits.push(`+${g.clout} clout`);
   if (g.experience) bits.push(`+${g.experience} XP`);
   if (g.freeClasses) bits.push(`${g.freeClasses} free module${g.freeClasses > 1 ? 's' : ''}`);

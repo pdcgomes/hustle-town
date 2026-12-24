@@ -8,7 +8,7 @@ import { emit } from './effects';
 import { ixOf, type Ix } from './ix';
 import { MAX_ACTS, isPlan, isStep } from './plan';
 import { rng } from './rng';
-import { grantHeadStart, larder, runPlans, startWeek, takeStep, weekEnd } from './resolve';
+import { grantHeadStart, larder, runPlans, ruts, startWeek, takeStep, weekEnd } from './resolve';
 import { derivedSalt, derivedSaltFor } from './salt';
 import { runStep } from './steps';
 import type {
@@ -51,7 +51,7 @@ export function createGame(c: Content, opts: CreateOpts): GameState {
   if (opts.mode !== 'simultaneous' && opts.mode !== 'sequential') throw new Error('bad mode');
   if (opts.players.length < 1 || opts.players.length > 6) throw new Error('1–6 players');
   const config = { ...c.config, ...(opts.config ?? {}) };
-  for (const [k, v] of [...Object.entries(config), ...Object.entries({ ...config.core, ...config.core?.goals })]) if (k !== 'headStart' && k !== 'jobCentre' && k !== 'core' && k !== 'goals' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
+  for (const [k, v] of [...Object.entries(config), ...Object.entries({ ...config.core, ...config.core?.goals }), ...Object.values(config.core?.rut ?? {}).flatMap((r) => Object.entries(r))]) if (k !== 'headStart' && k !== 'jobCentre' && k !== 'core' && k !== 'goals' && k !== 'rut' && !Number.isSafeInteger(v)) throw new Error(`config.${k} must be an integer`);
   for (const [d, grant] of Object.entries(config.headStart ?? {})) {
     if (!(['1', '2', '3'].includes(d) || c.goals.some((g) => g.id === d)) || !isObj(grant) || Object.entries(grant).some(([k, v]) => (k === 'courses' ? !Array.isArray(v) || !v.every((x) => ix.course.has(x as Id)) : !HEAD_KEYS.includes(k) || !Number.isSafeInteger(v) || (v as number) < 0))) throw new Error(`config.headStart.${d} is not a valid grant`);
   }
@@ -333,9 +333,11 @@ function outlook(ix: Ix, s: GameState, me: PlayerState): Outlook {
   const m = larder(ix, me);
   let v = clampVibes(clampVibes(me.stats.vibes + (ix.housing.get(me.housing)?.vibesPerWeek ?? 0)) + sumMod(ix, s, 'vibesPerWeek'));
   for (const i of me.items) v = clampVibes(v + (ix.item.get(i.id)?.passive?.vibesPerWeek ?? 0));
+  const stuck = ruts(ix, s, me).filter((r) => r.vibes).map(({ kind, vibes }) => ({ kind, vibes }));
+  for (const r of stuck) v = clampVibes(v - r.vibes);
   if (m.spoils) v = clampVibes(v - s.config.spoiledVibes);
   if (m.food === 'hungry') v = clampVibes(v - s.config.hungerVibes);
-  return { ...m, vibes: v };
+  return { ...m, vibes: v, ...(stuck.length ? { ruts: stuck } : {}) };
 }
 
 /** Does player `p` meet one condition right now (for requirement ticks in the UI)? */
