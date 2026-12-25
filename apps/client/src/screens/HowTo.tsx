@@ -32,7 +32,7 @@ export function HowTo() {
         <p>If you don't eat, you lose {cfg.hungerHours} hours of the following week. Takeaway is fine for now, though living on it will get you down. Groceries last longer, but get a fridge first or they'll go off.</p>
         {CORE && <p>Your mum charges {money(mum.rent)} a week. It comes out by itself, and if you haven't got it, half of whatever you earn goes to her until you've paid it off.</p>}
         <p>You'll get the sack if you don't turn up for two weeks running{CORE ? ', or if you hardly work at all and your reliability drops too low. Your career goal goes by reliability too, so keep doing a few shifts even when you don\'t need the money' : ''}.</p>
-        {CORE && <p>Work does wear you out. Have a lie-down or a night out when your happiness gets low. And don't stay at your mum's or in that first job for months, because that'll drag you down as well.</p>}
+        {CORE && <p>Work does wear you out. Have a lie-down or a night out when your happiness gets low. And don't stay at your mum's or in that first job for weeks on end, because that'll drag you down as well.</p>}
         <p>If you see a better job, ask for it. It doesn't cost anything to be turned down, and they'll tell you what you're missing.{CORE?.address ? ' The good ones won\'t have you while you\'re still living with your mum.' : ''}</p>
         <p className="muted">This page is in the menu as well, if you need it halfway through a game.</p>
       </Panel>
