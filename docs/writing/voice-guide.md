@@ -42,6 +42,12 @@ The Director's note: the first draft had the tone of generated text. The cause w
 - Each keeper as somebody with their own business going on, not a mouthpiece for a theme.
 - Small running threads: Keith, Derek's name badge, your gran's Stonkr shares, Chip's marriages and his old show *Wheel of Mortgage*.
 
+## Explaining things
+Rules and help are told the way you'd tell a friend across the table: ordinary paragraphs in the order you'd need them.
+- No bulleted lists, no bold label with one neat sentence after it, no row of matching boxes.
+- Say why, and how things run into each other, instead of listing facts one by one.
+- Paragraphs can be different lengths. Skip what the screen already tells you.
+
 ## Chip Shimmer
 Over-tanned game-show host, "between networks" since the nineties. Upbeat, gently vicious, secretly lonely.
 

@@ -51,7 +51,7 @@ describe('title screen', () => {
     fireEvent.click(q('button:how-to-play'));
     const text = q('screen:how-to-play').textContent!;
     expect(text).toContain(`${content.config.hoursPerWeek} hours`);
-    expect(text).toContain(`${content.config.hungerHours} hours short`);
+    expect(text).toContain(`${content.config.hungerHours} hours of the following week`);
     fireEvent.click(q('overlay:how-to-play').querySelector('[data-ref="button:back"]')!);
     expect(q('screen:how-to-play')).toBeNull();
     expect(q('screen:title')).not.toBeNull();

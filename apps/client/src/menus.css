@@ -286,9 +286,7 @@
 
 /* how to play: on top of the title, a running game or an online room */
 .overtop { position: fixed; inset: 0; z-index: 19; }
-.howlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .55em; } .howlist li { display: flex; gap: .6em; align-items: flex-start; }
-.howlist .ico { width: calc(var(--u) * 24); height: calc(var(--u) * 24); flex: none; } .howlist li > span { flex: 1; min-width: 0; } .px .howlist b { color: #FFC83D; } .px .howto p b { color: #FFC83D; }
-ol.howlist { counter-reset: how; } ol.howlist li { counter-increment: how; } ol.howlist li::before { content: counter(how) '.'; font-weight: 700; flex: none; } .px ol.howlist li::before { color: #FF8FC8; }
+.howto .panel { gap: .8em; } .howto .panel h3 { margin: .5em 0 -.3em; } .howto p { max-width: 38em; line-height: 1.45; }
 /* the smallest phones: How to play and Options share a row, so five buttons still leave the picture room */
 .mainpair { display: contents; }
 @media (max-height: 350px), (orientation: portrait) and (max-height: 620px) { .px .mainpair { display: grid; grid-template-columns: 1.25fr 1fr; gap: calc(var(--u) * 3); } .px .mainpair .btn { justify-content: center; text-align: center; padding: 0 .2em; } .px .mainpair small, .px .mainpair .ico { display: none; } }

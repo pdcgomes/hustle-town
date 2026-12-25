@@ -1,57 +1,40 @@
-import type { ReactNode } from 'react';
 import { content } from '@hustle/content';
 import { Btn, Dialog, Panel, useMode } from '../ui';
 import { useView } from '../view';
-import { CORE, IX, cfg, locName, money, t } from '../text';
+import { CORE, IX, cfg, locName, money } from '../text';
 import { Framed } from '../board/Framed';
-import { Ico } from '../board/art';
 
-const Item = ({ n, name, children }: { n?: string; name: string; children: ReactNode }) => <li>{n && <Ico n={n} />}<span><b>{name}</b> {children}</span></li>;
-
-/** The rules for somebody who has never seen a game like this. Every number comes from the rules the game runs on. */
+/**
+ * The rules for somebody who has never seen a game like this, told the way you'd tell a friend: paragraphs, no lists, no bold labels
+ * (docs/writing/voice-guide.md, "Explaining things"). Every number comes from the rules the game runs on.
+ */
 export function HowTo() {
   const mode = useMode();
-  const jobs = locName(cfg.jobCentre, mode), poly = locName('polytechnic', mode).replace(/ of .*$/, '');
   const mum = [...IX.housing.values()].sort((a, b) => a.tier - b.tier)[0]!;
   const starter = content.jobs.find((j) => j.tier === 1)!, course = content.courses[0]!;
   const fee = IX.loc.get('polytechnic')?.enrolFee ?? 0;
   return (
     <main className="screen howto" data-ref="screen:how-to-play">
-      <Panel dataRef="panel:how-win" title="How to win">
-        {CORE ? <>
-          <p>There are four goals, the same for everyone. Be the first to have <b>all four at the end of the same week</b>. You can lose one again, so keep an eye on them.</p>
-          <ul className="howlist">
-            <Item n="fam-wealth" name="Money.">Your cash, savings and coins, less any rent you owe.</Item>
-            <Item n="fam-mixed" name="Happiness.">{t(mode, 'Work wears you out. Rest, dancing and a decent flat pick you up.')}</Item>
-            <Item n="fam-education" name="Courses.">Enrol on one, then finish its {course.classesNeeded} modules.</Item>
-            <Item n="fam-career" name="Career.">This is your reliability. It goes up with every shift and down {CORE.reliabilityFade} a week, and it only counts while you have a job.</Item>
-          </ul>
-          <p className="muted small">The length you pick for the game sets how high the goals are.</p>
-        </> : <p>Pick your life goals at the start. Whoever meets theirs first wins.</p>}
-      </Panel>
-      <Panel dataRef="panel:how-week" title="Your week">
-        <ul className="howlist">
-          <Item name={`You get ${cfg.hoursPerWeek} hours.`}>Walking, working, studying and resting all use them up. The clock shows what's left.</Item>
-          <Item name="Tap a building to walk there.">Then tap what you want to do. It happens straight away and there's no undo.</Item>
-          <Item name="Tap End week when you're done.">The rent goes out, the weekend costs you a bit, and the next player has a go. Online, everyone plays at the same time.</Item>
-        </ul>
-      </Panel>
-      <Panel dataRef="panel:how-first" title="A good first week">
-        <ol className="howlist">
-          <li><span>Walk to <b>{jobs}</b>, open the job board and apply for something with no requirements.</span></li>
-          <li><span>Walk to your new job and do a few shifts. They're {starter.shiftHours} hours each.</span></li>
-          <li><span>Buy something to eat before the week ends.</span></li>
-          <li><span>Once you can spare {money(fee)}, enrol on a course at the {poly}. Better jobs ask for them.</span></li>
-        </ol>
-      </Panel>
-      <Panel dataRef="panel:how-traps" title="What catches people out">
-        <ul className="howlist">
-          <Item name="Not eating.">Buy a meal every week, or keep groceries in a fridge. Go hungry and next week starts {cfg.hungerHours} hours short.</Item>
-          <Item name="Rent.">{CORE ? <>It goes out every week, and even your mum charges {money(mum.rent)}. If you can't pay, half of every shift goes on what you owe.</> : <>It goes out every week.</>}</Item>
-          <Item name="Skipping work.">{CORE ? 'Miss two weeks in a row, or let your reliability drop too far, and you\'re fired.' : 'Miss two weeks in a row and you\'re fired.'}</Item>
-          <Item name="Getting stuck.">{CORE ? <>Every job has a limit on how far it can take you. {CORE.rut ? 'Weeks on end at your mum\'s, in the same basic job or on takeaway also cost you happiness.' : ''}</> : 'Better jobs pay more. Keep looking.'}</Item>
-          <Item name="Being turned down.">Better jobs ask for courses, experience, the right clothes{CORE?.address ? ' and a home of your own' : ''}. Apply anyway and you'll be told exactly what's missing.</Item>
-        </ul>
+      <Panel dataRef="panel:how-to-play">
+        <p>You live in your mum's basement with {money(cfg.startCash)} and no job. So does everybody else you're playing against. Whoever sorts their life out first wins.</p>
+        {CORE ? <p>To do that you need some money, a bit of happiness, a few courses and a steady job, and the board shows how far you've got with each. You have to have all four when the week ends. They can go down again, so you might finally get the money together and find you've made yourself miserable doing it.</p>
+          : <p>You pick your own goals at the start, and nobody else gets to see them.</p>}
+
+        <h3>Taking a turn</h3>
+        <p>A turn is a week, and you get {cfg.hoursPerWeek} hours to spend. Tap a building and you'll walk there, which uses up a bit of time, then tap what you want to do. It happens as soon as you tap it and you can't take it back, so check the price first.</p>
+        <p>When you've had enough, tap End week and it's the next person's go. If you're online, everyone does their week at the same time.</p>
+
+        <h3>Where to start</h3>
+        <p>Go to {locName(cfg.jobCentre, mode)} and get a job. You won't qualify for much yet, but {locName(starter.location, mode)} will take nearly anyone. Then walk over there and work. Shifts are {starter.shiftHours} hours, so you can fit quite a few in.</p>
+        <p>Buy yourself something to eat before the week's out and keep some money back for the rent. After that, start saving for a course at the Polytechnic. It's {money(fee)} to sign up and there are {course.classesNeeded} modules to get through, but you won't get a decent job without one.</p>
+
+        <h3>The rest of it</h3>
+        <p>If you don't eat, you lose {cfg.hungerHours} hours of the following week. Takeaway is fine for now, though living on it will get you down. Groceries last longer, but get a fridge first or they'll go off.</p>
+        {CORE && <p>Your mum charges {money(mum.rent)} a week. It comes out by itself, and if you haven't got it, half of whatever you earn goes to her until you've paid it off.</p>}
+        <p>You'll get the sack if you don't turn up for two weeks running{CORE ? ', or if you hardly work at all and your reliability drops too low. Your career goal goes by reliability too, so keep doing a few shifts even when you don\'t need the money' : ''}.</p>
+        {CORE && <p>Work does wear you out. Have a lie-down or a night out when your happiness gets low. And don't stay at your mum's or in that first job for months, because that'll drag you down as well.</p>}
+        <p>If you see a better job, ask for it. It doesn't cost anything to be turned down, and they'll tell you what you're missing.{CORE?.address ? ' The good ones won\'t have you while you\'re still living with your mum.' : ''}</p>
+        <p className="muted">This page is in the menu as well, if you need it halfway through a game.</p>
       </Panel>
     </main>
   );

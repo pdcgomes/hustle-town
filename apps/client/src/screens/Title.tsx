@@ -68,7 +68,7 @@ function MainMenu({ resume, onResume, onNew, onOnline, onOptions, onHelp }: Prop
       <Btn dataRef="button:new-game" {...(resume ? {} : { kind: 'primary' as const })} onClick={onNew}><Ico n="dice" /><span>New game{sub(t(mode, 'Everyone on one sofa', 'Share one device'))}</span></Btn>
       <Btn dataRef="button:play-online" onClick={onOnline}><Ico n="globe" /><span>Play online{sub(t(mode, 'Ruin friends remotely', 'A device each'))}</span></Btn>
       <div className="mainpair">
-        <Btn dataRef="button:how-to-play" onClick={onHelp}><Ico n="help" /><span>How to play{sub('New here? Read this')}</span></Btn>
+        <Btn dataRef="button:how-to-play" onClick={onHelp}><Ico n="help" /><span>How to play{sub('The rules, roughly')}</span></Btn>
         <Btn dataRef="button:options" onClick={onOptions}><Ico n="gear" /><span>Options</span></Btn>
       </div>
     </nav>
