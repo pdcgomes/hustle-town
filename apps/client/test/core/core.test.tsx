@@ -27,7 +27,7 @@ it('starts straight in week 1 with the same four goals for everyone', () => {
 });
 it('the panel shows all four with where you stand, and no deals or mischief', () => {
   render(<Live start={table('go')} />);
-  expect(GOALS.map((g) => q(`progress:${g}`)!.textContent)).toEqual(['Money$200/7k', 'Happiness25/40', 'Courses0/4', 'Career0/40']);
+  expect(GOALS.map((g) => q(`progress:${g}`)!.textContent)).toEqual(['Money$200/7k', 'Happiness25/40', 'Education0/40', 'Career0/40']);
   expect(q('button:deals')).toBeNull();
   fireEvent.click(q('button:goals')!);
   expect(q('goal:core-money')!.textContent).toContain('$200 / $7,000');
@@ -86,8 +86,8 @@ it('the scoreboard shows reliability and says goals can slip', () => {
   expect(document.body.textContent).toMatch(/all four goals/);
 });
 it('describes each length by its goals', () => {
-  expect(lengthNote('quick')).toBe('$4,500, 30 happiness, 3 courses and 30 reliability. Usually about 11 weeks.');
-  expect(lengthNote('standard')).toContain('$7,000, 40 happiness, 4 courses and 40 reliability');
+  expect(lengthNote('quick')).toBe('$4,500, 30 happiness, 30 education and 30 reliability. Usually about 11 weeks.');
+  expect(lengthNote('standard')).toContain('$7,000, 40 happiness, 40 education and 40 reliability');
 });
 it('plays a whole game against a person who only ever ends the week, and the save can be loaded', () => {
   let s = newSession({ seed: 'whole', length: 'quick', seats: [{ name: 'Hu', bot: false }, { name: 'Bo', bot: true, level: 'sharp' }] });
@@ -127,4 +127,12 @@ it('kombucha stays on the menu after two, and says why there is no more', () => 
   expect(say({})).toBe('+3 happiness, 2 left this week');
   expect(at({ '@buy:kombucha-shot': 2 }).fail).toBe('limit');
   expect(say({ '@buy:kombucha-shot': 2 })).toBe("2 a week, you've had them");
+});
+
+it('education is a score like the others: 10 for each course passed, and the goal is met exactly when the courses are', () => {
+  const [a, b, c, d] = content.courses.map((k) => k.id), done = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, IX.course.get(id)!.classesNeeded]));
+  const at = (ids: string[], extra = {}) => { const s = seat({}, { courses: { ...done(ids), ...extra } }).state; return { lv: levelOf(s, s.players[0]!, 'core-education')!, met: holdsGoal(s, s.players[0]!, 'core-education') }; };
+  expect(at([a!, b!, c!], { [d!]: 1 })).toMatchObject({ lv: { now: 30, need: 40, text: '30 / 40' }, met: false });
+  expect(at([a!, b!, c!, d!])).toMatchObject({ lv: { now: 40, need: 40 }, met: true });
+  expect(lengthNote('long')).toContain('60 education');
 });

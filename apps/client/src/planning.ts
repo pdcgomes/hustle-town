@@ -3,7 +3,7 @@ import { content } from '@hustle/content';
 import { ixOf, legalSteps, levelNeed, levelValue, previewPlan, scores } from '@hustle/engine';
 import type { InteractionDef, Level } from '@hustle/content';
 import type { GameState, PlanPreview, PlanStep, PlayerState, Why } from '@hustle/engine';
-import { IX, cfg, money, RUT_NAME, t, type Mode } from './text';
+import { EDU_PER_COURSE, IX, cfg, money, RUT_NAME, t, type Mode } from './text';
 
 export type Group = 'go' | 'work' | 'study' | 'shop' | 'money' | 'home' | 'gigs' | 'here' | 'mischief';
 export const GROUPS: [Group, string][] = [
@@ -105,7 +105,8 @@ export const holdsGoal = (state: GameState, p: PlayerState, goal: string): boole
 export function levelOf(state: GameState, p: PlayerState, goal: string): { level: Level; now: number; need: number; text: string } | null {
   const c = IX.goal.get(goal)?.target[0];
   if (!c || !('level' in c)) return null;
-  const now = levelValue(ixOf(content), state, p, c.level), need = levelNeed(state, c.level), f = c.level === 'money' ? money : String;
+  const per = c.level === 'education' ? EDU_PER_COURSE : 1;
+  const now = levelValue(ixOf(content), state, p, c.level) * per, need = levelNeed(state, c.level) * per, f = c.level === 'money' ? money : String;
   return { level: c.level, now, need, text: `${f(now)} / ${f(need)}` };
 }
 

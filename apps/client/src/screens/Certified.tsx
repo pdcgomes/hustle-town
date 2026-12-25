@@ -5,7 +5,7 @@ import type { Condition, CourseDef, JobDef } from '@hustle/content';
 import { jobNeeds, meets } from '@hustle/engine';
 import type { GameEvent, GameState, PlayerState } from '@hustle/engine';
 import { Btn, Dialog, useMode } from '../ui';
-import { courseName, itemName, jobTitle, locName, money, payText, statName, describeCond, t, type Mode } from '../text';
+import { CORE, EDU_PER_COURSE, courseName, itemName, jobTitle, locName, money, payText, statName, describeCond, t, type Mode } from '../text';
 
 const wants = (rs: Condition[] | undefined, course: string): boolean => (rs ?? []).some((c) => 'completedCourse' in c && c.completedCourse === course);
 const short = (c: Condition, m: Mode): string =>
@@ -29,7 +29,7 @@ export function Certified({ fresh, at, state, me }: { fresh: GameEvent[]; /** ch
   const need = (still: Condition[]) => (still.length ? <span className="muted"> · still needs {still.map((c) => short(c, mode)).join(', ')}</span> : <b className="good"> · ready</b>);
   return (
     <Dialog dataRef={`certified course:${course}`} title="Certified!">
-      <p><b>{courseName(course, mode)}</b></p>
+      <p><b>{courseName(course, mode)}</b>{CORE && <b className="good" data-ref="line:education"> · +{EDU_PER_COURSE} education</b>}</p>
       <p>{t(mode, 'Your mum wants a copy for the fridge.')}</p>
       {o.courses.length > 0 && <><h3>New courses</h3><ul className="plain" data-ref="list:new-courses">{o.courses.map((c) => <li key={c.it.id} data-ref={`course:${c.it.id}`}>{courseName(c.it.id, mode)}{need(c.still)}</li>)}</ul></>}
       {o.jobs.length > 0 && <><h3>Jobs that require it</h3><ul className="plain" data-ref="list:new-jobs">{o.jobs.map((j) => <li key={j.it.id} data-ref={`job:${j.it.id}`}>{jobTitle(j.it.id, mode)} at {locName(j.it.location, mode).replace(/ of .*$/, '')}, {payText(j.it)}{need(j.still)}</li>)}</ul></>}

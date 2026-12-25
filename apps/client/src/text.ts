@@ -47,7 +47,9 @@ const STAT_NAME: Record<string, string> = {
   cash: 'Cash', savings: 'Savings', vibes: 'Happiness', clout: 'Clout', experience: 'Experience', reliability: 'Reliability',
   education: 'Courses done', career: 'Career tier', netWorth: 'Net worth',
 };
-export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Happiness', education: 'Courses', career: 'Career' };
+export const LEVEL_NAME: Record<Level, string> = { money: 'Money', vibes: 'Happiness', education: 'Education', career: 'Career' };
+/** Players see education as a score next to happiness and career: every course passed is worth this much. The rules still count courses. */
+export const EDU_PER_COURSE = 10;
 /** Why a rut hurts, for the report and the week sheet. */
 export const RUT_NAME: Record<Rut, string> = { home: "still at Mum's", job: 'same basic job', meals: 'living on takeaway' };
 export const statName = (s: string): string => STAT_NAME[s] ?? s;
@@ -113,7 +115,7 @@ export function buyNote(step: PlanStep, p: PlayerState, m: Mode = 'mild', core?:
   if (k) {
     const miss = (k.requires ?? []).flatMap((c) => ('completedCourse' in c ? ((p.courses[c.completedCourse] ?? 0) < (IX.course.get(c.completedCourse)?.classesNeeded ?? 1) ? [courseName(c.completedCourse, m)] : []) : 'stat' in c && c.stat === 'experience' && p.stats.experience < (c.gte ?? 0) ? [`${c.gte} experience`] : []));
     if (miss.length) return `needs ${miss.join(' and ')}`;
-    return step.do === 'action' && step.action === 'enrol' ? `then ${k.classesNeeded} ${k.cost ? `modules at ${money(k.cost)}` : 'free modules'}` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
+    return step.do === 'action' && step.action === 'enrol' ? `then ${k.classesNeeded} ${k.cost ? `modules at ${money(k.cost)}` : `free modules${core ? `, +${EDU_PER_COURSE} education` : ''}`}` : `module ${(p.courses[k.id] ?? 0) + 1} of ${k.classesNeeded}`;
   }
   const it = step.do === 'action' && step.action === 'buy-item' ? IX.item.get(step.arg ?? '') : undefined;
   if (!it) return '';

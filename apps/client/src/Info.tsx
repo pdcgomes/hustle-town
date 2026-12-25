@@ -5,7 +5,7 @@ import { Bar, GoalPips, Panel, useMode } from './ui';
 import { BigPawn, Ico } from './board/art';
 import { goalPoints, holdsGoal, levelOf } from './planning';
 import {
-  CORE, IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, shiftPay, t, tx,
+  CORE, EDU_PER_COURSE, IX, assetName, cfg, courseName, describeConds, describeMods, housingName, itemName, jobTitle, locName, money, shiftPay, t, tx,
 } from './text';
 
 export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number }) {
@@ -26,7 +26,7 @@ export function StatGrid({ p, netWorth }: { p: PlayerState; netWorth?: number })
 /** What counts toward each of the core game's goals. */
 const LEVEL_HELP = {
   money: 'Cash, savings and coins, less any rent you owe.', vibes: `How you feel. Shifts wear it down; rest, fun and good news lift it.${CORE?.rut ? ' So does getting out of a rut: weeks on end at Mum\'s, in the same basic job or on takeaway cost extra.' : ''}`,
-  education: 'Courses passed, any of them.', career: `Your reliability, as long as you have a job. Goes up with every shift, down ${CORE?.reliabilityFade ?? 0} every week.`,
+  education: `Every course you pass adds ${EDU_PER_COURSE}. It doesn't matter which ones.`, career: `Your reliability, as long as you have a job. Goes up with every shift, down ${CORE?.reliabilityFade ?? 0} every week.`,
 } as const;
 
 export function GoalList({ state, p, reveal }: { state: GameState; p: PlayerState; reveal?: boolean }) {

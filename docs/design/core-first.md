@@ -58,7 +58,7 @@ So their prices can't be dropped into today's goals. The goals, lengths and pric
 ## The three lengths, as built
 Every number is in `packages/content/data/core.json` and `src/lengths.ts`. Weeks: fast, typical and slow games (40 games each, four sharp bots, `node tools/sim/bin/core.mjs`).
 
-| | Money | Happiness | Courses | Reliability | Weeks |
+| | Money | Happiness | Courses (shown as Education, 10 each) | Reliability | Weeks |
 |---|---|---|---|---|---|
 | Quick | $4,500 | 30 | 3 | 30 | 10 / 10 / 11 |
 | Standard | $7,000 | 40 | 4 | 40 | 12 / 12 / 12 |

@@ -1,7 +1,7 @@
 import { content } from '@hustle/content';
 import { Btn, Dialog, Panel, useMode } from '../ui';
 import { useView } from '../view';
-import { CORE, IX, cfg, locName, money } from '../text';
+import { CORE, EDU_PER_COURSE, IX, cfg, locName, money } from '../text';
 import { Framed } from '../board/Framed';
 
 /**
@@ -17,7 +17,7 @@ export function HowTo() {
     <main className="screen howto" data-ref="screen:how-to-play">
       <Panel dataRef="panel:how-to-play">
         <p>You live in your mum's basement with {money(cfg.startCash)} and no job. So does everybody else you're playing against. Whoever sorts their life out first wins.</p>
-        {CORE ? <p>To do that you need some money, a bit of happiness, a few courses and a steady job, and the board shows how far you've got with each. You have to have all four when the week ends. They can go down again, so you might finally get the money together and find you've made yourself miserable doing it.</p>
+        {CORE ? <p>To do that you need some money, a bit of happiness, an education and a steady job, and the board shows how far you've got with each. You have to have all four when the week ends. They can go down again, so you might finally get the money together and find you've made yourself miserable doing it.</p>
           : <p>You pick your own goals at the start, and nobody else gets to see them.</p>}
 
         <h3>Taking a turn</h3>
@@ -26,7 +26,7 @@ export function HowTo() {
 
         <h3>Where to start</h3>
         <p>Go to {locName(cfg.jobCentre, mode)} and get a job. You won't qualify for much yet, but {locName(starter.location, mode)} will take nearly anyone. Then walk over there and work. Shifts are {starter.shiftHours} hours, so you can fit quite a few in.</p>
-        <p>Buy yourself something to eat before the week's out and keep some money back for the rent. After that, start saving for a course at the Polytechnic. It's {money(fee)} to sign up and there are {course.classesNeeded} modules to get through, but you won't get a decent job without one.</p>
+        <p>Buy yourself something to eat before the week's out and keep some money back for the rent. After that, start saving for a course at the Polytechnic. It's {money(fee)} to sign up and there are {course.classesNeeded} modules to get through, but you won't get a decent job without one.{CORE ? ` Every course you pass puts ${EDU_PER_COURSE} on your education, whatever it's in.` : ''}</p>
 
         <h3>The rest of it</h3>
         <p>If you don't eat, you lose {cfg.hungerHours} hours of the following week. Takeaway is fine for now, though living on it will get you down. Groceries last longer, but get a fridge first or they'll go off.</p>
